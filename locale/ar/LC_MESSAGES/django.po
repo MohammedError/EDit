@@ -1,0 +1,1069 @@
+# Arabic interface strings for EVE'S ARTS Academy.
+# Written for non-technical readers: plain Modern Standard Arabic, short sentences.
+msgid ""
+msgstr ""
+"Project-Id-Version: eves-arts-academy\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "English"
+msgstr "الإنجليزية"
+
+msgid "email address"
+msgstr "البريد الإلكتروني"
+
+msgid "full name"
+msgstr "الاسم الكامل"
+
+msgid "preferred language"
+msgstr "اللغة المفضلة"
+
+msgid "System administrator"
+msgstr "مسؤول النظام"
+
+msgid "Academy administrator"
+msgstr "مسؤول الأكاديمية"
+
+msgid "Content editor"
+msgstr "محرر المحتوى"
+
+msgid "Viewer"
+msgstr "مشاهد"
+
+msgid "Links must start with https://"
+msgstr "يجب أن يبدأ الرابط بـ https://"
+
+#, python-format
+msgid "Unknown variable(s): %(bad)s. Allowed: %(allowed)s"
+msgstr "متغيرات غير معروفة: %(bad)s. المتغيرات المسموح بها: %(allowed)s"
+
+msgid "Choose at least one."
+msgstr "اختر عنصراً واحداً على الأقل."
+
+msgid "Add the link the button should open."
+msgstr "أضف الرابط الذي يفتحه الزر."
+
+msgid "Type the number of recipients to confirm"
+msgstr "اكتب عدد المستلمين للتأكيد"
+
+msgid "Send now"
+msgstr "إرسال الآن"
+
+msgid "Schedule for later"
+msgstr "جدولة لوقت لاحق"
+
+msgid "When"
+msgstr "متى"
+
+msgid "Date and time"
+msgstr "التاريخ والوقت"
+
+msgid "Choose a date and time."
+msgstr "اختر التاريخ والوقت."
+
+msgid "Choose a time in the future."
+msgstr "اختر وقتاً في المستقبل."
+
+msgid "Also retry messages whose outcome is unknown (the employee may receive the email twice)"
+msgstr "أعد أيضاً محاولة الرسائل غير المعروفة النتيجة (قد يستلم الموظف الرسالة مرتين)"
+
+msgid "Verification code"
+msgstr "رمز التحقق"
+
+msgid "Program invitation"
+msgstr "دعوة إلى برنامج"
+
+msgid "Awareness message"
+msgstr "رسالة توعوية"
+
+msgid "Internal announcement"
+msgstr "إعلان داخلي"
+
+msgid "All active employees"
+msgstr "جميع الموظفين النشطين"
+
+msgid "Selected departments"
+msgstr "إدارات محددة"
+
+msgid "Selected branches"
+msgstr "فروع محددة"
+
+msgid "Selected groups"
+msgstr "مجموعات محددة"
+
+msgid "Hand-picked employees"
+msgstr "موظفون يتم اختيارهم يدوياً"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Scheduled"
+msgstr "مجدولة"
+
+msgid "Sending"
+msgstr "قيد الإرسال"
+
+msgid "Completed"
+msgstr "مكتملة"
+
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "internal name"
+msgstr "الاسم الداخلي"
+
+msgid "type"
+msgstr "النوع"
+
+msgid "Arabic subject"
+msgstr "العنوان بالعربية"
+
+msgid "Arabic message"
+msgstr "نص الرسالة بالعربية"
+
+msgid "Arabic button text"
+msgstr "نص الزر بالعربية"
+
+msgid "English subject"
+msgstr "العنوان بالإنجليزية"
+
+msgid "English message"
+msgstr "نص الرسالة بالإنجليزية"
+
+msgid "English button text"
+msgstr "نص الزر بالإنجليزية"
+
+msgid "button link"
+msgstr "رابط الزر"
+
+msgid "program name (Arabic)"
+msgstr "اسم البرنامج (بالعربية)"
+
+msgid "program name (English)"
+msgstr "اسم البرنامج (بالإنجليزية)"
+
+msgid "due date"
+msgstr "الموعد النهائي"
+
+msgid "recipients"
+msgstr "المستلمون"
+
+msgid "departments"
+msgstr "الإدارات"
+
+msgid "branches"
+msgstr "الفروع"
+
+msgid "groups"
+msgstr "المجموعات"
+
+msgid "employees"
+msgstr "الموظفون"
+
+msgid "scheduled for"
+msgstr "موعد الإرسال"
+
+msgid "Pending"
+msgstr "بالانتظار"
+
+msgid "Queued"
+msgstr "في قائمة الانتظار"
+
+msgid "Sent"
+msgstr "أُرسلت"
+
+msgid "Delivered"
+msgstr "تم التسليم"
+
+msgid "Failed"
+msgstr "فشلت"
+
+msgid "Bounced"
+msgstr "مرتدة"
+
+msgid "EVE'S ARTS Academy: email provider verification code"
+msgstr "أكاديمية EVE'S ARTS: رمز التحقق من مزود البريد"
+
+#, python-format
+msgid ""
+"Your verification code is: %(code)s\n"
+"\n"
+"Enter it on the email provider page to enable real sending."
+msgstr ""
+"رمز التحقق الخاص بك هو: %(code)s\n"
+"\n"
+"أدخله في صفحة مزود البريد لتفعيل الإرسال الفعلي."
+
+msgid "Only draft campaigns can be launched."
+msgstr "لا يمكن إطلاق إلا الحملات التي في حالة مسودة."
+
+msgid "Real sending is blocked until the email provider is configured and verified."
+msgstr "الإرسال الفعلي متوقف حتى يتم ضبط مزود البريد والتحقق منه."
+
+msgid "This campaign has no eligible recipients."
+msgstr "لا يوجد مستلمون مؤهلون لهذه الحملة."
+
+msgid "The number you typed does not match the current number of recipients. Please check and try again."
+msgstr "الرقم الذي كتبته لا يطابق العدد الحالي للمستلمين. يرجى المراجعة والمحاولة مرة أخرى."
+
+msgid "Test mode is on. Turn it off in the server configuration before verifying a real provider."
+msgstr "وضع الاختبار مفعّل. يجب إيقافه من إعدادات الخادم قبل التحقق من مزود بريد فعلي."
+
+msgid "Draft saved. Preview it and send yourself a test before launching."
+msgstr "تم حفظ المسودة. عاين الرسالة وأرسل لنفسك نسخة اختبارية قبل الإطلاق."
+
+msgid "This campaign was already launched and can no longer be edited."
+msgstr "تم إطلاق هذه الحملة ولم يعد بالإمكان تعديلها."
+
+msgid "Changes saved."
+msgstr "تم حفظ التغييرات."
+
+msgid "Sara"
+msgstr "سارة"
+
+msgid "the test mailbox (sandbox)"
+msgstr "صندوق بريد الاختبار"
+
+#, python-format
+msgid "Test email handed to the mail server for %(where)s. Check that it arrived and looks right."
+msgstr "سُلّمت رسالة الاختبار إلى خادم البريد لإرسالها إلى %(where)s. تأكد من وصولها وظهورها بشكل صحيح."
+
+#, python-format
+msgid "The test email could not be sent: %(error)s"
+msgstr "تعذر إرسال رسالة الاختبار: %(error)s"
+
+msgid "Campaign launched. Messages are being sent in the background."
+msgstr "تم إطلاق الحملة. يجري إرسال الرسائل في الخلفية."
+
+msgid "Schedule cancelled. The campaign is a draft again."
+msgstr "أُلغيت الجدولة وعادت الحملة مسودة."
+
+#, python-format
+msgid "%(count)s message(s) queued again."
+msgstr "أُعيدت %(count)s رسالة إلى قائمة الإرسال."
+
+#, python-format
+msgid "A 6-digit code was sent to %(email)s. Enter it below."
+msgstr "أُرسل رمز من 6 أرقام إلى %(email)s. أدخله أدناه."
+
+#, python-format
+msgid "The provider rejected the message: %(error)s"
+msgstr "رفض المزود الرسالة: %(error)s"
+
+msgid "Email provider verified. Real sending is now enabled."
+msgstr "تم التحقق من مزود البريد، وأصبح الإرسال الفعلي متاحاً."
+
+msgid "The code is wrong or expired."
+msgstr "الرمز غير صحيح أو منتهي الصلاحية."
+
+msgid "audit log entry"
+msgstr "قيد في سجل التدقيق"
+
+msgid "audit log"
+msgstr "سجل التدقيق"
+
+msgid "Another employee already uses this email address."
+msgstr "هذا البريد مستخدم لموظف آخر."
+
+msgid "Employee list (Excel .xlsx or CSV)"
+msgstr "قائمة الموظفين (ملف Excel ‏.xlsx أو CSV)"
+
+msgid "Update employees that already exist (matched by email)"
+msgstr "تحديث بيانات الموظفين الموجودين مسبقاً (بالمطابقة عبر البريد)"
+
+msgid "Department"
+msgstr "الإدارة"
+
+msgid "Branch"
+msgstr "الفرع"
+
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "name"
+msgstr "الاسم"
+
+msgid "department"
+msgstr "الإدارة"
+
+msgid "branch"
+msgstr "الفرع"
+
+msgid "group"
+msgstr "المجموعة"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Not invited"
+msgstr "لم تُرسل دعوة"
+
+msgid "Invited"
+msgstr "تمت دعوته"
+
+msgid "Disabled"
+msgstr "معطّل"
+
+msgid "Deliverable"
+msgstr "صالح للاستلام"
+
+msgid "Marked as spam"
+msgstr "صُنّف كرسالة مزعجة"
+
+msgid "Rejected by server"
+msgstr "رفضه الخادم"
+
+msgid "work email"
+msgstr "البريد الوظيفي"
+
+msgid "employee status"
+msgstr "حالة الموظف"
+
+msgid "account status"
+msgstr "حالة الحساب"
+
+msgid "email status"
+msgstr "حالة البريد"
+
+msgid "employee"
+msgstr "موظف"
+
+msgid "Awaiting review"
+msgstr "بانتظار المراجعة"
+
+msgid "Imported"
+msgstr "تم الاستيراد"
+
+msgid "Discarded"
+msgstr "تم التجاهل"
+
+msgid "The file is larger than 5 MB."
+msgstr "حجم الملف أكبر من 5 ميجابايت."
+
+msgid "Please upload an Excel (.xlsx) or CSV file."
+msgstr "يرجى رفع ملف Excel ‏(.xlsx) أو CSV."
+
+msgid "The file could not be read. Save it again as .xlsx or UTF-8 CSV and retry."
+msgstr "تعذرت قراءة الملف. احفظه مرة أخرى بصيغة ‎.xlsx أو CSV ‏(UTF-8) ثم أعد المحاولة."
+
+#, python-format
+msgid "The file has more than %(limit)s rows."
+msgstr "يحتوي الملف على أكثر من %(limit)s صف."
+
+#, python-format
+msgid "Required columns are missing: %(columns)s. The first row must contain the column titles."
+msgstr "أعمدة مطلوبة غير موجودة: %(columns)s. يجب أن يحتوي الصف الأول على عناوين الأعمدة."
+
+msgid "The file is empty."
+msgstr "الملف فارغ."
+
+msgid "This import was already processed."
+msgstr "تمت معالجة هذا الاستيراد مسبقاً."
+
+msgid "Employee added."
+msgstr "تمت إضافة الموظف."
+
+msgid "Import discarded. No employees were changed."
+msgstr "تم تجاهل الاستيراد ولم يتغير أي موظف."
+
+#, python-format
+msgid "Import complete: %(created)s added, %(updated)s updated, %(skipped)s skipped."
+msgstr "اكتمل الاستيراد: إضافة %(created)s، تحديث %(updated)s، تخطي %(skipped)s."
+
+msgid "Added."
+msgstr "تمت الإضافة."
+
+msgid "That name already exists."
+msgstr "هذا الاسم موجود مسبقاً."
+
+msgid "Please enter a name."
+msgstr "يرجى إدخال اسم."
+
+msgid "Access denied"
+msgstr "غير مسموح بالدخول"
+
+msgid "You don't have access to this page"
+msgstr "ليست لديك صلاحية لفتح هذه الصفحة"
+
+msgid "If you think this is a mistake, contact the Academy team."
+msgstr "إذا كنت تعتقد أن هذا خطأ، تواصل مع فريق الأكاديمية."
+
+msgid "Go to home"
+msgstr "العودة إلى الرئيسية"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "The link may be old or mistyped."
+msgstr "قد يكون الرابط قديماً أو مكتوباً بشكل خاطئ."
+
+msgid "EVE'S ARTS Academy"
+msgstr "أكاديمية EVE'S ARTS"
+
+msgid "Skip to content"
+msgstr "انتقل إلى المحتوى"
+
+msgid "Email Campaign Manager"
+msgstr "إدارة الحملات البريدية"
+
+msgid "Sent in test mode"
+msgstr "أُرسلت في وضع الاختبار"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Cancel the schedule and return to draft?"
+msgstr "هل تريد إلغاء الجدولة وإعادة الحملة إلى مسودة؟"
+
+msgid "Cancel schedule"
+msgstr "إلغاء الجدولة"
+
+msgid "Review and send"
+msgstr "مراجعة وإرسال"
+
+msgid "Message log"
+msgstr "سجل الرسائل"
+
+msgid "Delivery"
+msgstr "حالة التسليم"
+
+msgid "Started"
+msgstr "البدء"
+
+msgid "Finished"
+msgstr "الانتهاء"
+
+msgid "Targeted messages"
+msgstr "الرسائل المستهدفة"
+
+msgid "Waiting in queue"
+msgstr "في قائمة الانتظار"
+
+msgid "Sent (accepted by the server)"
+msgstr "أُرسلت (قبلها الخادم)"
+
+msgid "Delivery confirmed by provider"
+msgstr "أكد المزود تسليمها"
+
+msgid "“Sent” means the mail server accepted the message, not that it reached the inbox. “Delivered” appears only when the provider reports it. Opens are not tracked, because they are not reliable proof of reading."
+msgstr "«أُرسلت» تعني أن خادم البريد قبل الرسالة، ولا تعني أنها وصلت إلى صندوق الوارد. أما «تم التسليم» فتظهر فقط عندما يؤكد المزود ذلك. لا نتتبع فتح الرسائل لأنه ليس دليلاً موثوقاً على القراءة."
+
+#, python-format
+msgid "%(n)s message failed."
+msgid_plural "%(n)s messages failed."
+msgstr[0] "لم تفشل أي رسالة."
+msgstr[1] "فشلت رسالة واحدة."
+msgstr[2] "فشلت رسالتان."
+msgstr[3] "فشلت %(n)s رسائل."
+msgstr[4] "فشلت %(n)s رسالة."
+msgstr[5] "فشلت %(n)s رسالة."
+
+msgid "Review the reasons in the message log before retrying. Bounced addresses are never retried."
+msgstr "راجع الأسباب في سجل الرسائل قبل إعادة المحاولة. لا تُعاد المحاولة أبداً للعناوين المرتدة."
+
+msgid "Retry the failed messages now?"
+msgstr "هل تريد إعادة محاولة إرسال الرسائل الفاشلة الآن؟"
+
+msgid "Retry failed messages"
+msgstr "إعادة محاولة الرسائل الفاشلة"
+
+msgid "Recipients"
+msgstr "المستلمون"
+
+msgid "Audience"
+msgstr "الفئة المستهدفة"
+
+msgid "Will receive the email"
+msgstr "سيستلمون الرسالة"
+
+msgid "Excluded: inactive"
+msgstr "مستبعدون: غير نشطين"
+
+msgid "Excluded: address cannot receive email"
+msgstr "مستبعدون: عناوين لا تستقبل البريد"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Phone width"
+msgstr "عرض شاشة الجوال"
+
+msgid "Email preview"
+msgstr "معاينة الرسالة"
+
+msgid "The preview uses a sample first name. Each employee receives only their own copy, in their language."
+msgstr "تستخدم المعاينة اسماً تجريبياً. يستلم كل موظف نسخته الخاصة فقط، وبلغته."
+
+msgid "Language"
+msgstr "اللغة"
+
+#, python-format
+msgid "Send a test to %(email)s"
+msgstr "إرسال نسخة اختبارية إلى %(email)s"
+
+msgid "New campaign"
+msgstr "حملة جديدة"
+
+msgid "Edit campaign"
+msgstr "تعديل الحملة"
+
+msgid "1. Basics"
+msgstr "1. المعلومات الأساسية"
+
+msgid "2. Message"
+msgstr "2. الرسالة"
+
+msgid "Write each language on its own; do not translate word for word. Available variables:"
+msgstr "اكتب كل لغة بأسلوبها الخاص دون ترجمة حرفية. المتغيرات المتاحة:"
+
+msgid "3. Recipients"
+msgstr "3. المستلمون"
+
+msgid "Inactive employees and addresses that bounced are excluded automatically. You will see the exact number before sending."
+msgstr "يُستبعد الموظفون غير النشطين والعناوين المرتدة تلقائياً، وسترى العدد الدقيق قبل الإرسال."
+
+msgid "Save draft"
+msgstr "حفظ كمسودة"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Sending is blocked"
+msgstr "الإرسال متوقف"
+
+msgid "Open email provider settings"
+msgstr "فتح إعدادات مزود البريد"
+
+msgid "Test mode is on"
+msgstr "وضع الاختبار مفعّل"
+
+msgid "Messages will go to the test mailbox only. No employee will receive anything."
+msgstr "ستذهب الرسائل إلى صندوق الاختبار فقط، ولن يستلم أي موظف شيئاً."
+
+msgid "Real sending"
+msgstr "إرسال فعلي"
+
+msgid "Employees will receive this email in their inbox."
+msgstr "سيستلم الموظفون هذه الرسالة في بريدهم."
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Campaign"
+msgstr "الحملة"
+
+msgid "Excluded"
+msgstr "المستبعدون"
+
+#, python-format
+msgid "recipients · %(ar)s in Arabic, %(en)s in English"
+msgstr "مستلماً · %(ar)s بالعربية، و%(en)s بالإنجليزية"
+
+msgid "Each person receives a separate email addressed only to them. No one can see other recipients."
+msgstr "يستلم كل شخص رسالة مستقلة موجهة إليه وحده، ولا يمكن لأحد رؤية بقية المستلمين."
+
+msgid "Confirm"
+msgstr "التأكيد"
+
+#, python-format
+msgid "Type %(n)s to confirm you are sending to %(n)s people."
+msgstr "اكتب %(n)s لتأكيد الإرسال إلى %(n)s شخصاً."
+
+msgid "Confirm and send"
+msgstr "تأكيد وإرسال"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Invitations, awareness messages and announcements, each sent in the employee's own language."
+msgstr "الدعوات والرسائل التوعوية والإعلانات، تصل كل منها إلى الموظف بلغته."
+
+msgid "Announcement"
+msgstr "إعلان"
+
+msgid "New invitation"
+msgstr "دعوة جديدة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Problems"
+msgstr "المشكلات"
+
+msgid "test mode"
+msgstr "وضع الاختبار"
+
+msgid "No campaigns yet"
+msgstr "لا توجد حملات بعد"
+
+msgid "Create an invitation to a program. You will preview both languages and send yourself a test before anything goes out."
+msgstr "أنشئ دعوة إلى برنامج. ستعاين النسختين العربية والإنجليزية وترسل لنفسك نسخة اختبارية قبل إرسال أي شيء."
+
+#, python-format
+msgid "%(accepted)s of %(total)s accepted by the mail server"
+msgstr "قبل خادم البريد %(accepted)s من أصل %(total)s"
+
+msgid "Search email"
+msgstr "البحث بالبريد"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Recipient"
+msgstr "المستلم"
+
+msgid "Attempts"
+msgstr "المحاولات"
+
+msgid "Last update"
+msgstr "آخر تحديث"
+
+msgid "Error"
+msgstr "خطأ"
+
+msgid "No messages match"
+msgstr "لا توجد رسائل مطابقة"
+
+msgid "Email provider"
+msgstr "مزود البريد"
+
+msgid "Connection settings come from the server's environment, never from this page or the code repository."
+msgstr "تُقرأ إعدادات الاتصال من بيئة الخادم فقط، ولا تُحفظ في هذه الصفحة أو في مستودع الكود."
+
+msgid "Current status"
+msgstr "الحالة الحالية"
+
+msgid "Mode"
+msgstr "الوضع"
+
+msgid "Test mode (sandbox)"
+msgstr "وضع الاختبار"
+
+msgid "Active transport"
+msgstr "وسيلة الإرسال الحالية"
+
+msgid "Real provider"
+msgstr "المزود الفعلي"
+
+msgid "Verified"
+msgstr "تم التحقق"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Sender"
+msgstr "المرسل"
+
+msgid "Rate limit per worker"
+msgstr "حد معدل الإرسال لكل عامل"
+
+msgid "Verify the real provider"
+msgstr "التحقق من المزود الفعلي"
+
+msgid "Test mode is on, so every email goes to the sandbox and nobody receives real messages. To send for real, an operator must set EMAIL_TEST_MODE=false and the provider credentials on the server, then verify here."
+msgstr "وضع الاختبار مفعّل، لذا تذهب كل الرسائل إلى صندوق الاختبار ولا يستلم أحد رسائل فعلية. للإرسال الفعلي يجب على مشغل الخادم ضبط EMAIL_TEST_MODE=false وبيانات المزود، ثم التحقق من هنا."
+
+msgid "We send a 6-digit code to your own inbox through the provider. Entering it proves that emails really arrive, not only that the server accepted them."
+msgstr "سنرسل رمزاً من 6 أرقام إلى بريدك عبر المزود. إدخاله يثبت أن الرسائل تصل فعلاً، وليس فقط أن الخادم قبلها."
+
+msgid "Send me a code"
+msgstr "أرسل لي رمزاً"
+
+msgid "Verify"
+msgstr "تحقق"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+#, python-format
+msgid "Welcome, %(name)s"
+msgstr "أهلاً بك يا %(name)s"
+
+msgid "This is your learning space at EVE'S ARTS Academy."
+msgstr "هذه مساحتك للتعلم في أكاديمية EVE'S ARTS."
+
+msgid "No programs yet"
+msgstr "لا توجد برامج بعد"
+
+msgid "When a program is assigned to you, it will appear here and you will also receive an email."
+msgstr "عند إسناد برنامج إليك سيظهر هنا، وستصلك رسالة بريدية أيضاً."
+
+msgid "ACADEMY"
+msgstr "الأكاديمية"
+
+msgid "If the button does not work, copy this link into your browser:"
+msgstr "إذا لم يعمل الزر، انسخ هذا الرابط وافتحه في المتصفح:"
+
+#, python-format
+msgid "This message was sent to you individually by the %(company_name)s Academy for internal training purposes."
+msgstr "أُرسلت إليك هذه الرسالة بشكل فردي من أكاديمية %(company_name)s لأغراض التدريب الداخلي."
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Previous"
+msgstr "السابق"
+
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr "صفحة %(n)s من %(total)s"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "EVE'S ARTS Academy – home"
+msgstr "أكاديمية EVE'S ARTS – الرئيسية"
+
+msgid "Audit log"
+msgstr "سجل التدقيق"
+
+msgid "Every administrative action is recorded here and cannot be edited or deleted."
+msgstr "يُسجّل هنا كل إجراء إداري، ولا يمكن تعديل السجل أو حذفه."
+
+msgid "Action starts with"
+msgstr "الإجراء يبدأ بـ"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Who"
+msgstr "المستخدم"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Target"
+msgstr "العنصر"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Nothing recorded yet"
+msgstr "لا توجد سجلات بعد"
+
+msgid "Test mode: emails go to the test mailbox only. No real employee receives anything."
+msgstr "وضع الاختبار: تذهب الرسائل إلى صندوق الاختبار فقط، ولا يستلم أي موظف شيئاً."
+
+msgid "Administration"
+msgstr "الإدارة"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "People"
+msgstr "الموظفون"
+
+msgid "Employees"
+msgstr "الموظفون"
+
+msgid "Import employees"
+msgstr "استيراد الموظفين"
+
+msgid "Departments & branches"
+msgstr "الإدارات والفروع"
+
+msgid "Communication"
+msgstr "التواصل"
+
+msgid "Security"
+msgstr "الأمان"
+
+msgid "Internal use only"
+msgstr "للاستخدام الداخلي فقط"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#, python-format
+msgid "Hello, %(name)s"
+msgstr "مرحباً %(name)s"
+
+msgid "Academy administration at a glance."
+msgstr "نظرة سريعة على إدارة الأكاديمية."
+
+msgid "Employees on the roster"
+msgstr "الموظفون المسجلون"
+
+msgid "Active employees"
+msgstr "الموظفون النشطون"
+
+msgid "Arabic / English readers"
+msgstr "يفضلون العربية / الإنجليزية"
+
+msgid "Addresses that cannot receive email"
+msgstr "عناوين لا تستقبل البريد"
+
+msgid "Recent campaigns"
+msgstr "أحدث الحملات"
+
+msgid "All campaigns"
+msgstr "كل الحملات"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Created"
+msgstr "تاريخ الإنشاء"
+
+msgid "Start by importing your employees, then create your first invitation campaign."
+msgstr "ابدأ باستيراد الموظفين، ثم أنشئ أول حملة دعوة."
+
+msgid "Add employee"
+msgstr "إضافة موظف"
+
+msgid "Edit employee"
+msgstr "تعديل بيانات الموظف"
+
+msgid "This address cannot receive email"
+msgstr "هذا العنوان لا يستقبل البريد"
+
+msgid "Correcting the email address will clear this status."
+msgstr "تصحيح البريد الإلكتروني يزيل هذه الحالة."
+
+msgid "Save"
+msgstr "حفظ"
+
+#, python-format
+msgid "%(n)s employee matches"
+msgid_plural "%(n)s employees match"
+msgstr[0] "لا يوجد موظفون مطابقون"
+msgstr[1] "موظف واحد مطابق"
+msgstr[2] "موظفان مطابقان"
+msgstr[3] "%(n)s موظفين مطابقين"
+msgstr[4] "%(n)s موظفاً مطابقاً"
+msgstr[5] "%(n)s موظف مطابق"
+
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "Filter employees"
+msgstr "تصفية الموظفين"
+
+msgid "Search name or email"
+msgstr "ابحث بالاسم أو البريد"
+
+msgid "Email status"
+msgstr "حالة البريد"
+
+msgid "Email"
+msgstr "البريد"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "No employees match these filters"
+msgstr "لا يوجد موظفون مطابقون لهذه التصفية"
+
+msgid "Clear filters"
+msgstr "مسح التصفية"
+
+msgid "The roster is empty"
+msgstr "لا يوجد موظفون بعد"
+
+msgid "Import an Excel or CSV file, or add employees one by one."
+msgstr "استورد ملف Excel أو CSV، أو أضف الموظفين واحداً تلو الآخر."
+
+msgid "Review import"
+msgstr "مراجعة الاستيراد"
+
+msgid "Review before importing"
+msgstr "راجع البيانات قبل الاستيراد"
+
+msgid "Step 2 of 2"
+msgstr "الخطوة 2 من 2"
+
+msgid "New employees"
+msgstr "موظفون جدد"
+
+msgid "Will be updated"
+msgstr "سيتم تحديثهم"
+
+msgid "Rows with errors (skipped)"
+msgstr "صفوف بها أخطاء (ستُتخطى)"
+
+msgid "Repeated in the file (skipped)"
+msgstr "مكررة في الملف (ستُتخطى)"
+
+#, python-format
+msgid "%(total)s rows read · %(unchanged)s already up to date."
+msgstr "قُرئ %(total)s صف · %(unchanged)s محدّث مسبقاً."
+
+msgid "Rows"
+msgstr "الصفوف"
+
+msgid "Show rows"
+msgstr "عرض الصفوف"
+
+msgid "Need attention"
+msgstr "تحتاج إلى انتباه"
+
+msgid "New"
+msgstr "جديد"
+
+msgid "Updates"
+msgstr "تحديثات"
+
+msgid "Row"
+msgstr "الصف"
+
+msgid "Result"
+msgstr "النتيجة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "No change"
+msgstr "بلا تغيير"
+
+msgid "Repeated"
+msgstr "مكرر"
+
+#, python-format
+msgid "Same email as row %(row)s"
+msgstr "البريد نفسه في الصف %(row)s"
+
+msgid "Email address is not valid"
+msgstr "البريد الإلكتروني غير صحيح"
+
+msgid "Email is missing"
+msgstr "البريد الإلكتروني غير موجود"
+
+msgid "Name is missing"
+msgstr "الاسم غير موجود"
+
+msgid "Name is too long"
+msgstr "الاسم طويل جداً"
+
+msgid "Language must be Arabic or English"
+msgstr "يجب أن تكون اللغة العربية أو الإنجليزية"
+
+msgid "Status must be active or inactive"
+msgstr "يجب أن تكون الحالة نشط أو غير نشط"
+
+msgid "No language given: Arabic will be used"
+msgstr "لم تُحدد اللغة: ستُستخدم العربية"
+
+#, python-format
+msgid "Showing the first 500 of %(row_count)s rows."
+msgstr "يتم عرض أول 500 صف من أصل %(row_count)s."
+
+msgid "Nothing needs your attention"
+msgstr "لا يوجد ما يحتاج إلى انتباهك"
+
+msgid "All rows are valid."
+msgstr "جميع الصفوف صحيحة."
+
+#, python-format
+msgid "Import (%(n)s new)"
+msgstr "استيراد (%(n)s جديد)"
+
+msgid "Discard this import? No employees will be changed."
+msgstr "هل تريد تجاهل هذا الاستيراد؟ لن يتغير أي موظف."
+
+msgid "Discard"
+msgstr "تجاهل"
+
+msgid "Step 1 of 2: upload your file. Nothing changes until you review and confirm."
+msgstr "الخطوة 1 من 2: ارفع الملف. لن يتغير شيء حتى تراجع البيانات وتؤكد."
+
+msgid "Maximum 5 MB and 20,000 rows. Only the first sheet of an Excel file is read."
+msgstr "الحد الأقصى 5 ميجابايت و20,000 صف. تُقرأ الورقة الأولى فقط من ملف Excel."
+
+msgid "Upload and review"
+msgstr "رفع ومراجعة"
+
+msgid "How to prepare the file"
+msgstr "طريقة تجهيز الملف"
+
+msgid "The first row must contain column titles. Titles can be in English or Arabic:"
+msgstr "يجب أن يحتوي الصف الأول على عناوين الأعمدة، ويمكن كتابتها بالعربية أو الإنجليزية:"
+
+msgid "Column"
+msgstr "العمود"
+
+msgid "Accepted titles"
+msgstr "العناوين المقبولة"
+
+msgid "Required"
+msgstr "إلزامي"
+
+msgid "Work email"
+msgstr "البريد الوظيفي"
+
+msgid "No (Arabic if empty)"
+msgstr "لا (العربية إذا تُرك فارغاً)"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "separate with ;"
+msgstr "افصل بينها بـ ;"
+
+msgid "No (active if empty)"
+msgstr "لا (نشط إذا تُرك فارغاً)"
+
+msgid "Download a blank template (CSV)"
+msgstr "تنزيل نموذج فارغ (CSV)"
+
+msgid "Used to organise employees and target campaigns. Imports create missing names automatically."
+msgstr "تُستخدم لتنظيم الموظفين واستهداف الحملات. يضيف الاستيراد الأسماء غير الموجودة تلقائياً."
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Departments"
+msgstr "الإدارات"
+
+msgid "None yet"
+msgstr "لا يوجد بعد"
+
+msgid "Branches"
+msgstr "الفروع"
+
+msgid "Too many attempts"
+msgstr "محاولات كثيرة"
+
+msgid "Too many sign-in attempts"
+msgstr "محاولات دخول كثيرة"
+
+msgid "For your security, sign-in is paused for 15 minutes. Please try again later or contact the Academy team."
+msgstr "حفاظاً على أمانك، أُوقف تسجيل الدخول لمدة 15 دقيقة. يرجى المحاولة لاحقاً أو التواصل مع فريق الأكاديمية."
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Welcome to EVE'S ARTS Academy"
+msgstr "أهلاً بك في أكاديمية EVE'S ARTS"
+
+msgid "Sign in with your work email."
+msgstr "سجّل الدخول ببريدك الوظيفي."
+
+msgid "The email or password is not correct. Please try again."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى."
+
+msgid "Password"
+msgstr "كلمة المرور"

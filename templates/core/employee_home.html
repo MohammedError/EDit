@@ -1,0 +1,15 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Home" %}{% endblock %}
+{% block content %}
+<section class="welcome">
+  <h1>{% blocktranslate with name=request.user.get_short_name %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+  <p>{% translate "This is your learning space at EVE'S ARTS Academy." %}</p>
+</section>
+<div class="card">
+  <div class="empty">
+    <div class="empty__icon" aria-hidden="true">✦</div>
+    <div class="empty__title">{% translate "No programs yet" %}</div>
+    <p>{% translate "When a program is assigned to you, it will appear here and you will also receive an email." %}</p>
+  </div>
+</div>
+{% endblock %}

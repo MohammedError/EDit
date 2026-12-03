@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block body %}
+<div class="simple">
+  <header class="simple__bar">
+    {% include "includes/wordmark.html" %}
+    <div class="actions">
+      {% include "includes/language_switch.html" %}
+      {% if request.user.is_authenticated %}
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Sign out" %}</button></form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="simple__body" id="main">
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

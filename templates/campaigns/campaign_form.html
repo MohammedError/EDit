@@ -1,0 +1,56 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% if is_new %}{% translate "New campaign" %}{% else %}{{ campaign.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a></div>
+<div class="page-head"><h1>{% if is_new %}{% translate "New campaign" %}{% else %}{% translate "Edit campaign" %}{% endif %}</h1></div>
+{% if form.non_field_errors %}<div class="alert alert--error">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" novalidate class="stack">
+  {% csrf_token %}
+  <section class="card">
+    <h2>{% translate "1. Basics" %}</h2>
+    <div class="grid grid--2">
+      {% include "includes/field.html" with field=form.name %}
+      {% include "includes/field.html" with field=form.kind %}
+      {% include "includes/field.html" with field=form.course_name_ar %}
+      {% include "includes/field.html" with field=form.course_name_en %}
+      {% include "includes/field.html" with field=form.cta_url %}
+      {% include "includes/field.html" with field=form.due_date %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "2. Message" %}</h2>
+    <p class="small muted">{% translate "Write each language on its own; do not translate word for word. Available variables:" %}
+      {% for v in variables %}<code class="ltr">{% templatetag openvariable %}{{ v }}{% templatetag closevariable %}</code>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <div class="grid grid--2">
+      <div lang="ar" dir="rtl">
+        <h3>العربية</h3>
+        {% include "includes/field.html" with field=form.subject_ar %}
+        {% include "includes/field.html" with field=form.body_ar %}
+        {% include "includes/field.html" with field=form.cta_label_ar %}
+      </div>
+      <div lang="en" dir="ltr">
+        <h3>English</h3>
+        {% include "includes/field.html" with field=form.subject_en %}
+        {% include "includes/field.html" with field=form.body_en %}
+        {% include "includes/field.html" with field=form.cta_label_en %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "3. Recipients" %}</h2>
+    {% include "includes/field.html" with field=form.audience %}
+    {% include "includes/field.html" with field=form.departments audience="departments" %}
+    {% include "includes/field.html" with field=form.branches audience="branches" %}
+    {% include "includes/field.html" with field=form.groups audience="groups" %}
+    {% if form.employees %}{% include "includes/field.html" with field=form.employees audience="manual" %}{% endif %}
+    <p class="small muted">{% translate "Inactive employees and addresses that bounced are excluded automatically. You will see the exact number before sending." %}</p>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{% translate "Save draft" %}</button>
+    <a class="btn btn--secondary" href="{% if campaign %}{% url 'campaigns:detail' campaign.pk %}{% else %}{% url 'campaigns:list' %}{% endif %}">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

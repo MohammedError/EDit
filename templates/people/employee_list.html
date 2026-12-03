@@ -1,0 +1,47 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Employees" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% translate "Employees" %}</h1><p>{% blocktranslate count n=total %}{{ n }} employee matches{% plural %}{{ n }} employees match{% endblocktranslate %}</p></div>
+  <div class="actions">
+    {% if perms.people.export_employees %}<a class="btn btn--secondary" href="{% url 'people:export' %}?{{ querystring }}">{% translate "Export CSV" %}</a>{% endif %}
+    {% if perms.people.import_employees %}<a class="btn btn--secondary" href="{% url 'people:import' %}">{% translate "Import" %}</a>{% endif %}
+    {% if perms.people.add_employee %}<a class="btn btn--primary" href="{% url 'people:create' %}">{% translate "Add employee" %}</a>{% endif %}
+  </div>
+</div>
+
+<form method="get" class="filters" role="search" aria-label="{% translate 'Filter employees' %}">
+  <div class="field"><label for="f-q">{% translate "Search name or email" %}</label><input type="search" id="f-q" name="q" value="{{ filters.q|default:'' }}"></div>
+  <div class="field"><label for="f-dep">{% translate "Department" %}</label>
+    <select id="f-dep" name="department"><option value="">{% translate "All" %}</option>{% for d in departments %}<option value="{{ d.pk }}" {% if filters.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-br">{% translate "Branch" %}</label>
+    <select id="f-br" name="branch"><option value="">{% translate "All" %}</option>{% for b in branches %}<option value="{{ b.pk }}" {% if filters.branch == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-lang">{% translate "Language" %}</label>
+    <select id="f-lang" name="language"><option value="">{% translate "All" %}</option><option value="ar" {% if filters.language == 'ar' %}selected{% endif %}>{% translate "Arabic" %}</option><option value="en" {% if filters.language == 'en' %}selected{% endif %}>{% translate "English" %}</option></select></div>
+  <div class="field"><label for="f-es">{% translate "Email status" %}</label>
+    <select id="f-es" name="email_status"><option value="">{% translate "All" %}</option>{% for v, l in email_statuses %}<option value="{{ v }}" {% if filters.email_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Apply" %}</button></div>
+</form>
+
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Language" %}</th><th>{% translate "Department" %} / {% translate "Branch" %}</th><th>{% translate "Status" %}</th><th>{% translate "Email" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+  <tbody>{% for e in page %}<tr>
+    <td>{{ e.full_name }}<span class="cell-sub ltr">{{ e.email }}</span></td>
+    <td>{{ e.get_preferred_language_display }}</td>
+    <td>{{ e.department.name|default:"—" }}<span class="cell-sub">{{ e.branch.name|default:"" }}</span></td>
+    <td>{% if e.employment_status == "active" %}<span class="badge badge--success">{{ e.get_employment_status_display }}</span>{% else %}<span class="badge">{{ e.get_employment_status_display }}</span>{% endif %}<span class="cell-sub">{{ e.get_account_status_display }}</span></td>
+    <td>{% if e.email_status == "ok" %}<span class="badge badge--success">{{ e.get_email_status_display }}</span>{% else %}<span class="badge badge--danger" title="{{ e.email_status_reason }}">{{ e.get_email_status_display }}</span>{% endif %}</td>
+    <td>{% if perms.people.change_employee %}<a class="btn btn--ghost btn--sm" href="{% url 'people:edit' e.pk %}">{% translate "Edit" %}</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty">
+  <div class="empty__icon" aria-hidden="true">＋</div>
+  {% if filters %}<div class="empty__title">{% translate "No employees match these filters" %}</div><p><a href="{% url 'people:list' %}">{% translate "Clear filters" %}</a></p>
+  {% else %}<div class="empty__title">{% translate "The roster is empty" %}</div><p>{% translate "Import an Excel or CSV file, or add employees one by one." %}</p>
+  {% if perms.people.import_employees %}<a class="btn btn--primary" href="{% url 'people:import' %}">{% translate "Import employees" %}</a>{% endif %}{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{{ body }}
+{% if cta_url and cta_label %}
+{{ cta_label }}: {{ cta_url }}
+{% endif %}
+--
+{% blocktranslate %}This message was sent to you individually by the {{ company_name }} Academy for internal training purposes.{% endblocktranslate %}
+{% endautoescape %}

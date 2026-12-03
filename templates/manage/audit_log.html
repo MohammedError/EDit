@@ -1,0 +1,24 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Audit log" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Audit log" %}</h1><p>{% translate "Every administrative action is recorded here and cannot be edited or deleted." %}</p></div></div>
+<form method="get" class="filters" role="search">
+  <div class="field"><label for="f-action">{% translate "Action starts with" %}</label><input type="search" id="f-action" name="action" value="{{ action }}" dir="ltr" placeholder="campaign."></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Filter" %}</button></div>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "When" %}</th><th>{% translate "Who" %}</th><th>{% translate "Action" %}</th><th>{% translate "Target" %}</th><th>{% translate "Details" %}</th></tr></thead>
+  <tbody>{% for e in page %}<tr>
+    <td>{{ e.created_at|date:"Y-m-d H:i" }}</td>
+    <td class="ltr">{{ e.actor_label }}<span class="cell-sub">{{ e.ip_address|default:"" }}</span></td>
+    <td class="mono ltr">{{ e.action }}</td>
+    <td>{{ e.target_label }}</td>
+    <td class="mono small ltr">{% if e.details %}{{ e.details }}{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "Nothing recorded yet" %}</div></div></div>
+{% endif %}
+{% endblock %}

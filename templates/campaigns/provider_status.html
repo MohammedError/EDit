@@ -1,0 +1,31 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Email provider" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Email provider" %}</h1><p>{% translate "Connection settings come from the server's environment, never from this page or the code repository." %}</p></div></div>
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "Current status" %}</h2>
+    <dl class="dl">
+      <dt>{% translate "Mode" %}</dt><dd>{% if test_mode %}<span class="badge badge--warning">{% translate "Test mode (sandbox)" %}</span>{% else %}<span class="badge badge--info">{% translate "Real sending" %}</span>{% endif %}</dd>
+      <dt>{% translate "Active transport" %}</dt><dd class="mono ltr">{{ backend }}</dd>
+      <dt>{% translate "Real provider" %}</dt><dd class="mono ltr">{{ real_backend }}</dd>
+      <dt>{% translate "Verified" %}</dt><dd>{% if verified %}<span class="badge badge--success">{% translate "Yes" %}</span>{% else %}<span class="badge badge--danger">{% translate "No" %}</span>{% endif %}</dd>
+      <dt>{% translate "Sender" %}</dt><dd class="ltr">{{ from_email }}</dd>
+      <dt>{% translate "Rate limit per worker" %}</dt><dd class="mono ltr">{{ rate_limit }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>{% translate "Verify the real provider" %}</h2>
+    {% if test_mode %}
+      <p>{% translate "Test mode is on, so every email goes to the sandbox and nobody receives real messages. To send for real, an operator must set EMAIL_TEST_MODE=false and the provider credentials on the server, then verify here." %}</p>
+    {% else %}
+      <p>{% translate "We send a 6-digit code to your own inbox through the provider. Entering it proves that emails really arrive, not only that the server accepted them." %}</p>
+      <form method="post">{% csrf_token %}<button class="btn btn--secondary" type="submit" name="send_code" value="1">{% translate "Send me a code" %}</button></form>
+      <form method="post" class="mt-4" novalidate>{% csrf_token %}
+        {% include "includes/field.html" with field=code_form.code %}
+        <button class="btn btn--primary" type="submit">{% translate "Verify" %}</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

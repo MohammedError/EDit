@@ -1,0 +1,78 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a></div>
+<div class="page-head">
+  <div>
+    <h1>{{ campaign.name }}</h1>
+    <p>{{ campaign.get_kind_display }} · {% include "campaigns/_status.html" with status=campaign.status label=campaign.get_status_display %}
+      {% if campaign.status != "draft" and campaign.test_mode %}<span class="badge badge--warning">{% translate "Sent in test mode" %}</span>{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if campaign.is_editable and perms.campaigns.change_campaign %}<a class="btn btn--secondary" href="{% url 'campaigns:edit' campaign.pk %}">{% translate "Edit" %}</a>{% endif %}
+    {% if campaign.status == "scheduled" and perms.campaigns.launch_campaign %}
+      <form method="post" action="{% url 'campaigns:unschedule' campaign.pk %}">{% csrf_token %}<button class="btn btn--secondary" type="submit" data-confirm="{% translate 'Cancel the schedule and return to draft?' %}">{% translate "Cancel schedule" %}</button></form>
+    {% endif %}
+    {% if campaign.is_editable and perms.campaigns.launch_campaign %}<a class="btn btn--primary" href="{% url 'campaigns:launch' campaign.pk %}">{% translate "Review and send" %}</a>{% endif %}
+    {% if campaign.status != "draft" and perms.campaigns.view_message %}<a class="btn btn--secondary" href="{% url 'campaigns:messages' campaign.pk %}">{% translate "Message log" %}</a>{% endif %}
+  </div>
+</div>
+
+{% if campaign.status != "draft" %}
+<section class="card">
+  <div class="card__title"><h2>{% translate "Delivery" %}</h2>
+    <span class="small muted">{% translate "Started" %}: {{ campaign.started_at|date:"j M Y H:i"|default:"—" }} · {% translate "Finished" %}: {{ campaign.finished_at|date:"j M Y H:i"|default:"—" }}</span></div>
+  <div class="grid grid--4">
+    <div class="stat"><div class="stat__value">{{ stats.total }}</div><div class="stat__label">{% translate "Targeted messages" %}</div></div>
+    <div class="stat"><div class="stat__value">{{ stats.pending|add:stats.queued }}</div><div class="stat__label">{% translate "Waiting in queue" %}</div></div>
+    <div class="stat"><div class="stat__value">{{ stats.sent }}</div><div class="stat__label">{% translate "Sent (accepted by the server)" %}</div></div>
+    <div class="stat stat--success"><div class="stat__value">{{ stats.delivered }}</div><div class="stat__label">{% translate "Delivery confirmed by provider" %}</div></div>
+    <div class="stat{% if stats.bounced %} stat--danger{% endif %}"><div class="stat__value">{{ stats.bounced }}</div><div class="stat__label">{% translate "Bounced" %}</div></div>
+    <div class="stat{% if stats.failed %} stat--danger{% endif %}"><div class="stat__value">{{ stats.failed }}</div><div class="stat__label">{% translate "Failed" %}</div></div>
+  </div>
+  <p class="small muted mt-4">{% translate "“Sent” means the mail server accepted the message, not that it reached the inbox. “Delivered” appears only when the provider reports it. Opens are not tracked, because they are not reliable proof of reading." %}</p>
+  {% if failed_count and perms.campaigns.retry_messages %}
+  <form method="post" action="{% url 'campaigns:retry' campaign.pk %}" class="alert alert--warning">
+    {% csrf_token %}
+    <div>
+      <strong>{% blocktranslate count n=failed_count %}{{ n }} message failed.{% plural %}{{ n }} messages failed.{% endblocktranslate %}</strong>
+      {% translate "Review the reasons in the message log before retrying. Bounced addresses are never retried." %}
+      {% if unknown_count %}<div class="mt-4">{% include "includes/field.html" with field=retry_form.include_unknown %}</div>{% endif %}
+      <button class="btn btn--secondary btn--sm" type="submit" data-confirm="{% translate 'Retry the failed messages now?' %}">{% translate "Retry failed messages" %}</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if breakdown %}
+<section class="card">
+  <h2>{% translate "Recipients" %}</h2>
+  <dl class="dl">
+    <dt>{% translate "Audience" %}</dt><dd>{{ campaign.get_audience_display }}</dd>
+    <dt>{% translate "Will receive the email" %}</dt><dd><strong>{{ breakdown.eligible }}</strong> ({% translate "Arabic" %}: {{ breakdown.eligible_ar }} · {% translate "English" %}: {{ breakdown.eligible_en }})</dd>
+    <dt>{% translate "Excluded: inactive" %}</dt><dd>{{ breakdown.excluded_inactive }}</dd>
+    <dt>{% translate "Excluded: address cannot receive email" %}</dt><dd>{{ breakdown.excluded_undeliverable }}</dd>
+  </dl>
+</section>
+{% endif %}
+
+<section class="card" data-preview>
+  <div class="card__title"><h2>{% translate "Preview" %}</h2>
+    <label class="check small"><input type="checkbox" data-mobile-toggle> {% translate "Phone width" %}</label></div>
+  <div class="preview-tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-src="{% url 'campaigns:preview' campaign.pk 'ar' %}">العربية</button>
+    <button type="button" role="tab" aria-selected="false" data-src="{% url 'campaigns:preview' campaign.pk 'en' %}">English</button>
+  </div>
+  <iframe class="preview-frame" title="{% translate 'Email preview' %}" src="{% url 'campaigns:preview' campaign.pk 'ar' %}" sandbox></iframe>
+  <p class="small muted">{% translate "The preview uses a sample first name. Each employee receives only their own copy, in their language." %}</p>
+  {% if perms.campaigns.send_test_email %}
+  <form method="post" action="{% url 'campaigns:test' campaign.pk %}" class="actions mt-4">
+    {% csrf_token %}
+    <label for="id_language" class="visually-hidden">{% translate "Language" %}</label>
+    <div>{{ test_form.language }}</div>
+    <button class="btn btn--secondary" type="submit">{% blocktranslate with email=request.user.email %}Send a test to {{ email }}{% endblocktranslate %}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

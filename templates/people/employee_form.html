@@ -1,0 +1,30 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% if is_new %}{% translate "Add employee" %}{% else %}{{ employee.full_name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'people:list' %}">{% translate "Employees" %}</a></div>
+<div class="page-head"><h1>{% if is_new %}{% translate "Add employee" %}{% else %}{% translate "Edit employee" %}{% endif %}</h1></div>
+{% if employee and employee.email_status != "ok" %}
+<div class="alert alert--warning"><div><strong>{% translate "This address cannot receive email" %}: {{ employee.get_email_status_display }}</strong>{{ employee.email_status_reason }} — {% translate "Correcting the email address will clear this status." %}</div></div>
+{% endif %}
+<form method="post" class="card" novalidate>
+  {% csrf_token %}
+  <div class="grid grid--2">
+    {% include "includes/field.html" with field=form.full_name %}
+    <div class="field{% if form.email.errors %} field--invalid{% endif %}">
+      <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span aria-hidden="true" class="muted">*</span></label>
+      <input type="email" name="email" id="{{ form.email.id_for_label }}" value="{{ form.email.value|default:'' }}" dir="ltr" required maxlength="254">
+      {% for error in form.email.errors %}<div class="field__error">{{ error }}</div>{% endfor %}
+    </div>
+    {% include "includes/field.html" with field=form.preferred_language %}
+    {% include "includes/field.html" with field=form.employment_status %}
+    {% include "includes/field.html" with field=form.department %}
+    {% include "includes/field.html" with field=form.branch %}
+    {% include "includes/field.html" with field=form.account_status %}
+  </div>
+  {% include "includes/field.html" with field=form.groups %}
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{% translate "Save" %}</button>
+    <a class="btn btn--secondary" href="{% url 'people:list' %}">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

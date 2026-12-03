@@ -1,0 +1,24 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  <h1>{% translate "Welcome to EVE'S ARTS Academy" %}</h1>
+  <p class="muted">{% translate "Sign in with your work email." %}</p>
+  {% if form.non_field_errors %}
+    <div class="alert alert--error" role="alert">{% translate "The email or password is not correct. Please try again." %}</div>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_username">{% translate "Work email" %}</label>
+      <input type="email" name="username" id="id_username" autocomplete="username" required dir="ltr" value="{{ form.username.value|default:'' }}" autofocus>
+    </div>
+    <div class="field">
+      <label for="id_password">{% translate "Password" %}</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr">
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn--primary" type="submit">{% translate "Sign in" %}</button>
+  </form>
+</div>
+{% endblock %}

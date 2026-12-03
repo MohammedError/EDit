@@ -1,0 +1,15 @@
+{% load i18n static %}{% get_current_language as LANG %}<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{{ TEXT_DIR }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{% endblock %} · {% translate "EVE'S ARTS Academy" %}</title>
+  <link rel="stylesheet" href="{% static 'css/academy.css' %}">
+  <script src="{% static 'js/academy.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+  {% block body %}{% endblock %}
+</body>
+</html>

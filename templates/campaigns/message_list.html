@@ -1,0 +1,30 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Message log" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a> / <a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
+<div class="page-head"><div><h1>{% translate "Message log" %}</h1><p>{% blocktranslate with total=stats.total accepted=stats.accepted %}{{ accepted }} of {{ total }} accepted by the mail server{% endblocktranslate %}</p></div></div>
+<form method="get" class="filters" role="search">
+  <div class="field"><label for="f-q">{% translate "Search email" %}</label><input type="search" id="f-q" name="q" value="{{ filters.q|default:'' }}" dir="ltr"></div>
+  <div class="field"><label for="f-st">{% translate "Status" %}</label><select id="f-st" name="status"><option value="">{% translate "All" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-lang">{% translate "Language" %}</label><select id="f-lang" name="language"><option value="">{% translate "All" %}</option><option value="ar" {% if filters.language == 'ar' %}selected{% endif %}>{% translate "Arabic" %}</option><option value="en" {% if filters.language == 'en' %}selected{% endif %}>{% translate "English" %}</option></select></div>
+  <div class="field"><label for="f-dep">{% translate "Department" %}</label><select id="f-dep" name="department"><option value="">{% translate "All" %}</option>{% for d in departments %}<option value="{{ d.pk }}" {% if filters.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Apply" %}</button></div>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Recipient" %}</th><th>{% translate "Language" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Attempts" %}</th><th>{% translate "Last update" %}</th><th>{% translate "Error" %}</th></tr></thead>
+  <tbody>{% for m in page %}<tr>
+    <td class="ltr">{{ m.recipient_email }}<span class="cell-sub">{{ m.employee.department.name|default:"" }}</span></td>
+    <td>{% if m.language == "ar" %}{% translate "Arabic" %}{% else %}{% translate "English" %}{% endif %}</td>
+    <td>{% include "campaigns/_status.html" with status=m.status label=m.get_status_display %}</td>
+    <td class="num">{{ m.attempts }}</td>
+    <td>{{ m.updated_at|date:"j M H:i" }}</td>
+    <td class="small">{% if m.error_code %}<span class="mono ltr">{{ m.error_code }}</span><span class="cell-sub ltr">{{ m.last_error|truncatechars:160 }}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No messages match" %}</div></div></div>
+{% endif %}
+{% endblock %}

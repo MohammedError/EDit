@@ -1,0 +1,64 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Review import" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'people:list' %}">{% translate "Employees" %}</a> / <a href="{% url 'people:import' %}">{% translate "Import employees" %}</a></div>
+<div class="page-head"><div><h1>{% translate "Review before importing" %}</h1><p>{% translate "Step 2 of 2" %} · <span class="ltr">{{ batch.original_filename }}</span></p></div></div>
+
+{% with s=batch.summary %}
+<div class="grid grid--4">
+  <a class="stat stat--success" href="?show=create"><div class="stat__value">{{ s.create }}</div><div class="stat__label">{% translate "New employees" %}</div></a>
+  <a class="stat" href="?show=update"><div class="stat__value">{{ s.update }}</div><div class="stat__label">{% translate "Will be updated" %}</div></a>
+  <a class="stat{% if s.invalid %} stat--danger{% endif %}" href="?show=invalid"><div class="stat__value">{{ s.invalid }}</div><div class="stat__label">{% translate "Rows with errors (skipped)" %}</div></a>
+  <a class="stat{% if s.duplicate %} stat--warning{% endif %}" href="?show=duplicate"><div class="stat__value">{{ s.duplicate }}</div><div class="stat__label">{% translate "Repeated in the file (skipped)" %}</div></a>
+</div>
+<p class="small muted mt-4">{% blocktranslate with total=s.total unchanged=s.unchanged %}{{ total }} rows read · {{ unchanged }} already up to date.{% endblocktranslate %}</p>
+{% endwith %}
+
+{% if batch.status == "preview" %}
+<div class="card mt-4">
+  <div class="card__title"><h2>{% translate "Rows" %}</h2>
+    <nav class="actions small" aria-label="{% translate 'Show rows' %}">
+      <a href="?show=attention" {% if show == 'attention' %}aria-current="true"{% endif %}>{% translate "Need attention" %}</a> ·
+      <a href="?show=create">{% translate "New" %}</a> ·
+      <a href="?show=update">{% translate "Updates" %}</a> ·
+      <a href="?show=all">{% translate "All" %}</a>
+    </nav>
+  </div>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr><th class="num">{% translate "Row" %}</th><th>{% translate "Name" %}</th><th>{% translate "Email" %}</th><th>{% translate "Language" %}</th><th>{% translate "Department" %} / {% translate "Branch" %}</th><th>{% translate "Result" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="num">{{ r.row }}</td>
+      <td>{{ r.full_name|default:"—" }}</td>
+      <td class="ltr">{{ r.email|default:"—" }}</td>
+      <td>{% if r.language == "ar" %}{% translate "Arabic" %}{% elif r.language == "en" %}{% translate "English" %}{% else %}—{% endif %}</td>
+      <td>{{ r.department|default:"—" }}<span class="cell-sub">{{ r.branch }}</span></td>
+      <td>
+        {% if r.action == "create" %}<span class="badge badge--success">{% translate "New" %}</span>
+        {% elif r.action == "update" %}<span class="badge badge--info">{% translate "Update" %}</span>
+        {% elif r.action == "unchanged" %}<span class="badge">{% translate "No change" %}</span>
+        {% elif r.action == "duplicate" %}<span class="badge badge--warning">{% translate "Repeated" %}</span><span class="cell-sub">{% blocktranslate with row=r.duplicate_of_row %}Same email as row {{ row }}{% endblocktranslate %}</span>
+        {% else %}<span class="badge badge--danger">{% translate "Error" %}</span>{% endif %}
+        {% for e in r.errors %}<span class="cell-sub">{% if e == "email_invalid" %}{% translate "Email address is not valid" %}{% elif e == "email_missing" %}{% translate "Email is missing" %}{% elif e == "name_missing" %}{% translate "Name is missing" %}{% elif e == "name_too_long" %}{% translate "Name is too long" %}{% elif e == "language_invalid" %}{% translate "Language must be Arabic or English" %}{% elif e == "status_invalid" %}{% translate "Status must be active or inactive" %}{% endif %}</span>{% endfor %}
+        {% for w in r.warnings %}<span class="cell-sub">{% if w == "language_defaulted" %}{% translate "No language given: Arabic will be used" %}{% endif %}</span>{% endfor %}
+      </td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if row_count > 500 %}<p class="small muted mt-4">{% blocktranslate %}Showing the first 500 of {{ row_count }} rows.{% endblocktranslate %}</p>{% endif %}
+  {% else %}
+  <div class="empty"><div class="empty__title">{% translate "Nothing needs your attention" %}</div><p>{% translate "All rows are valid." %}</p></div>
+  {% endif %}
+</div>
+
+<form method="post" class="card mt-4">
+  {% csrf_token %}
+  {% include "includes/field.html" with field=form.update_existing %}
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit" name="apply" value="1">{% blocktranslate with n=batch.summary.create %}Import ({{ n }} new){% endblocktranslate %}</button>
+    <button class="btn btn--secondary" type="submit" name="discard" value="1" data-confirm="{% translate 'Discard this import? No employees will be changed.' %}">{% translate "Discard" %}</button>
+  </div>
+</form>
+{% else %}
+<div class="alert alert--info mt-4">{% translate "This import was already processed." %} {{ batch.get_status_display }}</div>
+{% endif %}
+{% endblock %}

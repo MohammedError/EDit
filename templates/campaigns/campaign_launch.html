@@ -1,0 +1,44 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Review and send" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a> / <a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
+<div class="page-head"><h1>{% translate "Review and send" %}</h1></div>
+
+{% if not sending_allowed %}
+<div class="alert alert--error" role="alert"><div><strong>{% translate "Sending is blocked" %}</strong>{% translate "Real sending is blocked until the email provider is configured and verified." %}
+  {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}">{% translate "Open email provider settings" %}</a>{% endif %}</div></div>
+{% elif EMAIL_TEST_MODE %}
+<div class="alert alert--warning"><div><strong>{% translate "Test mode is on" %}</strong>{% translate "Messages will go to the test mailbox only. No employee will receive anything." %}</div></div>
+{% else %}
+<div class="alert alert--info"><div><strong>{% translate "Real sending" %}</strong>{% translate "Employees will receive this email in their inbox." %}</div></div>
+{% endif %}
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "Summary" %}</h2>
+    <dl class="dl">
+      <dt>{% translate "Campaign" %}</dt><dd>{{ campaign.name }}</dd>
+      <dt>{% translate "Arabic subject" %}</dt><dd lang="ar" dir="rtl">{{ subject_ar }}</dd>
+      <dt>{% translate "English subject" %}</dt><dd lang="en" dir="ltr">{{ subject_en }}</dd>
+      <dt>{% translate "Audience" %}</dt><dd>{{ campaign.get_audience_display }}</dd>
+      <dt>{% translate "Excluded" %}</dt><dd>{{ breakdown.excluded_inactive|add:breakdown.excluded_undeliverable }}</dd>
+    </dl>
+    <div class="stat mt-4"><div class="stat__value">{{ breakdown.eligible }}</div>
+      <div class="stat__label">{% blocktranslate with ar=breakdown.eligible_ar en=breakdown.eligible_en %}recipients · {{ ar }} in Arabic, {{ en }} in English{% endblocktranslate %}</div></div>
+    <p class="small muted mt-4">{% translate "Each person receives a separate email addressed only to them. No one can see other recipients." %}</p>
+  </section>
+
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <h2>{% translate "Confirm" %}</h2>
+    {% include "includes/field.html" with field=form.when %}
+    <div data-schedule>{% include "includes/field.html" with field=form.scheduled_at %}</div>
+    {% include "includes/field.html" with field=form.confirmed_count %}
+    <p class="small muted">{% blocktranslate with n=breakdown.eligible %}Type {{ n }} to confirm you are sending to {{ n }} people.{% endblocktranslate %}</p>
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" {% if not sending_allowed or not breakdown.eligible %}disabled{% endif %}>{% translate "Confirm and send" %}</button>
+      <a class="btn btn--secondary" href="{% url 'campaigns:detail' campaign.pk %}">{% translate "Back" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

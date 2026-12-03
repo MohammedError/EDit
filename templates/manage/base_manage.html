@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n %}
+{% block body %}
+{% if EMAIL_TEST_MODE %}<div class="banner-test" role="note">{% translate "Test mode: emails go to the test mailbox only. No real employee receives anything." %}</div>{% endif %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="{% translate 'Administration' %}">
+    {% include "includes/wordmark.html" %}
+    <nav class="nav">
+      {% with url_name=request.resolver_match.view_name %}
+      <a href="{% url 'manage:dashboard' %}" {% if url_name == 'manage:dashboard' %}aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+      {% if perms.people.view_employee %}
+      <div class="nav__label">{% translate "People" %}</div>
+      <a href="{% url 'people:list' %}" {% if url_name == 'people:list' or url_name == 'people:edit' or url_name == 'people:create' %}aria-current="page"{% endif %}>{% translate "Employees" %}</a>
+      {% if perms.people.import_employees %}<a href="{% url 'people:import' %}" {% if 'people:import' in url_name %}aria-current="page"{% endif %}>{% translate "Import employees" %}</a>{% endif %}
+      {% endif %}
+      {% if perms.people.view_department %}
+      <a href="{% url 'people:organisation' %}" {% if url_name == 'people:organisation' %}aria-current="page"{% endif %}>{% translate "Departments & branches" %}</a>
+      {% endif %}
+      {% if perms.campaigns.view_campaign %}
+      <div class="nav__label">{% translate "Communication" %}</div>
+      <a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>
+      {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
+      {% endif %}
+      {% if perms.core.view_auditlog %}
+      <div class="nav__label">{% translate "Security" %}</div>
+      <a href="{% url 'manage:audit_log' %}" {% if url_name == 'manage:audit_log' %}aria-current="page"{% endif %}>{% translate "Audit log" %}</a>
+      {% endif %}
+      {% endwith %}
+    </nav>
+    <div class="sidebar__foot">{% translate "Internal use only" %}</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn--ghost menu-toggle" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false">{% translate "Menu" %}</button>
+      <span></span>
+      <div class="topbar__user">
+        {% include "includes/language_switch.html" %}
+        <span class="user-email ltr">{{ request.user.email }}</span>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Sign out" %}</button></form>
+      </div>
+    </header>
+    <main class="content" id="main">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

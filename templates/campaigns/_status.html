@@ -1,0 +1,1 @@
+<span class="badge {% if status == 'completed' or status == 'delivered' or status == 'sent' %}badge--success{% elif status == 'failed' or status == 'bounced' or status == 'cancelled' %}badge--danger{% elif status == 'sending' or status == 'queued' or status == 'scheduled' %}badge--info{% elif status == 'pending' %}badge--warning{% endif %}">{{ label }}</span>

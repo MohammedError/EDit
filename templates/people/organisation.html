@@ -1,0 +1,18 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Departments & branches" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Departments & branches" %}</h1><p>{% translate "Used to organise employees and target campaigns. Imports create missing names automatically." %}</p></div></div>
+{% if perms.people.add_department %}
+<form method="post" action="{% url 'people:organisation_add' %}" class="card filters">
+  {% csrf_token %}
+  {% include "includes/field.html" with field=form.kind %}
+  {% include "includes/field.html" with field=form.name %}
+  <div class="field"><button class="btn btn--primary" type="submit">{% translate "Add" %}</button></div>
+</form>
+{% endif %}
+<div class="grid grid--3 mt-4">
+  <div class="card"><h2>{% translate "Departments" %}</h2>{% for d in departments %}<div>{{ d.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
+  <div class="card"><h2>{% translate "Branches" %}</h2>{% for b in branches %}<div>{{ b.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
+  <div class="card"><h2>{% translate "Groups" %}</h2>{% for g in groups %}<div>{{ g.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
+</div>
+{% endblock %}

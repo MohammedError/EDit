@@ -1,0 +1,130 @@
+from django.conf import settings
+from django.db import models
+from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
+
+
+class _NamedUnit(models.Model):
+    name = models.CharField(_("name"), max_length=150, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Department(_NamedUnit):
+    class Meta(_NamedUnit.Meta):
+        verbose_name = _("department")
+        verbose_name_plural = _("departments")
+
+
+class Branch(_NamedUnit):
+    class Meta(_NamedUnit.Meta):
+        verbose_name = _("branch")
+        verbose_name_plural = _("branches")
+
+
+class EmployeeGroup(_NamedUnit):
+    class Meta(_NamedUnit.Meta):
+        verbose_name = _("group")
+        verbose_name_plural = _("groups")
+
+
+class Employee(models.Model):
+    """Roster entry. Deliberately minimal: only what the Academy needs (data minimisation)."""
+
+    class Language(models.TextChoices):
+        ARABIC = "ar", _("Arabic")
+        ENGLISH = "en", _("English")
+
+    class EmploymentStatus(models.TextChoices):
+        ACTIVE = "active", _("Active")
+        INACTIVE = "inactive", _("Inactive")
+
+    class AccountStatus(models.TextChoices):
+        NOT_INVITED = "not_invited", _("Not invited")
+        INVITED = "invited", _("Invited")
+        ACTIVE = "active", _("Active")
+        DISABLED = "disabled", _("Disabled")
+
+    class EmailStatus(models.TextChoices):
+        OK = "ok", _("Deliverable")
+        BOUNCED = "bounced", _("Bounced")
+        COMPLAINED = "complained", _("Marked as spam")
+        REJECTED = "rejected", _("Rejected by server")
+
+    full_name = models.CharField(_("full name"), max_length=200)
+    email = models.EmailField(_("work email"), max_length=254)
+    preferred_language = models.CharField(
+        _("preferred language"), max_length=2, choices=Language.choices, default=Language.ARABIC
+    )
+    department = models.ForeignKey(
+        Department, verbose_name=_("department"), null=True, blank=True, on_delete=models.SET_NULL
+    )
+    branch = models.ForeignKey(Branch, verbose_name=_("branch"), null=True, blank=True, on_delete=models.SET_NULL)
+    groups = models.ManyToManyField(EmployeeGroup, verbose_name=_("groups"), blank=True)
+    employment_status = models.CharField(
+        _("employee status"), max_length=10, choices=EmploymentStatus.choices, default=EmploymentStatus.ACTIVE
+    )
+    account_status = models.CharField(
+        _("account status"), max_length=12, choices=AccountStatus.choices, default=AccountStatus.NOT_INVITED
+    )
+    email_status = models.CharField(
+        _("email status"), max_length=10, choices=EmailStatus.choices, default=EmailStatus.OK
+    )
+    email_status_reason = models.CharField(max_length=255, blank=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="employee"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["full_name"]
+        verbose_name = _("employee")
+        verbose_name_plural = _("employees")
+        constraints = [models.UniqueConstraint(Lower("email"), name="employee_email_ci_unique")]
+        permissions = [
+            ("import_employees", "Can import employees from CSV/Excel"),
+            ("export_employees", "Can export employee lists"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        self.full_name = " ".join((self.full_name or "").split())
+        super().save(*args, **kwargs)
+
+    @property
+    def first_name(self):
+        return self.full_name.split()[0] if self.full_name else ""
+
+    @property
+    def can_receive_email(self):
+        return self.employment_status == self.EmploymentStatus.ACTIVE and self.email_status == self.EmailStatus.OK
+
+    def __str__(self):
+        return f"{self.full_name} <{self.email}>"
+
+
+class ImportBatch(models.Model):
+    """A parsed upload awaiting review. The raw file is never stored; only validated row data."""
+
+    class Status(models.TextChoices):
+        PREVIEW = "preview", _("Awaiting review")
+        APPLIED = "applied", _("Imported")
+        DISCARDED = "discarded", _("Discarded")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    original_filename = models.CharField(max_length=255)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PREVIEW)
+    rows = models.JSONField(default=list)
+    summary = models.JSONField(default=dict)
+    applied_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

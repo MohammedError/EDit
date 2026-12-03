@@ -1,0 +1,78 @@
+"""Render campaign emails per recipient language.
+
+Admin-authored text is NEVER evaluated as a Django template (prevents template injection).
+Only whitelisted {{variables}} are substituted, and every value is HTML-escaped.
+"""
+
+import re
+from dataclasses import dataclass
+
+from django.conf import settings
+from django.template.loader import render_to_string
+from django.utils import translation
+from django.utils.formats import date_format
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
+
+ALLOWED_VARIABLES = ("first_name", "course_name", "course_link", "due_date", "company_name")
+VARIABLE_RE = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
+
+
+def unknown_variables(text):
+    return sorted({name for name in VARIABLE_RE.findall(text or "") if name not in ALLOWED_VARIABLES})
+
+
+@dataclass
+class RenderedEmail:
+    subject: str
+    text: str
+    html: str
+    language: str
+
+
+def build_variables(campaign, *, first_name, language):
+    with translation.override(language):
+        due = date_format(campaign.due_date, "j F Y") if campaign.due_date else ""
+    return {
+        "first_name": first_name,
+        "course_name": campaign.course_name_ar if language == "ar" else campaign.course_name_en,
+        "course_link": campaign.cta_url or settings.SITE_URL,
+        "due_date": due,
+        "company_name": settings.COMPANY_NAME,
+    }
+
+
+def substitute(text, variables):
+    return VARIABLE_RE.sub(lambda m: str(variables.get(m.group(1), m.group(0))), text or "")
+
+
+def _paragraphs_html(body):
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", body.replace("\r\n", "\n")) if b.strip()]
+    return [mark_safe("<br>".join(escape(line) for line in block.split("\n"))) for block in blocks]
+
+
+def render_campaign_email(campaign, *, first_name, language):
+    language = language if language in {"ar", "en"} else "ar"
+    variables = build_variables(campaign, first_name=first_name, language=language)
+    subject_src = campaign.subject_ar if language == "ar" else campaign.subject_en
+    body_src = campaign.body_ar if language == "ar" else campaign.body_en
+    cta_label = campaign.cta_label_ar if language == "ar" else campaign.cta_label_en
+
+    subject = " ".join(substitute(subject_src, variables).split())  # no header injection via newlines
+    body = substitute(body_src, variables)
+    cta_url = campaign.cta_url or ""
+
+    with translation.override(language):
+        context = {
+            "lang": language,
+            "dir": "rtl" if language == "ar" else "ltr",
+            "align": "right" if language == "ar" else "left",
+            "subject": subject,
+            "paragraphs": _paragraphs_html(body),
+            "cta_label": cta_label if cta_url else "",
+            "cta_url": cta_url,
+            "company_name": settings.COMPANY_NAME,
+        }
+        html = render_to_string("emails/campaign.html", context)
+        text = render_to_string("emails/campaign.txt", {**context, "body": body})
+    return RenderedEmail(subject=subject, text=text, html=html, language=language)

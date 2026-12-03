@@ -1,0 +1,31 @@
+{% extends "manage/base_manage.html" %}{% load i18n static %}
+{% block title %}{% translate "Import employees" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'people:list' %}">{% translate "Employees" %}</a></div>
+<div class="page-head"><div><h1>{% translate "Import employees" %}</h1><p>{% translate "Step 1 of 2: upload your file. Nothing changes until you review and confirm." %}</p></div></div>
+<div class="grid grid--2">
+  <form method="post" enctype="multipart/form-data" class="card" novalidate>
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.file %}
+    <p class="small muted">{% translate "Maximum 5 MB and 20,000 rows. Only the first sheet of an Excel file is read." %}</p>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% translate "Upload and review" %}</button></div>
+  </form>
+  <div class="card">
+    <h2>{% translate "How to prepare the file" %}</h2>
+    <p>{% translate "The first row must contain column titles. Titles can be in English or Arabic:" %}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{% translate "Column" %}</th><th>{% translate "Accepted titles" %}</th><th>{% translate "Required" %}</th></tr></thead>
+      <tbody>
+        <tr><td>{% translate "Name" %}</td><td>name · الاسم</td><td>{% translate "Yes" %}</td></tr>
+        <tr><td>{% translate "Work email" %}</td><td>email · البريد الإلكتروني</td><td>{% translate "Yes" %}</td></tr>
+        <tr><td>{% translate "Language" %}</td><td>language · اللغة <span class="cell-sub">ar / en · عربي / إنجليزي</span></td><td>{% translate "No (Arabic if empty)" %}</td></tr>
+        <tr><td>{% translate "Department" %}</td><td>department · الإدارة</td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Branch" %}</td><td>branch · الفرع</td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Groups" %}</td><td>groups · المجموعات <span class="cell-sub">{% translate "separate with ;" %}</span></td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Status" %}</td><td>status · الحالة <span class="cell-sub">active / inactive · نشط / غير نشط</span></td><td>{% translate "No (active if empty)" %}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mt-4"><a href="{% static 'samples/employees-template.csv' %}" download>{% translate "Download a blank template (CSV)" %}</a></p>
+  </div>
+</div>
+{% endblock %}
