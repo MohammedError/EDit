@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import translation
 from django.utils.formats import date_format
 from django.utils.html import escape
@@ -30,13 +31,24 @@ class RenderedEmail:
     language: str
 
 
+def campaign_link(campaign):
+    if campaign.cta_url:
+        return campaign.cta_url
+    if campaign.program_id:
+        return settings.SITE_URL + reverse("learning:program", args=[campaign.program.slug])
+    return ""
+
+
 def build_variables(campaign, *, first_name, language):
     with translation.override(language):
         due = date_format(campaign.due_date, "j F Y") if campaign.due_date else ""
+    course_name = campaign.course_name_ar if language == "ar" else campaign.course_name_en
+    if not course_name and campaign.program_id:
+        course_name = campaign.program.title_ar if language == "ar" else campaign.program.title_en
     return {
         "first_name": first_name,
-        "course_name": campaign.course_name_ar if language == "ar" else campaign.course_name_en,
-        "course_link": campaign.cta_url or settings.SITE_URL,
+        "course_name": course_name,
+        "course_link": campaign_link(campaign) or settings.SITE_URL,
         "due_date": due,
         "company_name": settings.COMPANY_NAME,
     }
@@ -60,7 +72,7 @@ def render_campaign_email(campaign, *, first_name, language):
 
     subject = " ".join(substitute(subject_src, variables).split())  # no header injection via newlines
     body = substitute(body_src, variables)
-    cta_url = campaign.cta_url or ""
+    cta_url = campaign_link(campaign)
 
     with translation.override(language):
         context = {

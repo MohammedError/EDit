@@ -1,0 +1,36 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Home" %}{% endblock %}
+{% block content %}
+<section class="welcome">
+  <h1>{% blocktranslate with name=request.user.get_short_name %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+  <p>{% translate "Short, practical lessons to help you stay safe at work. Each lesson takes about 5 minutes." %}</p>
+</section>
+
+{% if focus and focus.next_lesson %}
+<section class="card next-step">
+  <p class="eyebrow">{% if focus.started %}{% translate "Continue where you left off" %}{% else %}{% translate "Start here" %}{% endif %}</p>
+  <h2>{{ focus.next_lesson.title }}</h2>
+  <p class="muted">{{ focus.program.title }} · {{ focus.next_lesson.module.title }} · {% blocktranslate count m=focus.next_lesson.minutes %}{{ m }} minute{% plural %}{{ m }} minutes{% endblocktranslate %}</p>
+  <a class="btn btn--primary btn--lg" href="{% url 'learning:lesson' focus.program.slug focus.next_lesson.slug %}">{% if focus.started %}{% translate "Continue" %}{% else %}{% translate "Start the first lesson" %}{% endif %}</a>
+</section>
+{% endif %}
+
+<h2 class="section-title">{% translate "Your programs" %}</h2>
+{% for item in items %}
+<a class="card program-card" href="{% url 'learning:program' item.program.slug %}">
+  <div class="program-card__head">
+    <h3>{{ item.program.title }}</h3>
+    {% if item.lessons_complete %}<span class="badge badge--success">{% translate "Lessons complete" %}</span>{% elif item.started %}<span class="badge badge--info">{% translate "In progress" %}</span>{% else %}<span class="badge">{% translate "Not started" %}</span>{% endif %}
+  </div>
+  <p class="muted">{{ item.program.summary }}</p>
+  <progress class="progress" max="100" value="{{ item.percent }}" aria-label="{% translate 'Progress' %}">{{ item.percent }}%</progress>
+  <p class="small muted">{% blocktranslate with done=item.done total=item.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
+</a>
+{% empty %}
+<div class="card"><div class="empty">
+  <div class="empty__icon" aria-hidden="true">✦</div>
+  <div class="empty__title">{% translate "No programs yet" %}</div>
+  <p>{% translate "When a program is assigned to you, it will appear here and you will also receive an email." %}</p>
+</div></div>
+{% endfor %}
+{% endblock %}

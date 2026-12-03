@@ -58,3 +58,17 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+
+class LoginToken(models.Model):
+    """Single-use email sign-in link. Only the SHA-256 hash of the token is stored."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="login_tokens")
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    next_url = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "created_at"])]

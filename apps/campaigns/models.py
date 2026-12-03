@@ -34,6 +34,10 @@ class Campaign(models.Model):
     subject_en = models.CharField(_("English subject"), max_length=200)
     body_en = models.TextField(_("English message"))
     cta_label_en = models.CharField(_("English button text"), max_length=60, blank=True)
+    program = models.ForeignKey(
+        "learning.Program", verbose_name=_("program"), null=True, blank=True, on_delete=models.PROTECT,
+        help_text=_("When set, the program name and link are filled in automatically."),
+    )
     cta_url = models.URLField(_("button link"), blank=True, max_length=500)
     course_name_ar = models.CharField(_("program name (Arabic)"), max_length=200, blank=True)
     course_name_en = models.CharField(_("program name (English)"), max_length=200, blank=True)

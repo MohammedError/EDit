@@ -10,7 +10,17 @@
       {% endif %}
     </div>
   </header>
-  <main class="simple__body" id="main">
+  {% if request.user.is_authenticated %}
+  {% with url_name=request.resolver_match.view_name %}
+  <nav class="tabs" aria-label="{% translate 'Main' %}">
+    <a href="{% url 'home' %}" {% if url_name == 'home' %}aria-current="page"{% endif %}>{% translate "Home" %}</a>
+    <a href="{% url 'learning:progress' %}" {% if url_name == 'learning:progress' %}aria-current="page"{% endif %}>{% translate "My progress" %}</a>
+    <a href="{% url 'learning:settings' %}" {% if url_name == 'learning:settings' %}aria-current="page"{% endif %}>{% translate "Settings" %}</a>
+    {% if can_manage %}<a href="{% url 'manage:dashboard' %}">{% translate "Administration" %}</a>{% endif %}
+  </nav>
+  {% endwith %}
+  {% endif %}
+  <main class="simple__body{% block body_class %}{% endblock %}" id="main">
     {% include "includes/messages.html" %}
     {% block content %}{% endblock %}
   </main>

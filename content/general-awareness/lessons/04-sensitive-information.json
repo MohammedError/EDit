@@ -1,0 +1,90 @@
+{
+  "slug": "what-needs-protecting",
+  "order": 1,
+  "minutes": 5,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "NIST", "title": "Privacy Framework", "url": "https://www.nist.gov/privacy-framework"},
+    {"publisher": "UK NCSC", "title": "Data breaches: guidance for individuals and families", "url": "https://www.ncsc.gov.uk/guidance/data-breaches"}
+  ],
+  "ar": {
+    "title": "ما المعلومات التي تحتاج إلى حماية؟",
+    "objectives": [
+      "تعرف ما المقصود بـ«البيانات الشخصية» و«المعلومات الحساسة».",
+      "تتعرف على أمثلة منها في عملك اليومي.",
+      "تفهم قاعدة «الحاجة إلى المعرفة»."
+    ],
+    "explanation": [
+      "**البيانات الشخصية** هي أي معلومة تدل على شخص معيّن: الاسم مع رقم الجوال، رقم الهوية، العنوان، الراتب، أو المعلومات الصحية.",
+      "**المعلومات الحساسة للعمل** تشمل أيضاً معلومات لا تخص أشخاصاً، مثل العقود والأسعار غير المعلنة والخطط والتصاميم قبل نشرها.",
+      "عند تسريب هذه المعلومات قد يتضرر أشخاص حقيقيون؛ قد يتعرضون للاحتيال أو الإحراج، وقد تتضرر الشركة وسمعتها.",
+      "قاعدة بسيطة تحمي الجميع: **الحاجة إلى المعرفة**. شارك المعلومة فقط مع من يحتاجها لأداء عمله، وبالقدر الذي يحتاجه فقط. إذا كان لدى الشركة تصنيف للمعلومات (مثل «داخلي» أو «سري») فاتبعه، وإذا لم تكن متأكداً فاسأل {{report_contact}}."
+    ],
+    "terms": [
+      {"term": "التسريب", "meaning": "وصول معلومات إلى شخص غير مصرح له، سواء بالخطأ أو عن قصد."}
+    ],
+    "example": "ملف Excel فيه أسماء العملاء وأرقام جوالاتهم يبدو عادياً، لكنه في يد محتال يصبح قائمة جاهزة لرسائل احتيالية تتظاهر بأنها من الشركة.",
+    "scenario": "شخص من خارج فريقك يطلب منك عبر المحادثة «قائمة رواتب القسم للاطلاع فقط». لا تعرف سبب حاجته إليها، ولم يذكر أن مديره طلبها.",
+    "steps": [
+      "اسأل نفسك: هل هذه المعلومة تخص أشخاصاً أو أسرار عمل؟",
+      "تأكد من أن الطالب يحتاجها فعلاً لعمله، ومن أنه مخوّل بها.",
+      "شارك أقل قدر ممكن، فمثلاً أرسل الأعمدة المطلوبة فقط بدلاً من الملف كاملاً.",
+      "إذا لم تكن متأكداً، توقف واسأل مديرك أو {{report_contact}} قبل الإرسال."
+    ],
+    "check": {
+      "question": "أي مما يلي يُعد بيانات شخصية؟",
+      "options": [
+        "اسم الشركة وعنوانها العام.",
+        "اسم موظف مع رقم جواله الشخصي.",
+        "شعار الشركة."
+      ],
+      "answer": 1,
+      "explain": "اسم الموظف مع رقم جواله يدلان على شخص بعينه، لذلك هما بيانات شخصية تحتاج إلى حماية. أما اسم الشركة وعنوانها العام وشعارها فهي معلومات منشورة للجميع."
+    },
+    "summary": [
+      "البيانات الشخصية تدل على شخص معيّن، والمعلومات الحساسة تشمل أسرار العمل.",
+      "شارك فقط مع من يحتاج، وبالقدر الذي يحتاجه.",
+      "عند الشك، اسأل قبل أن ترسل."
+    ]
+  },
+  "en": {
+    "title": "What information needs protecting?",
+    "objectives": [
+      "Understand what “personal data” and “sensitive information” mean.",
+      "Recognise examples in your everyday work.",
+      "Understand the “need to know” rule."
+    ],
+    "explanation": [
+      "**Personal data** is any information that identifies a specific person: a name with a phone number, an ID number, a home address, a salary, or health details.",
+      "**Sensitive business information** also covers things that aren't about people, such as contracts, unpublished prices, plans, and designs before release.",
+      "When this information leaks, real people can be hurt — they may be targeted by scams or embarrassed — and the company and its reputation can suffer.",
+      "One simple rule protects everyone: **need to know**. Share information only with people who need it for their work, and only as much as they need. If the company has an information classification (such as “Internal” or “Confidential”), follow it; if you're unsure, ask {{report_contact}}."
+    ],
+    "terms": [
+      {"term": "Data leak", "meaning": "Information reaching someone who isn't authorised to see it, by accident or on purpose."}
+    ],
+    "example": "A spreadsheet of customer names and mobile numbers looks ordinary. In a scammer's hands it becomes a ready-made list for fake messages that pretend to come from the company.",
+    "scenario": "Someone outside your team messages you asking for “the department salary list, just to have a look”. You don't know why they need it, and they don't mention that their manager asked for it.",
+    "steps": [
+      "Ask yourself: is this information about people, or a business secret?",
+      "Make sure the person really needs it for their job and is authorised to have it.",
+      "Share as little as possible — for example, only the columns they need rather than the whole file.",
+      "If you're not sure, stop and ask your manager or {{report_contact}} before sending."
+    ],
+    "check": {
+      "question": "Which of these is personal data?",
+      "options": [
+        "The company's name and public address.",
+        "An employee's name together with their personal mobile number.",
+        "The company logo."
+      ],
+      "answer": 1,
+      "explain": "A name with a mobile number identifies a specific person, so it's personal data that must be protected. The company's name, public address and logo are already public."
+    },
+    "summary": [
+      "Personal data identifies a person; sensitive information includes business secrets.",
+      "Share only with people who need it, and only what they need.",
+      "When in doubt, ask before you send."
+    ]
+  }
+}

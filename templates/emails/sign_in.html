@@ -1,0 +1,24 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ subject }}</title></head>
+<body style="margin:0;padding:0;background-color:#f1eef3;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1eef3;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" dir="{{ dir }}" style="max-width:560px;background-color:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="background-color:#36162f;padding:20px 28px;" align="{{ align }}">
+        <div style="font-family:Arial,Helvetica,sans-serif;color:#ffffff;font-size:15px;font-weight:bold;letter-spacing:3px;direction:ltr;display:inline-block;">EVE'S ARTS</div>
+        <div style="font-family:Tahoma,Arial,sans-serif;color:#eadbe5;font-size:12px;">{% translate "ACADEMY" %}</div>
+      </td></tr>
+      <tr><td dir="{{ dir }}" align="{{ align }}" style="padding:28px;font-family:Tahoma,'Segoe UI',Arial,sans-serif;color:#1d1b26;font-size:16px;line-height:1.8;text-align:{{ align }};">
+        <p style="margin:0 0 16px 0;">{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}</p>
+        <p style="margin:0 0 24px 0;">{% translate "Tap the button below to sign in to the Academy. You don't need a password." %}</p>
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-radius:8px;background-color:#4b2142;">
+          <a href="{{ url }}" style="display:inline-block;padding:14px 32px;font-family:Tahoma,Arial,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">{% translate "Sign in" %}</a>
+        </td></tr></table>
+        <p style="margin:24px 0 0 0;font-size:13px;color:#686475;">{% blocktranslate %}The link works once and expires in {{ minutes }} minutes. If you didn't ask to sign in, you can ignore this email — nobody can sign in without opening this link.{% endblocktranslate %}</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

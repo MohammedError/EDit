@@ -1,0 +1,40 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{{ program.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'home' %}">{% translate "Home" %}</a></div>
+<header class="page-head">
+  <div>
+    <h1>{{ program.title }}</h1>
+    <p>{{ program.summary }}</p>
+  </div>
+</header>
+{% if not program.is_published %}<div class="alert alert--warning">{% translate "Preview: this program is not published yet. Employees cannot see it." %}</div>{% endif %}
+
+<section class="card">
+  <progress class="progress" max="100" value="{{ p.percent }}" aria-label="{% translate 'Progress' %}">{{ p.percent }}%</progress>
+  <p class="small muted">{% blocktranslate with done=p.done total=p.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
+  {% if p.next_lesson %}
+    <a class="btn btn--primary" href="{% url 'learning:lesson' program.slug p.next_lesson.slug %}">{% if p.started %}{% translate "Continue" %}{% else %}{% translate "Start the first lesson" %}{% endif %}</a>
+  {% else %}
+    <div class="alert alert--success"><div><strong>{% translate "Well done — you finished every lesson." %}</strong>{% translate "The final quiz and certificate will be available here soon." %}</div></div>
+  {% endif %}
+</section>
+
+{% for m in modules %}
+<section class="card module">
+  <div class="card__title"><h2><span class="module__num">{{ forloop.counter }}</span> {{ m.module.title }}</h2><span class="small muted">{{ m.done }}/{{ m.lessons|length }}</span></div>
+  <p class="muted">{{ m.module.summary }}</p>
+  <ol class="lesson-list">
+    {% for lesson in m.lessons %}
+    <li>
+      <a href="{% url 'learning:lesson' program.slug lesson.slug %}">
+        <span class="lesson-list__mark{% if lesson.pk in done_ids %} is-done{% endif %}" aria-hidden="true">{% if lesson.pk in done_ids %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="lesson-list__title">{{ lesson.title }}{% if lesson.pk in done_ids %}<span class="visually-hidden"> — {% translate "completed" %}</span>{% endif %}</span>
+        <span class="small muted">{% blocktranslate count m=lesson.minutes %}{{ m }} min{% plural %}{{ m }} min{% endblocktranslate %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{
+  "slug": "general-awareness",
+  "order": 1,
+  "title_ar": "برنامج التوعية العام للموظفين",
+  "title_en": "General Employee Awareness Program",
+  "summary_ar": "أربعة محاور قصيرة وعملية تساعدك على حماية نفسك وبيانات الشركة في عملك اليومي، دون مصطلحات معقدة.",
+  "summary_en": "Four short, practical topics that help you protect yourself and company information in your everyday work — no jargon.",
+  "modules": [
+    {
+      "key": "cybersecurity",
+      "title_ar": "الأمن السيبراني",
+      "title_en": "Cybersecurity Awareness",
+      "summary_ar": "كيف تكتشف الرسائل الاحتيالية، وتحمي حساباتك، وتبقي أجهزتك محدّثة.",
+      "summary_en": "Spot fake messages, protect your accounts, and keep your devices up to date.",
+      "lessons": ["01-phishing.json", "02-passwords.json", "03-mfa-updates.json"]
+    },
+    {
+      "key": "privacy",
+      "title_ar": "خصوصية البيانات وحماية المعلومات",
+      "title_en": "Data Privacy & Information Protection",
+      "summary_ar": "ما المعلومات التي تحتاج إلى حماية، وكيف تشاركها وتحفظها بأمان.",
+      "summary_en": "Which information needs protecting, and how to share and keep it safely.",
+      "lessons": ["04-sensitive-information.json", "05-sharing-safely.json", "06-clean-desk.json"]
+    },
+    {
+      "key": "digital-literacy",
+      "title_ar": "المهارات الرقمية الأساسية",
+      "title_en": "Digital & Computer Literacy",
+      "summary_ar": "أساسيات الملفات والبريد والمتصفح التي تجعل عملك أسهل وأكثر أماناً.",
+      "summary_en": "File, email and browser basics that make your work easier and safer.",
+      "lessons": ["07-files-and-cloud.json", "08-email-essentials.json", "09-safe-browsing.json"]
+    },
+    {
+      "key": "workplace-behaviour",
+      "title_ar": "السلوك الرقمي الآمن في بيئة العمل",
+      "title_en": "Safe Digital Workplace Behavior",
+      "summary_ar": "التعامل مع محاولات الخداع، والعمل خارج المكتب، والإبلاغ عن المشكلات.",
+      "summary_en": "Handling manipulation attempts, working away from the office, and reporting problems.",
+      "lessons": ["10-social-engineering.json", "11-working-away.json", "12-reporting.json"]
+    }
+  ]
+}

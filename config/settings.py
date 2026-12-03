@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.people",
+    "apps.learning",
     "apps.campaigns",
 ]
 
@@ -128,9 +129,13 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
-LOGIN_URL = "login"
+LOGIN_URL = "sign_in"  # employees: email link. Administrators use /accounts/login/ (password).
 LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "login"
+LOGOUT_REDIRECT_URL = "sign_in"
+
+# Company-specific contact shown in lessons (e.g. where to report a suspicious email). Never invented in content.
+ACADEMY_REPORT_CONTACT_AR = env("ACADEMY_REPORT_CONTACT_AR", "فريق تقنية المعلومات في الشركة")
+ACADEMY_REPORT_CONTACT_EN = env("ACADEMY_REPORT_CONTACT_EN", "your company's IT team")
 
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)

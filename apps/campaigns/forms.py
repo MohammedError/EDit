@@ -15,7 +15,7 @@ class CampaignForm(forms.ModelForm):
             "name", "kind",
             "subject_ar", "body_ar", "cta_label_ar",
             "subject_en", "body_en", "cta_label_en",
-            "cta_url", "course_name_ar", "course_name_en", "due_date",
+            "program", "cta_url", "course_name_ar", "course_name_en", "due_date",
             "audience", "departments", "branches", "groups", "employees",
         ]
         widgets = {
@@ -37,6 +37,7 @@ class CampaignForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["program"].label_from_instance = lambda p: p.title
         # Hand-picking individuals requires permission to see the employee list.
         if user is not None and not user.has_perm("people.view_employee"):
             self.fields.pop("employees")
@@ -70,8 +71,11 @@ class CampaignForm(forms.ModelForm):
         field = needs.get(audience)
         if field and field in self.fields and not cleaned.get(field):
             self.add_error(field, _("Choose at least one."))
-        if (cleaned.get("cta_label_ar") or cleaned.get("cta_label_en")) and not cleaned.get("cta_url"):
-            self.add_error("cta_url", _("Add the link the button should open."))
+        has_link = cleaned.get("cta_url") or cleaned.get("program")
+        if (cleaned.get("cta_label_ar") or cleaned.get("cta_label_en")) and not has_link:
+            self.add_error("cta_url", _("Add the link the button should open, or choose a program."))
+        if cleaned.get("kind") == Campaign.Kind.INVITATION and not (cleaned.get("program") or cleaned.get("course_name_ar")):
+            self.add_error("program", _("Choose the program this invitation is for."))
         return cleaned
 
 

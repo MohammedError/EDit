@@ -1,0 +1,93 @@
+{
+  "slug": "report-it-early",
+  "order": 3,
+  "minutes": 5,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Recognize and Report Phishing", "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"},
+    {"publisher": "UK NCSC", "title": "Data breaches: guidance for individuals and families", "url": "https://www.ncsc.gov.uk/guidance/data-breaches"},
+    {"publisher": "UK NCSC", "title": "Phishing: Spot and report scam emails, texts, websites and calls", "url": "https://www.ncsc.gov.uk/guidance/phishing"}
+  ],
+  "ar": {
+    "title": "أبلغ مبكراً: لماذا الإبلاغ السريع يحمي الجميع",
+    "objectives": [
+      "تعرف ما الذي يستحق الإبلاغ.",
+      "تفهم لماذا الإبلاغ المبكر يقلل الضرر.",
+      "تعرف ماذا تقول عند الإبلاغ."
+    ],
+    "explanation": [
+      "كل ما تعلمته في هذا البرنامج ينتهي بخطوة واحدة: **الإبلاغ**. الأخطاء تحدث للجميع، والمهم هو سرعة التصرف.",
+      "كل دقيقة تمر بعد حادث مثل فتح رابط مريب أو إرسال ملف إلى الشخص الخطأ أو فقدان جهاز تعطي المهاجم وقتاً أطول. الإبلاغ المبكر يسمح بإغلاق الباب قبل أن يتسع الضرر.",
+      "بلاغك عن رسالة احتيالية، حتى لو لم تقع فيها، يساعد على تنبيه زملائك وحظر المرسل. تشجع CISA على الإبلاغ عن رسائل التصيد بدلاً من حذفها فقط.",
+      "أبلغ عن: الرسائل المريبة، ومشاركة بيانات بالخطأ، والأجهزة المفقودة، وطلبات التحقق التي لم تطلبها، وأي شيء غريب في جهازك. جهة الإبلاغ في الشركة: {{report_contact}}."
+    ],
+    "terms": [
+      {"term": "الحادث الأمني", "meaning": "أي حدث قد يعرّض أجهزة الشركة أو معلوماتها للخطر، سواء تأكد الضرر أم لا."}
+    ],
+    "example": "ضغط موظف على رابط في رسالة مزيفة، ثم انتبه بعد دقيقة. أبلغ فوراً، فتم تغيير كلمة مروره وفحص جهازه خلال ساعة. زميل آخر وقع في الرسالة نفسها لكنه سكت خوفاً من اللوم، واكتُشف الأمر بعد أسبوع عندما استُخدم حسابه لإرسال رسائل احتيالية إلى العملاء.",
+    "scenario": "أدخلت كلمة مرورك في صفحة تسجيل دخول، ثم لاحظت أن عنوان الموقع غريب. تشعر بالحرج وتفكر في تغيير كلمة المرور بنفسك دون إخبار أحد.",
+    "steps": [
+      "لا تنتظر حتى تتأكد؛ الشك وحده سبب كافٍ للإبلاغ.",
+      "أبلغ {{report_contact}} في أسرع وقت.",
+      "اذكر ما حدث ببساطة: متى، وماذا رأيت، وماذا فعلت.",
+      "لا تحذف الرسالة المريبة قبل أن يُطلب منك ذلك، فقد يحتاجها فريق الدعم لفحصها.",
+      "اتبع التعليمات التي تصلك، مثل تغيير كلمة المرور أو فصل الجهاز عن الشبكة."
+    ],
+    "check": {
+      "question": "أدخلت كلمة مرورك في موقع اكتشفت لاحقاً أنه مزيف. ما التصرف الصحيح؟",
+      "options": [
+        "أغيّر كلمة المرور بنفسي ولا أخبر أحداً حتى لا أُلام.",
+        "أبلغ فوراً وأذكر ما حدث، ثم أتبع التعليمات.",
+        "أنتظر لأرى إن حدث شيء غريب في حسابي."
+      ],
+      "answer": 1,
+      "explain": "الإبلاغ الفوري يسمح بحماية حسابك وفحص ما إذا كان المهاجم قد استخدمه، وتنبيه الآخرين إذا كانت الرسالة نفسها وصلت لهم. تغيير كلمة المرور وحده قد لا يكفي إذا كان المهاجم قد دخل بالفعل."
+    },
+    "summary": [
+      "الأخطاء تحدث للجميع، والإبلاغ السريع هو ما يصنع الفرق.",
+      "الشك وحده سبب كافٍ للإبلاغ.",
+      "جهة الإبلاغ: {{report_contact}}."
+    ]
+  },
+  "en": {
+    "title": "Report it early: why speaking up fast protects everyone",
+    "objectives": [
+      "Know what is worth reporting.",
+      "Understand why early reporting limits the damage.",
+      "Know what to say when you report."
+    ],
+    "explanation": [
+      "Everything you've learned in this program ends with one step: **reporting**. Mistakes happen to everyone; what matters is acting quickly.",
+      "Every minute after an incident — clicking a suspicious link, sending a file to the wrong person, losing a device — gives an attacker more time. Reporting early lets the door be closed before the damage spreads.",
+      "Reporting a scam message, even one you didn't fall for, helps warn colleagues and block the sender. CISA encourages reporting phishing rather than simply deleting it.",
+      "Report: suspicious messages, data shared by mistake, lost devices, sign-in prompts you didn't start, and anything strange on your device. The company's reporting contact: {{report_contact}}."
+    ],
+    "terms": [
+      {"term": "Security incident", "meaning": "Any event that might put the company's devices or information at risk, whether or not harm is confirmed."}
+    ],
+    "example": "An employee clicked a link in a fake message and realised a minute later. They reported it straight away, and within an hour their password was changed and their computer checked. Another colleague fell for the same message but stayed quiet for fear of blame; it was discovered a week later, when their account was used to send scam messages to customers.",
+    "scenario": "You typed your password into a sign-in page, then noticed the website address looked odd. You feel embarrassed and think about just changing your password yourself without telling anyone.",
+    "steps": [
+      "Don't wait until you're sure — suspicion alone is reason enough to report.",
+      "Tell {{report_contact}} as soon as you can.",
+      "Say simply what happened: when, what you saw, and what you did.",
+      "Don't delete the suspicious message unless you're asked to — support may need it to investigate.",
+      "Follow the instructions you're given, such as changing your password or disconnecting from the network."
+    ],
+    "check": {
+      "question": "You entered your password on a site you later realise was fake. What's the right thing to do?",
+      "options": [
+        "Change my password myself and tell no one, so I'm not blamed.",
+        "Report it straight away, explain what happened, then follow the instructions.",
+        "Wait and see whether anything strange happens to my account."
+      ],
+      "answer": 1,
+      "explain": "Reporting immediately means your account can be protected, checked for misuse, and others warned if they received the same message. Changing your password alone may not be enough if the attacker has already signed in."
+    },
+    "summary": [
+      "Mistakes happen to everyone — reporting quickly is what makes the difference.",
+      "Suspicion alone is reason enough to report.",
+      "Reporting contact: {{report_contact}}."
+    ]
+  }
+}

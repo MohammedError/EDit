@@ -42,12 +42,14 @@ _CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
     "campaigns.verify_email_provider",
 ]
 
+_CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs
+
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + ["core.view_auditlog"],
-    ACADEMY_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + ["core.view_auditlog"],
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _CONTENT_VIEW + ["core.view_auditlog"],
+    ACADEMY_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _CONTENT_VIEW + ["core.view_auditlog"],
     # Editors write campaign drafts and preview/test them, but can never launch.
-    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT,
-    VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW,
+    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW,
+    VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _CONTENT_VIEW,
 }
 
 MANAGEMENT_ROLES = set(ROLE_PERMISSIONS)

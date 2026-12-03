@@ -18,7 +18,9 @@ from .models import AuditLog
 def home(request):
     if has_management_access(request.user):
         return redirect("manage:dashboard")
-    return render(request, "core/employee_home.html")
+    from apps.learning.views import employee_home
+
+    return employee_home(request)
 
 
 def healthz(request):

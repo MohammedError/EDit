@@ -1,0 +1,16 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "My progress" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "My progress" %}</h1><p>{% translate "Only you and the Academy administrators can see your progress." %}</p></div></div>
+{% for item in items %}
+<section class="card">
+  <div class="card__title"><h2>{{ item.program.title }}</h2><span class="stat__value">{{ item.percent }}%</span></div>
+  <progress class="progress" max="100" value="{{ item.percent }}" aria-label="{% translate 'Progress' %}">{{ item.percent }}%</progress>
+  <p class="small muted">{% blocktranslate with done=item.done total=item.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
+  {% if item.next_lesson %}<a class="btn btn--primary" href="{% url 'learning:lesson' item.program.slug item.next_lesson.slug %}">{% translate "Continue" %}</a>
+  {% else %}<span class="badge badge--success">{% translate "Lessons complete" %}</span>{% endif %}
+</section>
+{% empty %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No programs yet" %}</div></div></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,92 @@
+{
+  "slug": "mfa-and-updates",
+  "order": 3,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Turn On Multifactor Authentication", "url": "https://www.cisa.gov/secure-our-world/turn-mfa"},
+    {"publisher": "CISA", "title": "Update Software", "url": "https://www.cisa.gov/secure-our-world/update-software"}
+  ],
+  "ar": {
+    "title": "قفل إضافي لحساباتك وتحديثات لا تؤجلها",
+    "objectives": [
+      "تفهم ما هو «التحقق المتعدد» ولماذا يحميك.",
+      "تعرف متى ترفض طلب تحقق لم تطلبه.",
+      "تفهم لماذا تحديث الأجهزة والتطبيقات مهم."
+    ],
+    "explanation": [
+      "**التحقق المتعدد** يعني أن تثبت هويتك بطريقتين: كلمة المرور، ثم شيء آخر مثل رمز يظهر في تطبيق على جوالك. حتى لو عرف شخص كلمة مرورك، لا يستطيع الدخول بدون الخطوة الثانية. توصي CISA بتفعيله على كل حساب يدعمه.",
+      "انتبه: إذا وصلك طلب موافقة أو رمز تحقق **وأنت لم تحاول الدخول**، فهذا يعني غالباً أن شخصاً آخر يملك كلمة مرورك ويحاول الدخول. لا توافق، ولا تعطِ الرمز لأي شخص يتصل بك ويطلبه.",
+      "**التحديثات** يصدرها مصنعو البرامج لإغلاق ثغرات يستغلها المهاجمون. تأجيلها يترك الباب مفتوحاً. توصي CISA بتفعيل التحديث التلقائي، وتنزيل التحديثات من المصادر الرسمية فقط."
+    ],
+    "terms": [
+      {"term": "الثغرة", "meaning": "خلل في برنامج يمكن أن يستغله المهاجم للدخول أو للتحكم في الجهاز."},
+      {"term": "تطبيق المصادقة", "meaning": "تطبيق على الجوال يعرض رمزاً متغيراً كل بضع ثوانٍ، أو يطلب منك الموافقة على تسجيل الدخول."}
+    ],
+    "example": "في الثانية فجراً يتلقى أحدهم عشرات الإشعارات على جواله: «هل تحاول تسجيل الدخول؟». المحتال يملك كلمة مروره ويأمل أن يضغط «موافقة» ليتخلص من الإزعاج. الرد الصحيح هو الرفض، ثم تغيير كلمة المرور والإبلاغ.",
+    "scenario": "يتصل بك شخص يقول إنه من الدعم الفني: «سنرسل لك الآن رمزاً على جوالك لإصلاح حسابك، اقرأه لي». بعد ثوانٍ يصلك الرمز فعلاً.",
+    "steps": [
+      "فعّل التحقق المتعدد على حسابات العمل والحسابات الشخصية المهمة، مثل البريد والبنك.",
+      "لا توافق أبداً على طلب دخول لم تبدأه أنت.",
+      "لا تقرأ رمز التحقق أو ترسله لأي شخص، فالجهات الموثوقة لا تطلبه منك.",
+      "عند ظهور طلب تحديث من النظام أو من تطبيق رسمي، ثبّته في أقرب وقت ممكن.",
+      "إذا وصلتك طلبات تحقق غريبة، غيّر كلمة المرور وأبلغ {{report_contact}}."
+    ],
+    "check": {
+      "question": "وصلك إشعار على جوالك يطلب الموافقة على تسجيل دخول إلى بريد العمل، وأنت لم تحاول الدخول. ماذا تفعل؟",
+      "options": [
+        "أوافق حتى يتوقف الإشعار.",
+        "أرفض الطلب، وأغيّر كلمة المرور، وأبلغ عن ما حدث.",
+        "أتجاهله تماماً."
+      ],
+      "answer": 1,
+      "explain": "الطلب الذي لم تبدأه يعني غالباً أن كلمة مرورك معروفة لشخص آخر. الرفض يمنعه من الدخول، وتغيير كلمة المرور والإبلاغ يغلقان الباب نهائياً. التجاهل وحده يترك المشكلة قائمة."
+    },
+    "summary": [
+      "التحقق المتعدد يحميك حتى لو سُرقت كلمة المرور.",
+      "لا توافق على طلب دخول لم تطلبه، ولا تشارك رمز التحقق.",
+      "ثبّت التحديثات بسرعة ومن مصادر رسمية."
+    ]
+  },
+  "en": {
+    "title": "An extra lock for your accounts, and updates you shouldn't put off",
+    "objectives": [
+      "Understand what multifactor authentication (MFA) is and how it protects you.",
+      "Know when to reject a sign-in prompt.",
+      "Understand why updating devices and apps matters."
+    ],
+    "explanation": [
+      "**Multifactor authentication (MFA)** means proving it's you in two ways: your password, plus something else, such as a code in an app on your phone. Even if someone learns your password, they can't get in without the second step. CISA recommends turning it on for every account that offers it.",
+      "Watch out: if you receive an approval request or a code **when you weren't signing in**, it usually means someone else has your password and is trying to get in. Don't approve it, and never give the code to anyone who calls and asks for it.",
+      "**Updates** are released by software makers to fix weaknesses that attackers exploit. Putting them off leaves the door open. CISA recommends turning on automatic updates and only installing updates from official sources."
+    ],
+    "terms": [
+      {"term": "Vulnerability", "meaning": "A flaw in software that an attacker can use to get in or take control of a device."},
+      {"term": "Authenticator app", "meaning": "A phone app that shows a code that changes every few seconds, or asks you to approve a sign-in."}
+    ],
+    "example": "At 2 a.m. someone's phone fills with prompts: “Are you trying to sign in?” The attacker has their password and hopes they'll tap “Approve” just to make the alerts stop. The right response is to deny, then change the password and report it.",
+    "scenario": "A caller says they're from IT support: “I'm sending a code to your phone to fix your account — please read it back to me.” Seconds later, a code really does arrive.",
+    "steps": [
+      "Turn on MFA for work accounts and important personal accounts like email and banking.",
+      "Never approve a sign-in you didn't start yourself.",
+      "Never read out or forward a verification code — trustworthy organisations don't ask for it.",
+      "When your system or an official app asks to update, install it as soon as you reasonably can.",
+      "If you get unexpected MFA prompts, change your password and tell {{report_contact}}."
+    ],
+    "check": {
+      "question": "Your phone asks you to approve a sign-in to your work email, but you weren't signing in. What do you do?",
+      "options": [
+        "Approve it so the alert goes away.",
+        "Deny it, change my password, and report what happened.",
+        "Ignore it completely."
+      ],
+      "answer": 1,
+      "explain": "A prompt you didn't start usually means someone else knows your password. Denying stops them; changing your password and reporting closes the door for good. Ignoring it leaves the problem in place."
+    },
+    "summary": [
+      "MFA protects you even if your password is stolen.",
+      "Never approve a prompt you didn't start, and never share a code.",
+      "Install updates promptly, from official sources only."
+    ]
+  }
+}

@@ -15,7 +15,7 @@ class TestAccess:
     def test_anonymous_users_are_sent_to_login(self, client):
         for url in ("/", reverse("manage:dashboard"), reverse("people:list"), reverse("campaigns:list")):
             response = client.get(url)
-            assert response.status_code == 302 and "/accounts/login/" in response.url
+            assert response.status_code == 302 and "/sign-in/" in response.url
 
     def test_regular_employee_cannot_reach_administration(self, client, plain_user, draft):
         client.force_login(plain_user)

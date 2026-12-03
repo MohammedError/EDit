@@ -1,0 +1,24 @@
+{% extends "simple_base.html" %}{% load i18n %}{% get_current_language as LANG %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% translate "Settings" %}</h1></div>
+<section class="card">
+  <h2>{% translate "Language" %}</h2>
+  <p class="muted">{% translate "Lessons, emails and certificates will use this language." %}</p>
+  <form method="post" action="{% url 'set_language' %}" class="actions">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'learning:settings' %}">
+    <button class="btn {% if LANG == 'ar' %}btn--primary{% else %}btn--secondary{% endif %}" type="submit" name="language" value="ar" lang="ar" {% if LANG == 'ar' %}aria-pressed="true"{% endif %}>العربية</button>
+    <button class="btn {% if LANG == 'en' %}btn--primary{% else %}btn--secondary{% endif %}" type="submit" name="language" value="en" lang="en" {% if LANG == 'en' %}aria-pressed="true"{% endif %}>English</button>
+  </form>
+</section>
+<section class="card">
+  <h2>{% translate "Your details" %}</h2>
+  <dl class="dl">
+    <dt>{% translate "Name" %}</dt><dd>{{ request.user.get_full_name }}</dd>
+    <dt>{% translate "Work email" %}</dt><dd class="ltr">{{ request.user.email }}</dd>
+    {% if employee and employee.department %}<dt>{% translate "Department" %}</dt><dd>{{ employee.department.name }}</dd>{% endif %}
+  </dl>
+  <p class="small muted mt-4">{% translate "To correct your details, contact the Academy team." %}</p>
+</section>
+{% endblock %}

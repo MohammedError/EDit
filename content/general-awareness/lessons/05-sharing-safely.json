@@ -1,0 +1,90 @@
+{
+  "slug": "sharing-files-safely",
+  "order": 2,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "UK NCSC", "title": "Small Business Guide: Cyber Security", "url": "https://www.ncsc.gov.uk/collection/small-business-guide"},
+    {"publisher": "NIST", "title": "Privacy Framework", "url": "https://www.nist.gov/privacy-framework"}
+  ],
+  "ar": {
+    "title": "مشاركة الملفات بأمان",
+    "objectives": [
+      "تعرف أكثر أخطاء المشاركة شيوعاً.",
+      "تتعلم كيف تتأكد من المستلم قبل الإرسال.",
+      "تفهم الفرق بين روابط المشاركة المفتوحة والمقيّدة."
+    ],
+    "explanation": [
+      "كثير من تسريبات المعلومات لا يحدث بسبب قراصنة، بل بسبب **أخطاء بسيطة**: إرسال ملف إلى الشخص الخطأ لأن الاسم ظهر تلقائياً، أو مشاركة رابط يستطيع أي شخص فتحه.",
+      "عند كتابة اسم في خانة المستلم، يقترح البريد أسماء متشابهة. اختيار «أحمد» الخطأ قد يرسل ملفاً داخلياً إلى شخص خارج الشركة.",
+      "عند مشاركة ملف عبر رابط من خدمة تخزين سحابي، انتبه لنوع الرابط: رابط **«أي شخص لديه الرابط»** يمكن أن يفتحه كل من يصله، أما الرابط **المقيّد بأشخاص محددين** فلا يفتحه غيرهم.",
+      "استخدم في العمل أدوات المشاركة التي تعتمدها الشركة، ولا تنقل ملفات العمل إلى بريدك الشخصي أو إلى تطبيقات غير معتمدة."
+    ],
+    "terms": [
+      {"term": "التخزين السحابي", "meaning": "حفظ الملفات على خوادم عبر الإنترنت بدلاً من جهازك فقط، مثل OneDrive أو Google Drive."}
+    ],
+    "example": "موظفة أرادت إرسال كشف حساب إلى زميلتها «نورة أحمد»، فاختارت من القائمة «نورة أحمد» أخرى من شركة مورّدة بنفس الاسم. اكتشفت الخطأ بعد الإرسال.",
+    "scenario": "تحتاج إلى إرسال عرض سعر لعميل. الطريقة الأسرع أن تشارك المجلد كاملاً برابط مفتوح، لكن المجلد يحتوي أيضاً على عروض لعملاء آخرين.",
+    "steps": [
+      "قبل الضغط على «إرسال»، راجع اسم المستلم وعنوان بريده بالكامل.",
+      "أرسل الملف المطلوب فقط، وليس المجلد كاملاً.",
+      "عند المشاركة برابط، اختر «أشخاص محددون» بدلاً من «أي شخص لديه الرابط».",
+      "إذا أرسلت شيئاً إلى الشخص الخطأ، لا تخفِ الأمر: أبلغ مديرك و{{report_contact}} فوراً حتى يمكن تقليل الضرر."
+    ],
+    "check": {
+      "question": "تريد مشاركة ملف عرض سعر مع عميل واحد. ما الطريقة الأكثر أماناً؟",
+      "options": [
+        "مشاركة المجلد كاملاً برابط «أي شخص لديه الرابط».",
+        "مشاركة الملف نفسه فقط مع بريد العميل المحدد، بعد التأكد من العنوان.",
+        "إرسال الملف من بريدي الشخصي لأنه أسرع."
+      ],
+      "answer": 1,
+      "explain": "مشاركة الملف المطلوب فقط مع الشخص المحدد تمنع وصول معلومات العملاء الآخرين إليه، وتمنع فتح الرابط من أي شخص آخر. البريد الشخصي يُخرج ملفات العمل من حماية الشركة."
+    },
+    "summary": [
+      "راجع المستلم قبل الإرسال، فالأسماء المتشابهة فخ شائع.",
+      "شارك الملف المطلوب فقط، وبرابط مقيّد.",
+      "إذا أخطأت، أبلغ فوراً."
+    ]
+  },
+  "en": {
+    "title": "Sharing files safely",
+    "objectives": [
+      "Recognise the most common sharing mistakes.",
+      "Learn to double-check recipients before sending.",
+      "Understand the difference between open and restricted sharing links."
+    ],
+    "explanation": [
+      "Many information leaks aren't caused by hackers but by **simple mistakes**: sending a file to the wrong person because their name auto-filled, or sharing a link that anyone can open.",
+      "When you type a name in the “To” field, email suggests similar names. Choosing the wrong “Ahmed” can send an internal file to someone outside the company.",
+      "When you share a file through a cloud storage link, check the link type: an **“anyone with the link”** link can be opened by whoever gets hold of it, while a link **restricted to specific people** can't be opened by anyone else.",
+      "At work, use the sharing tools the company has approved, and don't move work files to your personal email or to unapproved apps."
+    ],
+    "terms": [
+      {"term": "Cloud storage", "meaning": "Keeping files on servers over the internet instead of only on your device, such as OneDrive or Google Drive."}
+    ],
+    "example": "An employee meant to send a statement to her colleague “Nora Ahmed”, but picked a different “Nora Ahmed” from a supplier company from the suggestions. She noticed only after it was sent.",
+    "scenario": "You need to send a quotation to a client. The quickest option is to share the whole folder with an open link — but that folder also contains quotations for other clients.",
+    "steps": [
+      "Before pressing Send, check the recipient's full name and email address.",
+      "Send only the file that's needed, not the whole folder.",
+      "When sharing a link, choose “specific people” rather than “anyone with the link”.",
+      "If you send something to the wrong person, don't hide it: tell your manager and {{report_contact}} straight away so the damage can be limited."
+    ],
+    "check": {
+      "question": "You want to share a quotation with one client. What's the safest way?",
+      "options": [
+        "Share the whole folder with an “anyone with the link” link.",
+        "Share only that file, with that client's email address, after checking it.",
+        "Send it from my personal email because it's quicker."
+      ],
+      "answer": 1,
+      "explain": "Sharing only the file, with only that person, keeps other clients' information private and stops anyone else opening the link. Personal email takes work files outside the company's protection."
+    },
+    "summary": [
+      "Check the recipient before sending — look-alike names are a common trap.",
+      "Share only the file needed, with a restricted link.",
+      "If you make a mistake, report it straight away."
+    ]
+  }
+}

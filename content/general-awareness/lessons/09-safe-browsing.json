@@ -1,0 +1,91 @@
+{
+  "slug": "safe-browsing-and-downloads",
+  "order": 3,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Understanding Website Certificates", "url": "https://www.cisa.gov/news-events/news/understanding-website-certificates"},
+    {"publisher": "CISA", "title": "Update Software", "url": "https://www.cisa.gov/secure-our-world/update-software"},
+    {"publisher": "UK NCSC", "title": "Top tips for staying secure online", "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online"}
+  ],
+  "ar": {
+    "title": "تصفح آمن وتنزيلات بلا مفاجآت",
+    "objectives": [
+      "تفهم ماذا يعني القفل في شريط العنوان، وماذا لا يعني.",
+      "تتعرف على عناوين المواقع المزيفة.",
+      "تنزّل البرامج من مصادر رسمية فقط."
+    ],
+    "explanation": [
+      "**القفل** بجانب عنوان الموقع يعني أن الاتصال بينك وبين الموقع **مشفّر**، فلا يستطيع أحد في الطريق قراءة ما ترسله. لكنه **لا يعني أن الموقع موثوق**. المواقع الاحتيالية تستطيع هي أيضاً الحصول على القفل.",
+      "المحتالون يصنعون عناوين تشبه العناوين الحقيقية: حرف زائد أو ناقص، أو رقم بدل حرف، مثل «rnicrosoft» بدلاً من «microsoft»، أو اسم الشركة الحقيقي في بداية عنوان يتبع موقعاً آخر.",
+      "البرامج المنزّلة من مواقع غير رسمية قد تحتوي على برامج ضارة. توصي CISA بالحصول على البرامج وتحديثاتها من المصادر الرسمية فقط. وفي أجهزة العمل، اتبع ما تعتمده الشركة لتثبيت البرامج."
+    ],
+    "terms": [
+      {"term": "التشفير", "meaning": "تحويل البيانات إلى صيغة لا يفهمها إلا من يملك المفتاح الصحيح، حتى لا يقرأها أحد في الطريق."}
+    ],
+    "example": "ظهر إعلان في محرك البحث لموقع يقدم «النسخة الكاملة المجانية» من برنامج تصميم مدفوع. الموقع فيه قفل ويبدو احترافياً، لكن الملف المنزّل يحتوي على برنامج يسرق كلمات المرور المحفوظة في المتصفح.",
+    "scenario": "تحتاج إلى برنامج لضغط الملفات لإنجاز مهمة اليوم. البحث يعرض عدة مواقع للتنزيل المجاني، وأولها إعلان.",
+    "steps": [
+      "لا تعتبر القفل دليلاً على أن الموقع موثوق؛ هو دليل على التشفير فقط.",
+      "اقرأ عنوان الموقع بتمعن قبل إدخال أي معلومات، وابحث عن الأحرف المتشابهة.",
+      "اكتب عناوين المواقع المهمة بنفسك أو استخدم المفضلة، بدلاً من الضغط على الإعلانات.",
+      "على جهاز العمل، اطلب البرامج التي تحتاجها بالطريقة التي تعتمدها الشركة، ولا تنزّلها من مواقع عشوائية.",
+      "إذا نزّلت ملفاً ثم شككت فيه، لا تفتحه وأبلغ {{report_contact}}."
+    ],
+    "check": {
+      "question": "موقع يظهر بجانب عنوانه رمز القفل. ماذا يعني ذلك؟",
+      "options": [
+        "أن الموقع موثوق وآمن تماماً.",
+        "أن الاتصال بيني وبين الموقع مشفّر، لكن هذا لا يثبت أن الموقع نفسه موثوق.",
+        "أن الشركة راجعت الموقع ووافقت عليه."
+      ],
+      "answer": 1,
+      "explain": "القفل يعني أن البيانات تنتقل مشفّرة فقط. المواقع الاحتيالية يمكنها الحصول على القفل أيضاً، لذلك تحقق دائماً من العنوان نفسه."
+    },
+    "summary": [
+      "القفل يعني اتصالاً مشفّراً، وليس موقعاً موثوقاً.",
+      "اقرأ العنوان بتمعن، فالمحتالون يقلدون العناوين الحقيقية.",
+      "نزّل البرامج من مصادر رسمية وبالطريقة التي تعتمدها الشركة."
+    ]
+  },
+  "en": {
+    "title": "Safe browsing and downloads without surprises",
+    "objectives": [
+      "Understand what the padlock in the address bar means — and what it doesn't.",
+      "Recognise fake website addresses.",
+      "Download software from official sources only."
+    ],
+    "explanation": [
+      "The **padlock** next to a website's address means the connection between you and the site is **encrypted**, so nobody along the way can read what you send. But it **does not mean the site is trustworthy**. Scam sites can get a padlock too.",
+      "Scammers create addresses that look like real ones: an extra or missing letter, or a number in place of a letter, such as “rnicrosoft” instead of “microsoft”, or a real company's name at the start of an address that actually belongs to a different site.",
+      "Software downloaded from unofficial sites may contain malware. CISA recommends getting software and its updates from official sources only. On work devices, follow the company's approved way of installing software."
+    ],
+    "terms": [
+      {"term": "Encryption", "meaning": "Turning data into a form that only someone with the right key can read, so nobody can read it on the way."}
+    ],
+    "example": "A search ad offers “the full free version” of a paid design program. The site has a padlock and looks professional, but the downloaded file contains a program that steals passwords saved in the browser.",
+    "scenario": "You need a file-compression program to finish a task today. Your search shows several free download sites, and the first result is an ad.",
+    "steps": [
+      "Don't treat the padlock as proof a site is trustworthy — it only shows the connection is encrypted.",
+      "Read the address carefully before entering any information, and watch for look-alike letters.",
+      "Type important addresses yourself or use bookmarks, rather than clicking ads.",
+      "On a work device, request the software you need through the company's approved process rather than downloading it from random sites.",
+      "If you downloaded a file and now doubt it, don't open it, and tell {{report_contact}}."
+    ],
+    "check": {
+      "question": "A website shows a padlock next to its address. What does that mean?",
+      "options": [
+        "The site is completely trustworthy and safe.",
+        "The connection between me and the site is encrypted — but that doesn't prove the site itself is trustworthy.",
+        "The company has reviewed and approved the site."
+      ],
+      "answer": 1,
+      "explain": "The padlock only means data travels encrypted. Scam sites can have a padlock too, so always check the address itself."
+    },
+    "summary": [
+      "A padlock means an encrypted connection, not a trustworthy site.",
+      "Read addresses carefully — scammers imitate real ones.",
+      "Download software from official sources, using the company's approved process."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  {% if valid %}
+    <h1>{% translate "You're almost in" %}</h1>
+    <p>{% translate "Tap the button to sign in to EVE'S ARTS Academy." %}</p>
+    <form method="post">{% csrf_token %}<button class="btn btn--primary btn--block" type="submit">{% translate "Sign in" %}</button></form>
+  {% else %}
+    <h1>{% translate "This link can't be used" %}</h1>
+    <p>{% translate "Sign-in links work only once and expire after 15 minutes. Request a new one — it takes a few seconds." %}</p>
+    <a class="btn btn--primary btn--block" href="{% url 'sign_in' %}">{% translate "Get a new link" %}</a>
+  {% endif %}
+</div>
+{% endblock %}

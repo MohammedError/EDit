@@ -33,6 +33,15 @@ docker compose exec web python manage.py assign_role someone@example.com academy
 
 Roles: `system_admin`, `academy_admin`, `content_editor`, `viewer`.
 
+Load (or update) the program content from `content/`, and publish it to employees:
+
+```powershell
+docker compose exec web python manage.py load_content --check
+docker compose exec web python manage.py load_content --publish
+```
+
+Employees sign in with a single-use email link at `/sign-in/`; management accounts sign in with a password at `/accounts/login/`.
+
 ## Tests
 
 ```powershell
@@ -46,7 +55,7 @@ CI (GitHub Actions) runs the tests against PostgreSQL, checks that migrations ar
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Foundation, roles, audit log, bilingual UI, roster plus CSV/Excel import with review, Email Campaign Manager (queue, retries, idempotency, test mode, provider verification, delivery and bounce webhooks, statistics) | Implemented on branch `phase-1/foundation` |
-| 2 | Employee sign-in by magic link, programs and lessons, the General Employee Awareness Program content (4 modules, AR/EN, sourced) | Planned |
+| 2 | Employee sign-in by magic link, programs and lessons, the General Employee Awareness Program content (4 modules, 12 lessons, AR/EN, sourced) | Implemented on branch `phase-2/learning` |
 | 3 | Quizzes, certificates (PDF, QR code, public verification, revocation), progress and badges, "not completed" reminders | Planned |
 | 4 | Reports and exports, backups and restore drills, staging and production deployment | Planned |
 

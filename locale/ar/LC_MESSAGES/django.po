@@ -3,193 +3,297 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: eves-arts-academy\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 05:22-0800\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
+#: .\apps\accounts\magic_link.py:110
+msgid "Your sign-in link for EVE'S ARTS Academy"
+msgstr "رابط الدخول إلى أكاديمية EVE'S ARTS"
+
+#: .\apps\accounts\models.py:34 .\apps\campaigns\forms.py:111
+#: .\apps\people\models.py:41 .\config\settings.py:172
+#: .\templates\campaigns\campaign_detail.html:53
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:19
+#: .\templates\people\employee_list.html:20
+#: .\templates\people\import_review.html:34
 msgid "Arabic"
 msgstr "العربية"
 
+#: .\apps\accounts\models.py:35 .\apps\campaigns\forms.py:111
+#: .\apps\people\models.py:42 .\config\settings.py:172
+#: .\templates\campaigns\campaign_detail.html:53
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:19
+#: .\templates\people\employee_list.html:20
+#: .\templates\people\import_review.html:34
 msgid "English"
 msgstr "الإنجليزية"
 
+#: .\apps\accounts\models.py:38
 msgid "email address"
 msgstr "البريد الإلكتروني"
 
+#: .\apps\accounts\models.py:39 .\apps\people\models.py:60
 msgid "full name"
 msgstr "الاسم الكامل"
 
+#: .\apps\accounts\models.py:41 .\apps\people\models.py:63
 msgid "preferred language"
 msgstr "اللغة المفضلة"
 
+#: .\apps\accounts\roles.py:18
 msgid "System administrator"
 msgstr "مسؤول النظام"
 
+#: .\apps\accounts\roles.py:19
 msgid "Academy administrator"
 msgstr "مسؤول الأكاديمية"
 
+#: .\apps\accounts\roles.py:20
 msgid "Content editor"
 msgstr "محرر المحتوى"
 
+#: .\apps\accounts\roles.py:21
 msgid "Viewer"
 msgstr "مشاهد"
 
+#: .\apps\accounts\views.py:16 .\templates\accounts\sign_in.html:11
+#: .\templates\learning\settings.html:19
+#: .\templates\people\import_upload.html:20
+#: .\templates\registration\login.html:13
+msgid "Work email"
+msgstr "البريد الوظيفي"
+
+#: .\apps\campaigns\forms.py:51
 msgid "Links must start with https://"
 msgstr "يجب أن يبدأ الرابط بـ https://"
 
+#: .\apps\campaigns\forms.py:61
 #, python-format
 msgid "Unknown variable(s): %(bad)s. Allowed: %(allowed)s"
 msgstr "متغيرات غير معروفة: %(bad)s. المتغيرات المسموح بها: %(allowed)s"
 
+#: .\apps\campaigns\forms.py:73
 msgid "Choose at least one."
 msgstr "اختر عنصراً واحداً على الأقل."
 
-msgid "Add the link the button should open."
-msgstr "أضف الرابط الذي يفتحه الزر."
+#: .\apps\campaigns\forms.py:76
+msgid "Add the link the button should open, or choose a program."
+msgstr "أضف الرابط الذي يفتحه الزر، أو اختر برنامجاً."
 
+#: .\apps\campaigns\forms.py:78
+msgid "Choose the program this invitation is for."
+msgstr "اختر البرنامج الذي تخصه هذه الدعوة."
+
+#: .\apps\campaigns\forms.py:84
 msgid "Type the number of recipients to confirm"
 msgstr "اكتب عدد المستلمين للتأكيد"
 
+#: .\apps\campaigns\forms.py:88
 msgid "Send now"
 msgstr "إرسال الآن"
 
+#: .\apps\campaigns\forms.py:88
 msgid "Schedule for later"
 msgstr "جدولة لوقت لاحق"
 
+#: .\apps\campaigns\forms.py:89 .\templates\manage\audit_log.html:11
 msgid "When"
 msgstr "متى"
 
+#: .\apps\campaigns\forms.py:92
 msgid "Date and time"
 msgstr "التاريخ والوقت"
 
+#: .\apps\campaigns\forms.py:102
 msgid "Choose a date and time."
 msgstr "اختر التاريخ والوقت."
 
+#: .\apps\campaigns\forms.py:104
 msgid "Choose a time in the future."
 msgstr "اختر وقتاً في المستقبل."
 
-msgid "Also retry messages whose outcome is unknown (the employee may receive the email twice)"
-msgstr "أعد أيضاً محاولة الرسائل غير المعروفة النتيجة (قد يستلم الموظف الرسالة مرتين)"
+#: .\apps\campaigns\forms.py:117
+msgid ""
+"Also retry messages whose outcome is unknown (the employee may receive the "
+"email twice)"
+msgstr ""
+"أعد أيضاً محاولة الرسائل غير المعروفة النتيجة (قد يستلم الموظف الرسالة "
+"مرتين)"
 
+#: .\apps\campaigns\forms.py:122
 msgid "Verification code"
 msgstr "رمز التحقق"
 
+#: .\apps\campaigns\models.py:10
 msgid "Program invitation"
 msgstr "دعوة إلى برنامج"
 
+#: .\apps\campaigns\models.py:11 .\templates\campaigns\campaign_list.html:8
 msgid "Awareness message"
 msgstr "رسالة توعوية"
 
+#: .\apps\campaigns\models.py:12
 msgid "Internal announcement"
 msgstr "إعلان داخلي"
 
+#: .\apps\campaigns\models.py:15
 msgid "All active employees"
 msgstr "جميع الموظفين النشطين"
 
+#: .\apps\campaigns\models.py:16
 msgid "Selected departments"
 msgstr "إدارات محددة"
 
+#: .\apps\campaigns\models.py:17
 msgid "Selected branches"
 msgstr "فروع محددة"
 
+#: .\apps\campaigns\models.py:18
 msgid "Selected groups"
 msgstr "مجموعات محددة"
 
+#: .\apps\campaigns\models.py:19
 msgid "Hand-picked employees"
 msgstr "موظفون يتم اختيارهم يدوياً"
 
+#: .\apps\campaigns\models.py:22
 msgid "Draft"
 msgstr "مسودة"
 
+#: .\apps\campaigns\models.py:23
 msgid "Scheduled"
 msgstr "مجدولة"
 
+#: .\apps\campaigns\models.py:24
 msgid "Sending"
 msgstr "قيد الإرسال"
 
+#: .\apps\campaigns\models.py:25
 msgid "Completed"
 msgstr "مكتملة"
 
+#: .\apps\campaigns\models.py:26
 msgid "Cancelled"
 msgstr "ملغاة"
 
+#: .\apps\campaigns\models.py:28
 msgid "internal name"
 msgstr "الاسم الداخلي"
 
+#: .\apps\campaigns\models.py:29
 msgid "type"
 msgstr "النوع"
 
+#: .\apps\campaigns\models.py:31 .\templates\campaigns\campaign_launch.html:21
 msgid "Arabic subject"
 msgstr "العنوان بالعربية"
 
+#: .\apps\campaigns\models.py:32
 msgid "Arabic message"
 msgstr "نص الرسالة بالعربية"
 
+#: .\apps\campaigns\models.py:33
 msgid "Arabic button text"
 msgstr "نص الزر بالعربية"
 
+#: .\apps\campaigns\models.py:34 .\templates\campaigns\campaign_launch.html:22
 msgid "English subject"
 msgstr "العنوان بالإنجليزية"
 
+#: .\apps\campaigns\models.py:35
 msgid "English message"
 msgstr "نص الرسالة بالإنجليزية"
 
+#: .\apps\campaigns\models.py:36
 msgid "English button text"
 msgstr "نص الزر بالإنجليزية"
 
+#: .\apps\campaigns\models.py:38
+msgid "program"
+msgstr "البرنامج"
+
+#: .\apps\campaigns\models.py:39
+msgid "When set, the program name and link are filled in automatically."
+msgstr "عند اختياره، يُضاف اسم البرنامج ورابطه تلقائياً."
+
+#: .\apps\campaigns\models.py:41
 msgid "button link"
 msgstr "رابط الزر"
 
+#: .\apps\campaigns\models.py:42
 msgid "program name (Arabic)"
 msgstr "اسم البرنامج (بالعربية)"
 
+#: .\apps\campaigns\models.py:43
 msgid "program name (English)"
 msgstr "اسم البرنامج (بالإنجليزية)"
 
+#: .\apps\campaigns\models.py:44
 msgid "due date"
 msgstr "الموعد النهائي"
 
+#: .\apps\campaigns\models.py:46
 msgid "recipients"
 msgstr "المستلمون"
 
+#: .\apps\campaigns\models.py:47 .\apps\people\models.py:22
 msgid "departments"
 msgstr "الإدارات"
 
+#: .\apps\campaigns\models.py:48 .\apps\people\models.py:28
 msgid "branches"
 msgstr "الفروع"
 
+#: .\apps\campaigns\models.py:49 .\apps\people\models.py:34
+#: .\apps\people\models.py:69
 msgid "groups"
 msgstr "المجموعات"
 
+#: .\apps\campaigns\models.py:50 .\apps\people\models.py:89
 msgid "employees"
 msgstr "الموظفون"
 
+#: .\apps\campaigns\models.py:54
 msgid "scheduled for"
 msgstr "موعد الإرسال"
 
+#: .\apps\campaigns\models.py:86
 msgid "Pending"
 msgstr "بالانتظار"
 
+#: .\apps\campaigns\models.py:87
 msgid "Queued"
 msgstr "في قائمة الانتظار"
 
+#: .\apps\campaigns\models.py:88
 msgid "Sent"
 msgstr "أُرسلت"
 
+#: .\apps\campaigns\models.py:89
 msgid "Delivered"
 msgstr "تم التسليم"
 
+#: .\apps\campaigns\models.py:90 .\templates\campaigns\campaign_detail.html:31
 msgid "Failed"
 msgstr "فشلت"
 
+#: .\apps\campaigns\models.py:91 .\apps\people\models.py:56
+#: .\templates\campaigns\campaign_detail.html:30
 msgid "Bounced"
 msgstr "مرتدة"
 
+#: .\apps\campaigns\services.py:248
 msgid "EVE'S ARTS Academy: email provider verification code"
 msgstr "أكاديمية EVE'S ARTS: رمز التحقق من مزود البريد"
 
+#: .\apps\campaigns\services.py:249
 #, python-format
 msgid ""
 "Your verification code is: %(code)s\n"
@@ -200,266 +304,518 @@ msgstr ""
 "\n"
 "أدخله في صفحة مزود البريد لتفعيل الإرسال الفعلي."
 
+#: .\apps\campaigns\views.py:23
 msgid "Only draft campaigns can be launched."
 msgstr "لا يمكن إطلاق إلا الحملات التي في حالة مسودة."
 
-msgid "Real sending is blocked until the email provider is configured and verified."
+#: .\apps\campaigns\views.py:24 .\templates\campaigns\campaign_launch.html:8
+msgid ""
+"Real sending is blocked until the email provider is configured and verified."
 msgstr "الإرسال الفعلي متوقف حتى يتم ضبط مزود البريد والتحقق منه."
 
+#: .\apps\campaigns\views.py:25
 msgid "This campaign has no eligible recipients."
 msgstr "لا يوجد مستلمون مؤهلون لهذه الحملة."
 
-msgid "The number you typed does not match the current number of recipients. Please check and try again."
-msgstr "الرقم الذي كتبته لا يطابق العدد الحالي للمستلمين. يرجى المراجعة والمحاولة مرة أخرى."
+#: .\apps\campaigns\views.py:26
+msgid ""
+"The number you typed does not match the current number of recipients. Please"
+" check and try again."
+msgstr ""
+"الرقم الذي كتبته لا يطابق العدد الحالي للمستلمين. يرجى المراجعة والمحاولة "
+"مرة أخرى."
 
-msgid "Test mode is on. Turn it off in the server configuration before verifying a real provider."
-msgstr "وضع الاختبار مفعّل. يجب إيقافه من إعدادات الخادم قبل التحقق من مزود بريد فعلي."
+#: .\apps\campaigns\views.py:27
+msgid ""
+"Test mode is on. Turn it off in the server configuration before verifying a "
+"real provider."
+msgstr ""
+"وضع الاختبار مفعّل. يجب إيقافه من إعدادات الخادم قبل التحقق من مزود بريد "
+"فعلي."
 
+#: .\apps\campaigns\views.py:60
 msgid "Draft saved. Preview it and send yourself a test before launching."
 msgstr "تم حفظ المسودة. عاين الرسالة وأرسل لنفسك نسخة اختبارية قبل الإطلاق."
 
+#: .\apps\campaigns\views.py:69
 msgid "This campaign was already launched and can no longer be edited."
 msgstr "تم إطلاق هذه الحملة ولم يعد بالإمكان تعديلها."
 
+#: .\apps\campaigns\views.py:75 .\apps\people\views.py:91
 msgid "Changes saved."
 msgstr "تم حفظ التغييرات."
 
+#: .\apps\campaigns\views.py:102
 msgid "Sara"
 msgstr "سارة"
 
+#: .\apps\campaigns\views.py:117
 msgid "the test mailbox (sandbox)"
 msgstr "صندوق بريد الاختبار"
 
+#: .\apps\campaigns\views.py:118
 #, python-format
-msgid "Test email handed to the mail server for %(where)s. Check that it arrived and looks right."
-msgstr "سُلّمت رسالة الاختبار إلى خادم البريد لإرسالها إلى %(where)s. تأكد من وصولها وظهورها بشكل صحيح."
+msgid ""
+"Test email handed to the mail server for %(where)s. Check that it arrived "
+"and looks right."
+msgstr ""
+"سُلّمت رسالة الاختبار إلى خادم البريد لإرسالها إلى %(where)s. تأكد من وصولها"
+" وظهورها بشكل صحيح."
 
+#: .\apps\campaigns\views.py:120
 #, python-format
 msgid "The test email could not be sent: %(error)s"
 msgstr "تعذر إرسال رسالة الاختبار: %(error)s"
 
+#: .\apps\campaigns\views.py:142
 msgid "Campaign launched. Messages are being sent in the background."
 msgstr "تم إطلاق الحملة. يجري إرسال الرسائل في الخلفية."
 
+#: .\apps\campaigns\views.py:160
 msgid "Schedule cancelled. The campaign is a draft again."
 msgstr "أُلغيت الجدولة وعادت الحملة مسودة."
 
+#: .\apps\campaigns\views.py:173
 #, python-format
 msgid "%(count)s message(s) queued again."
 msgstr "أُعيدت %(count)s رسالة إلى قائمة الإرسال."
 
+#: .\apps\campaigns\views.py:217
 #, python-format
 msgid "A 6-digit code was sent to %(email)s. Enter it below."
 msgstr "أُرسل رمز من 6 أرقام إلى %(email)s. أدخله أدناه."
 
+#: .\apps\campaigns\views.py:219
 #, python-format
 msgid "The provider rejected the message: %(error)s"
 msgstr "رفض المزود الرسالة: %(error)s"
 
+#: .\apps\campaigns\views.py:223
 msgid "Email provider verified. Real sending is now enabled."
 msgstr "تم التحقق من مزود البريد، وأصبح الإرسال الفعلي متاحاً."
 
+#: .\apps\campaigns\views.py:225
 msgid "The code is wrong or expired."
 msgstr "الرمز غير صحيح أو منتهي الصلاحية."
 
+#: .\apps\core\models.py:23
 msgid "audit log entry"
 msgstr "قيد في سجل التدقيق"
 
+#: .\apps\core\models.py:24
 msgid "audit log"
 msgstr "سجل التدقيق"
 
+#: .\apps\learning\models.py:27
+msgid "pass mark (%)"
+msgstr "درجة النجاح (%)"
+
+#: .\apps\learning\models.py:29
+msgid "quiz attempts allowed"
+msgstr "عدد محاولات الاختبار المسموحة"
+
+#: .\apps\learning\views.py:72
+msgid "Please choose an answer."
+msgstr "اختر إجابة من فضلك."
+
+#: .\apps\people\forms.py:28
 msgid "Another employee already uses this email address."
 msgstr "هذا البريد مستخدم لموظف آخر."
 
+#: .\apps\people\forms.py:41
 msgid "Employee list (Excel .xlsx or CSV)"
 msgstr "قائمة الموظفين (ملف Excel ‏.xlsx أو CSV)"
 
+#: .\apps\people\forms.py:48
 msgid "Update employees that already exist (matched by email)"
 msgstr "تحديث بيانات الموظفين الموجودين مسبقاً (بالمطابقة عبر البريد)"
 
+#: .\apps\people\forms.py:53 .\templates\campaigns\message_list.html:10
+#: .\templates\learning\settings.html:20
+#: .\templates\people\employee_list.html:15
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_review.html:29
+#: .\templates\people\import_upload.html:22
 msgid "Department"
 msgstr "الإدارة"
 
+#: .\apps\people\forms.py:53 .\templates\people\employee_list.html:17
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_review.html:29
+#: .\templates\people\import_upload.html:23
 msgid "Branch"
 msgstr "الفرع"
 
+#: .\apps\people\forms.py:53
 msgid "Group"
 msgstr "المجموعة"
 
+#: .\apps\people\forms.py:54 .\templates\learning\settings.html:18
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_review.html:29
+#: .\templates\people\import_upload.html:19
 msgid "Name"
 msgstr "الاسم"
 
+#: .\apps\people\models.py:8
 msgid "name"
 msgstr "الاسم"
 
+#: .\apps\people\models.py:21 .\apps\people\models.py:66
 msgid "department"
 msgstr "الإدارة"
 
+#: .\apps\people\models.py:27 .\apps\people\models.py:68
 msgid "branch"
 msgstr "الفرع"
 
+#: .\apps\people\models.py:33
 msgid "group"
 msgstr "المجموعة"
 
+#: .\apps\people\models.py:45 .\apps\people\models.py:51
 msgid "Active"
 msgstr "نشط"
 
+#: .\apps\people\models.py:46
 msgid "Inactive"
 msgstr "غير نشط"
 
+#: .\apps\people\models.py:49
 msgid "Not invited"
 msgstr "لم تُرسل دعوة"
 
+#: .\apps\people\models.py:50
 msgid "Invited"
 msgstr "تمت دعوته"
 
+#: .\apps\people\models.py:52
 msgid "Disabled"
 msgstr "معطّل"
 
+#: .\apps\people\models.py:55
 msgid "Deliverable"
 msgstr "صالح للاستلام"
 
+#: .\apps\people\models.py:57
 msgid "Marked as spam"
 msgstr "صُنّف كرسالة مزعجة"
 
+#: .\apps\people\models.py:58
 msgid "Rejected by server"
 msgstr "رفضه الخادم"
 
+#: .\apps\people\models.py:61
 msgid "work email"
 msgstr "البريد الوظيفي"
 
+#: .\apps\people\models.py:71
 msgid "employee status"
 msgstr "حالة الموظف"
 
+#: .\apps\people\models.py:74
 msgid "account status"
 msgstr "حالة الحساب"
 
+#: .\apps\people\models.py:77
 msgid "email status"
 msgstr "حالة البريد"
 
+#: .\apps\people\models.py:88
 msgid "employee"
 msgstr "موظف"
 
+#: .\apps\people\models.py:117
 msgid "Awaiting review"
 msgstr "بانتظار المراجعة"
 
+#: .\apps\people\models.py:118
 msgid "Imported"
 msgstr "تم الاستيراد"
 
+#: .\apps\people\models.py:119
 msgid "Discarded"
 msgstr "تم التجاهل"
 
+#: .\apps\people\views.py:20
 msgid "The file is larger than 5 MB."
 msgstr "حجم الملف أكبر من 5 ميجابايت."
 
+#: .\apps\people\views.py:21
 msgid "Please upload an Excel (.xlsx) or CSV file."
 msgstr "يرجى رفع ملف Excel ‏(.xlsx) أو CSV."
 
-msgid "The file could not be read. Save it again as .xlsx or UTF-8 CSV and retry."
-msgstr "تعذرت قراءة الملف. احفظه مرة أخرى بصيغة ‎.xlsx أو CSV ‏(UTF-8) ثم أعد المحاولة."
+#: .\apps\people\views.py:22
+msgid ""
+"The file could not be read. Save it again as .xlsx or UTF-8 CSV and retry."
+msgstr ""
+"تعذرت قراءة الملف. احفظه مرة أخرى بصيغة ‎.xlsx أو CSV ‏(UTF-8) ثم أعد "
+"المحاولة."
 
+#: .\apps\people\views.py:23
 #, python-format
 msgid "The file has more than %(limit)s rows."
 msgstr "يحتوي الملف على أكثر من %(limit)s صف."
 
+#: .\apps\people\views.py:24
 #, python-format
-msgid "Required columns are missing: %(columns)s. The first row must contain the column titles."
-msgstr "أعمدة مطلوبة غير موجودة: %(columns)s. يجب أن يحتوي الصف الأول على عناوين الأعمدة."
+msgid ""
+"Required columns are missing: %(columns)s. The first row must contain the "
+"column titles."
+msgstr ""
+"أعمدة مطلوبة غير موجودة: %(columns)s. يجب أن يحتوي الصف الأول على عناوين "
+"الأعمدة."
 
+#: .\apps\people\views.py:25
 msgid "The file is empty."
 msgstr "الملف فارغ."
 
+#: .\apps\people\views.py:26 .\templates\people\import_review.html:62
 msgid "This import was already processed."
 msgstr "تمت معالجة هذا الاستيراد مسبقاً."
 
+#: .\apps\people\views.py:78
 msgid "Employee added."
 msgstr "تمت إضافة الموظف."
 
+#: .\apps\people\views.py:120
 msgid "Import discarded. No employees were changed."
 msgstr "تم تجاهل الاستيراد ولم يتغير أي موظف."
 
+#: .\apps\people\views.py:131
 #, python-format
-msgid "Import complete: %(created)s added, %(updated)s updated, %(skipped)s skipped."
-msgstr "اكتمل الاستيراد: إضافة %(created)s، تحديث %(updated)s، تخطي %(skipped)s."
+msgid ""
+"Import complete: %(created)s added, %(updated)s updated, %(skipped)s "
+"skipped."
+msgstr ""
+"اكتمل الاستيراد: إضافة %(created)s، تحديث %(updated)s، تخطي %(skipped)s."
 
+#: .\apps\people\views.py:206
 msgid "Added."
 msgstr "تمت الإضافة."
 
+#: .\apps\people\views.py:208
 msgid "That name already exists."
 msgstr "هذا الاسم موجود مسبقاً."
 
+#: .\apps\people\views.py:210
 msgid "Please enter a name."
 msgstr "يرجى إدخال اسم."
 
+#: .\templates\403.html:2
 msgid "Access denied"
 msgstr "غير مسموح بالدخول"
 
+#: .\templates\403.html:3
 msgid "You don't have access to this page"
 msgstr "ليست لديك صلاحية لفتح هذه الصفحة"
 
+#: .\templates\403.html:3
 msgid "If you think this is a mistake, contact the Academy team."
 msgstr "إذا كنت تعتقد أن هذا خطأ، تواصل مع فريق الأكاديمية."
 
+#: .\templates\403.html:3 .\templates\404.html:3
 msgid "Go to home"
 msgstr "العودة إلى الرئيسية"
 
+#: .\templates\404.html:2 .\templates\404.html:3
 msgid "Page not found"
 msgstr "الصفحة غير موجودة"
 
+#: .\templates\404.html:3
 msgid "The link may be old or mistyped."
 msgstr "قد يكون الرابط قديماً أو مكتوباً بشكل خاطئ."
 
+#: .\templates\accounts\magic_link.html:2
+#: .\templates\accounts\magic_link.html:8 .\templates\accounts\sign_in.html:2
+#: .\templates\emails\sign_in.html:16 .\templates\registration\login.html:2
+#: .\templates\registration\login.html:21
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: .\templates\accounts\magic_link.html:6
+msgid "You're almost in"
+msgstr "خطوة واحدة وتدخل"
+
+#: .\templates\accounts\magic_link.html:7
+msgid "Tap the button to sign in to EVE'S ARTS Academy."
+msgstr "اضغط على الزر للدخول إلى أكاديمية EVE'S ARTS‏."
+
+#: .\templates\accounts\magic_link.html:10
+msgid "This link can't be used"
+msgstr "لا يمكن استخدام هذا الرابط"
+
+#: .\templates\accounts\magic_link.html:11
+msgid ""
+"Sign-in links work only once and expire after 15 minutes. Request a new one "
+"— it takes a few seconds."
+msgstr ""
+"رابط الدخول يعمل مرة واحدة فقط وتنتهي صلاحيته بعد 15 دقيقة. اطلب رابطاً "
+"جديداً، فالأمر يستغرق ثوانيَ معدودة."
+
+#: .\templates\accounts\magic_link.html:12
+msgid "Get a new link"
+msgstr "اطلب رابطاً جديداً"
+
+#: .\templates\accounts\sign_in.html:5 .\templates\registration\login.html:5
+msgid "Welcome to EVE'S ARTS Academy"
+msgstr "أهلاً بك في أكاديمية EVE'S ARTS"
+
+#: .\templates\accounts\sign_in.html:6
+msgid ""
+"Enter your work email. We will send you a sign-in link — no password needed."
+msgstr ""
+"أدخل بريدك الإلكتروني في العمل، وسنرسل لك رابطاً للدخول دون الحاجة إلى كلمة "
+"مرور."
+
+#: .\templates\accounts\sign_in.html:13
+msgid "Please enter a valid email address."
+msgstr "أدخل عنوان بريد إلكتروني صحيحاً."
+
+#: .\templates\accounts\sign_in.html:15
+msgid "Email me a sign-in link"
+msgstr "أرسل لي رابط الدخول"
+
+#: .\templates\accounts\sign_in.html:17
+msgid "Academy administrator?"
+msgstr "مسؤول في الأكاديمية؟"
+
+#: .\templates\accounts\sign_in.html:17
+msgid "Sign in with password"
+msgstr "الدخول بكلمة المرور"
+
+#: .\templates\accounts\sign_in_sent.html:2
+#: .\templates\accounts\sign_in_sent.html:6
+msgid "Check your email"
+msgstr "تفقّد بريدك الإلكتروني"
+
+#: .\templates\accounts\sign_in_sent.html:7
+#, python-format
+msgid ""
+"If <span class=\"ltr\">%(email)s</span> is registered with the Academy, a "
+"sign-in link is on its way."
+msgstr ""
+"إذا كان العنوان <span class=\"ltr\">%(email)s</span> مسجلاً في الأكاديمية، "
+"فرابط الدخول في طريقه إليك."
+
+#: .\templates\accounts\sign_in_sent.html:7
+msgid ""
+"If your email is registered with the Academy, a sign-in link is on its way."
+msgstr "إذا كان بريدك مسجلاً في الأكاديمية، فرابط الدخول في طريقه إليك."
+
+#: .\templates\accounts\sign_in_sent.html:9
+msgid "Open the email from EVE'S ARTS Academy on this device or your phone."
+msgstr ""
+"افتح الرسالة الواردة من أكاديمية EVE'S ARTS على هذا الجهاز أو على جوالك."
+
+#: .\templates\accounts\sign_in_sent.html:10
+msgid "Tap the “Sign in” button in the email."
+msgstr "اضغط على زر «تسجيل الدخول» في الرسالة."
+
+#: .\templates\accounts\sign_in_sent.html:11
+msgid "The link works once and expires after 15 minutes."
+msgstr "الرابط يعمل مرة واحدة وتنتهي صلاحيته بعد 15 دقيقة."
+
+#: .\templates\accounts\sign_in_sent.html:13
+msgid ""
+"Nothing arrived after a few minutes? Check your junk folder, then try again."
+msgstr ""
+"لم يصلك شيء بعد بضع دقائق؟ تفقّد مجلد الرسائل غير المرغوب فيها، ثم حاول مرة "
+"أخرى."
+
+#: .\templates\accounts\sign_in_sent.html:14
+#: .\templates\learning\lesson.html:70
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+#: .\templates\base.html:7
 msgid "EVE'S ARTS Academy"
 msgstr "أكاديمية EVE'S ARTS"
 
+#: .\templates\base.html:12
 msgid "Skip to content"
 msgstr "انتقل إلى المحتوى"
 
+#: .\templates\campaigns\campaign_detail.html:4
+#: .\templates\campaigns\campaign_form.html:4
+#: .\templates\campaigns\campaign_launch.html:4
+#: .\templates\campaigns\campaign_list.html:2
+#: .\templates\campaigns\campaign_list.html:5
+#: .\templates\campaigns\message_list.html:4
+#: .\templates\manage\base_manage.html:20
 msgid "Email Campaign Manager"
 msgstr "إدارة الحملات البريدية"
 
+#: .\templates\campaigns\campaign_detail.html:9
 msgid "Sent in test mode"
 msgstr "أُرسلت في وضع الاختبار"
 
+#: .\templates\campaigns\campaign_detail.html:12
+#: .\templates\people\employee_list.html:35
 msgid "Edit"
 msgstr "تعديل"
 
+#: .\templates\campaigns\campaign_detail.html:14
 msgid "Cancel the schedule and return to draft?"
 msgstr "هل تريد إلغاء الجدولة وإعادة الحملة إلى مسودة؟"
 
+#: .\templates\campaigns\campaign_detail.html:14
 msgid "Cancel schedule"
 msgstr "إلغاء الجدولة"
 
+#: .\templates\campaigns\campaign_detail.html:16
+#: .\templates\campaigns\campaign_launch.html:2
+#: .\templates\campaigns\campaign_launch.html:5
 msgid "Review and send"
 msgstr "مراجعة وإرسال"
 
+#: .\templates\campaigns\campaign_detail.html:17
+#: .\templates\campaigns\message_list.html:2
+#: .\templates\campaigns\message_list.html:5
 msgid "Message log"
 msgstr "سجل الرسائل"
 
+#: .\templates\campaigns\campaign_detail.html:23
 msgid "Delivery"
 msgstr "حالة التسليم"
 
+#: .\templates\campaigns\campaign_detail.html:24
+#: .\templates\campaigns\campaign_list.html:16
 msgid "Started"
 msgstr "البدء"
 
+#: .\templates\campaigns\campaign_detail.html:24
+#: .\templates\campaigns\campaign_list.html:16
 msgid "Finished"
 msgstr "الانتهاء"
 
+#: .\templates\campaigns\campaign_detail.html:26
 msgid "Targeted messages"
 msgstr "الرسائل المستهدفة"
 
+#: .\templates\campaigns\campaign_detail.html:27
 msgid "Waiting in queue"
 msgstr "في قائمة الانتظار"
 
+#: .\templates\campaigns\campaign_detail.html:28
 msgid "Sent (accepted by the server)"
 msgstr "أُرسلت (قبلها الخادم)"
 
+#: .\templates\campaigns\campaign_detail.html:29
 msgid "Delivery confirmed by provider"
 msgstr "أكد المزود تسليمها"
 
-msgid "“Sent” means the mail server accepted the message, not that it reached the inbox. “Delivered” appears only when the provider reports it. Opens are not tracked, because they are not reliable proof of reading."
-msgstr "«أُرسلت» تعني أن خادم البريد قبل الرسالة، ولا تعني أنها وصلت إلى صندوق الوارد. أما «تم التسليم» فتظهر فقط عندما يؤكد المزود ذلك. لا نتتبع فتح الرسائل لأنه ليس دليلاً موثوقاً على القراءة."
+#: .\templates\campaigns\campaign_detail.html:33
+msgid ""
+"“Sent” means the mail server accepted the message, not that it reached the "
+"inbox. “Delivered” appears only when the provider reports it. Opens are not "
+"tracked, because they are not reliable proof of reading."
+msgstr ""
+"«أُرسلت» تعني أن خادم البريد قبل الرسالة، ولا تعني أنها وصلت إلى صندوق "
+"الوارد. أما «تم التسليم» فتظهر فقط عندما يؤكد المزود ذلك. لا نتتبع فتح "
+"الرسائل لأنه ليس دليلاً موثوقاً على القراءة."
 
+#: .\templates\campaigns\campaign_detail.html:38
 #, python-format
 msgid "%(n)s message failed."
 msgid_plural "%(n)s messages failed."
@@ -470,380 +826,835 @@ msgstr[3] "فشلت %(n)s رسائل."
 msgstr[4] "فشلت %(n)s رسالة."
 msgstr[5] "فشلت %(n)s رسالة."
 
-msgid "Review the reasons in the message log before retrying. Bounced addresses are never retried."
-msgstr "راجع الأسباب في سجل الرسائل قبل إعادة المحاولة. لا تُعاد المحاولة أبداً للعناوين المرتدة."
+#: .\templates\campaigns\campaign_detail.html:39
+msgid ""
+"Review the reasons in the message log before retrying. Bounced addresses are"
+" never retried."
+msgstr ""
+"راجع الأسباب في سجل الرسائل قبل إعادة المحاولة. لا تُعاد المحاولة أبداً "
+"للعناوين المرتدة."
 
+#: .\templates\campaigns\campaign_detail.html:41
 msgid "Retry the failed messages now?"
 msgstr "هل تريد إعادة محاولة إرسال الرسائل الفاشلة الآن؟"
 
+#: .\templates\campaigns\campaign_detail.html:41
 msgid "Retry failed messages"
 msgstr "إعادة محاولة الرسائل الفاشلة"
 
+#: .\templates\campaigns\campaign_detail.html:50
+#: .\templates\campaigns\campaign_list.html:16
 msgid "Recipients"
 msgstr "المستلمون"
 
+#: .\templates\campaigns\campaign_detail.html:52
+#: .\templates\campaigns\campaign_launch.html:23
 msgid "Audience"
 msgstr "الفئة المستهدفة"
 
+#: .\templates\campaigns\campaign_detail.html:53
 msgid "Will receive the email"
 msgstr "سيستلمون الرسالة"
 
+#: .\templates\campaigns\campaign_detail.html:54
 msgid "Excluded: inactive"
 msgstr "مستبعدون: غير نشطين"
 
+#: .\templates\campaigns\campaign_detail.html:55
 msgid "Excluded: address cannot receive email"
 msgstr "مستبعدون: عناوين لا تستقبل البريد"
 
+#: .\templates\campaigns\campaign_detail.html:61
 msgid "Preview"
 msgstr "معاينة"
 
+#: .\templates\campaigns\campaign_detail.html:62
 msgid "Phone width"
 msgstr "عرض شاشة الجوال"
 
+#: .\templates\campaigns\campaign_detail.html:67
 msgid "Email preview"
 msgstr "معاينة الرسالة"
 
-msgid "The preview uses a sample first name. Each employee receives only their own copy, in their language."
-msgstr "تستخدم المعاينة اسماً تجريبياً. يستلم كل موظف نسخته الخاصة فقط، وبلغته."
+#: .\templates\campaigns\campaign_detail.html:68
+msgid ""
+"The preview uses a sample first name. Each employee receives only their own "
+"copy, in their language."
+msgstr ""
+"تستخدم المعاينة اسماً تجريبياً. يستلم كل موظف نسخته الخاصة فقط، وبلغته."
 
+#: .\templates\campaigns\campaign_detail.html:72
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\learning\settings.html:6
+#: .\templates\people\employee_list.html:19
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_review.html:29
+#: .\templates\people\import_upload.html:21
 msgid "Language"
 msgstr "اللغة"
 
+#: .\templates\campaigns\campaign_detail.html:74
 #, python-format
 msgid "Send a test to %(email)s"
 msgstr "إرسال نسخة اختبارية إلى %(email)s"
 
+#: .\templates\campaigns\campaign_form.html:2
+#: .\templates\campaigns\campaign_form.html:5
+#: .\templates\manage\dashboard.html:11
 msgid "New campaign"
 msgstr "حملة جديدة"
 
+#: .\templates\campaigns\campaign_form.html:5
 msgid "Edit campaign"
 msgstr "تعديل الحملة"
 
+#: .\templates\campaigns\campaign_form.html:10
 msgid "1. Basics"
 msgstr "1. المعلومات الأساسية"
 
+#: .\templates\campaigns\campaign_form.html:24
 msgid "2. Message"
 msgstr "2. الرسالة"
 
-msgid "Write each language on its own; do not translate word for word. Available variables:"
+#: .\templates\campaigns\campaign_form.html:25
+msgid ""
+"Write each language on its own; do not translate word for word. Available "
+"variables:"
 msgstr "اكتب كل لغة بأسلوبها الخاص دون ترجمة حرفية. المتغيرات المتاحة:"
 
+#: .\templates\campaigns\campaign_form.html:44
 msgid "3. Recipients"
 msgstr "3. المستلمون"
 
-msgid "Inactive employees and addresses that bounced are excluded automatically. You will see the exact number before sending."
-msgstr "يُستبعد الموظفون غير النشطين والعناوين المرتدة تلقائياً، وسترى العدد الدقيق قبل الإرسال."
+#: .\templates\campaigns\campaign_form.html:50
+msgid ""
+"Inactive employees and addresses that bounced are excluded automatically. "
+"You will see the exact number before sending."
+msgstr ""
+"يُستبعد الموظفون غير النشطين والعناوين المرتدة تلقائياً، وسترى العدد الدقيق "
+"قبل الإرسال."
 
+#: .\templates\campaigns\campaign_form.html:54
 msgid "Save draft"
 msgstr "حفظ كمسودة"
 
+#: .\templates\campaigns\campaign_form.html:55
+#: .\templates\people\employee_form.html:27
 msgid "Cancel"
 msgstr "إلغاء"
 
+#: .\templates\campaigns\campaign_launch.html:8
 msgid "Sending is blocked"
 msgstr "الإرسال متوقف"
 
+#: .\templates\campaigns\campaign_launch.html:9
 msgid "Open email provider settings"
 msgstr "فتح إعدادات مزود البريد"
 
+#: .\templates\campaigns\campaign_launch.html:11
 msgid "Test mode is on"
 msgstr "وضع الاختبار مفعّل"
 
-msgid "Messages will go to the test mailbox only. No employee will receive anything."
+#: .\templates\campaigns\campaign_launch.html:11
+msgid ""
+"Messages will go to the test mailbox only. No employee will receive "
+"anything."
 msgstr "ستذهب الرسائل إلى صندوق الاختبار فقط، ولن يستلم أي موظف شيئاً."
 
+#: .\templates\campaigns\campaign_launch.html:13
+#: .\templates\campaigns\provider_status.html:9
 msgid "Real sending"
 msgstr "إرسال فعلي"
 
+#: .\templates\campaigns\campaign_launch.html:13
 msgid "Employees will receive this email in their inbox."
 msgstr "سيستلم الموظفون هذه الرسالة في بريدهم."
 
+#: .\templates\campaigns\campaign_launch.html:18
 msgid "Summary"
 msgstr "الملخص"
 
+#: .\templates\campaigns\campaign_launch.html:20
+#: .\templates\campaigns\campaign_list.html:16
+#: .\templates\manage\dashboard.html:26
 msgid "Campaign"
 msgstr "الحملة"
 
+#: .\templates\campaigns\campaign_launch.html:24
 msgid "Excluded"
 msgstr "المستبعدون"
 
+#: .\templates\campaigns\campaign_launch.html:27
 #, python-format
 msgid "recipients · %(ar)s in Arabic, %(en)s in English"
 msgstr "مستلماً · %(ar)s بالعربية، و%(en)s بالإنجليزية"
 
-msgid "Each person receives a separate email addressed only to them. No one can see other recipients."
-msgstr "يستلم كل شخص رسالة مستقلة موجهة إليه وحده، ولا يمكن لأحد رؤية بقية المستلمين."
+#: .\templates\campaigns\campaign_launch.html:28
+msgid ""
+"Each person receives a separate email addressed only to them. No one can see"
+" other recipients."
+msgstr ""
+"يستلم كل شخص رسالة مستقلة موجهة إليه وحده، ولا يمكن لأحد رؤية بقية "
+"المستلمين."
 
+#: .\templates\campaigns\campaign_launch.html:33
 msgid "Confirm"
 msgstr "التأكيد"
 
+#: .\templates\campaigns\campaign_launch.html:37
 #, python-format
 msgid "Type %(n)s to confirm you are sending to %(n)s people."
 msgstr "اكتب %(n)s لتأكيد الإرسال إلى %(n)s شخصاً."
 
+#: .\templates\campaigns\campaign_launch.html:39
 msgid "Confirm and send"
 msgstr "تأكيد وإرسال"
 
+#: .\templates\campaigns\campaign_launch.html:40
 msgid "Back"
 msgstr "رجوع"
 
-msgid "Invitations, awareness messages and announcements, each sent in the employee's own language."
+#: .\templates\campaigns\campaign_list.html:5
+msgid ""
+"Invitations, awareness messages and announcements, each sent in the "
+"employee's own language."
 msgstr "الدعوات والرسائل التوعوية والإعلانات، تصل كل منها إلى الموظف بلغته."
 
+#: .\templates\campaigns\campaign_list.html:9
 msgid "Announcement"
 msgstr "إعلان"
 
+#: .\templates\campaigns\campaign_list.html:10
+#: .\templates\campaigns\campaign_list.html:32
 msgid "New invitation"
 msgstr "دعوة جديدة"
 
+#: .\templates\campaigns\campaign_list.html:16
+#: .\templates\campaigns\message_list.html:8
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\manage\dashboard.html:26
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_upload.html:25
 msgid "Status"
 msgstr "الحالة"
 
+#: .\templates\campaigns\campaign_list.html:16
 msgid "Problems"
 msgstr "المشكلات"
 
+#: .\templates\campaigns\campaign_list.html:18
 msgid "test mode"
 msgstr "وضع الاختبار"
 
+#: .\templates\campaigns\campaign_list.html:30
+#: .\templates\manage\dashboard.html:35
 msgid "No campaigns yet"
 msgstr "لا توجد حملات بعد"
 
-msgid "Create an invitation to a program. You will preview both languages and send yourself a test before anything goes out."
-msgstr "أنشئ دعوة إلى برنامج. ستعاين النسختين العربية والإنجليزية وترسل لنفسك نسخة اختبارية قبل إرسال أي شيء."
+#: .\templates\campaigns\campaign_list.html:31
+msgid ""
+"Create an invitation to a program. You will preview both languages and send "
+"yourself a test before anything goes out."
+msgstr ""
+"أنشئ دعوة إلى برنامج. ستعاين النسختين العربية والإنجليزية وترسل لنفسك نسخة "
+"اختبارية قبل إرسال أي شيء."
 
+#: .\templates\campaigns\message_list.html:5
 #, python-format
 msgid "%(accepted)s of %(total)s accepted by the mail server"
 msgstr "قبل خادم البريد %(accepted)s من أصل %(total)s"
 
+#: .\templates\campaigns\message_list.html:7
 msgid "Search email"
 msgstr "البحث بالبريد"
 
+#: .\templates\campaigns\message_list.html:8
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:10
+#: .\templates\people\employee_list.html:16
+#: .\templates\people\employee_list.html:18
+#: .\templates\people\employee_list.html:20
+#: .\templates\people\employee_list.html:22
+#: .\templates\people\import_review.html:24
 msgid "All"
 msgstr "الكل"
 
+#: .\templates\campaigns\message_list.html:12
+#: .\templates\people\employee_list.html:23
 msgid "Apply"
 msgstr "تطبيق"
 
+#: .\templates\campaigns\message_list.html:16
 msgid "Recipient"
 msgstr "المستلم"
 
+#: .\templates\campaigns\message_list.html:16
 msgid "Attempts"
 msgstr "المحاولات"
 
+#: .\templates\campaigns\message_list.html:16
 msgid "Last update"
 msgstr "آخر تحديث"
 
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\people\import_review.html:41
 msgid "Error"
 msgstr "خطأ"
 
+#: .\templates\campaigns\message_list.html:28
 msgid "No messages match"
 msgstr "لا توجد رسائل مطابقة"
 
+#: .\templates\campaigns\provider_status.html:2
+#: .\templates\campaigns\provider_status.html:4
+#: .\templates\manage\base_manage.html:21
 msgid "Email provider"
 msgstr "مزود البريد"
 
-msgid "Connection settings come from the server's environment, never from this page or the code repository."
-msgstr "تُقرأ إعدادات الاتصال من بيئة الخادم فقط، ولا تُحفظ في هذه الصفحة أو في مستودع الكود."
+#: .\templates\campaigns\provider_status.html:4
+msgid ""
+"Connection settings come from the server's environment, never from this page"
+" or the code repository."
+msgstr ""
+"تُقرأ إعدادات الاتصال من بيئة الخادم فقط، ولا تُحفظ في هذه الصفحة أو في "
+"مستودع الكود."
 
+#: .\templates\campaigns\provider_status.html:7
 msgid "Current status"
 msgstr "الحالة الحالية"
 
+#: .\templates\campaigns\provider_status.html:9
 msgid "Mode"
 msgstr "الوضع"
 
+#: .\templates\campaigns\provider_status.html:9
 msgid "Test mode (sandbox)"
 msgstr "وضع الاختبار"
 
+#: .\templates\campaigns\provider_status.html:10
 msgid "Active transport"
 msgstr "وسيلة الإرسال الحالية"
 
+#: .\templates\campaigns\provider_status.html:11
 msgid "Real provider"
 msgstr "المزود الفعلي"
 
+#: .\templates\campaigns\provider_status.html:12
 msgid "Verified"
 msgstr "تم التحقق"
 
+#: .\templates\campaigns\provider_status.html:12
+#: .\templates\people\import_upload.html:19
+#: .\templates\people\import_upload.html:20
 msgid "Yes"
 msgstr "نعم"
 
+#: .\templates\campaigns\provider_status.html:12
+#: .\templates\people\import_upload.html:22
+#: .\templates\people\import_upload.html:23
+#: .\templates\people\import_upload.html:24
 msgid "No"
 msgstr "لا"
 
+#: .\templates\campaigns\provider_status.html:13
 msgid "Sender"
 msgstr "المرسل"
 
+#: .\templates\campaigns\provider_status.html:14
 msgid "Rate limit per worker"
 msgstr "حد معدل الإرسال لكل عامل"
 
+#: .\templates\campaigns\provider_status.html:18
 msgid "Verify the real provider"
 msgstr "التحقق من المزود الفعلي"
 
-msgid "Test mode is on, so every email goes to the sandbox and nobody receives real messages. To send for real, an operator must set EMAIL_TEST_MODE=false and the provider credentials on the server, then verify here."
-msgstr "وضع الاختبار مفعّل، لذا تذهب كل الرسائل إلى صندوق الاختبار ولا يستلم أحد رسائل فعلية. للإرسال الفعلي يجب على مشغل الخادم ضبط EMAIL_TEST_MODE=false وبيانات المزود، ثم التحقق من هنا."
+#: .\templates\campaigns\provider_status.html:20
+msgid ""
+"Test mode is on, so every email goes to the sandbox and nobody receives real"
+" messages. To send for real, an operator must set EMAIL_TEST_MODE=false and "
+"the provider credentials on the server, then verify here."
+msgstr ""
+"وضع الاختبار مفعّل، لذا تذهب كل الرسائل إلى صندوق الاختبار ولا يستلم أحد "
+"رسائل فعلية. للإرسال الفعلي يجب على مشغل الخادم ضبط EMAIL_TEST_MODE=false "
+"وبيانات المزود، ثم التحقق من هنا."
 
-msgid "We send a 6-digit code to your own inbox through the provider. Entering it proves that emails really arrive, not only that the server accepted them."
-msgstr "سنرسل رمزاً من 6 أرقام إلى بريدك عبر المزود. إدخاله يثبت أن الرسائل تصل فعلاً، وليس فقط أن الخادم قبلها."
+#: .\templates\campaigns\provider_status.html:22
+msgid ""
+"We send a 6-digit code to your own inbox through the provider. Entering it "
+"proves that emails really arrive, not only that the server accepted them."
+msgstr ""
+"سنرسل رمزاً من 6 أرقام إلى بريدك عبر المزود. إدخاله يثبت أن الرسائل تصل "
+"فعلاً، وليس فقط أن الخادم قبلها."
 
+#: .\templates\campaigns\provider_status.html:23
 msgid "Send me a code"
 msgstr "أرسل لي رمزاً"
 
+#: .\templates\campaigns\provider_status.html:26
 msgid "Verify"
 msgstr "تحقق"
 
+#: .\templates\core\employee_home.html:2 .\templates\learning\home.html:2
+#: .\templates\learning\program.html:4 .\templates\simple_base.html:16
 msgid "Home"
 msgstr "الرئيسية"
 
+#: .\templates\core\employee_home.html:5 .\templates\learning\home.html:5
 #, python-format
 msgid "Welcome, %(name)s"
 msgstr "أهلاً بك يا %(name)s"
 
+#: .\templates\core\employee_home.html:6
 msgid "This is your learning space at EVE'S ARTS Academy."
-msgstr "هذه مساحتك للتعلم في أكاديمية EVE'S ARTS."
+msgstr "هذه مساحتك للتعلم في أكاديمية EVE'S ARTS‏."
 
+#: .\templates\core\employee_home.html:11 .\templates\learning\home.html:32
+#: .\templates\learning\progress.html:14
 msgid "No programs yet"
 msgstr "لا توجد برامج بعد"
 
-msgid "When a program is assigned to you, it will appear here and you will also receive an email."
+#: .\templates\core\employee_home.html:12 .\templates\learning\home.html:33
+msgid ""
+"When a program is assigned to you, it will appear here and you will also "
+"receive an email."
 msgstr "عند إسناد برنامج إليك سيظهر هنا، وستصلك رسالة بريدية أيضاً."
 
+#: .\templates\emails\campaign.html:16 .\templates\emails\sign_in.html:10
+#: .\templates\includes\wordmark.html:3
 msgid "ACADEMY"
 msgstr "الأكاديمية"
 
+#: .\templates\emails\campaign.html:29
 msgid "If the button does not work, copy this link into your browser:"
 msgstr "إذا لم يعمل الزر، انسخ هذا الرابط وافتحه في المتصفح:"
 
+#: .\templates\emails\campaign.html:33 .\templates\emails\campaign.txt:6
 #, python-format
-msgid "This message was sent to you individually by the %(company_name)s Academy for internal training purposes."
-msgstr "أُرسلت إليك هذه الرسالة بشكل فردي من أكاديمية %(company_name)s لأغراض التدريب الداخلي."
+msgid ""
+"This message was sent to you individually by the %(company_name)s Academy "
+"for internal training purposes."
+msgstr ""
+"أُرسلت إليك هذه الرسالة بشكل فردي من أكاديمية %(company_name)s لأغراض "
+"التدريب الداخلي."
 
+#: .\templates\emails\sign_in.html:13 .\templates\emails\sign_in.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "مرحباً %(name)s،"
+
+#: .\templates\emails\sign_in.html:14 .\templates\emails\sign_in.txt:3
+msgid ""
+"Tap the button below to sign in to the Academy. You don't need a password."
+msgstr "اضغط على الزر أدناه للدخول إلى الأكاديمية. لا تحتاج إلى كلمة مرور."
+
+#: .\templates\emails\sign_in.html:18 .\templates\emails\sign_in.txt:7
+#, python-format
+msgid ""
+"The link works once and expires in %(minutes)s minutes. If you didn't ask to"
+" sign in, you can ignore this email — nobody can sign in without opening "
+"this link."
+msgstr ""
+"الرابط يعمل مرة واحدة وتنتهي صلاحيته خلال %(minutes)s دقيقة. إذا لم تطلب "
+"الدخول، يمكنك تجاهل هذه الرسالة، فلا أحد يستطيع الدخول دون فتح هذا الرابط."
+
+#: .\templates\includes\pagination.html:1
 msgid "Pages"
 msgstr "الصفحات"
 
+#: .\templates\includes\pagination.html:2
 msgid "Previous"
 msgstr "السابق"
 
+#: .\templates\includes\pagination.html:3
 #, python-format
 msgid "Page %(n)s of %(total)s"
 msgstr "صفحة %(n)s من %(total)s"
 
+#: .\templates\includes\pagination.html:4
 msgid "Next"
 msgstr "التالي"
 
+#: .\templates\includes\wordmark.html:1
 msgid "EVE'S ARTS Academy – home"
 msgstr "أكاديمية EVE'S ARTS – الرئيسية"
 
+#: .\templates\learning\home.html:6
+msgid ""
+"Short, practical lessons to help you stay safe at work. Each lesson takes "
+"about 5 minutes."
+msgstr ""
+"دروس قصيرة وعملية تساعدك على البقاء في أمان أثناء العمل. كل درس يستغرق نحو 5"
+" دقائق."
+
+#: .\templates\learning\home.html:11
+msgid "Continue where you left off"
+msgstr "أكمل من حيث توقفت"
+
+#: .\templates\learning\home.html:11
+msgid "Start here"
+msgstr "ابدأ من هنا"
+
+#: .\templates\learning\home.html:13 .\templates\learning\lesson.html:8
+#, python-format
+msgid "%(m)s minute"
+msgid_plural "%(m)s minutes"
+msgstr[0] "%(m)s دقيقة"
+msgstr[1] "دقيقة واحدة"
+msgstr[2] "دقيقتان"
+msgstr[3] "%(m)s دقائق"
+msgstr[4] "%(m)s دقيقة"
+msgstr[5] "%(m)s دقيقة"
+
+#: .\templates\learning\home.html:14 .\templates\learning\program.html:17
+#: .\templates\learning\progress.html:10
+msgid "Continue"
+msgstr "متابعة"
+
+#: .\templates\learning\home.html:14 .\templates\learning\program.html:17
+msgid "Start the first lesson"
+msgstr "ابدأ الدرس الأول"
+
+#: .\templates\learning\home.html:18
+msgid "Your programs"
+msgstr "برامجك"
+
+#: .\templates\learning\home.html:23 .\templates\learning\progress.html:11
+msgid "Lessons complete"
+msgstr "اكتملت الدروس"
+
+#: .\templates\learning\home.html:23
+msgid "In progress"
+msgstr "قيد التقدم"
+
+#: .\templates\learning\home.html:23
+msgid "Not started"
+msgstr "لم يبدأ"
+
+#: .\templates\learning\home.html:26 .\templates\learning\program.html:14
+#: .\templates\learning\progress.html:8
+msgid "Progress"
+msgstr "التقدم"
+
+#: .\templates\learning\home.html:27 .\templates\learning\program.html:15
+#: .\templates\learning\progress.html:9
+#, python-format
+msgid "%(done)s of %(total)s lessons"
+msgstr "أنهيت %(done)s من %(total)s"
+
+#: .\templates\learning\lesson.html:8
+#, python-format
+msgid "Lesson %(position)s of %(total)s"
+msgstr "الدرس %(position)s من %(total)s"
+
+#: .\templates\learning\lesson.html:13
+msgid "What you will learn"
+msgstr "ماذا ستتعلم"
+
+#: .\templates\learning\lesson.html:18
+msgid "In simple words"
+msgstr "بكلمات بسيطة"
+
+#: .\templates\learning\lesson.html:28
+msgid "A real-life example"
+msgstr "مثال من الواقع"
+
+#: .\templates\learning\lesson.html:28 .\templates\learning\lesson.html:33
+msgid "Illustrative"
+msgstr "مثال توضيحي"
+
+#: .\templates\learning\lesson.html:33
+msgid "At work"
+msgstr "في العمل"
+
+#: .\templates\learning\lesson.html:38
+msgid "What to do, step by step"
+msgstr "ماذا تفعل، خطوة بخطوة"
+
+#: .\templates\learning\lesson.html:43
+msgid "Quick check"
+msgstr "سؤال سريع"
+
+#: .\templates\learning\lesson.html:54
+msgid "Check my answer"
+msgstr "تحقق من إجابتي"
+
+#: .\templates\learning\lesson.html:61
+msgid "your answer"
+msgstr "إجابتك"
+
+#: .\templates\learning\lesson.html:61
+msgid "correct answer"
+msgstr "الإجابة الصحيحة"
+
+#: .\templates\learning\lesson.html:66
+msgid "Correct — well done!"
+msgstr "إجابة صحيحة، أحسنت!"
+
+#: .\templates\learning\lesson.html:66
+msgid "Not quite — and that's how we learn."
+msgstr "ليست هذه الإجابة، وهكذا نتعلم."
+
+#: .\templates\learning\lesson.html:76
+msgid "Remember"
+msgstr "تذكّر"
+
+#: .\templates\learning\lesson.html:81
+msgid "Sources"
+msgstr "المصادر"
+
+#: .\templates\learning\lesson.html:82
+msgid ""
+"Facts and recommendations in this lesson are based on these official "
+"sources. Examples and workplace situations are illustrative."
+msgstr ""
+"الحقائق والتوصيات في هذا الدرس مبنية على هذه المصادر الرسمية. أما الأمثلة "
+"ومواقف العمل فهي للتوضيح."
+
+#: .\templates\learning\lesson.html:86
+msgid "Lessons"
+msgstr "الدروس"
+
+#: .\templates\learning\lesson.html:87
+msgid "Previous lesson"
+msgstr "الدرس السابق"
+
+#: .\templates\learning\lesson.html:89
+msgid "Skip for now"
+msgstr "تخطَّ الآن"
+
+#: .\templates\learning\lesson.html:90
+msgid "Next lesson"
+msgstr "الدرس التالي"
+
+#: .\templates\learning\lesson.html:92
+msgid "Back to the program"
+msgstr "العودة إلى البرنامج"
+
+#: .\templates\learning\program.html:11
+msgid "Preview: this program is not published yet. Employees cannot see it."
+msgstr "معاينة: هذا البرنامج غير منشور بعد، ولا يستطيع الموظفون رؤيته."
+
+#: .\templates\learning\program.html:19
+msgid "Well done — you finished every lesson."
+msgstr "أحسنت، أنهيت جميع الدروس."
+
+#: .\templates\learning\program.html:19
+msgid "The final quiz and certificate will be available here soon."
+msgstr "سيتوفر هنا قريباً الاختبار النهائي والشهادة."
+
+#: .\templates\learning\program.html:32
+msgid "completed"
+msgstr "مكتمل"
+
+#: .\templates\learning\program.html:33
+#, python-format
+msgid "%(m)s min"
+msgid_plural "%(m)s min"
+msgstr[0] "%(m)s د"
+msgstr[1] "%(m)s د"
+msgstr[2] "%(m)s د"
+msgstr[3] "%(m)s د"
+msgstr[4] "%(m)s د"
+msgstr[5] "%(m)s د"
+
+#: .\templates\learning\progress.html:2 .\templates\learning\progress.html:4
+#: .\templates\simple_base.html:17
+msgid "My progress"
+msgstr "تقدّمي"
+
+#: .\templates\learning\progress.html:4
+msgid "Only you and the Academy administrators can see your progress."
+msgstr "لا يرى تقدّمك إلا أنت ومسؤولو الأكاديمية."
+
+#: .\templates\learning\settings.html:2 .\templates\learning\settings.html:4
+#: .\templates\simple_base.html:18
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: .\templates\learning\settings.html:7
+msgid "Lessons, emails and certificates will use this language."
+msgstr "ستظهر الدروس والرسائل والشهادات بهذه اللغة."
+
+#: .\templates\learning\settings.html:16
+msgid "Your details"
+msgstr "بياناتك"
+
+#: .\templates\learning\settings.html:22
+msgid "To correct your details, contact the Academy team."
+msgstr "لتصحيح بياناتك، تواصل مع فريق الأكاديمية."
+
+#: .\templates\manage\audit_log.html:2 .\templates\manage\audit_log.html:4
+#: .\templates\manage\base_manage.html:25
 msgid "Audit log"
 msgstr "سجل التدقيق"
 
-msgid "Every administrative action is recorded here and cannot be edited or deleted."
+#: .\templates\manage\audit_log.html:4
+msgid ""
+"Every administrative action is recorded here and cannot be edited or "
+"deleted."
 msgstr "يُسجّل هنا كل إجراء إداري، ولا يمكن تعديل السجل أو حذفه."
 
+#: .\templates\manage\audit_log.html:6
 msgid "Action starts with"
 msgstr "الإجراء يبدأ بـ"
 
+#: .\templates\manage\audit_log.html:7
 msgid "Filter"
 msgstr "تصفية"
 
+#: .\templates\manage\audit_log.html:11
 msgid "Who"
 msgstr "المستخدم"
 
+#: .\templates\manage\audit_log.html:11
 msgid "Action"
 msgstr "الإجراء"
 
+#: .\templates\manage\audit_log.html:11
 msgid "Target"
 msgstr "العنصر"
 
+#: .\templates\manage\audit_log.html:11
 msgid "Details"
 msgstr "التفاصيل"
 
+#: .\templates\manage\audit_log.html:22
 msgid "Nothing recorded yet"
 msgstr "لا توجد سجلات بعد"
 
-msgid "Test mode: emails go to the test mailbox only. No real employee receives anything."
-msgstr "وضع الاختبار: تذهب الرسائل إلى صندوق الاختبار فقط، ولا يستلم أي موظف شيئاً."
+#: .\templates\manage\base_manage.html:3
+msgid ""
+"Test mode: emails go to the test mailbox only. No real employee receives "
+"anything."
+msgstr ""
+"وضع الاختبار: تذهب الرسائل إلى صندوق الاختبار فقط، ولا يستلم أي موظف شيئاً."
 
+#: .\templates\manage\base_manage.html:5 .\templates\simple_base.html:19
 msgid "Administration"
 msgstr "الإدارة"
 
+#: .\templates\manage\base_manage.html:9 .\templates\manage\dashboard.html:2
 msgid "Overview"
 msgstr "نظرة عامة"
 
+#: .\templates\manage\base_manage.html:11
 msgid "People"
 msgstr "الموظفون"
 
+#: .\templates\manage\base_manage.html:12
+#: .\templates\people\employee_form.html:4
+#: .\templates\people\employee_list.html:2
+#: .\templates\people\employee_list.html:5
+#: .\templates\people\import_review.html:4
+#: .\templates\people\import_upload.html:4
 msgid "Employees"
 msgstr "الموظفون"
 
+#: .\templates\manage\base_manage.html:13 .\templates\manage\dashboard.html:10
+#: .\templates\people\employee_list.html:44
+#: .\templates\people\import_review.html:4
+#: .\templates\people\import_upload.html:2
+#: .\templates\people\import_upload.html:5
 msgid "Import employees"
 msgstr "استيراد الموظفين"
 
+#: .\templates\manage\base_manage.html:16
+#: .\templates\people\organisation.html:2
+#: .\templates\people\organisation.html:4
 msgid "Departments & branches"
 msgstr "الإدارات والفروع"
 
+#: .\templates\manage\base_manage.html:19
 msgid "Communication"
 msgstr "التواصل"
 
+#: .\templates\manage\base_manage.html:24
 msgid "Security"
 msgstr "الأمان"
 
+#: .\templates\manage\base_manage.html:29
 msgid "Internal use only"
 msgstr "للاستخدام الداخلي فقط"
 
+#: .\templates\manage\base_manage.html:33
 msgid "Menu"
 msgstr "القائمة"
 
+#: .\templates\manage\base_manage.html:38 .\templates\simple_base.html:9
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
+#: .\templates\manage\dashboard.html:6
 #, python-format
 msgid "Hello, %(name)s"
 msgstr "مرحباً %(name)s"
 
+#: .\templates\manage\dashboard.html:7
 msgid "Academy administration at a glance."
 msgstr "نظرة سريعة على إدارة الأكاديمية."
 
+#: .\templates\manage\dashboard.html:16
 msgid "Employees on the roster"
 msgstr "الموظفون المسجلون"
 
+#: .\templates\manage\dashboard.html:17
 msgid "Active employees"
 msgstr "الموظفون النشطون"
 
+#: .\templates\manage\dashboard.html:18
 msgid "Arabic / English readers"
 msgstr "يفضلون العربية / الإنجليزية"
 
+#: .\templates\manage\dashboard.html:19
 msgid "Addresses that cannot receive email"
 msgstr "عناوين لا تستقبل البريد"
 
+#: .\templates\manage\dashboard.html:23
 msgid "Recent campaigns"
 msgstr "أحدث الحملات"
 
+#: .\templates\manage\dashboard.html:23
 msgid "All campaigns"
 msgstr "كل الحملات"
 
+#: .\templates\manage\dashboard.html:26
 msgid "Type"
 msgstr "النوع"
 
+#: .\templates\manage\dashboard.html:26
 msgid "Created"
 msgstr "تاريخ الإنشاء"
 
-msgid "Start by importing your employees, then create your first invitation campaign."
+#: .\templates\manage\dashboard.html:35
+msgid ""
+"Start by importing your employees, then create your first invitation "
+"campaign."
 msgstr "ابدأ باستيراد الموظفين، ثم أنشئ أول حملة دعوة."
 
+#: .\templates\people\employee_form.html:2
+#: .\templates\people\employee_form.html:5
+#: .\templates\people\employee_list.html:9
 msgid "Add employee"
 msgstr "إضافة موظف"
 
+#: .\templates\people\employee_form.html:5
 msgid "Edit employee"
 msgstr "تعديل بيانات الموظف"
 
+#: .\templates\people\employee_form.html:7
 msgid "This address cannot receive email"
 msgstr "هذا العنوان لا يستقبل البريد"
 
+#: .\templates\people\employee_form.html:7
 msgid "Correcting the email address will clear this status."
 msgstr "تصحيح البريد الإلكتروني يزيل هذه الحالة."
 
+#: .\templates\people\employee_form.html:26
 msgid "Save"
 msgstr "حفظ"
 
+#: .\templates\people\employee_list.html:5
 #, python-format
 msgid "%(n)s employee matches"
 msgid_plural "%(n)s employees match"
@@ -854,216 +1665,298 @@ msgstr[3] "%(n)s موظفين مطابقين"
 msgstr[4] "%(n)s موظفاً مطابقاً"
 msgstr[5] "%(n)s موظف مطابق"
 
+#: .\templates\people\employee_list.html:7
 msgid "Export CSV"
 msgstr "تصدير CSV"
 
+#: .\templates\people\employee_list.html:8
 msgid "Import"
 msgstr "استيراد"
 
+#: .\templates\people\employee_list.html:13
 msgid "Filter employees"
 msgstr "تصفية الموظفين"
 
+#: .\templates\people\employee_list.html:14
 msgid "Search name or email"
 msgstr "ابحث بالاسم أو البريد"
 
+#: .\templates\people\employee_list.html:21
 msgid "Email status"
 msgstr "حالة البريد"
 
+#: .\templates\people\employee_list.html:28
+#: .\templates\people\import_review.html:29
 msgid "Email"
 msgstr "البريد"
 
+#: .\templates\people\employee_list.html:28
 msgid "Actions"
 msgstr "الإجراءات"
 
+#: .\templates\people\employee_list.html:42
 msgid "No employees match these filters"
 msgstr "لا يوجد موظفون مطابقون لهذه التصفية"
 
+#: .\templates\people\employee_list.html:42
 msgid "Clear filters"
 msgstr "مسح التصفية"
 
+#: .\templates\people\employee_list.html:43
 msgid "The roster is empty"
 msgstr "لا يوجد موظفون بعد"
 
+#: .\templates\people\employee_list.html:43
 msgid "Import an Excel or CSV file, or add employees one by one."
 msgstr "استورد ملف Excel أو CSV، أو أضف الموظفين واحداً تلو الآخر."
 
+#: .\templates\people\import_review.html:2
 msgid "Review import"
 msgstr "مراجعة الاستيراد"
 
+#: .\templates\people\import_review.html:5
 msgid "Review before importing"
 msgstr "راجع البيانات قبل الاستيراد"
 
+#: .\templates\people\import_review.html:5
 msgid "Step 2 of 2"
 msgstr "الخطوة 2 من 2"
 
+#: .\templates\people\import_review.html:9
 msgid "New employees"
 msgstr "موظفون جدد"
 
+#: .\templates\people\import_review.html:10
 msgid "Will be updated"
 msgstr "سيتم تحديثهم"
 
+#: .\templates\people\import_review.html:11
 msgid "Rows with errors (skipped)"
 msgstr "صفوف بها أخطاء (ستُتخطى)"
 
+#: .\templates\people\import_review.html:12
 msgid "Repeated in the file (skipped)"
 msgstr "مكررة في الملف (ستُتخطى)"
 
+#: .\templates\people\import_review.html:14
 #, python-format
 msgid "%(total)s rows read · %(unchanged)s already up to date."
 msgstr "قُرئ %(total)s صف · %(unchanged)s محدّث مسبقاً."
 
+#: .\templates\people\import_review.html:19
 msgid "Rows"
 msgstr "الصفوف"
 
+#: .\templates\people\import_review.html:20
 msgid "Show rows"
 msgstr "عرض الصفوف"
 
+#: .\templates\people\import_review.html:21
 msgid "Need attention"
 msgstr "تحتاج إلى انتباه"
 
+#: .\templates\people\import_review.html:22
+#: .\templates\people\import_review.html:37
 msgid "New"
 msgstr "جديد"
 
+#: .\templates\people\import_review.html:23
 msgid "Updates"
 msgstr "تحديثات"
 
+#: .\templates\people\import_review.html:29
 msgid "Row"
 msgstr "الصف"
 
+#: .\templates\people\import_review.html:29
 msgid "Result"
 msgstr "النتيجة"
 
+#: .\templates\people\import_review.html:38
 msgid "Update"
 msgstr "تحديث"
 
+#: .\templates\people\import_review.html:39
 msgid "No change"
 msgstr "بلا تغيير"
 
+#: .\templates\people\import_review.html:40
 msgid "Repeated"
 msgstr "مكرر"
 
+#: .\templates\people\import_review.html:40
 #, python-format
 msgid "Same email as row %(row)s"
 msgstr "البريد نفسه في الصف %(row)s"
 
+#: .\templates\people\import_review.html:42
 msgid "Email address is not valid"
 msgstr "البريد الإلكتروني غير صحيح"
 
+#: .\templates\people\import_review.html:42
 msgid "Email is missing"
 msgstr "البريد الإلكتروني غير موجود"
 
+#: .\templates\people\import_review.html:42
 msgid "Name is missing"
 msgstr "الاسم غير موجود"
 
+#: .\templates\people\import_review.html:42
 msgid "Name is too long"
 msgstr "الاسم طويل جداً"
 
+#: .\templates\people\import_review.html:42
 msgid "Language must be Arabic or English"
 msgstr "يجب أن تكون اللغة العربية أو الإنجليزية"
 
+#: .\templates\people\import_review.html:42
 msgid "Status must be active or inactive"
 msgstr "يجب أن تكون الحالة نشط أو غير نشط"
 
+#: .\templates\people\import_review.html:43
 msgid "No language given: Arabic will be used"
 msgstr "لم تُحدد اللغة: ستُستخدم العربية"
 
+#: .\templates\people\import_review.html:47
 #, python-format
 msgid "Showing the first 500 of %(row_count)s rows."
 msgstr "يتم عرض أول 500 صف من أصل %(row_count)s."
 
+#: .\templates\people\import_review.html:49
 msgid "Nothing needs your attention"
 msgstr "لا يوجد ما يحتاج إلى انتباهك"
 
+#: .\templates\people\import_review.html:49
 msgid "All rows are valid."
 msgstr "جميع الصفوف صحيحة."
 
+#: .\templates\people\import_review.html:57
 #, python-format
 msgid "Import (%(n)s new)"
 msgstr "استيراد (%(n)s جديد)"
 
+#: .\templates\people\import_review.html:58
 msgid "Discard this import? No employees will be changed."
 msgstr "هل تريد تجاهل هذا الاستيراد؟ لن يتغير أي موظف."
 
+#: .\templates\people\import_review.html:58
 msgid "Discard"
 msgstr "تجاهل"
 
-msgid "Step 1 of 2: upload your file. Nothing changes until you review and confirm."
+#: .\templates\people\import_upload.html:5
+msgid ""
+"Step 1 of 2: upload your file. Nothing changes until you review and confirm."
 msgstr "الخطوة 1 من 2: ارفع الملف. لن يتغير شيء حتى تراجع البيانات وتؤكد."
 
-msgid "Maximum 5 MB and 20,000 rows. Only the first sheet of an Excel file is read."
-msgstr "الحد الأقصى 5 ميجابايت و20,000 صف. تُقرأ الورقة الأولى فقط من ملف Excel."
+#: .\templates\people\import_upload.html:10
+msgid ""
+"Maximum 5 MB and 20,000 rows. Only the first sheet of an Excel file is read."
+msgstr ""
+"الحد الأقصى 5 ميجابايت و20,000 صف. تُقرأ الورقة الأولى فقط من ملف Excel."
 
+#: .\templates\people\import_upload.html:11
 msgid "Upload and review"
 msgstr "رفع ومراجعة"
 
+#: .\templates\people\import_upload.html:14
 msgid "How to prepare the file"
 msgstr "طريقة تجهيز الملف"
 
-msgid "The first row must contain column titles. Titles can be in English or Arabic:"
-msgstr "يجب أن يحتوي الصف الأول على عناوين الأعمدة، ويمكن كتابتها بالعربية أو الإنجليزية:"
+#: .\templates\people\import_upload.html:15
+msgid ""
+"The first row must contain column titles. Titles can be in English or "
+"Arabic:"
+msgstr ""
+"يجب أن يحتوي الصف الأول على عناوين الأعمدة، ويمكن كتابتها بالعربية أو "
+"الإنجليزية:"
 
+#: .\templates\people\import_upload.html:17
 msgid "Column"
 msgstr "العمود"
 
+#: .\templates\people\import_upload.html:17
 msgid "Accepted titles"
 msgstr "العناوين المقبولة"
 
+#: .\templates\people\import_upload.html:17
 msgid "Required"
 msgstr "إلزامي"
 
-msgid "Work email"
-msgstr "البريد الوظيفي"
-
+#: .\templates\people\import_upload.html:21
 msgid "No (Arabic if empty)"
 msgstr "لا (العربية إذا تُرك فارغاً)"
 
+#: .\templates\people\import_upload.html:24
+#: .\templates\people\organisation.html:16
 msgid "Groups"
 msgstr "المجموعات"
 
+#: .\templates\people\import_upload.html:24
 msgid "separate with ;"
 msgstr "افصل بينها بـ ;"
 
+#: .\templates\people\import_upload.html:25
 msgid "No (active if empty)"
 msgstr "لا (نشط إذا تُرك فارغاً)"
 
+#: .\templates\people\import_upload.html:28
 msgid "Download a blank template (CSV)"
 msgstr "تنزيل نموذج فارغ (CSV)"
 
-msgid "Used to organise employees and target campaigns. Imports create missing names automatically."
-msgstr "تُستخدم لتنظيم الموظفين واستهداف الحملات. يضيف الاستيراد الأسماء غير الموجودة تلقائياً."
+#: .\templates\people\organisation.html:4
+msgid ""
+"Used to organise employees and target campaigns. Imports create missing "
+"names automatically."
+msgstr ""
+"تُستخدم لتنظيم الموظفين واستهداف الحملات. يضيف الاستيراد الأسماء غير "
+"الموجودة تلقائياً."
 
+#: .\templates\people\organisation.html:10
 msgid "Add"
 msgstr "إضافة"
 
+#: .\templates\people\organisation.html:14
 msgid "Departments"
 msgstr "الإدارات"
 
+#: .\templates\people\organisation.html:14
+#: .\templates\people\organisation.html:15
+#: .\templates\people\organisation.html:16
 msgid "None yet"
 msgstr "لا يوجد بعد"
 
+#: .\templates\people\organisation.html:15
 msgid "Branches"
 msgstr "الفروع"
 
+#: .\templates\registration\locked_out.html:2
 msgid "Too many attempts"
 msgstr "محاولات كثيرة"
 
+#: .\templates\registration\locked_out.html:5
 msgid "Too many sign-in attempts"
 msgstr "محاولات دخول كثيرة"
 
-msgid "For your security, sign-in is paused for 15 minutes. Please try again later or contact the Academy team."
-msgstr "حفاظاً على أمانك، أُوقف تسجيل الدخول لمدة 15 دقيقة. يرجى المحاولة لاحقاً أو التواصل مع فريق الأكاديمية."
+#: .\templates\registration\locked_out.html:6
+msgid ""
+"For your security, sign-in is paused for 15 minutes. Please try again later "
+"or contact the Academy team."
+msgstr ""
+"حفاظاً على أمانك، أُوقف تسجيل الدخول لمدة 15 دقيقة. يرجى المحاولة لاحقاً أو "
+"التواصل مع فريق الأكاديمية."
 
-msgid "Sign in"
-msgstr "تسجيل الدخول"
-
-msgid "Welcome to EVE'S ARTS Academy"
-msgstr "أهلاً بك في أكاديمية EVE'S ARTS"
-
+#: .\templates\registration\login.html:6
 msgid "Sign in with your work email."
 msgstr "سجّل الدخول ببريدك الوظيفي."
 
+#: .\templates\registration\login.html:8
 msgid "The email or password is not correct. Please try again."
 msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى."
 
+#: .\templates\registration\login.html:17
 msgid "Password"
 msgstr "كلمة المرور"
+
+#: .\templates\simple_base.html:15
+msgid "Main"
+msgstr "الرئيسية"

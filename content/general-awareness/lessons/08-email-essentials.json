@@ -1,0 +1,92 @@
+{
+  "slug": "email-essentials",
+  "order": 2,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Using Caution with Email Attachments", "url": "https://www.cisa.gov/news-events/news/using-caution-email-attachments"},
+    {"publisher": "UK NCSC", "title": "Phishing: Spot and report scam emails, texts, websites and calls", "url": "https://www.ncsc.gov.uk/guidance/phishing"}
+  ],
+  "ar": {
+    "title": "أساسيات البريد الإلكتروني في العمل",
+    "objectives": [
+      "تفهم الفرق بين «إلى» و«نسخة» و«نسخة مخفية».",
+      "تتجنب أخطاء «الرد على الكل».",
+      "تتعامل مع المرفقات بحذر."
+    ],
+    "explanation": [
+      "**إلى (To):** الشخص الذي توجّه إليه الرسالة ويُنتظر منه الرد أو التنفيذ. **نسخة (CC):** من تريد إطلاعه فقط، وكل المستلمين يرون عنوانه. **نسخة مخفية (BCC):** يستلم الرسالة دون أن يرى الآخرون عنوانه.",
+      "عند مراسلة مجموعة كبيرة من أشخاص لا يعرف بعضهم بعضاً، مثل عملاء أو جهات خارجية، فإن وضع عناوينهم كلها في «إلى» أو «نسخة» يكشف بريد كل واحد منهم للآخرين.",
+      "زر **«الرد على الكل»** يرسل ردك إلى كل من في الرسالة. قبل استخدامه اسأل: هل يحتاج الجميع فعلاً إلى رؤية ردي؟",
+      "**المرفقات** من أكثر طرق نشر البرامج الضارة شيوعاً. توصي CISA بالحذر من أي مرفق لم تكن تتوقعه، حتى لو بدا أنه من شخص تعرفه، لأن حسابه قد يكون مخترقاً."
+    ],
+    "terms": [
+      {"term": "البرنامج الضار", "meaning": "برنامج مصمم لإلحاق الضرر بجهازك أو سرقة معلوماتك، وقد يختبئ داخل مرفق أو رابط."}
+    ],
+    "example": "أرسل موظف دعوة لحضور فعالية إلى 200 عميل، ووضع عناوينهم كلها في خانة «إلى». أصبح كل عميل يرى بريد الـ199 الآخرين، وبدأ بعضهم يرد على الكل.",
+    "scenario": "وصلتك رسالة من زميل في قسم آخر، فيها مرفق اسمه «فاتورة_عاجلة.zip» ونص قصير: «افتحه الآن». لم تكن تنتظر منه أي فاتورة.",
+    "steps": [
+      "راجع خانات «إلى» و«نسخة» قبل الإرسال، واحذف من لا يحتاج إلى الرسالة.",
+      "عند مراسلة مجموعة خارجية لا يعرف أفرادها بعضهم، استخدم «نسخة مخفية» أو الأداة المعتمدة للمراسلات الجماعية.",
+      "فكّر مرتين قبل «الرد على الكل».",
+      "لا تفتح مرفقاً لم تتوقعه. تحقق من المرسل بطريقة أخرى، مثل الاتصال به على رقم تعرفه.",
+      "إذا فتحت مرفقاً مريباً بالخطأ، أبلغ {{report_contact}} فوراً."
+    ],
+    "check": {
+      "question": "ستراسل 50 عميلاً لا يعرف بعضهم بعضاً. أين تضع عناوينهم؟",
+      "options": [
+        "في خانة «إلى».",
+        "في خانة «نسخة» (CC).",
+        "في خانة «نسخة مخفية» (BCC)، أو أستخدم الأداة المعتمدة للمراسلات الجماعية."
+      ],
+      "answer": 2,
+      "explain": "«النسخة المخفية» تمنع كل عميل من رؤية عناوين الآخرين، فتحمي خصوصيتهم. أما «إلى» و«نسخة» فتكشفان كل العناوين لكل المستلمين."
+    },
+    "summary": [
+      "«إلى» لمن يُطلب منه شيء، «نسخة» للاطلاع، «نسخة مخفية» لإخفاء العناوين.",
+      "فكّر قبل «الرد على الكل».",
+      "لا تفتح مرفقاً لم تتوقعه قبل التحقق من مرسله."
+    ]
+  },
+  "en": {
+    "title": "Email essentials at work",
+    "objectives": [
+      "Understand the difference between To, CC and BCC.",
+      "Avoid “Reply all” mistakes.",
+      "Handle attachments with care."
+    ],
+    "explanation": [
+      "**To:** the person the message is for, who is expected to reply or act. **CC:** people you're keeping informed; every recipient can see their address. **BCC:** people who receive the message without anyone else seeing their address.",
+      "When you email a large group of people who don't know each other, such as customers or external contacts, putting all their addresses in To or CC reveals everyone's email to everyone else.",
+      "The **Reply all** button sends your reply to everyone on the message. Before you use it, ask: does everyone really need to see my reply?",
+      "**Attachments** are one of the most common ways malicious software spreads. CISA advises caution with any attachment you weren't expecting — even if it seems to come from someone you know, because their account may have been taken over."
+    ],
+    "terms": [
+      {"term": "Malware", "meaning": "Software designed to damage your device or steal your information. It can hide inside an attachment or behind a link."}
+    ],
+    "example": "An employee sent an event invitation to 200 customers with every address in the To field. Each customer could now see the other 199 addresses, and some started replying to all.",
+    "scenario": "You get an email from a colleague in another department with an attachment called “urgent_invoice.zip” and a short note: “Open this now.” You weren't expecting an invoice from them.",
+    "steps": [
+      "Check the To and CC fields before sending, and remove anyone who doesn't need the message.",
+      "When emailing an external group whose members don't know each other, use BCC or the company's approved tool for bulk messages.",
+      "Think twice before pressing Reply all.",
+      "Don't open an attachment you weren't expecting. Check with the sender another way, such as calling a number you already know.",
+      "If you opened a suspicious attachment by mistake, tell {{report_contact}} straight away."
+    ],
+    "check": {
+      "question": "You're emailing 50 customers who don't know each other. Where do their addresses go?",
+      "options": [
+        "In the To field.",
+        "In the CC field.",
+        "In the BCC field — or I use the company's approved tool for bulk messages."
+      ],
+      "answer": 2,
+      "explain": "BCC stops each customer seeing the others' addresses, which protects their privacy. To and CC show every address to every recipient."
+    },
+    "summary": [
+      "To is for people who need to act, CC is for keeping people informed, BCC hides addresses.",
+      "Think before you Reply all.",
+      "Don't open an unexpected attachment until you've checked with the sender."
+    ]
+  }
+}

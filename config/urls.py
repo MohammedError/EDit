@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from apps.accounts import views as account_views
 from apps.core import views as core_views
 
 urlpatterns = [
@@ -14,6 +15,10 @@ urlpatterns = [
         name="login",
     ),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("sign-in/", account_views.sign_in, name="sign_in"),
+    path("sign-in/sent/", account_views.sign_in_sent, name="sign_in_sent"),
+    path("sign-in/link/<str:token>/", account_views.magic_link_view, name="magic_link"),
+    path("", include("apps.learning.urls")),
     path("manage/", include("apps.core.manage_urls")),
     path("manage/employees/", include("apps.people.urls")),
     path("manage/campaigns/", include("apps.campaigns.urls")),

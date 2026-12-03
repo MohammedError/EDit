@@ -1,0 +1,90 @@
+{
+  "slug": "calls-and-messages-that-pressure-you",
+  "order": 1,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Avoiding Social Engineering and Phishing Attacks", "url": "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks"},
+    {"publisher": "UK NCSC", "title": "Phishing: Spot and report scam emails, texts, websites and calls", "url": "https://www.ncsc.gov.uk/guidance/phishing"}
+  ],
+  "ar": {
+    "title": "اتصالات ورسائل تضغط عليك: الهندسة الاجتماعية",
+    "objectives": [
+      "تفهم ما هي «الهندسة الاجتماعية».",
+      "تتعرف على أساليب الضغط التي يستخدمها المحتالون.",
+      "تتحقق من الطلب بطريقة آمنة قبل التنفيذ."
+    ],
+    "explanation": [
+      "**الهندسة الاجتماعية** هي خداع الناس بدلاً من اختراق الأجهزة. المحتال يتصل أو يراسل وينتحل صفة شخص تثق به: مدير، أو زميل من الدعم الفني، أو مورّد، أو جهة رسمية.",
+      "تشرح CISA أن المهاجم يستغل مشاعر الثقة والخوف والاستعجال. علامات التحذير الشائعة: **الاستعجال** («الآن وإلا»)، **السرية** («لا تخبر أحداً»)، **السلطة** («المدير يطلب ذلك»)، و**طلب غير معتاد** مثل تحويل مال أو شراء بطاقات هدايا أو إرسال بيانات.",
+      "القاعدة الذهبية: **تحقق بطريقة أخرى**. إذا وصلك طلب حساس، لا ترد على الرقم أو البريد نفسه، بل تواصل مع الشخص عبر رقم أو عنوان تعرفه مسبقاً."
+    ],
+    "terms": [
+      {"term": "انتحال الصفة", "meaning": "أن يتظاهر شخص بأنه شخص آخر أو جهة أخرى لكسب ثقتك."}
+    ],
+    "example": "تتلقى موظفة رسالة واتساب من رقم جديد عليه صورة مديرها: «أنا في اجتماع ولا أستطيع الاتصال. أحتاج بسرعة إلى بطاقات هدايا لعميل، اشترِها وأرسل لي الأرقام، وسأعوضك لاحقاً.»",
+    "scenario": "يتصل بك شخص يقول إنه من قسم المالية لدى مورّد تتعامل معه الشركة: «غيّرنا حسابنا البنكي، أرجو تحديث البيانات اليوم قبل دفعة نهاية الشهر.» يبدو مهذباً ويعرف اسم مديرك.",
+    "steps": [
+      "توقف عند أي طلب فيه استعجال أو سرية أو مال أو بيانات حساسة.",
+      "لا تنفذ الطلب من خلال الرسالة أو المكالمة نفسها.",
+      "تحقق من الشخص عبر رقم أو بريد تعرفه مسبقاً، وليس من الرقم الذي تواصل معك.",
+      "اتبع إجراءات الشركة المعتادة للمدفوعات وتغيير البيانات، مهما قيل لك إن الأمر عاجل.",
+      "أبلغ {{report_contact}} عن المحاولة، حتى لو لم تنفذ الطلب، لتنبيه زملائك."
+    ],
+    "check": {
+      "question": "وصلتك رسالة من رقم جديد يدّعي أنه مديرك، ويطلب منك شراء بطاقات هدايا بسرعة. ماذا تفعل؟",
+      "options": [
+        "أشتريها بسرعة لأن المدير مشغول.",
+        "أرد على الرسالة وأسأله إن كان هو فعلاً.",
+        "لا أنفذ الطلب، وأتصل بمديري على رقمه المعروف، ثم أبلغ عن الرسالة."
+      ],
+      "answer": 2,
+      "explain": "الرد على الرقم نفسه يوصلك إلى المحتال الذي سيؤكد لك أنه المدير. التحقق عبر رقم تعرفه مسبقاً هو الطريقة الآمنة، والإبلاغ يحمي زملاءك من المحاولة نفسها."
+    },
+    "summary": [
+      "الاستعجال والسرية وطلبات المال إشارات تحذير.",
+      "تحقق دائماً عبر وسيلة اتصال تعرفها مسبقاً.",
+      "أبلغ عن المحاولة حتى لو لم تقع فيها."
+    ]
+  },
+  "en": {
+    "title": "Calls and messages that pressure you: social engineering",
+    "objectives": [
+      "Understand what “social engineering” is.",
+      "Recognise the pressure tactics scammers use.",
+      "Verify a request safely before acting on it."
+    ],
+    "explanation": [
+      "**Social engineering** means tricking people instead of hacking computers. The scammer calls or messages pretending to be someone you trust: a manager, a colleague from IT support, a supplier, or an official body.",
+      "CISA explains that attackers exploit trust, fear and urgency. Common warning signs are **urgency** (“now, or else”), **secrecy** (“don't tell anyone”), **authority** (“the manager wants this”), and an **unusual request**, such as transferring money, buying gift cards or sending data.",
+      "The golden rule: **verify another way**. If you get a sensitive request, don't reply to the same number or email — contact the person through a number or address you already know."
+    ],
+    "terms": [
+      {"term": "Impersonation", "meaning": "Pretending to be another person or organisation to win your trust."}
+    ],
+    "example": "An employee gets a WhatsApp message from a new number showing her manager's photo: “I'm in a meeting and can't call. I urgently need gift cards for a client — buy them and send me the codes, I'll pay you back later.”",
+    "scenario": "A caller says they're from the finance team of a supplier the company works with: “We've changed our bank account — please update our details today, before the end-of-month payment.” They sound polite and know your manager's name.",
+    "steps": [
+      "Pause at any request that involves urgency, secrecy, money or sensitive data.",
+      "Don't act on the request through the same message or call.",
+      "Verify the person through a number or email you already know — not the one that contacted you.",
+      "Follow the company's usual process for payments and changes to details, however urgent you're told it is.",
+      "Report the attempt to {{report_contact}} even if you didn't act on it, so colleagues can be warned."
+    ],
+    "check": {
+      "question": "A message from a new number claims to be your manager and asks you to buy gift cards quickly. What do you do?",
+      "options": [
+        "Buy them quickly — the manager is busy.",
+        "Reply to the message and ask if it's really them.",
+        "Don't act on it; call my manager on their known number, then report the message."
+      ],
+      "answer": 2,
+      "explain": "Replying to the same number reaches the scammer, who will happily confirm they're your manager. Checking through a number you already know is the safe way, and reporting protects colleagues from the same attempt."
+    },
+    "summary": [
+      "Urgency, secrecy and requests for money are warning signs.",
+      "Always verify through contact details you already know.",
+      "Report the attempt, even if you didn't fall for it."
+    ]
+  }
+}
