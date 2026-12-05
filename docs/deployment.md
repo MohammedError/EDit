@@ -33,7 +33,16 @@ Steps:
    2. Create a VM: Ubuntu 24.04, shape `VM.Standard.A1.Flex` with 2 OCPU and 12 GB.
    3. Add your SSH key and give the VM a public IP.
    4. Under Networking → VCN → Security List, add ingress rules for **TCP 80** and **TCP 443** from `0.0.0.0/0`.
-2. **Point the domain** at the VM's public IP. Use an A record on the company domain, or the DuckDNS dashboard.
+2. **Point the domain** at the VM's public IP.
+   - **Company domain:** add an A record for the subdomain.
+   - **DuckDNS:**
+     1. Sign in at duckdns.org with GitHub or Google.
+     2. Add a subdomain such as `evesarts-academy` and enter the VM's IP.
+     3. Copy the token into `.env.production` (`DUCKDNS_SUBDOMAIN`, `DUCKDNS_TOKEN`).
+     4. Set `ACADEMY_DOMAIN`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `SITE_URL` to `evesarts-academy.duckdns.org`.
+     5. Start the stack with `--profile duckdns` added. The `duckdns` service then keeps the name pointed at the server even if Oracle changes its IP.
+
+     The token controls your DuckDNS name: keep it only in `.env.production` on the server.
 3. **Prepare the server.** SSH in and run the setup script, then log out and back in:
    ```sh
    git clone https://github.com/MohammedError/EDit.git academy && cd academy
@@ -50,6 +59,14 @@ Steps:
    6. Only then turn off test mode.
 
 Everything above runs on images built for both ARM and x86, so the ARM VM needs no changes.
+
+With DuckDNS, add the profile to every compose command:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file .env.production --profile duckdns up -d --build
+```
+
+**Email and DuckDNS.** Emails still need a sender domain the company controls, for the SPF/DKIM records. The website can stay on DuckDNS while emails are sent from the company domain. Before inviting real employees, move to a company subdomain. Links to an unfamiliar `*.duckdns.org` address are exactly what the awareness lessons teach staff to distrust. To switch, change the four domain settings and restart: Caddy issues the new certificate automatically.
 
 ## Before the first deployment
 

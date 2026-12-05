@@ -122,6 +122,18 @@ services:
       - ./backups:/backups
     entrypoint: ["sh", "/usr/local/bin/backup.sh", "--loop"]
 
+  # Optional: keep a free DuckDNS name pointed at this server. Enable with --profile duckdns.
+  duckdns:
+    image: alpine:3.20
+    profiles: ["duckdns"]
+    restart: unless-stopped
+    environment:
+      DUCKDNS_SUBDOMAIN: ${DUCKDNS_SUBDOMAIN:-}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:-}
+    volumes:
+      - ./deploy/duckdns.sh:/usr/local/bin/duckdns.sh:ro
+    entrypoint: ["sh", "/usr/local/bin/duckdns.sh"]
+
 volumes:
   db_data:
   redis_data:
