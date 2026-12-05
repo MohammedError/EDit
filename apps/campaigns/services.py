@@ -1,11 +1,12 @@
 """Campaign lifecycle and the idempotent per-message delivery routine."""
 
 import secrets
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.html import escape, linebreaks
 
@@ -18,6 +19,7 @@ from .rendering import render_campaign_email
 
 STALE_CLAIM = timedelta(minutes=15)
 STALE_QUEUE = timedelta(minutes=15)
+EARLY_SLACK = timedelta(seconds=30)
 
 
 class CampaignError(Exception):
@@ -81,8 +83,9 @@ def enqueue_pending(campaign_id):
     from .tasks import send_message
 
     ids = list(Message.objects.filter(campaign_id=campaign_id, status=Message.Status.PENDING).values_list("pk", flat=True))
+    now = timezone.now()
     Message.objects.filter(pk__in=ids, status=Message.Status.PENDING).update(
-        status=Message.Status.QUEUED, queued_at=timezone.now()
+        status=Message.Status.QUEUED, queued_at=now, next_attempt_at=now
     )
     for pk in ids:
         send_message.delay(pk)
@@ -122,10 +125,31 @@ def recover_stuck(now=None):
     stuck = Message.objects.filter(status=Message.Status.QUEUED, claimed_at__lt=now - STALE_CLAIM)
     for msg in stuck:
         _fail(msg, "outcome_unknown", "Worker stopped during sending; the provider may or may not have accepted it. Review before retrying.")
-    # Queued but never picked up (e.g. broker outage): safe to enqueue again.
-    lost = Message.objects.filter(status=Message.Status.QUEUED, claimed_at__isnull=True, queued_at__lt=now - STALE_QUEUE)
-    for pk in lost.values_list("pk", flat=True):
+    # Queued but never picked up (broker outage), or held until a later time (back-off, daily limit) that has
+    # passed: safe to enqueue again. Bumping next_attempt_at stops this from re-enqueuing it every minute.
+    overdue = now - STALE_QUEUE
+    lost = Message.objects.filter(status=Message.Status.QUEUED, claimed_at__isnull=True).filter(
+        Q(next_attempt_at__lt=overdue) | Q(next_attempt_at__isnull=True, queued_at__lt=overdue)
+    )
+    ids = list(lost.values_list("pk", flat=True))
+    Message.objects.filter(pk__in=ids).update(next_attempt_at=now)
+    for pk in ids:
         send_message.delay(pk)
+
+
+def _local_midnight(now, days=0):
+    day = timezone.localdate(now) + timedelta(days=days)
+    return timezone.make_aware(datetime.combine(day, time.min))
+
+
+def daily_limit_reached(now=None):
+    """True when EMAIL_DAILY_LIMIT (0 = unlimited) messages were already sent today (server time zone)."""
+    limit = settings.EMAIL_DAILY_LIMIT
+    if not limit:
+        return False
+    now = now or timezone.now()
+    sent_today = Message.objects.filter(sent_at__gte=_local_midnight(now)).count()
+    return sent_today >= limit
 
 
 # ---- Delivery ----------------------------------------------------------------------------------
@@ -140,11 +164,22 @@ def deliver(message_id):
         if msg.claimed_at is not None:
             # Another worker holds it, or a previous attempt crashed mid-send; recover_stuck decides later.
             return None
+        now = timezone.now()
+        if msg.next_attempt_at and msg.next_attempt_at > now + EARLY_SLACK:
+            # A duplicate task arrived before the back-off / hold ended. The scheduled run (or recover_stuck)
+            # handles it, so drop this one instead of sending early or starting a second retry chain.
+            return None
         employee = msg.employee
         if employee is None or not employee.can_receive_email or employee.email != msg.recipient_email:
             _fail(msg, "recipient_ineligible", "Recipient was deactivated, suppressed or changed email after queueing.")
             return None
-        msg.claimed_at = timezone.now()
+        if daily_limit_reached(now):
+            # Hold until tomorrow without using an attempt. recover_stuck re-enqueues it after midnight.
+            msg.next_attempt_at = _local_midnight(now, days=1)
+            msg.error_code, msg.last_error = "daily_limit", "Daily sending limit reached; will send tomorrow."
+            msg.save(update_fields=["next_attempt_at", "error_code", "last_error", "updated_at"])
+            return None
+        msg.claimed_at = now
         msg.attempts += 1
         msg.save(update_fields=["claimed_at", "attempts", "updated_at"])
 
@@ -166,8 +201,9 @@ def deliver(message_id):
         elif result.temporary and msg.attempts < settings.EMAIL_MAX_ATTEMPTS:
             msg.claimed_at = None  # release: nothing was accepted by the provider
             msg.error_code, msg.last_error = result.error_code, result.error
-            msg.save(update_fields=["claimed_at", "error_code", "last_error", "updated_at"])
             retry_in = min(60 * 2 ** (msg.attempts - 1), 3600)
+            msg.next_attempt_at = timezone.now() + timedelta(seconds=retry_in)
+            msg.save(update_fields=["claimed_at", "error_code", "last_error", "next_attempt_at", "updated_at"])
         else:
             _fail(msg, result.error_code, result.error)
             if result.error_code == "recipient_refused" and not result.temporary and msg.employee_id:

@@ -38,8 +38,9 @@ Production runs the same image as development with:
 2. **No duplicate queueing.** A database constraint allows one message per campaign per employee.
 3. **At most once.** A worker *claims* a message before sending. If the worker dies after claiming, the outcome is unknown. After 15 minutes the message is marked **Failed / outcome_unknown** and is **not** resent automatically. An administrator can retry it explicitly after checking.
 4. **Temporary errors** (network failures, SMTP 4xx, provider 429/5xx) retry with exponential back-off, up to `EMAIL_MAX_ATTEMPTS`. **Permanent errors** fail immediately and mark the address as rejected.
-5. **Bounce and complaint webhooks** mark the employee's address as undeliverable, which excludes it from future campaigns. Editing the address clears that status.
-6. **Statuses are honest:**
+5. **Daily limit:** `EMAIL_DAILY_LIMIT` caps campaign emails per day, for free provider plans. Messages over the cap stay queued, don't use up an attempt, and go out automatically after midnight (server time zone).
+6. **Bounce and complaint webhooks** mark the employee's address as undeliverable, which excludes it from future campaigns. Editing the address clears that status.
+7. **Statuses are honest:**
    - **Sent** means the server accepted the message.
    - **Delivered** appears only when the provider reports delivery.
    - Opens are not tracked.

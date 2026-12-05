@@ -239,6 +239,9 @@ EMAIL_TEST_HOST = env("EMAIL_TEST_HOST", "localhost")
 EMAIL_TEST_PORT = int(env("EMAIL_TEST_PORT", "1025"))
 EMAIL_RATE_LIMIT = env("EMAIL_RATE_LIMIT", "5/s")
 EMAIL_MAX_ATTEMPTS = int(env("EMAIL_MAX_ATTEMPTS", "5"))
+# Max campaign emails sent per day (server time zone); 0 = unlimited. Extra messages wait and go out the next
+# day automatically. Set a little below the provider's quota (e.g. 280 for Brevo's free 300/day).
+EMAIL_DAILY_LIMIT = int(env("EMAIL_DAILY_LIMIT", "0"))
 
 ANYMAIL = {"WEBHOOK_SECRET": env("ANYMAIL_WEBHOOK_SECRET", "")}
 for key, value in os.environ.items():

@@ -13,6 +13,44 @@ The stack runs on one Linux server with Docker. [`docker-compose.prod.yml`](../d
 
 Staging uses the same file and image, with fictitious data and its own env file.
 
+## Free setup (zero cost)
+
+Everything below runs on free plans. Limits are as of December 2026, so check each provider's page when signing up.
+
+| Need | Free option | Limit to know |
+|---|---|---|
+| Server | Oracle Cloud **Always Free**: Ampere A1 (ARM), Ubuntu | Create the VM at **2 OCPU / 12 GB RAM or less**. Oracle halved the free allowance in 2026 and terminates instances above it. |
+| Domain | A subdomain of the company's existing domain (a free DNS record), otherwise **DuckDNS** (`yourname.duckdns.org`) | DuckDNS cannot hold the DNS records needed to authenticate email, so use it for the website only. |
+| HTTPS | Caddy + Let's Encrypt (built in) | None in practice |
+| Email | **Brevo** free plan through django-anymail | 300 emails a day with a Brevo footer. Set `EMAIL_DAILY_LIMIT=280`: larger campaigns are spread over several days automatically. |
+| Backups | The built-in nightly backup, plus a copy to Oracle Object Storage (Always Free includes storage) | Keep at least one copy off the VM |
+| Code and CI | GitHub (private repository, Actions free minutes) | None in practice |
+
+Steps:
+
+1. **Create the Oracle VM.**
+   1. Create a free Oracle Cloud account. The card is used only to verify identity.
+   2. Create a VM: Ubuntu 24.04, shape `VM.Standard.A1.Flex` with 2 OCPU and 12 GB.
+   3. Add your SSH key and give the VM a public IP.
+   4. Under Networking → VCN → Security List, add ingress rules for **TCP 80** and **TCP 443** from `0.0.0.0/0`.
+2. **Point the domain** at the VM's public IP. Use an A record on the company domain, or the DuckDNS dashboard.
+3. **Prepare the server.** SSH in and run the setup script, then log out and back in:
+   ```sh
+   git clone https://github.com/MohammedError/EDit.git academy && cd academy
+   sh deploy/server-setup.sh
+   ```
+   If the repository is private, clone with a read-only GitHub deploy key or a fine-grained token.
+4. **Follow [First deployment](#first-deployment)** from step 2, with `EMAIL_TEST_MODE=true`.
+5. **Connect free email when authorised.**
+   1. Create a Brevo account.
+   2. Authenticate the company's sender domain. Brevo shows the DKIM/SPF/DMARC records to add.
+   3. Create an API key.
+   4. Set `EMAIL_BACKEND=anymail.backends.brevo.EmailBackend`, `ANYMAIL_BREVO_API_KEY=…` and `EMAIL_DAILY_LIMIT=280`.
+   5. Restart, verify the provider in the admin, and send a test to an internal inbox.
+   6. Only then turn off test mode.
+
+Everything above runs on images built for both ARM and x86, so the ARM VM needs no changes.
+
 ## Before the first deployment
 
 You need:

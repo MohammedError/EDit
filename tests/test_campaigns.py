@@ -38,6 +38,11 @@ def run_queue():
         services.deliver(pk)
 
 
+def make_due(msg):
+    """Pretend the back-off / hold time has passed."""
+    Message.objects.filter(pk=msg.pk).update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+
+
 def launch_now(campaign, user, django_capture_on_commit_callbacks):
     from apps.campaigns.audience import audience_breakdown
 
@@ -174,6 +179,9 @@ class TestLaunchAndDelivery:
         assert services.deliver(msg.pk) == 60  # back-off before retry
         msg.refresh_from_db()
         assert msg.status == Message.Status.QUEUED and msg.claimed_at is None and msg.error_code == "connection"
+        assert services.deliver(msg.pk) is None  # a duplicate task during back-off does nothing
+        assert len([m for m in mail.outbox if m.to == [msg.recipient_email]]) == 0
+        make_due(msg)
         assert services.deliver(msg.pk) is None
         msg.refresh_from_db()
         assert msg.status == Message.Status.SENT and msg.attempts == 2 and msg.error_code == ""
@@ -187,9 +195,64 @@ class TestLaunchAndDelivery:
             lambda *a, **k: email_service.SendResult(False, temporary=True, error_code="connection", error="down"),
         )
         assert services.deliver(msg.pk) is not None
+        make_due(msg)
         assert services.deliver(msg.pk) is None
         msg.refresh_from_db()
         assert msg.status == Message.Status.FAILED and msg.attempts == 2
+
+    def test_backoff_wait_is_not_treated_as_lost(
+        self, campaign, roster, admin_user, django_capture_on_commit_callbacks, monkeypatch, _no_broker
+    ):
+        launch_now(campaign, admin_user, django_capture_on_commit_callbacks)
+        msg = Message.objects.first()
+        monkeypatch.setattr(
+            email_service, "send",
+            lambda *a, **k: email_service.SendResult(False, temporary=True, error_code="connection", error="down"),
+        )
+        services.deliver(msg.pk)
+        msg.refresh_from_db()
+        # Even if the original queue time is long ago, a message waiting out its back-off is left alone.
+        Message.objects.filter(pk=msg.pk).update(queued_at=timezone.now() - timedelta(hours=2))
+        before = len(_no_broker)
+        services.recover_stuck()
+        assert len(_no_broker) == before
+        # Well after the retry time, a lost retry is re-enqueued exactly once.
+        Message.objects.filter(pk=msg.pk).update(next_attempt_at=timezone.now() - timedelta(minutes=20))
+        services.recover_stuck()
+        services.recover_stuck()
+        assert len(_no_broker) == before + 1
+
+
+@pytest.mark.django_db
+class TestDailyLimit:
+    def test_messages_over_the_daily_limit_wait_for_tomorrow(
+        self, campaign, roster, admin_user, django_capture_on_commit_callbacks, settings
+    ):
+        settings.EMAIL_DAILY_LIMIT = 2
+        launch_now(campaign, admin_user, django_capture_on_commit_callbacks)
+        run_queue()
+        assert len(mail.outbox) == 2
+        held = Message.objects.get(status=Message.Status.QUEUED)
+        assert held.error_code == "daily_limit" and held.attempts == 0 and held.claimed_at is None
+        assert timezone.localtime(held.next_attempt_at).date() == timezone.localdate() + timedelta(days=1)
+        campaign.refresh_from_db()
+        assert campaign.status == Campaign.Status.SENDING  # not finished, not failed
+
+        # Next day: yesterday's sends no longer count, and the held message goes out.
+        Message.objects.filter(status=Message.Status.SENT).update(sent_at=timezone.now() - timedelta(days=1))
+        make_due(held)
+        services.deliver(held.pk)
+        held.refresh_from_db()
+        assert held.status == Message.Status.SENT and held.attempts == 1 and held.error_code == ""
+        assert len(mail.outbox) == 3
+        campaign.refresh_from_db()
+        assert campaign.status == Campaign.Status.COMPLETED
+
+    def test_zero_means_unlimited(self, campaign, roster, admin_user, django_capture_on_commit_callbacks, settings):
+        settings.EMAIL_DAILY_LIMIT = 0
+        launch_now(campaign, admin_user, django_capture_on_commit_callbacks)
+        run_queue()
+        assert len(mail.outbox) == 3
 
     def test_smtp_permanent_rejection_marks_address(self, campaign, roster, admin_user, django_capture_on_commit_callbacks, monkeypatch):
         launch_now(campaign, admin_user, django_capture_on_commit_callbacks)
