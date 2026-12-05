@@ -7,9 +7,10 @@ from pathlib import Path
 from django.conf import settings
 from django.db import transaction
 
-from .models import Lesson, Module, Program
+from .models import Lesson, Module, Program, QuizQuestion
 
 CONTENT_ROOT = Path(settings.BASE_DIR) / "content"
+RESERVED_SLUGS = {"quiz"}
 LANG_KEYS = ("title", "objectives", "explanation", "example", "scenario", "steps", "check", "summary")
 
 
@@ -24,6 +25,8 @@ def validate_lesson(data, where):
             errors.append(f"{where}: missing '{key}'")
     if errors:
         return errors
+    if data["slug"] in RESERVED_SLUGS:
+        errors.append(f"{where}: '{data['slug']}' is a reserved slug")
     if not data["sources"]:
         errors.append(f"{where}: at least one source is required")
     for src in data["sources"]:
@@ -50,6 +53,45 @@ def validate_lesson(data, where):
     return errors
 
 
+QUESTION_KINDS = {"choice", "scenario", "true_false", "ordering"}
+
+
+def validate_question(data, where, module_keys):
+    errors = []
+    for key in ("key", "kind", "ar", "en"):
+        if key not in data:
+            errors.append(f"{where}: missing '{key}'")
+    if errors:
+        return errors
+    kind = data["kind"]
+    if kind not in QUESTION_KINDS:
+        errors.append(f"{where}: unknown kind '{kind}'")
+    if data.get("module") and data["module"] not in module_keys:
+        errors.append(f"{where}: unknown module '{data['module']}'")
+    sizes = set()
+    for lang in ("ar", "en"):
+        block = data[lang]
+        options = block.get("options") or []
+        sizes.add(len(options))
+        if not block.get("prompt") or not block.get("explain"):
+            errors.append(f"{where}/{lang}: needs a prompt and an explanation")
+        if kind == "scenario" and not block.get("scenario"):
+            errors.append(f"{where}/{lang}: scenario questions need a 'scenario'")
+        if kind == "true_false" and len(options) != 2:
+            errors.append(f"{where}/{lang}: true/false questions need exactly 2 options")
+        if kind == "ordering":
+            if not 3 <= len(options) <= 6:
+                errors.append(f"{where}/{lang}: ordering questions need 3-6 steps")
+        else:
+            if len(options) < 2 or not isinstance(block.get("answer"), int) or not 0 <= block["answer"] < len(options):
+                errors.append(f"{where}/{lang}: needs >=2 options and a valid answer index")
+    if len(sizes) > 1:
+        errors.append(f"{where}: Arabic and English must have the same number of options")
+    if not errors and kind != "ordering" and data["ar"]["answer"] != data["en"]["answer"]:
+        errors.append(f"{where}: Arabic and English answers differ")
+    return errors
+
+
 def read_program(directory):
     directory = Path(directory)
     program = json.loads((directory / "program.json").read_text(encoding="utf-8"))
@@ -61,8 +103,19 @@ def read_program(directory):
             data = json.loads(path.read_text(encoding="utf-8"))
             errors += validate_lesson(data, f"{directory.name}/{name}")
             lessons[name] = data
+    questions = []
+    quiz_path = directory / "quiz.json"
+    if quiz_path.exists():
+        questions = json.loads(quiz_path.read_text(encoding="utf-8"))["questions"]
+        module_keys = {m["key"] for m in program["modules"]}
+        keys = [q.get("key") for q in questions]
+        if len(keys) != len(set(keys)):
+            errors.append(f"{directory.name}/quiz.json: question keys must be unique")
+        for q in questions:
+            errors += validate_question(q, f"{directory.name}/quiz.json#{q.get('key')}", module_keys)
     if errors:
         raise ContentError("\n".join(errors))
+    program["_questions"] = questions
     return program, lessons
 
 
@@ -75,6 +128,13 @@ def load_program(directory, *, publish=None):
             "title_ar": spec["title_ar"], "title_en": spec["title_en"],
             "summary_ar": spec.get("summary_ar", ""), "summary_en": spec.get("summary_en", ""),
             "order": spec.get("order", 0),
+        },
+        # Quiz settings are only seeded once: administrators may change them afterwards.
+        create_defaults={
+            "title_ar": spec["title_ar"], "title_en": spec["title_en"],
+            "summary_ar": spec.get("summary_ar", ""), "summary_en": spec.get("summary_en", ""),
+            "order": spec.get("order", 0),
+            "pass_mark": spec.get("pass_mark", 80), "max_attempts": spec.get("max_attempts", 3),
         },
     )
     if publish is not None:
@@ -101,6 +161,19 @@ def load_program(directory, *, publish=None):
                     "reviewed_on": date.fromisoformat(data["reviewed_on"]) if data.get("reviewed_on") else None,
                 },
             )
+    modules = {m.key: m for m in program.modules.all()}
+    keys = []
+    for order, q in enumerate(spec["_questions"], start=1):
+        keys.append(q["key"])
+        QuizQuestion.objects.update_or_create(
+            program=program, key=q["key"],
+            defaults={
+                "order": order, "kind": q["kind"], "module": modules.get(q.get("module")),
+                "data_ar": q["ar"], "data_en": q["en"], "is_active": True,
+            },
+        )
+    # Questions removed from the content are retired, not deleted, so past attempts stay readable.
+    program.questions.exclude(key__in=keys).update(is_active=False)
     return program
 
 

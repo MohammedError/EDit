@@ -1,0 +1,44 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Verify a certificate" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div>
+  <h1>{% translate "Verify a certificate" %}</h1>
+  <p class="muted">{% translate "Check that a certificate from EVE'S ARTS Academy is genuine and still valid." %}</p>
+</div></header>
+
+{% if searched %}
+  {% if limited %}
+    <div class="alert alert--warning" role="alert"><div>{% translate "Too many checks from your connection. Please wait a few minutes and try again." %}</div></div>
+  {% elif cert and cert.is_valid %}
+    <section class="verify verify--valid" role="status">
+      <p class="verify__status"><span aria-hidden="true">✓</span> {% translate "Valid certificate" %}</p>
+      <dl class="dl">
+        <dt>{% translate "Awarded to" %}</dt><dd><strong>{{ cert.holder_name }}</strong></dd>
+        <dt>{% translate "Program" %}</dt><dd>{{ cert.program_title_ar }}<br><span class="ltr">{{ cert.program_title_en }}</span></dd>
+        <dt>{% translate "Completed on" %}</dt><dd>{{ cert.completed_at|date:"j F Y" }}</dd>
+        <dt>{% translate "Certificate ID" %}</dt><dd class="mono ltr">{{ cert.code }}</dd>
+      </dl>
+    </section>
+  {% elif cert %}
+    <section class="verify verify--revoked" role="status">
+      <p class="verify__status"><span aria-hidden="true">✕</span> {% translate "This certificate has been revoked" %}</p>
+      <dl class="dl">
+        <dt>{% translate "Certificate ID" %}</dt><dd class="mono ltr">{{ cert.code }}</dd>
+        <dt>{% translate "Revoked on" %}</dt><dd>{{ cert.revoked_at|date:"j F Y" }}</dd>
+      </dl>
+      {% if cert.replaced_by %}<p class="mt-4">{% translate "It was replaced by a newer certificate:" %} <a class="mono ltr" href="{% url 'certificates:verify' cert.replaced_by.code %}">{{ cert.replaced_by.code }}</a></p>{% endif %}
+    </section>
+  {% else %}
+    <div class="alert alert--error" role="alert"><div><strong>{% translate "No certificate found with this ID." %}</strong> {% translate "Check the ID printed under the QR code — it looks like EVA-XXXXX-XXXXX." %}</div></div>
+  {% endif %}
+{% endif %}
+
+<form method="get" action="{% url 'certificates:verify_form' %}" class="card mt-4" role="search">
+  <div class="field">
+    <label for="code">{% translate "Certificate ID" %}</label>
+    <input type="text" id="code" name="code" dir="ltr" autocomplete="off" spellcheck="false" placeholder="EVA-XXXXX-XXXXX" value="{{ code|default:'' }}" required maxlength="40">
+  </div>
+  <button class="btn btn--primary" type="submit">{% translate "Verify" %}</button>
+</form>
+<p class="small muted mt-4">{% translate "This page shows only the information needed to confirm a certificate. It never shows scores, email addresses or other personal details." %}</p>
+{% endblock %}

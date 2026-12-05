@@ -5,6 +5,7 @@
   <div><h1>{% translate "Email Campaign Manager" %}</h1><p>{% translate "Invitations, awareness messages and announcements, each sent in the employee's own language." %}</p></div>
   {% if perms.campaigns.add_campaign %}
   <div class="actions">
+    <a class="btn btn--secondary" href="{% url 'campaigns:create' %}?kind=reminder">{% translate "Reminder" %}</a>
     <a class="btn btn--secondary" href="{% url 'campaigns:create' %}?kind=awareness">{% translate "Awareness message" %}</a>
     <a class="btn btn--secondary" href="{% url 'campaigns:create' %}?kind=announcement">{% translate "Announcement" %}</a>
     <a class="btn btn--primary" href="{% url 'campaigns:create' %}?kind=invitation">{% translate "New invitation" %}</a>

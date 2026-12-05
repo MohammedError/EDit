@@ -1,0 +1,51 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{{ employee.full_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning_manage:report' program.slug %}">{{ program.title }}</a></div>
+<div class="page-head"><div><h1>{{ employee.full_name }}</h1><p class="ltr">{{ employee.email }}</p></div></div>
+
+{% if not employee.user %}
+<div class="alert alert--info"><div>{% translate "This employee hasn't signed in yet, so there is no progress to show." %}</div></div>
+{% else %}
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "Lessons" %}</h2>
+    <ol class="lesson-list lesson-list--compact">
+      {% for lesson, p in lessons %}
+      <li><span class="lesson-list__mark{% if p.completed_at %} is-done{% endif %}" aria-hidden="true">{% if p.completed_at %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="lesson-list__title">{{ lesson.title }}{% if p.completed_at %}<span class="visually-hidden"> — {% translate "completed" %}</span>{% endif %}</span>
+        <span class="small muted">{% if p.completed_at %}{{ p.completed_at|date:"Y-m-d" }}{% elif p %}{% translate "opened" %}{% else %}—{% endif %}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Final quiz" %}</h2>
+    {% if attempts %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>{% translate "Started" %}</th><th>{% translate "Score" %}</th><th>{% translate "Result" %}</th></tr></thead>
+      <tbody>{% for a in attempts %}<tr>
+        <td>{{ a.number }}</td><td>{{ a.started_at|date:"Y-m-d H:i" }}</td>
+        <td>{% if a.score is not None %}{{ a.score }}%{% else %}—{% endif %}</td>
+        <td>{% if a.is_open %}<span class="badge badge--info">{% translate "In progress" %}</span>{% elif a.passed %}<span class="badge badge--success">{% translate "Passed" %}</span>{% else %}<span class="badge badge--warning">{% translate "Not passed" %}</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">{% translate "No attempts yet." %}</p>{% endif %}
+    {% if st %}<p class="small muted mt-4">{% blocktranslate with used=st.used allowed=st.allowed %}{{ used }} of {{ allowed }} attempts used.{% endblocktranslate %}</p>{% endif %}
+
+    {% for c in certificates %}
+      <p class="mt-4">{% translate "Certificate" %}: <a class="mono ltr" href="{% url 'certificates_manage:detail' c.code %}">{{ c.code }}</a> {% if c.is_valid %}<span class="badge badge--success">{% translate "Valid" %}</span>{% else %}<span class="badge badge--danger">{% translate "Revoked" %}</span>{% endif %}</p>
+    {% endfor %}
+
+    {% if perms.learning.grant_attempts and st and not st.passed %}
+    <form method="post" action="{% url 'learning_manage:grant_attempts' program.slug employee.pk %}" class="mt-5">
+      {% csrf_token %}
+      <h3>{% translate "Allow more attempts" %}</h3>
+      {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+      <button class="btn btn--secondary" type="submit">{% translate "Grant" %}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

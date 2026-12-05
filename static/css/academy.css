@@ -2,6 +2,11 @@
    Tokens → base → layout → components → utilities.
    Direction-agnostic: logical properties only (inline-start/end), so RTL and LTR share one stylesheet. */
 
+/* IBM Plex Sans Arabic (SIL OFL 1.1, see /static/fonts/OFL-IBM-Plex.txt): one family for Arabic and Latin. */
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2"); font-weight: 500 650; font-display: swap; }
+@font-face { font-family: "Plex Arabic"; src: url("../fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); font-weight: 651 800; font-display: swap; }
+
 :root {
   /* Colour */
   --c-ink: #1d1b26;
@@ -27,7 +32,7 @@
   --c-focus: #1d5fa8;
 
   /* Type */
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", Tahoma, Arial, sans-serif;
+  --font-sans: "Plex Arabic", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", Tahoma, Arial, sans-serif;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-md: 1rem;
@@ -351,6 +356,70 @@ progress.progress::-moz-progress-bar { background: var(--c-success); border-radi
 .sources summary { cursor: pointer; font-weight: 600; min-height: var(--tap); display: flex; align-items: center; }
 .lesson__nav { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) 0 var(--s-6); flex-wrap: wrap; }
 .auth-card .empty__icon { margin: 0 0 var(--s-4); }
+
+/* ---------- Final step, quiz, results ---------- */
+.final-step { margin-top: var(--s-4); border-inline-start: 4px solid var(--c-line-strong); }
+.final-step--ready { border-inline-start-color: var(--c-accent); background: linear-gradient(0deg, var(--c-surface), var(--c-accent-tint)); }
+.final-step h2 { font-size: var(--fs-lg); }
+.quiz-q { border: 1px solid var(--c-line); border-radius: var(--radius); background: var(--c-surface); padding: var(--s-5); margin: 0 0 var(--s-4); min-width: 0; }
+.quiz-q--missing { border: 2px solid var(--c-danger); }
+.quiz-q__legend { display: flex; align-items: center; gap: var(--s-2); padding: 0; float: inline-start; width: 100%; margin-bottom: var(--s-3); }
+.quiz-q__legend + * { clear: both; }
+.quiz-q__num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c-brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); }
+.quiz-q__scenario { background: var(--c-canvas); border-inline-start: 4px solid var(--c-accent); border-radius: var(--radius-sm); padding: var(--s-3) var(--s-4); }
+.order-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+.order-item { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border: 1px solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); }
+.order-item__select { flex: none; width: 4.5rem; min-height: var(--tap); }
+.order-item__label { flex: 1; cursor: pointer; }
+/* Not sticky: a fixed footer could hide the focused field (WCAG 2.2, 2.4.11 Focus Not Obscured). */
+.quiz-submit { padding: var(--s-4) 0 var(--s-6); text-align: center; }
+.quiz-submit .btn { min-width: min(100%, 320px); }
+.result { border-radius: var(--radius-lg); padding: var(--s-6); text-align: center; margin-bottom: var(--s-5); }
+.result--pass { background: linear-gradient(135deg, var(--c-brand-strong), var(--c-brand)); color: #fff; }
+.result--pass .eyebrow { color: #e9d7b8; }
+.result--pass .btn--primary { background: #fff; color: var(--c-brand); }
+.result--pass .btn--primary:hover { background: var(--c-accent-tint); }
+.result--pass .btn--secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.result--retry { background: var(--c-surface); border: 1px solid var(--c-line); }
+.result__score { font-size: 3.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; margin: var(--s-2) 0 var(--s-3); }
+.result .actions { justify-content: center; margin-top: var(--s-4); }
+.review { background: var(--c-surface); border: 1px solid var(--c-line); border-inline-start: 4px solid var(--c-success); border-radius: var(--radius); padding: var(--s-4) var(--s-5); margin-bottom: var(--s-3); }
+.review--miss { border-inline-start-color: var(--c-danger); }
+.review__head { display: flex; gap: var(--s-2); align-items: baseline; }
+.review__mark { font-weight: 700; color: var(--c-success); }
+.review--miss .review__mark { color: var(--c-danger); }
+.review__explain { background: var(--c-canvas); border-radius: var(--radius-sm); padding: var(--s-3) var(--s-4); margin: var(--s-3) 0 0; }
+
+/* ---------- Badges (private, no leaderboard) ---------- */
+.badges { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(130px, 40%), 1fr)); }
+.badge-tile { display: grid; justify-items: center; text-align: center; gap: var(--s-1); padding: var(--s-4) var(--s-3); border: 1px dashed var(--c-line-strong); border-radius: var(--radius); color: var(--c-muted); }
+.badge-tile__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-canvas); font-weight: 700; font-size: 1.1rem; }
+.badge-tile__title { font-weight: 600; font-size: var(--fs-sm); color: var(--c-ink-soft); }
+.badge-tile__desc { font-size: var(--fs-xs); }
+.badge-tile.is-earned { border-style: solid; border-color: var(--c-accent); background: var(--c-accent-tint); color: var(--c-ink-soft); }
+.badge-tile.is-earned .badge-tile__icon { background: var(--c-brand); color: #fff; }
+.badge-tile.is-earned .badge-tile__title { color: var(--c-ink); }
+
+/* ---------- Certificates ---------- */
+.cert-card { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; flex-wrap: wrap; margin-bottom: var(--s-4); border-inline-start: 4px solid var(--c-accent); }
+.verify { border-radius: var(--radius); padding: var(--s-5); border: 2px solid var(--c-success); background: var(--c-success-tint); }
+.verify--revoked { border-color: var(--c-danger); background: var(--c-danger-tint); }
+.verify__status { font-size: var(--fs-lg); font-weight: 700; margin: 0 0 var(--s-4); color: var(--c-success); }
+.verify--revoked .verify__status { color: var(--c-danger); }
+.timeline { list-style: none; padding: 0; margin: 0; border-inline-start: 2px solid var(--c-line); }
+.timeline li { position: relative; padding-block: 0 var(--s-3); padding-inline: var(--s-4) 0; }
+.timeline li::before { content: ""; position: absolute; inset-inline-start: -6px; top: 0.55em; width: 10px; height: 10px; border-radius: 50%; background: var(--c-brand); }
+.card--danger { border-color: var(--c-danger-tint); }
+
+/* ---------- Reports ---------- */
+.breakdown { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
+.breakdown__head { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); margin-bottom: 2px; }
+progress.progress--thin { height: 8px; }
+.filters--compact { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.form-narrow { max-width: 560px; }
+.mb-5 { margin-bottom: var(--s-5); }
+.lesson-list--compact li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); }
+.lesson-list--compact li:last-child { border-bottom: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {

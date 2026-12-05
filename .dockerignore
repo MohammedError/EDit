@@ -2,9 +2,14 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 __pycache__
 *.pyc
 .pytest_cache
 staticfiles
 media
 backups
+local.sqlite3
+x.sqlite3
+*.sqlite3
+docs

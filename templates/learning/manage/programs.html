@@ -1,0 +1,25 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Programs" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Programs" %}</h1><p>{% translate "Lessons and quiz questions are reviewed in the content files and loaded with load_content. Here you publish programs, set the pass mark and attempts, and follow completion." %}</p></div></div>
+{% for item in items %}{% with p=item.program s=item.summary %}
+<section class="card">
+  <div class="card__title">
+    <h2>{{ p.title }} {% if p.is_published %}<span class="badge badge--success">{% translate "Published" %}</span>{% else %}<span class="badge badge--warning">{% translate "Not published" %}</span>{% endif %}</h2>
+    <div class="actions">
+      <a class="btn btn--ghost btn--sm" href="{% url 'learning:program' p.slug %}">{% translate "Preview as employee" %}</a>
+      {% if perms.learning.publish_program %}<a class="btn btn--secondary btn--sm" href="{% url 'learning_manage:settings' p.slug %}">{% translate "Settings" %}</a>{% endif %}
+      {% if perms.learning.view_reports %}<a class="btn btn--primary btn--sm" href="{% url 'learning_manage:report' p.slug %}">{% translate "Report" %}</a>{% endif %}
+    </div>
+  </div>
+  <div class="grid grid--4">
+    <div class="stat"><div class="stat__value">{{ item.lessons }}</div><div class="stat__label">{% translate "Lessons" %}</div></div>
+    <div class="stat"><div class="stat__value">{{ item.questions }}</div><div class="stat__label">{% translate "Quiz questions" %}</div></div>
+    <div class="stat"><div class="stat__value">{{ p.pass_mark }}%</div><div class="stat__label">{% blocktranslate with n=p.max_attempts %}Pass mark · {{ n }} attempts{% endblocktranslate %}</div></div>
+    <div class="stat"><div class="stat__value">{{ s.certified_pct }}%</div><div class="stat__label">{% blocktranslate with c=s.certified n=s.population %}Certified ({{ c }} of {{ n }}){% endblocktranslate %}</div></div>
+  </div>
+</section>
+{% endwith %}{% empty %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No programs loaded" %}</div><p class="ltr mono">python manage.py load_content --publish</p></div></div>
+{% endfor %}
+{% endblock %}

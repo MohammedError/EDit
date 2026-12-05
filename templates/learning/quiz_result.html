@@ -1,0 +1,52 @@
+{% extends "simple_base.html" %}{% load i18n learning %}
+{% block title %}{% translate "Quiz result" %} · {{ program.title }}{% endblock %}
+{% block body_class %} simple__body--reading{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a> · {% translate "Final quiz" %}</div>
+
+<section class="result {% if attempt.passed %}result--pass{% else %}result--retry{% endif %}" role="status">
+  <p class="eyebrow">{% blocktranslate with n=attempt.number %}Attempt {{ n }}{% endblocktranslate %}</p>
+  <div class="result__score">{{ attempt.score }}%</div>
+  {% if attempt.passed %}
+    <h1>{% translate "Congratulations — you passed!" %}</h1>
+    <p>{% translate "You completed the program. Your certificate is ready to download." %}</p>
+    {% if certificate %}
+    <div class="actions">
+      <a class="btn btn--primary btn--lg" href="{% url 'certificates:download' certificate.code %}">{% translate "Download certificate (PDF)" %}</a>
+      <a class="btn btn--secondary" href="{% url 'learning:progress' %}">{% translate "See my badges" %}</a>
+    </div>
+    {% endif %}
+  {% else %}
+    <h1>{% translate "Not this time — you're close" %}</h1>
+    <p>{% blocktranslate with mark=attempt.pass_mark %}You need {{ mark }}% to pass. Read the explanations below, revisit the lessons you found hard, then try again.{% endblocktranslate %}</p>
+    <div class="actions">
+      {% if st.can_start %}
+        <form method="post" action="{% url 'learning:quiz_start' program.slug %}">{% csrf_token %}<button class="btn btn--primary" type="submit">{% blocktranslate count n=st.remaining %}Try again ({{ n }} attempt left){% plural %}Try again ({{ n }} attempts left){% endblocktranslate %}</button></form>
+      {% else %}
+        <p class="small">{% translate "You have used all your attempts. Please contact the Academy team — they can review your results and allow another attempt." %}</p>
+      {% endif %}
+      <a class="btn btn--secondary" href="{% url 'learning:program' program.slug %}">{% translate "Back to the lessons" %}</a>
+    </div>
+  {% endif %}
+</section>
+
+<h2 class="section-title">{% translate "Review your answers" %}</h2>
+{% for r in review %}
+<article class="review {% if r.ok %}review--ok{% else %}review--miss{% endif %}">
+  <header class="review__head">
+    <span class="review__mark" aria-hidden="true">{% if r.ok %}✓{% else %}✕{% endif %}</span>
+    <span class="visually-hidden">{% if r.ok %}{% translate "Correct" %}{% else %}{% translate "Incorrect" %}{% endif %}:</span>
+    <span class="check__q">{{ forloop.counter }}. {{ r.q.data.prompt|lesson_text }}</span>
+  </header>
+  {% if r.q.data.scenario %}<p class="small muted">{{ r.q.data.scenario|lesson_text }}</p>{% endif %}
+  {% if r.q.kind == "ordering" %}
+    {% if not r.ok %}<p class="small"><strong>{% translate "Your order" %}:</strong></p><ol class="small">{% for s in r.yours %}<li>{{ s|lesson_text }}</li>{% endfor %}</ol>{% endif %}
+    <p class="small"><strong>{% translate "Correct order" %}:</strong></p><ol class="small">{% for s in r.correct %}<li>{{ s|lesson_text }}</li>{% endfor %}</ol>
+  {% else %}
+    {% if not r.ok %}<p class="small"><strong>{% translate "Your answer" %}:</strong> {% for s in r.yours %}{{ s|lesson_text }}{% endfor %}</p>{% endif %}
+    <p class="small"><strong>{% translate "Correct answer" %}:</strong> {% for s in r.correct %}{{ s|lesson_text }}{% endfor %}</p>
+  {% endif %}
+  <p class="review__explain">{{ r.q.data.explain|lesson_text }}</p>
+</article>
+{% endfor %}
+{% endblock %}

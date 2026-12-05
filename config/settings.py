@@ -58,6 +58,10 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 COMPANY_NAME = env("COMPANY_NAME", "EVE'S ARTS")
+# Official logo (PNG/JPG) for certificates. Empty = typographic wordmark. Never generated or guessed.
+BRAND_LOGO_PATH = env("BRAND_LOGO_PATH", "")
+# Number of reverse proxies in front of the app that append to X-Forwarded-For (Caddy in production = 1).
+TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "0"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -72,10 +76,12 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.people",
     "apps.learning",
-    "apps.campaigns",
+    "apps.certificates",
+    "apps.campaigns",  # keep last: roles are synced after this app migrates
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.TrustedProxyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -161,6 +167,10 @@ if not DEBUG:
     LANGUAGE_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # HSTS preload is a near-irreversible, domain-wide commitment owned by the company's IT, not this app.
+    SECURE_HSTS_PRELOAD = env_bool("DJANGO_HSTS_PRELOAD", False)
+    if not SECURE_HSTS_PRELOAD:
+        SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

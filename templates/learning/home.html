@@ -6,7 +6,14 @@
   <p>{% translate "Short, practical lessons to help you stay safe at work. Each lesson takes about 5 minutes." %}</p>
 </section>
 
-{% if focus and focus.next_lesson %}
+{% if focus and focus.quiz %}
+<section class="card next-step">
+  <p class="eyebrow">{% translate "Final step" %}</p>
+  <h2>{% translate "You finished every lesson — now the final quiz" %}</h2>
+  <p class="muted">{{ focus.program.title }} · {% blocktranslate with mark=focus.program.pass_mark %}Score {{ mark }}% or more to earn your certificate.{% endblocktranslate %}</p>
+  <a class="btn btn--primary btn--lg" href="{% url 'learning:quiz' focus.program.slug %}">{% if focus.quiz.open_attempt %}{% translate "Continue the quiz" %}{% else %}{% translate "Go to the final quiz" %}{% endif %}</a>
+</section>
+{% elif focus and focus.next_lesson %}
 <section class="card next-step">
   <p class="eyebrow">{% if focus.started %}{% translate "Continue where you left off" %}{% else %}{% translate "Start here" %}{% endif %}</p>
   <h2>{{ focus.next_lesson.title }}</h2>
@@ -20,7 +27,7 @@
 <a class="card program-card" href="{% url 'learning:program' item.program.slug %}">
   <div class="program-card__head">
     <h3>{{ item.program.title }}</h3>
-    {% if item.lessons_complete %}<span class="badge badge--success">{% translate "Lessons complete" %}</span>{% elif item.started %}<span class="badge badge--info">{% translate "In progress" %}</span>{% else %}<span class="badge">{% translate "Not started" %}</span>{% endif %}
+    {% if item.certificate %}<span class="badge badge--success">{% translate "Certified" %}</span>{% elif item.lessons_complete %}<span class="badge badge--brand">{% translate "Lessons complete" %}</span>{% elif item.started %}<span class="badge badge--info">{% translate "In progress" %}</span>{% else %}<span class="badge">{% translate "Not started" %}</span>{% endif %}
   </div>
   <p class="muted">{{ item.program.summary }}</p>
   <progress class="progress" max="100" value="{{ item.percent }}" aria-label="{% translate 'Progress' %}">{{ item.percent }}%</progress>

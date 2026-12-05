@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EVE'S ARTS Academy">
+  <rect width="64" height="64" rx="14" fill="#4b2142"/>
+  <rect x="18" y="46" width="28" height="3" rx="1.5" fill="#a3804d"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="1">EA</text>
+</svg>

@@ -19,7 +19,10 @@ urlpatterns = [
     path("sign-in/sent/", account_views.sign_in_sent, name="sign_in_sent"),
     path("sign-in/link/<str:token>/", account_views.magic_link_view, name="magic_link"),
     path("", include("apps.learning.urls")),
+    path("", include("apps.certificates.urls")),
     path("manage/", include("apps.core.manage_urls")),
+    path("manage/certificates/", include("apps.certificates.manage_urls")),
+    path("manage/learning/", include("apps.learning.manage_urls")),
     path("manage/employees/", include("apps.people.urls")),
     path("manage/campaigns/", include("apps.campaigns.urls")),
     # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).

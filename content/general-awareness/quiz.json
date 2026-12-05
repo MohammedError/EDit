@@ -1,0 +1,288 @@
+{
+  "questions": [
+    {
+      "key": "password-length",
+      "module": "cybersecurity",
+      "kind": "choice",
+      "ar": {
+        "prompt": "ما الحد الأدنى لطول كلمة المرور الذي توصي به وكالة CISA؟",
+        "options": ["8 أحرف", "12 حرفاً", "16 حرفاً"],
+        "answer": 2,
+        "explain": "توصي CISA بكلمة مرور لا تقل عن 16 حرفاً. أسهل طريقة للوصول إلى هذا الطول هي عبارة مرور من أربع أو خمس كلمات عشوائية."
+      },
+      "en": {
+        "prompt": "What minimum password length does CISA recommend?",
+        "options": ["8 characters", "12 characters", "16 characters"],
+        "answer": 2,
+        "explain": "CISA recommends passwords of at least 16 characters. The easiest way to get there is a passphrase of four or five random words."
+      }
+    },
+    {
+      "key": "mfa-stops-stolen-password",
+      "module": "cybersecurity",
+      "kind": "true_false",
+      "ar": {
+        "prompt": "حتى لو عرف شخص كلمة مرورك، يمكن أن يمنعه التحقق المتعدد من الدخول إلى حسابك.",
+        "options": ["صح", "خطأ"],
+        "answer": 0,
+        "explain": "صح. التحقق المتعدد يطلب خطوة ثانية، مثل رمز أو موافقة على جوالك، لا يملكها من سرق كلمة المرور. لهذا لا توافق أبداً على طلب دخول لم تبدأه."
+      },
+      "en": {
+        "prompt": "Even if someone knows your password, multifactor authentication can still stop them signing in to your account.",
+        "options": ["True", "False"],
+        "answer": 0,
+        "explain": "True. MFA asks for a second step — such as a code or an approval on your phone — that a password thief doesn't have. That's why you should never approve a sign-in you didn't start."
+      }
+    },
+    {
+      "key": "mailbox-full-email",
+      "module": "cybersecurity",
+      "kind": "scenario",
+      "ar": {
+        "prompt": "ما التصرف الصحيح؟",
+        "scenario": "تصلك رسالة عنوانها «الدعم الفني»: «صندوق بريدك ممتلئ وسيتوقف خلال ساعة. سجّل الدخول من هذا الرابط لتوسيع المساحة.» عنوان المرسل لا يشبه عناوين الشركة.",
+        "options": [
+          "أضغط على الرابط وأسجّل الدخول بسرعة حتى لا يتوقف بريدي.",
+          "أعيد توجيه الرسالة إلى زملائي لتحذيرهم، ثم أضغط على الرابط لأتأكد.",
+          "لا أضغط على الرابط، وأبلغ عن الرسالة بالطريقة المعتمدة."
+        ],
+        "answer": 2,
+        "explain": "الاستعجال وطلب تسجيل الدخول عبر رابط وعنوان مرسل غريب كلها علامات تصيّد. لا تضغط على الرابط، وأبلغ {{report_contact}} حتى يتحقق منها ويحذّر الآخرين."
+      },
+      "en": {
+        "prompt": "What's the right thing to do?",
+        "scenario": "You get an email titled “IT Support”: “Your mailbox is full and will stop working in one hour. Sign in using this link to increase your storage.” The sender's address doesn't look like a company address.",
+        "options": [
+          "Click the link and sign in quickly so my email doesn't stop.",
+          "Forward it to colleagues as a warning, then click the link to check.",
+          "Don't click the link, and report the message the approved way."
+        ],
+        "answer": 2,
+        "explain": "Urgency, a request to sign in through a link, and an odd sender address are all signs of phishing. Don't click — report it to {{report_contact}} so it can be checked and others warned."
+      }
+    },
+    {
+      "key": "need-to-know",
+      "module": "privacy",
+      "kind": "choice",
+      "ar": {
+        "prompt": "ماذا تعني قاعدة «الحاجة إلى المعرفة»؟",
+        "options": [
+          "أن أشارك المعلومة مع أي زميل يطلبها، لأننا في الشركة نفسها.",
+          "أن أشارك المعلومة فقط مع من يحتاجها لعمله، وبالقدر الذي يحتاجه.",
+          "ألا أشارك أي معلومة مع أي شخص أبداً."
+        ],
+        "answer": 1,
+        "explain": "العمل يحتاج إلى مشاركة المعلومات، لكن بحدود: مع من يحتاجها فعلاً لأداء عمله، وبالقدر الذي يحتاجه فقط."
+      },
+      "en": {
+        "prompt": "What does the “need to know” rule mean?",
+        "options": [
+          "I share information with any colleague who asks, since we work for the same company.",
+          "I share information only with people who need it for their work, and only as much as they need.",
+          "I never share any information with anyone."
+        ],
+        "answer": 1,
+        "explain": "Work depends on sharing information, but within limits: only with people who really need it for their job, and only as much as they need."
+      }
+    },
+    {
+      "key": "before-sharing-order",
+      "module": "privacy",
+      "kind": "ordering",
+      "ar": {
+        "prompt": "رتّب هذه الخطوات بالترتيب الصحيح قبل أن تشارك ملفاً فيه معلومات عن أشخاص:",
+        "options": [
+          "أسأل نفسي: هل في الملف بيانات شخصية أو أسرار عمل؟",
+          "أتأكد أن المستلم يحتاجه لعمله ومخوّل به.",
+          "أختار الجزء المطلوب فقط، وأشاركه برابط مقيّد بأشخاص محددين.",
+          "أراجع اسم المستلم وعنوان بريده كاملاً، ثم أرسل."
+        ],
+        "explain": "ابدأ بمعرفة نوع المعلومة، ثم تأكد من حاجة المستلم وصلاحيته، ثم شارك أقل قدر ممكن بطريقة مقيّدة، وأخيراً راجع المستلم قبل الضغط على «إرسال»."
+      },
+      "en": {
+        "prompt": "Put these steps in the right order before sharing a file that contains information about people:",
+        "options": [
+          "Ask myself: does this file contain personal data or business secrets?",
+          "Make sure the recipient needs it for their work and is authorised to have it.",
+          "Pick only the part that's needed, and share it with a link restricted to specific people.",
+          "Check the recipient's full name and email address, then send."
+        ],
+        "explain": "First know what kind of information it is, then confirm the recipient's need and authorisation, then share as little as possible in a restricted way — and finally check the recipient before pressing Send."
+      }
+    },
+    {
+      "key": "monitor-off-is-not-lock",
+      "module": "privacy",
+      "kind": "true_false",
+      "ar": {
+        "prompt": "إطفاء الشاشة من زر الإضاءة يكفي لقفل الحاسب عندما أبتعد عن مكتبي.",
+        "options": ["صح", "خطأ"],
+        "answer": 1,
+        "explain": "خطأ. إطفاء الشاشة لا يقفل الجهاز؛ يكفي أن يشغّلها أحد ليصل إلى كل شيء. استخدم Windows + L أو ما يعادله."
+      },
+      "en": {
+        "prompt": "Turning off the monitor is enough to lock my computer when I step away from my desk.",
+        "options": ["True", "False"],
+        "answer": 1,
+        "explain": "False. Turning off the monitor doesn't lock anything — anyone can switch it back on and reach everything. Use Windows + L or the equivalent."
+      }
+    },
+    {
+      "key": "bcc-external-group",
+      "module": "digital-literacy",
+      "kind": "scenario",
+      "ar": {
+        "prompt": "كيف ترسلها؟",
+        "scenario": "طُلب منك إرسال دعوة إلى 80 عميلاً من شركات مختلفة لا يعرف بعضهم بعضاً.",
+        "options": [
+          "أضع جميع العناوين في خانة «إلى» حتى تصل الرسالة للجميع.",
+          "أضع العناوين في خانة «نسخة» (CC).",
+          "أضع العناوين في «نسخة مخفية» (BCC)، أو أستخدم الأداة المعتمدة للمراسلات الجماعية."
+        ],
+        "answer": 2,
+        "explain": "«إلى» و«نسخة» تكشفان عنوان كل عميل لجميع المستلمين. «النسخة المخفية» أو أداة المراسلات المعتمدة تحمي خصوصيتهم."
+      },
+      "en": {
+        "prompt": "How do you send it?",
+        "scenario": "You've been asked to send an invitation to 80 customers from different companies who don't know each other.",
+        "options": [
+          "Put all the addresses in the To field so everyone gets it.",
+          "Put the addresses in the CC field.",
+          "Put the addresses in BCC, or use the company's approved tool for bulk messages."
+        ],
+        "answer": 2,
+        "explain": "To and CC show every customer's address to all recipients. BCC, or the approved bulk-messaging tool, keeps their addresses private."
+      }
+    },
+    {
+      "key": "padlock-meaning",
+      "module": "digital-literacy",
+      "kind": "choice",
+      "ar": {
+        "prompt": "ماذا يعني رمز القفل بجانب عنوان الموقع؟",
+        "options": [
+          "أن الاتصال بيني وبين الموقع مشفّر، وهذا لا يثبت أن الموقع موثوق.",
+          "أن الموقع رسمي وموثوق تماماً.",
+          "أن الشركة راجعت الموقع ووافقت عليه."
+        ],
+        "answer": 0,
+        "explain": "القفل يعني أن البيانات تنتقل مشفّرة فقط. المواقع الاحتيالية تستطيع الحصول على القفل أيضاً، لذلك اقرأ العنوان نفسه بتمعن."
+      },
+      "en": {
+        "prompt": "What does the padlock next to a website's address mean?",
+        "options": [
+          "The connection between me and the site is encrypted — which doesn't prove the site is trustworthy.",
+          "The site is official and completely trustworthy.",
+          "The company has reviewed and approved the site."
+        ],
+        "answer": 0,
+        "explain": "The padlock only means data travels encrypted. Scam sites can get a padlock too, so read the address itself carefully."
+      }
+    },
+    {
+      "key": "ransom-message",
+      "module": "digital-literacy",
+      "kind": "scenario",
+      "ar": {
+        "prompt": "ما أول ما تفعله؟",
+        "scenario": "تفتح حاسبك فتجد أن ملفاتك لا تُفتح، وتظهر رسالة تطلب مبلغاً مالياً لإعادتها.",
+        "options": [
+          "أفصل الجهاز عن الشبكة وأبلغ {{report_contact}} فوراً.",
+          "أدفع المبلغ بسرعة لأستعيد عملي.",
+          "أعيد تشغيل الجهاز عدة مرات وأنتظر."
+        ],
+        "answer": 0,
+        "explain": "هذه علامات برنامج فدية. فصل الجهاز عن الشبكة يحدّ من انتشاره، والإبلاغ الفوري يسمح بالتعامل معه واسترجاع الملفات من النسخ الاحتياطية."
+      },
+      "en": {
+        "prompt": "What's the first thing you do?",
+        "scenario": "You start your computer and find your files won't open. A message appears demanding money to restore them.",
+        "options": [
+          "Disconnect the device from the network and tell {{report_contact}} straight away.",
+          "Pay quickly to get my work back.",
+          "Restart the computer a few times and wait."
+        ],
+        "answer": 0,
+        "explain": "These are signs of ransomware. Disconnecting from the network limits its spread, and reporting immediately lets it be handled and files restored from backups."
+      }
+    },
+    {
+      "key": "supplier-bank-change",
+      "module": "workplace-behaviour",
+      "kind": "scenario",
+      "ar": {
+        "prompt": "ما التصرف الصحيح؟",
+        "scenario": "يتصل بك شخص يقول إنه من مورّد تتعامل معه الشركة، ويطلب تحديث حسابه البنكي اليوم «قبل دفعة نهاية الشهر». يبدو مهذباً ويعرف اسم مديرك.",
+        "options": [
+          "أحدّث البيانات فوراً لأنه يعرف اسم مديري.",
+          "أطلب منه إرسال الحساب الجديد بالبريد، ثم أحدّثه.",
+          "لا أغيّر شيئاً، وأتحقق عبر رقم المورّد المعروف مسبقاً، وأتبع إجراءات الشركة المعتادة."
+        ],
+        "answer": 2,
+        "explain": "الاستعجال وطلب تغيير بيانات مالية من علامات الهندسة الاجتماعية، ومعرفة اسم المدير لا تثبت شيئاً. تحقق عبر وسيلة اتصال تعرفها مسبقاً، واتبع الإجراءات المعتادة مهما قيل إن الأمر عاجل."
+      },
+      "en": {
+        "prompt": "What's the right thing to do?",
+        "scenario": "A caller says they're from a supplier the company works with and asks you to update their bank account today, “before the end-of-month payment”. They sound polite and know your manager's name.",
+        "options": [
+          "Update the details right away — they know my manager's name.",
+          "Ask them to email the new account, then update it.",
+          "Change nothing; verify through the supplier's number I already know, and follow the company's usual process."
+        ],
+        "answer": 2,
+        "explain": "Urgency and a request to change payment details are signs of social engineering — knowing a manager's name proves nothing. Verify through contact details you already know, and follow the usual process however urgent it sounds."
+      }
+    },
+    {
+      "key": "public-wifi",
+      "module": "workplace-behaviour",
+      "kind": "choice",
+      "ar": {
+        "prompt": "تعمل من مقهى وتحتاج إلى فتح بريد العمل. ما الخيار الأفضل؟",
+        "options": [
+          "أي شبكة واي فاي مجانية تظهر أمامي.",
+          "الطريقة الآمنة التي توفرها الشركة للاتصال من الخارج، أو نقطة الاتصال من جوالي.",
+          "الشبكة التي تحمل اسماً يشبه اسم المقهى."
+        ],
+        "answer": 1,
+        "explain": "الشبكات العامة قد لا تكون محمية، وقد ينشئ محتال شبكة باسم يشبه اسم المقهى. الطريقة الآمنة المعتمدة أو نقطة اتصال جوالك خيار أفضل."
+      },
+      "en": {
+        "prompt": "You're working from a café and need to open your work email. What's the best option?",
+        "options": [
+          "Any free Wi-Fi network that shows up.",
+          "The company's secure way of connecting from outside, or my phone's hotspot.",
+          "The network whose name looks like the café's."
+        ],
+        "answer": 1,
+        "explain": "Public networks may not be protected, and a scammer can create a network named like the café's. The approved secure connection or your phone's hotspot is the better choice."
+      }
+    },
+    {
+      "key": "after-clicking-order",
+      "module": "workplace-behaviour",
+      "kind": "ordering",
+      "ar": {
+        "prompt": "ضغطت على رابط في رسالة مريبة وأدخلت كلمة مرورك. رتّب ما تفعله:",
+        "options": [
+          "أتوقف، ولا أدخل أي معلومات أخرى في الصفحة.",
+          "أبلغ {{report_contact}} فوراً، دون انتظار التأكد.",
+          "أشرح ما حدث ببساطة: متى، وماذا رأيت، وماذا فعلت.",
+          "أتبع التعليمات التي تصلني، مثل تغيير كلمة المرور."
+        ],
+        "explain": "أوقف الضرر أولاً، ثم أبلغ فوراً، ثم صف ما حدث، ثم نفّذ التعليمات. كل دقيقة تأخير تعطي المهاجم وقتاً أطول."
+      },
+      "en": {
+        "prompt": "You clicked a link in a suspicious message and entered your password. Put what you do in order:",
+        "options": [
+          "Stop, and don't enter anything else on the page.",
+          "Tell {{report_contact}} straight away, without waiting to be sure.",
+          "Explain simply what happened: when, what you saw, and what you did.",
+          "Follow the instructions I'm given, such as changing my password."
+        ],
+        "explain": "Stop the damage first, report immediately, describe what happened, then follow instructions. Every minute of delay gives an attacker more time."
+      }
+    }
+  ]
+}

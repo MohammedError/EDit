@@ -56,4 +56,4 @@ Use basic-auth credentials from `ANYMAIL_WEBHOOK_SECRET`. `<esp>` is, for exampl
 
 ## Backups
 
-Phase 4 adds scheduled `pg_dump` backups and a tested restore procedure. Until then, enable the managed database's automated backups before importing real employee data.
+Nightly verified `pg_dump` backups with retention, and the restore procedure, are described in [deployment.md](deployment.md#backups-and-restore). Run a restore drill on staging before importing real employee data.

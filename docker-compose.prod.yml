@@ -1,0 +1,129 @@
+# Production / staging stack on a single Linux server (Docker Engine + Compose v2).
+#   cp .env.production.example .env.production   # fill in real values ON THE SERVER, never in git
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# See docs/deployment.md for the full checklist. Staging uses the same file with its own .env.staging.
+name: eves-arts-academy-prod
+
+x-app: &app
+  build:
+    context: .
+    args:
+      REQUIREMENTS: requirements.txt
+  image: eves-arts-academy:latest
+  env_file: ${APP_ENV_FILE:-.env.production}
+  environment:
+    DJANGO_DEBUG: "false"
+    TRUSTED_PROXY_COUNT: "1"   # Caddy
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-academy}
+      POSTGRES_USER: ${POSTGRES_USER:-academy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # No published ports: the database is reachable only inside this stack.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # One-off: apply migrations, then exit. web/worker/beat wait for it.
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["python", "manage.py", "migrate", "--noinput"]
+
+  web:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3",
+              "--timeout", "60", "--access-logfile", "-", "--forwarded-allow-ips", "*"]
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import os,urllib.request as u;u.urlopen(u.Request('http://127.0.0.1:8000/healthz',headers={'Host':os.environ['ACADEMY_DOMAIN'],'X-Forwarded-Proto':'https'}),timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+
+  beat:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+
+  # TLS termination with automatic Let's Encrypt certificates. Only ports 80/443 are exposed.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      ACADEMY_DOMAIN: ${ACADEMY_DOMAIN:?set ACADEMY_DOMAIN in the env file}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Nightly pg_dump with retention, verified after each run. Files land in ./backups on the host.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-academy}
+      PGUSER: ${POSTGRES_USER:-academy}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-23}
+    volumes:
+      - ./deploy/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./backups:/backups
+    entrypoint: ["sh", "/usr/local/bin/backup.sh", "--loop"]
+
+volumes:
+  db_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

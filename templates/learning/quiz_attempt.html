@@ -1,0 +1,51 @@
+{% extends "simple_base.html" %}{% load i18n learning %}
+{% block title %}{% translate "Final quiz" %} · {{ program.title }}{% endblock %}
+{% block body_class %} simple__body--reading{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a> · {% translate "Final quiz" %}</div>
+<header class="page-head"><div>
+  <p class="eyebrow">{% blocktranslate with n=attempt.number %}Attempt {{ n }}{% endblocktranslate %} · {% blocktranslate with mark=attempt.pass_mark %}Pass mark {{ mark }}%{% endblocktranslate %}</p>
+  <h1>{% translate "Final quiz" %}</h1>
+  <p class="muted">{% blocktranslate count n=items|length %}{{ n }} question. Answer all of them, then submit.{% plural %}{{ n }} questions. Answer all of them, then submit.{% endblocktranslate %}</p>
+</div></header>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for item in items %}{% with q=item.q %}
+  <fieldset class="quiz-q{% if item.missing %} quiz-q--missing{% endif %}" id="q{{ q.pk }}"{% if item.missing %} aria-describedby="q{{ q.pk }}-err"{% endif %}>
+    <legend class="quiz-q__legend">
+      <span class="quiz-q__num">{{ forloop.counter }}</span>
+      <span class="tag">{{ q.get_kind_display }}</span>
+      <span class="visually-hidden">{{ q.data.prompt }}</span>
+    </legend>
+    {% if q.data.scenario %}<p class="quiz-q__scenario">{{ q.data.scenario|lesson_text }}</p>{% endif %}
+    <p class="check__q" aria-hidden="true">{{ q.data.prompt|lesson_text }}</p>
+    {% if item.missing %}<p class="field__error" id="q{{ q.pk }}-err">{% if q.kind == "ordering" %}{% translate "Give each step a different number." %}{% else %}{% translate "Choose an answer." %}{% endif %}</p>{% endif %}
+
+    {% if q.kind == "ordering" %}
+      <p class="small muted" id="q{{ q.pk }}-howto">{% translate "Choose a number for each step: 1 for what you do first." %}</p>
+      <ul class="order-list">
+      {% for opt in item.options %}
+        <li class="order-item">
+          <select class="order-item__select" id="{{ opt.name }}" name="{{ opt.name }}" aria-describedby="q{{ q.pk }}-howto">
+            <option value="">—</option>
+            {% for pos in item.positions %}<option value="{{ pos }}"{% if opt.value == pos|stringformat:"s" %} selected{% endif %}>{{ pos }}</option>{% endfor %}
+          </select>
+          <label class="order-item__label" for="{{ opt.name }}">{{ opt.label|lesson_text }}</label>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      {% for opt in item.options %}
+      <label class="option"><input type="radio" name="{{ opt.name }}" value="{{ opt.index }}"{% if opt.checked %} checked{% endif %}> <span>{{ opt.label|lesson_text }}</span></label>
+      {% endfor %}
+    {% endif %}
+  </fieldset>
+  {% endwith %}{% endfor %}
+
+  <div class="quiz-submit">
+    <p class="small muted">{% translate "Check your answers before you submit — you can't change them afterwards." %}</p>
+    <button class="btn btn--primary btn--lg" type="submit" data-loading-text="{% translate 'Submitting…' %}">{% translate "Submit my answers" %}</button>
+  </div>
+</form>
+{% endblock %}

@@ -33,6 +33,12 @@ class Program(Bilingual, models.Model):
 
     class Meta:
         ordering = ["order", "id"]
+        permissions = [
+            ("publish_program", "Can publish programs and change quiz settings"),
+            ("view_reports", "Can view learning reports"),
+            ("export_reports", "Can export learning reports"),
+            ("grant_attempts", "Can allow extra quiz attempts"),
+        ]
 
     def __str__(self):
         return self.title_en
@@ -100,3 +106,77 @@ class LessonProgress(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "lesson"], name="progress_once_per_lesson")]
+
+
+class QuizQuestion(Bilingual, models.Model):
+    """A final-quiz question. data_<lang> = {prompt, scenario?, options[], answer, explain}.
+
+    For ORDERING questions, `options` are listed in the correct order and shown shuffled; `answer` is unused.
+    """
+
+    class Kind(models.TextChoices):
+        CHOICE = "choice", _("Multiple choice")
+        SCENARIO = "scenario", _("Scenario")
+        TRUE_FALSE = "true_false", _("True or false")
+        ORDERING = "ordering", _("Put the steps in order")
+
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="questions")
+    module = models.ForeignKey(Module, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    key = models.SlugField()
+    order = models.PositiveSmallIntegerField(default=0)
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    data_ar = models.JSONField()
+    data_en = models.JSONField()
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        constraints = [models.UniqueConstraint(fields=["program", "key"], name="question_key_unique")]
+
+    def __str__(self):
+        return f"{self.program.slug}/{self.key}"
+
+    @property
+    def data(self):
+        return self.localized("data")
+
+    @property
+    def title(self):
+        return self.data.get("prompt", "")
+
+
+class QuizAttempt(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quiz_attempts")
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="attempts")
+    number = models.PositiveSmallIntegerField()
+    started_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    # Frozen at start so a page reload or content update never changes what the learner sees.
+    layout = models.JSONField(default=list)  # [{"q": pk, "order": [original option indexes in display order]}]
+    answers = models.JSONField(default=dict)  # {str(pk): int | [int, ...]} in original option indexes
+    results = models.JSONField(default=dict)  # {str(pk): bool}
+    score = models.PositiveSmallIntegerField(null=True, blank=True)
+    passed = models.BooleanField(null=True)
+    pass_mark = models.PositiveSmallIntegerField(default=80)
+
+    class Meta:
+        ordering = ["-started_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "program", "number"], name="attempt_number_unique")]
+
+    def __str__(self):
+        return f"{self.user} · {self.program.slug} #{self.number}"
+
+    @property
+    def is_open(self):
+        return self.submitted_at is None
+
+
+class AttemptAllowance(models.Model):
+    """Extra attempts granted by an administrator after reviewing a learner's situation."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="+")
+    extra = models.PositiveSmallIntegerField(default=1)
+    granted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    granted_at = models.DateTimeField(auto_now_add=True)
+    note = models.CharField(max_length=300, blank=True)

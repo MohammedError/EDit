@@ -15,6 +15,11 @@
       {% if perms.people.view_department %}
       <a href="{% url 'people:organisation' %}" {% if url_name == 'people:organisation' %}aria-current="page"{% endif %}>{% translate "Departments & branches" %}</a>
       {% endif %}
+      {% if perms.learning.view_program or perms.certificates.view_certificate %}
+      <div class="nav__label">{% translate "Learning" %}</div>
+      {% if perms.learning.view_program %}<a href="{% url 'learning_manage:programs' %}" {% if 'learning_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Programs & reports" %}</a>{% endif %}
+      {% if perms.certificates.view_certificate %}<a href="{% url 'certificates_manage:list' %}" {% if 'certificates_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Certificates" %}</a>{% endif %}
+      {% endif %}
       {% if perms.campaigns.view_campaign %}
       <div class="nav__label">{% translate "Communication" %}</div>
       <a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>

@@ -8,6 +8,7 @@ from apps.people.models import Branch, Department, Employee, EmployeeGroup
 class Campaign(models.Model):
     class Kind(models.TextChoices):
         INVITATION = "invitation", _("Program invitation")
+        REMINDER = "reminder", _("Reminder (only people who haven't finished)")
         AWARENESS = "awareness", _("Awareness message")
         ANNOUNCEMENT = "announcement", _("Internal announcement")
 

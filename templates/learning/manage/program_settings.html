@@ -1,0 +1,14 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Program settings" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning_manage:programs' %}">{% translate "Programs" %}</a></div>
+<div class="page-head"><div><h1>{{ program.title }}</h1><p>{% translate "Changes apply to attempts started from now on. Attempts already started keep the pass mark they began with." %}</p></div></div>
+<form method="post" class="card form-narrow" novalidate>
+  {% csrf_token %}
+  {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{% translate "Save" %}</button>
+    <a class="btn btn--ghost" href="{% url 'learning_manage:programs' %}">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

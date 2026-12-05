@@ -1,0 +1,65 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{{ cert.code }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'certificates_manage:list' %}">{% translate "Certificates" %}</a></div>
+<div class="page-head">
+  <div><h1 class="mono ltr">{{ cert.code }}</h1>
+    <p>{% if cert.is_valid %}<span class="badge badge--success">{% translate "Valid" %}</span>{% else %}<span class="badge badge--danger">{% translate "Revoked" %}</span>{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn btn--secondary" href="{% url 'certificates_manage:pdf' cert.code %}" target="_blank" rel="noopener">{% translate "Open PDF" %}</a>
+    <a class="btn btn--ghost" href="{% url 'certificates:verify' cert.code %}" target="_blank" rel="noopener">{% translate "Public verification page" %}</a>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "Details" %}</h2>
+    <dl class="dl">
+      <dt>{% translate "Name on certificate" %}</dt><dd>{{ cert.holder_name }}</dd>
+      <dt>{% translate "Account" %}</dt><dd class="ltr">{{ cert.user.email }}</dd>
+      <dt>{% translate "Program" %}</dt><dd>{{ cert.program_title_ar }}<br><span class="ltr">{{ cert.program_title_en }}</span></dd>
+      <dt>{% translate "Score" %}</dt><dd>{{ cert.score }}%</dd>
+      <dt>{% translate "Completed" %}</dt><dd>{{ cert.completed_at|date:"Y-m-d H:i" }}</dd>
+      <dt>{% translate "Issued" %}</dt><dd>{{ cert.issued_at|date:"Y-m-d H:i" }}</dd>
+      {% if not cert.is_valid %}
+      <dt>{% translate "Revoked" %}</dt><dd>{{ cert.revoked_at|date:"Y-m-d H:i" }} · <span class="ltr">{{ cert.revoked_by.email }}</span></dd>
+      <dt>{% translate "Reason" %}</dt><dd>{{ cert.revoke_reason }}</dd>
+      {% endif %}
+      {% if cert.replaced_by %}<dt>{% translate "Replaced by" %}</dt><dd><a class="mono ltr" href="{% url 'certificates_manage:detail' cert.replaced_by.code %}">{{ cert.replaced_by.code }}</a></dd>{% endif %}
+      {% if replaces %}<dt>{% translate "Replaces" %}</dt><dd><a class="mono ltr" href="{% url 'certificates_manage:detail' replaces.code %}">{{ replaces.code }}</a></dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "History" %}</h2>
+    <ol class="timeline">
+      {% for e in events %}
+      <li><strong>{{ e.get_action_display }}</strong> · {{ e.at|date:"Y-m-d H:i" }}{% if e.actor %} · <span class="ltr">{{ e.actor.email }}</span>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+
+{% if cert.is_valid %}
+<div class="grid grid--2 mt-5">
+  {% if perms.certificates.issue_certificate and perms.certificates.revoke_certificate %}
+  <form method="post" action="{% url 'certificates_manage:reissue' cert.code %}" class="card">
+    {% csrf_token %}
+    <h2>{% translate "Reissue" %}</h2>
+    <p class="small muted">{% translate "Creates a new certificate with the employee's current name (for example after a name correction). This one is revoked and points to the new one." %}</p>
+    <div class="field"><label for="reissue-reason">{% translate "Reason" %}</label><textarea id="reissue-reason" name="reason" rows="3" maxlength="300" required></textarea></div>
+    <button class="btn btn--secondary" type="submit" data-confirm="{% translate 'Issue a new certificate and revoke this one?' %}">{% translate "Reissue certificate" %}</button>
+  </form>
+  {% endif %}
+  {% if perms.certificates.revoke_certificate %}
+  <form method="post" action="{% url 'certificates_manage:revoke' cert.code %}" class="card card--danger">
+    {% csrf_token %}
+    <h2>{% translate "Revoke" %}</h2>
+    <p class="small muted">{% translate "The public verification page will show this certificate as revoked. This cannot be undone; you can reissue instead if the employee should still hold a certificate." %}</p>
+    <div class="field"><label for="revoke-reason">{% translate "Reason" %}</label><textarea id="revoke-reason" name="reason" rows="3" maxlength="300" required></textarea></div>
+    <button class="btn btn--danger" type="submit" data-confirm="{% translate 'Revoke this certificate? This cannot be undone.' %}">{% translate "Revoke certificate" %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

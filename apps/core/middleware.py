@@ -10,6 +10,27 @@ CSP = (
 EMAIL_PREVIEW_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'"
 
 
+class TrustedProxyMiddleware:
+    """Behind N trusted reverse proxies, take the real client IP from X-Forwarded-For.
+
+    Each trusted proxy appends the address it received the request from, so the client is the Nth entry from the
+    right. Entries further left were supplied by the client and are ignored (they are spoofable). With
+    TRUSTED_PROXY_COUNT=0 (the default) REMOTE_ADDR is used as is. Runs first so audit logs, rate limits and
+    django-axes all see the same address.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.count = int(getattr(settings, "TRUSTED_PROXY_COUNT", 0) or 0)
+
+    def __call__(self, request):
+        if self.count > 0:
+            hops = [h.strip() for h in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if h.strip()]
+            if len(hops) >= self.count:
+                request.META["REMOTE_ADDR"] = hops[-self.count]
+        return self.get_response(request)
+
+
 class UserLanguageMiddleware:
     """Activate the language explicitly chosen by the user (cookie), falling back to their saved preference."""
 

@@ -2,15 +2,36 @@
 {% block title %}{% translate "My progress" %}{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>{% translate "My progress" %}</h1><p>{% translate "Only you and the Academy administrators can see your progress." %}</p></div></div>
-{% for item in items %}
+{% for item in items %}{% with p=item.p %}
 <section class="card">
-  <div class="card__title"><h2>{{ item.program.title }}</h2><span class="stat__value">{{ item.percent }}%</span></div>
-  <progress class="progress" max="100" value="{{ item.percent }}" aria-label="{% translate 'Progress' %}">{{ item.percent }}%</progress>
-  <p class="small muted">{% blocktranslate with done=item.done total=item.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
-  {% if item.next_lesson %}<a class="btn btn--primary" href="{% url 'learning:lesson' item.program.slug item.next_lesson.slug %}">{% translate "Continue" %}</a>
-  {% else %}<span class="badge badge--success">{% translate "Lessons complete" %}</span>{% endif %}
+  <div class="card__title"><h2>{{ p.program.title }}</h2><span class="stat__value">{{ p.percent }}%</span></div>
+  <progress class="progress" max="100" value="{{ p.percent }}" aria-label="{% translate 'Progress' %}">{{ p.percent }}%</progress>
+  <p class="small muted">{% blocktranslate with done=p.done total=p.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
+  <div class="actions">
+  {% if item.certificate %}
+    <span class="badge badge--success">{% translate "Certified" %}</span>
+    <a class="btn btn--primary btn--sm" href="{% url 'certificates:download' item.certificate.code %}">{% translate "Download certificate (PDF)" %}</a>
+  {% elif p.next_lesson %}
+    <a class="btn btn--primary" href="{% url 'learning:lesson' p.program.slug p.next_lesson.slug %}">{% translate "Continue" %}</a>
+  {% else %}
+    <span class="badge badge--brand">{% translate "Lessons complete" %}</span>
+    <a class="btn btn--primary btn--sm" href="{% url 'learning:quiz' p.program.slug %}">{% translate "Go to the final quiz" %}</a>
+  {% endif %}
+  </div>
+
+  <h3 class="mt-5">{% translate "Badges" %}</h3>
+  <ul class="badges">
+    {% for b in item.badges %}
+    <li class="badge-tile{% if b.earned %} is-earned{% endif %}">
+      <span class="badge-tile__icon" aria-hidden="true">{{ b.symbol }}</span>
+      <span class="badge-tile__title">{{ b.title }}</span>
+      <span class="badge-tile__desc">{{ b.description }}</span>
+      <span class="visually-hidden">{% if b.earned %}{% translate "Earned" %}{% else %}{% translate "Not earned yet" %}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
-{% empty %}
+{% endwith %}{% empty %}
 <div class="card"><div class="empty"><div class="empty__title">{% translate "No programs yet" %}</div></div></div>
 {% endfor %}
 {% endblock %}

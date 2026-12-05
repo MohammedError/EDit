@@ -76,6 +76,8 @@ class CampaignForm(forms.ModelForm):
             self.add_error("cta_url", _("Add the link the button should open, or choose a program."))
         if cleaned.get("kind") == Campaign.Kind.INVITATION and not (cleaned.get("program") or cleaned.get("course_name_ar")):
             self.add_error("program", _("Choose the program this invitation is for."))
+        if cleaned.get("kind") == Campaign.Kind.REMINDER and not cleaned.get("program"):
+            self.add_error("program", _("Choose the program: the reminder goes only to people who haven't finished it."))
         return cleaned
 
 

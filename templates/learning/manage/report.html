@@ -1,0 +1,59 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Report" %} · {{ program.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning_manage:programs' %}">{% translate "Programs" %}</a></div>
+<div class="page-head">
+  <div><h1>{{ program.title }}</h1><p>{% translate "Based on real activity: signing in, finishing lessons and passing the quiz. Email opens are not counted as reading." %}</p></div>
+  {% if perms.learning.export_reports %}
+  <div class="actions">
+    <a class="btn btn--secondary" href="{% url 'learning_manage:report_export' program.slug 'xlsx' %}?{{ request.GET.urlencode }}">{% translate "Export Excel" %}</a>
+    <a class="btn btn--ghost" href="{% url 'learning_manage:report_export' program.slug 'csv' %}?{{ request.GET.urlencode }}">{% translate "Export CSV" %}</a>
+  </div>
+  {% endif %}
+</div>
+
+<form method="get" class="filters filters--compact" role="search">
+  <div class="field"><label for="f-dep">{% translate "Department" %}</label>
+    <select id="f-dep" name="department"><option value="">{% translate "All" %}</option>{% for d in departments %}<option value="{{ d.pk }}"{% if department and d.pk == department.pk %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-br">{% translate "Branch" %}</label>
+    <select id="f-br" name="branch"><option value="">{% translate "All" %}</option>{% for b in branches %}<option value="{{ b.pk }}"{% if branch and b.pk == branch.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-stage">{% translate "Stage" %}</label>
+    <select id="f-stage" name="stage"><option value="">{% translate "All" %}</option>{% for value, label in stages %}<option value="{{ value }}"{% if value == stage %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Filter" %}</button></div>
+</form>
+
+<div class="grid grid--4">
+  <div class="stat"><div class="stat__value">{{ summary.population }}</div><div class="stat__label">{% translate "Active employees" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.signed_in }}</div><div class="stat__label">{% translate "Signed in" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.started_pct }}%</div><div class="stat__label">{% blocktranslate with n=summary.started %}Started ({{ n }}){% endblocktranslate %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.certified_pct }}%</div><div class="stat__label">{% blocktranslate with n=summary.certified %}Certified ({{ n }}){% endblocktranslate %}</div></div>
+</div>
+
+<div class="grid grid--2 mt-5">
+  <section class="card">
+    <h2>{% translate "By department" %}</h2>
+    {% include "learning/manage/_breakdown.html" with groups=by_department %}
+  </section>
+  <section class="card">
+    <h2>{% translate "By branch" %}</h2>
+    {% include "learning/manage/_breakdown.html" with groups=by_branch %}
+  </section>
+</div>
+
+<h2 class="section-title">{% translate "Employees" %}</h2>
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Lessons" %}</th><th>{% translate "Quiz" %}</th><th>{% translate "Certificate" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{% if perms.people.view_employee %}<a href="{% url 'learning_manage:learner' program.slug r.employee.pk %}">{{ r.employee.full_name }}</a>{% else %}{{ r.employee.full_name }}{% endif %}<span class="cell-sub ltr">{{ r.employee.email }}</span></td>
+    <td>{{ r.employee.department.name|default:"—" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
+    <td>{{ r.lessons_done }} / {{ summary.total_lessons }}</td>
+    <td>{% if r.attempts %}{{ r.best_score|default:"—" }}%<span class="cell-sub">{% blocktranslate count n=r.attempts %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}—{% endif %}</td>
+    <td>{% if r.certificate_code %}<a class="mono ltr" href="{% url 'certificates_manage:detail' r.certificate_code %}">{{ r.certificate_code }}</a>{% elif not r.employee.user_id %}<span class="badge">{% translate "Not signed in yet" %}</span>{% else %}—{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% if truncated %}<p class="small muted mt-4">{% translate "Showing the first 500 employees. Export the report to see everyone." %}</p>{% endif %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No employees match these filters" %}</div></div></div>
+{% endif %}
+{% endblock %}

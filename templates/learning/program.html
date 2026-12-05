@@ -15,8 +15,27 @@
   <p class="small muted">{% blocktranslate with done=p.done total=p.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</p>
   {% if p.next_lesson %}
     <a class="btn btn--primary" href="{% url 'learning:lesson' program.slug p.next_lesson.slug %}">{% if p.started %}{% translate "Continue" %}{% else %}{% translate "Start the first lesson" %}{% endif %}</a>
+  {% endif %}
+</section>
+
+<section class="card final-step{% if p.lessons_complete %} final-step--ready{% endif %}">
+  {% if certificate %}
+    <p class="eyebrow">{% translate "Completed" %}</p>
+    <h2>{% translate "You earned your certificate" %}</h2>
+    <p class="muted">{% blocktranslate with score=certificate.score %}Final quiz score: {{ score }}%{% endblocktranslate %}</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="{% url 'certificates:download' certificate.code %}">{% translate "Download certificate (PDF)" %}</a>
+      <a class="btn btn--secondary" href="{% url 'learning:quiz' program.slug %}">{% translate "Quiz details" %}</a>
+    </div>
+  {% elif p.lessons_complete %}
+    <p class="eyebrow">{% translate "Final step" %}</p>
+    <h2>{% translate "You finished every lesson — now the final quiz" %}</h2>
+    <p class="muted">{% blocktranslate with mark=program.pass_mark %}Score {{ mark }}% or more to earn your certificate.{% endblocktranslate %}</p>
+    <a class="btn btn--primary" href="{% url 'learning:quiz' program.slug %}">{% if st.open_attempt %}{% translate "Continue the quiz" %}{% else %}{% translate "Go to the final quiz" %}{% endif %}</a>
   {% else %}
-    <div class="alert alert--success"><div><strong>{% translate "Well done — you finished every lesson." %}</strong>{% translate "The final quiz and certificate will be available here soon." %}</div></div>
+    <p class="eyebrow">{% translate "Final step" %}</p>
+    <h2>{% translate "Final quiz and certificate" %}</h2>
+    <p class="muted">{% translate "The final quiz opens when you have finished every lesson." %}</p>
   {% endif %}
 </section>
 

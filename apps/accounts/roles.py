@@ -43,13 +43,22 @@ _CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
 ]
 
 _CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs
+_REPORTS = ["learning.view_reports", "learning.export_reports"]
+_CERT_VIEW = ["certificates.view_certificate"]
+_LEARNING_MANAGE = _CONTENT_VIEW + _REPORTS + _CERT_VIEW + [
+    "learning.publish_program",
+    "learning.grant_attempts",
+    "certificates.issue_certificate",
+    "certificates.revoke_certificate",
+]
 
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _CONTENT_VIEW + ["core.view_auditlog"],
-    ACADEMY_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _CONTENT_VIEW + ["core.view_auditlog"],
-    # Editors write campaign drafts and preview/test them, but can never launch.
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _LEARNING_MANAGE + ["core.view_auditlog"],
+    ACADEMY_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _LEARNING_MANAGE + ["core.view_auditlog"],
+    # Editors write campaign drafts and preview/test them, but can never launch, publish or see people's results.
     CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW,
-    VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _CONTENT_VIEW,
+    # Viewers read reports on screen; exporting personal data is an admin action.
+    VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _CONTENT_VIEW + ["learning.view_reports"] + _CERT_VIEW,
 }
 
 MANAGEMENT_ROLES = set(ROLE_PERMISSIONS)

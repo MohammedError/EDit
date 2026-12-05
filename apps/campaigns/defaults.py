@@ -23,6 +23,26 @@ DEFAULTS = {
         ),
         "cta_label_en": "Start the program",
     },
+    "reminder": {
+        "subject_ar": "تذكير: {{course_name}} بانتظارك",
+        "body_ar": (
+            "مرحباً {{first_name}}،\n\n"
+            "نذكّرك بإكمال {{course_name}}. الدروس قصيرة، ويمكنك المتابعة من حيث توقفت، "
+            "حتى من جوالك.\n\n"
+            "نرجو إكماله قبل {{due_date}}.\n\n"
+            "شكراً لك،\nفريق أكاديمية {{company_name}}"
+        ),
+        "cta_label_ar": "أكمل البرنامج",
+        "subject_en": "Reminder: {{course_name}} is waiting for you",
+        "body_en": (
+            "Hello {{first_name}},\n\n"
+            "This is a friendly reminder to finish {{course_name}}. The lessons are short, and you can "
+            "pick up where you left off — even on your phone.\n\n"
+            "Please complete it by {{due_date}}.\n\n"
+            "Thank you,\nThe {{company_name}} Academy team"
+        ),
+        "cta_label_en": "Continue the program",
+    },
     "awareness": {
         "subject_ar": "تذكير توعوي من أكاديمية {{company_name}}",
         "body_ar": "مرحباً {{first_name}}،\n\n",

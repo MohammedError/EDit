@@ -1,0 +1,43 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Final quiz" %} · {{ program.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a></div>
+<header class="page-head"><div><p class="eyebrow">{% translate "Final quiz" %}</p><h1>{{ program.title }}</h1></div></header>
+
+{% if certificate %}
+<div class="alert alert--success"><div><strong>{% translate "You passed — your certificate is ready." %}</strong>
+  <div class="actions mt-4"><a class="btn btn--primary btn--sm" href="{% url 'certificates:download' certificate.code %}">{% translate "Download certificate (PDF)" %}</a></div></div></div>
+{% endif %}
+
+<section class="card">
+  <dl class="dl">
+    <dt>{% translate "Questions" %}</dt><dd>{{ count }}</dd>
+    <dt>{% translate "Pass mark" %}</dt><dd>{{ program.pass_mark }}%</dd>
+    <dt>{% translate "Attempts" %}</dt><dd>{% blocktranslate with used=st.used allowed=st.allowed %}{{ used }} used of {{ allowed }}{% endblocktranslate %}</dd>
+    {% if st.best %}<dt>{% translate "Best score" %}</dt><dd>{{ st.best.score }}%</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card mt-4">
+  <h2>{% translate "Before you start" %}</h2>
+  <ul class="checklist">
+    <li>{% translate "There is no time limit. Take your time and read each question carefully." %}</li>
+    <li>{% translate "Questions cover all four modules: choose the best answer, judge workplace situations, and put steps in order." %}</li>
+    <li>{% translate "An attempt counts as soon as you start it. If you leave, you can come back and finish the same attempt." %}</li>
+    <li>{% translate "After you submit, you will see the correct answers with a short explanation." %}</li>
+  </ul>
+
+  {% if st.passed %}
+  {% elif not st.lessons_complete %}
+    <div class="alert alert--info mt-4"><div>{% translate "The final quiz opens when you have finished every lesson." %} <a href="{% url 'learning:program' program.slug %}">{% translate "Back to the program" %}</a></div></div>
+  {% elif not st.has_questions %}
+    <div class="alert alert--info mt-4"><div>{% translate "The quiz for this program isn't ready yet." %}</div></div>
+  {% elif st.can_start %}
+    <form method="post" action="{% url 'learning:quiz_start' program.slug %}" class="mt-4">{% csrf_token %}
+      <button class="btn btn--primary btn--lg" type="submit" data-loading-text="{% translate 'Opening…' %}">{% if st.open_attempt %}{% translate "Continue my attempt" %}{% else %}{% translate "Start the quiz" %}{% endif %}</button>
+    </form>
+  {% else %}
+    <div class="alert alert--warning mt-4"><div><strong>{% translate "You have used all your attempts." %}</strong> {% translate "Please contact the Academy team — they can review your results and allow another attempt." %}</div></div>
+  {% endif %}
+</section>
+{% endblock %}

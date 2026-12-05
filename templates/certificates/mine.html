@@ -1,0 +1,26 @@
+{% extends "simple_base.html" %}{% load i18n %}
+{% block title %}{% translate "Certificates" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "My certificates" %}</h1><p>{% translate "Each certificate has an ID and a QR code that anyone can use to confirm it is genuine." %}</p></div></div>
+{% for cert in certificates %}
+<section class="card cert-card">
+  <div>
+    <p class="eyebrow">{% translate "Certificate of completion" %}</p>
+    <h2>{{ cert.program_title }}</h2>
+    <p class="small muted">{% blocktranslate with date=cert.completed_at|date:"j F Y" score=cert.score %}Completed on {{ date }} · score {{ score }}%{% endblocktranslate %}</p>
+    <p class="small muted">{% translate "Certificate ID" %}: <span class="mono ltr">{{ cert.code }}</span></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn--primary" href="{% url 'certificates:download' cert.code %}">{% translate "Download PDF" %}</a>
+    <a class="btn btn--secondary" href="{% url 'certificates:verify' cert.code %}">{% translate "Verification page" %}</a>
+  </div>
+</section>
+{% empty %}
+<div class="card"><div class="empty">
+  <div class="empty__icon" aria-hidden="true">✦</div>
+  <div class="empty__title">{% translate "No certificates yet" %}</div>
+  <p>{% translate "Finish a program's lessons and pass its final quiz to earn your certificate." %}</p>
+  <a class="btn btn--primary mt-4" href="{% url 'home' %}">{% translate "Go to my programs" %}</a>
+</div></div>
+{% endfor %}
+{% endblock %}
