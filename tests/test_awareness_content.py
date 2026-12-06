@@ -6,7 +6,7 @@ import re
 import pytest
 
 from apps.awareness import content
-from apps.awareness.models import CROCKFORD, new_public_id, normalise_public_id
+from apps.awareness.models import CROCKFORD, new_public_id, normalise_public_id, public_id_candidates
 from apps.awareness.validators import InvalidInput, clean_email, clean_name, name_needs_review, names_match
 
 
@@ -129,20 +129,27 @@ def test_clean_email():
 def test_public_ids_are_random_and_well_formed():
     ids = {new_public_id() for _ in range(500)}
     assert len(ids) == 500
-    pattern = re.compile(rf"^EA-[{CROCKFORD}]{{4}}-[{CROCKFORD}]{{4}}-[{CROCKFORD}]{{4}}$")
+    pattern = re.compile(rf"^PA-[{CROCKFORD}]{{4}}-[{CROCKFORD}]{{4}}-[{CROCKFORD}]{{4}}$")
     assert all(pattern.match(i) for i in ids)
 
 
 @pytest.mark.parametrize("typed", [
-    "EA-7K3M-Q9TB-X2WD", "ea-7k3m-q9tb-x2wd", "EA7K3MQ9TBX2WD", "7K3M Q9TB X2WD", " 7k3m-q9tb-x2wd ",
+    "PA-7K3M-Q9TB-X2WD", "pa-7k3m-q9tb-x2wd", "PA7K3MQ9TBX2WD", "7K3M Q9TB X2WD", " 7k3m-q9tb-x2wd ",
 ])
 def test_public_id_normalisation(typed):
-    assert normalise_public_id(typed) == "EA-7K3M-Q9TB-X2WD"
+    assert normalise_public_id(typed) == "PA-7K3M-Q9TB-X2WD"
+
+
+def test_numbers_from_the_earlier_edition_still_normalise():
+    assert normalise_public_id("ea-7k3m-q9tb-x2wd") == "EA-7K3M-Q9TB-X2WD"
+    # Without a prefix both forms are looked up, current one first.
+    assert public_id_candidates("7K3MQ9TBX2WD") == ["PA-7K3M-Q9TB-X2WD", "EA-7K3M-Q9TB-X2WD"]
 
 
 def test_public_id_normalisation_fixes_lookalikes_and_rejects_garbage():
-    assert normalise_public_id("EA-1O0I-LLLL-0000") == "EA-1001-1111-0000"
-    # A body that happens to start with "EA" is not mistaken for the prefix.
-    assert normalise_public_id("EA00-0000-0000") == "EA-EA00-0000-0000"
+    assert normalise_public_id("PA-1O0I-LLLL-0000") == "PA-1001-1111-0000"
+    # A body that happens to start with "EA" or "PA" is not mistaken for the prefix.
+    assert normalise_public_id("EA00-0000-0000") == "PA-EA00-0000-0000"
+    assert normalise_public_id("PA00-0000-0000") == "PA-PA00-0000-0000"
     for bad in ("", None, "EA-123", "EA-UUUU-0000-0000", "../../etc/passwd", "EA-7K3M-Q9TB-X2WD-EXTRA"):
         assert normalise_public_id(bad) is None

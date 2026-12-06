@@ -17,5 +17,8 @@ urlpatterns = [
     path("certificate", api.certificate, name="certificate"),
     path("certificate/pdf", api.certificate_pdf, name="certificate_pdf"),
     path("certificate/preview.png", api.certificate_preview, name="certificate_preview"),
+    path("certificate/link", api.certificate_link, name="certificate_link"),
+    path("certificate/by-link", api.certificate_by_link, name="certificate_by_link"),
+    path("certificate/by-link/pdf", api.certificate_by_link_pdf, name="certificate_by_link_pdf"),
     path("certificates/<str:public_id>", api.verify_certificate, name="verify_certificate"),
 ]

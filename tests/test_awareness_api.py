@@ -21,9 +21,10 @@ from apps.awareness.models import (
     Participation,
     ParticipantSession,
 )
-from apps.awareness.tasks import deliver_code_email
 from apps.core.models import AuditLog
+from apps.outbox.models import OutboundEmail
 from apps.people.models import Employee
+from tests.outbox_helpers import deliver_code_email
 
 pytestmark = pytest.mark.django_db
 
@@ -91,7 +92,8 @@ def answer_all(client, token, wrong=()):
 # ---- Requesting a code ---------------------------------------------------------------------------------------
 
 
-def test_request_code_looks_identical_for_unknown_addresses(client, employee, queued_code_emails):
+def test_request_code_looks_identical_for_unknown_addresses(client, employee, settings):
+    settings.AWARENESS_OPEN_REGISTRATION = False  # roster-only deployments
     known = request_code(client, employee.email)
     cache.clear()
     unknown = request_code(client, "nobody@example.com")
@@ -101,10 +103,79 @@ def test_request_code_looks_identical_for_unknown_addresses(client, employee, qu
     assert EmailCode.objects.get().employee == employee
 
 
-def test_code_email_is_queued_after_commit(client, employee, queued_code_emails, django_capture_on_commit_callbacks):
+def test_open_registration_answers_new_and_known_addresses_identically(client, employee):
+    known = request_code(client, employee.email)
+    cache.clear()
+    new = request_code(client, "new.person@example.com", name="")
+    assert known.status_code == new.status_code == 202
+    assert known.json() == new.json()
+
+
+def test_open_registration_creates_an_unverified_self_registered_person(client):
+    assert request_code(client, "New.Person@Example.com", name="").status_code == 202
+    person = Employee.objects.get(email="new.person@example.com")
+    assert person.source == Employee.Source.SELF
+    assert person.email_verified_at is None and person.account_status == Employee.AccountStatus.INVITED
+    email = OutboundEmail.objects.get()
+    assert email.kind == OutboundEmail.Kind.VERIFY_CODE and email.person == person
+    assert email.to_email == "new.person@example.com" and email.code == EmailCode.objects.get()
+
+
+def test_new_registrations_per_network_are_capped_silently(client, settings):
+    settings.AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY = 2
+    responses = []
+    for n in range(3):
+        responses.append(request_code(client, f"person{n}@example.com", name=""))
+    assert [r.status_code for r in responses] == [202, 202, 202]
+    assert len({json.dumps(r.json()) for r in responses}) == 1  # the third looks exactly the same
+    assert Employee.objects.filter(source=Employee.Source.SELF).count() == 2
+
+
+def test_closed_registration_ignores_unknown_addresses(client, settings):
+    settings.AWARENESS_OPEN_REGISTRATION = False
+    assert request_code(client, "new.person@example.com").status_code == 202
+    assert not Employee.objects.exists() and not OutboundEmail.objects.exists()
+
+
+def test_first_confirmation_activates_and_welcomes_once(client, mailoutbox):
+    request_code(client, "new.person@example.com", name="", language="en")
+    person = Employee.objects.get()
+    response = api(client, "verify_code", {"email": person.email, "code": current_code(person)})
+    assert response.status_code == 200
+    assert response.json()["state"]["participant"]["name_needed"] is True
+    person.refresh_from_db()
+    assert person.account_status == Employee.AccountStatus.ACTIVE and person.email_verified_at is not None
+    assert OutboundEmail.objects.filter(kind=OutboundEmail.Kind.WELCOME).count() == 1
+    cache.clear()
+    request_code(client, person.email, name="", language="en")
+    api(client, "verify_code", {"email": person.email, "code": current_code(person)})
+    kinds = list(OutboundEmail.objects.order_by("pk").values_list("kind", flat=True))
+    assert kinds == ["verify_code", "welcome", "signin_code"]  # returning: a sign-in code, no second welcome
+
+
+def test_the_name_is_needed_before_the_certificate(client):
+    request_code(client, "new.person@example.com", name="", language="en")
+    person = Employee.objects.get()
+    token = api(client, "verify_code", {"email": person.email, "code": current_code(person)}).json()["token"]
+    complete_scenes(client, token)
+    answer_all(client, token)
+    assert api(client, "submit", token=token).json() == {"error": "name_required"}
+    assert api(client, "me", {"name": "Lina Haddad"}, token=token).json()["participant"]["name_needed"] is False
+    assert api(client, "submit", token=token).json()["certificate"]["holder_name"] == "Lina Haddad"
+
+
+def test_a_returning_sign_in_keeps_the_name(client, employee):
+    sign_in(client, employee, name="Sara Khalid")
+    cache.clear()
+    request_code(client, employee.email, name="")
+    api(client, "verify_code", {"email": employee.email, "code": current_code(employee)})
+    assert Participation.objects.get().display_name == "Sara Khalid"
+
+
+def test_code_email_is_queued_after_commit(client, employee, queued_emails, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         request_code(client, employee.email)
-    assert queued_code_emails == [EmailCode.objects.get().pk]
+    assert queued_emails == [OutboundEmail.objects.get(code=EmailCode.objects.get()).pk]
 
 
 @pytest.mark.parametrize("change", [
@@ -168,31 +239,36 @@ def test_a_new_code_replaces_the_previous_one(client, employee):
 def test_code_email_is_individual_and_in_the_requested_language(client, employee, mailoutbox):
     request_code(client, employee.email, language="en")
     record = EmailCode.objects.get()
-    assert deliver_code_email(record.pk) == "sent"
+    assert deliver_code_email(record.pk) == "accepted"
     assert len(mailoutbox) == 1
     message = mailoutbox[0]
     assert message.to == [employee.email] and not message.cc and not message.bcc
-    assert content.load()["title"]["en"] in message.subject
-    assert current_code(employee) in message.body
-    assert "Sara" in message.body
+    assert message.subject == "Confirm your email to begin Five Pauses"
+    assert current_code(employee) in message.body and "{" not in message.body
     html = message.alternatives[0][0]
     assert 'lang="en"' in html and current_code(employee) in html
+    assert "Your 6-digit code is inside" in html  # preheader
     record.refresh_from_db()
     assert record.sent_at is not None
+    email = OutboundEmail.objects.get()
+    assert email.status == OutboundEmail.Status.ACCEPTED and email.sandbox  # test mode: never left the machine
+    assert email.message_id == message.extra_headers["Message-ID"]
 
 
 def test_arabic_code_email(client, employee, mailoutbox):
     request_code(client, employee.email, name="سارة خالد", language="ar")
     deliver_code_email(EmailCode.objects.get().pk)
     html = mailoutbox[0].alternatives[0][0]
-    assert 'dir="rtl"' in html and "سارة" in html
+    assert 'dir="rtl"' in html and 'lang="ar"' in html
+    assert mailoutbox[0].subject == "أكّد بريدك لتبدأ «خمس وقفات»"
+    assert current_code(employee) in mailoutbox[0].body
 
 
 def test_used_or_replaced_codes_are_not_emailed(client, employee, mailoutbox):
     request_code(client, employee.email)
     record = EmailCode.objects.get()
     EmailCode.objects.filter(pk=record.pk).update(invalidated_at=timezone.now())
-    assert deliver_code_email(record.pk) == "skipped"
+    assert deliver_code_email(record.pk) == "cancelled"
     assert mailoutbox == []
 
 
@@ -200,10 +276,11 @@ def test_code_email_is_not_sent_when_sending_is_blocked(client, employee, mailou
     settings.EMAIL_TEST_MODE = False  # and no verified provider
     request_code(client, employee.email)
     record = EmailCode.objects.get()
-    assert deliver_code_email(record.pk) == "failed"
+    assert deliver_code_email(record.pk) == "blocked"
     assert mailoutbox == []
     record.refresh_from_db()
     assert record.send_error == "sending_disabled"
+    assert OutboundEmail.objects.get().last_error == "sending_disabled"
 
 
 def test_codes_never_reach_logs_or_the_audit_trail(client, employee, caplog):
@@ -228,7 +305,7 @@ def test_verify_signs_in_and_starts_the_journey(client, employee):
     body = response.json()
     assert len(body["token"]) >= 40
     assert body["state"]["stage"] == "scenes"
-    assert body["state"]["participant"] == {"name": "سارة خالد", "language": "ar"}
+    assert body["state"]["participant"] == {"name": "سارة خالد", "language": "ar", "name_needed": False}
     participation = Participation.objects.get()
     assert participation.employee == employee and participation.display_name == "سارة خالد"
     employee.refresh_from_db()
@@ -348,7 +425,7 @@ def test_logout_revokes_the_session(client, employee):
 def test_language_and_name_can_change_until_completion(client, employee):
     token = sign_in(client, employee)
     state = api(client, "me", {"language": "en", "name": "Sara K. Khalid"}, token=token).json()
-    assert state["participant"] == {"name": "Sara K. Khalid", "language": "en"}
+    assert state["participant"] == {"name": "Sara K. Khalid", "language": "en", "name_needed": False}
     assert api(client, "me", {"name": "Sara 123"}, token=token).json() == {"error": "invalid_name"}
 
 

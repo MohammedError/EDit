@@ -8,7 +8,7 @@ import re
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
-from conftest import CONTENT, DESKTOP, FRONTEND, MOBILE, SERVER, django_shell, end_resend_cooldown
+from conftest import CONTENT, DESKTOP, FRONTEND, MOBILE, SERVER, end_resend_cooldown
 from playwright.sync_api import expect
 
 AXE = Axe()
@@ -35,86 +35,130 @@ def scan(page, label, findings):
 
 
 @pytest.fixture(scope="module")
-def employee(run_id):
-    email = f"e2e-{run_id}-axe@example.test"
-    django_shell(f"""
-from apps.people.models import Employee
-Employee.objects.create(full_name="Axe Test", email={email!r}, preferred_language="en")
-""")
-    return {"name": "Axe Test", "email": email}
+def person(run_id):
+    return {"name": "Axe Test", "email": f"e2e-{run_id}-axe@example.test"}
 
 
 def at(page, route):
     expect(page).to_have_url(re.compile(rf"#/{route}$"))
 
 
+def submit(page):
+    page.locator("main form button[type=submit]").first.click()
+
+
+def finish_interaction(page, interaction):
+    kind = interaction["type"]
+    if kind == "spot":
+        for item in interaction["items"]:
+            if item.get("risk"):
+                page.locator(f"[data-key='{item['key']}']").click()
+    elif kind == "choose":
+        wrong = next(o for o in interaction["options"] if not o.get("correct"))
+        page.locator(f".task .choice[data-key='{wrong['key']}']").click()
+        right = next(o for o in interaction["options"] if o.get("correct"))
+        page.locator(f".task .choice[data-key='{right['key']}']").click()
+    else:
+        for item in interaction["items"]:
+            page.locator(f".task .step[data-key='{item['key']}']").click()
+
+
 @pytest.mark.parametrize("locale,size", [("en-GB", DESKTOP), ("ar-SA", MOBILE)], ids=["en-desktop", "ar-mobile"])
-def test_journey_screens(browser, mailpit, employee, findings, shared, locale, size):
+def test_journey_screens(browser, mailpit, person, findings, shared, locale, size):
     lang = locale[:2]
     page = browser.new_context(**size, locale=locale).new_page()
     page.goto(f"{FRONTEND}?lang={lang}")
-    scan(page, f"{lang} welcome", findings)
+    expect(page.locator(".landing")).to_be_visible()
+    scan(page, f"{lang} landing", findings)
 
-    page.locator(".welcome .actions button").click()
-    at(page, "name")
-    page.locator("main form button[type=submit]").click()
-    expect(page.locator(".field__error")).to_be_visible()
-    scan(page, f"{lang} name (error)", findings)
-    page.fill("#name", employee["name"])
-    page.locator("main form button[type=submit]").click()
-
-    at(page, "email")
+    page.locator(".landing .actions a.btn").click()
+    at(page, "start")
     page.fill("#email", "not-an-email")
-    page.locator("main form button[type=submit]").click()
-    expect(page.locator(".field__error")).to_be_visible()
-    scan(page, f"{lang} email (error)", findings)
-    seen = len(mailpit.of_kind(employee["email"], "code"))
+    submit(page)
+    expect(page.locator("#email-error")).to_be_visible()
+    scan(page, f"{lang} start (error)", findings)
+    seen = len(mailpit.of_kind(person["email"], "code"))
     if seen:  # the second language run asks again within the resend minute
-        end_resend_cooldown(employee["email"])
-    page.fill("#email", employee["email"])
-    page.locator("main form button[type=submit]").click()
+        end_resend_cooldown(person["email"])
+    page.fill("#email", person["email"])
+    submit(page)
 
     at(page, "code")
-    code = mailpit.new_code(employee["email"], seen=seen)
+    code = mailpit.new_code(person["email"], seen=seen)
     page.fill("#code", "000000" if code != "000000" else "111111")
-    page.locator("main form button[type=submit]").click()
-    expect(page.locator(".field__error")).to_be_visible()
+    expect(page.locator("#code-error")).to_be_visible()
     scan(page, f"{lang} code (error)", findings)
     page.fill("#code", code)
-    page.locator("main form button[type=submit]").click()
+    at(page, "welcome")
 
     if lang == "en":
-        for n in range(1, len(CONTENT["scenes"]) + 1):
-            at(page, f"scene/{n}")
-            scan(page, f"{lang} scene {n}", findings)
-            page.locator(".scene__close .actions button").click()
+        submit(page)
+        expect(page.locator("#name-error")).to_be_visible()
+        scan(page, f"{lang} name (error)", findings)
+        page.fill("#name", person["name"])
+        submit(page)
+        at(page, "intro")
+        scan(page, f"{lang} intro", findings)
+        page.locator("main .actions a.btn").click()
+        for n, scene in enumerate(CONTENT["scenes"], start=1):
+            at(page, f"pause/{n}")
+            scan(page, f"{lang} pause {n} (rushing)", findings)
+            page.locator(".pause-btn").click()
+            expect(page.locator(".task")).to_be_visible()
+            finish_interaction(page, scene["en"]["interaction"])
+            expect(page.locator(".keep")).to_be_visible()
+            scan(page, f"{lang} pause {n} (done)", findings)
+            page.locator(".keep .btn").click()
+        at(page, "questions")
+        scan(page, f"{lang} questions intro", findings)
+        page.locator("main .actions a.btn").click()
         for index, question in enumerate(CONTENT["questions"]):
             at(page, f"question/{index + 1}")
-            form = page.locator("form.question")
             if index == 0:
-                form.locator("button[type=submit]").click()
-                scan(page, f"{lang} question (no choice)", findings)
+                scan(page, f"{lang} question", findings)
             wrong = next(k for k in question["en"]["options"] if k != question["answer"])
             key = wrong if index < 2 else question["answer"]
-            form.locator("label.choice", has=page.locator(f"input[value='{key}']")).click()
-            form.locator("button[type=submit]").click()
-            expect(form.locator(".feedback")).to_be_visible()
+            page.locator(f".choices .choice[data-option='{key}']").click()
+            expect(page.locator(".feedback")).to_be_visible()
             if index < 2:
                 scan(page, f"{lang} question {index + 1} (feedback)", findings)
-            form.locator(".actions button[type=button]").click()
+            page.locator(".question .actions .btn").click()
         at(page, "result")
         scan(page, f"{lang} result (retry)", findings)
-        page.locator("main .actions button").click()
+        page.locator("main .actions a.btn").click()
         for index, question in enumerate(CONTENT["questions"]):
             at(page, f"question/{index + 1}")
-            form = page.locator("form.question")
-            form.locator("label.choice", has=page.locator(f"input[value='{question['answer']}']")).click()
-            form.locator("button[type=submit]").click()
-            form.locator(".actions button[type=button]").click()
-    at(page, "done")
-    expect(page.locator(".certificate__frame img")).to_be_visible(timeout=30_000)
+            page.locator(f".choices .choice[data-option='{question['answer']}']").click()
+            page.locator(".question .actions .btn").click()
+        at(page, "result")
+        scan(page, f"{lang} result (passed)", findings)
+        page.locator("main .actions a.btn").click()
+    else:
+        scan(page, f"{lang} welcome back", findings)
+        page.locator("main .actions a.btn").click()
+    at(page, "certificate")
+    expect(page.locator(".cert-preview img")).to_be_visible(timeout=30_000)
     scan(page, f"{lang} certificate", findings)
-    shared["axe_cert"] = page.locator(".certificate .meta bdi.mono").inner_text().strip()
+    cert_pattern = re.compile(r"PA-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}")
+    expect(page.locator("main .lead")).to_contain_text(cert_pattern)
+    shared["axe_cert"] = cert_pattern.search(page.locator("main .lead").inner_text()).group(0)
+
+    page.goto(f"{FRONTEND}#/retrieve")
+    page.fill("#retrieve-email", person["email"])
+    submit(page)
+    expect(page.locator(".notice--good")).to_be_visible()
+    scan(page, f"{lang} retrieve (sent)", findings)
+    page.goto(f"{FRONTEND}#/download/not-a-token")
+    expect(page.locator(".state-screen")).to_be_visible()
+    scan(page, f"{lang} download (invalid link)", findings)
+    page.goto(f"{FRONTEND}#/no-such-page")
+    expect(page.locator(".state-screen")).to_be_visible()
+    scan(page, f"{lang} not found", findings)
+    # A stored token the server no longer accepts; replaceState changes the address without routing first.
+    page.evaluate("sessionStorage.setItem('pause.session', 'expired'); history.replaceState(null, '', '#/intro')")
+    page.reload()
+    expect(page.locator(".state-screen")).to_be_visible()
+    scan(page, f"{lang} session expired", findings)
 
 
 @pytest.mark.parametrize("locale", ["en-GB", "ar-SA"])
@@ -124,13 +168,13 @@ def test_verification_page(browser, findings, shared, locale):
     page.goto(f"{FRONTEND}verify/?lang={lang}")
     scan(page, f"{lang} verify (empty)", findings)
     page.locator("main form button[type=submit]").click()
-    expect(page.locator(".field__error")).to_be_visible()
+    expect(page.locator("#certificate-id-error")).to_be_visible()
     scan(page, f"{lang} verify (error)", findings)
     page.goto(f"{FRONTEND}verify/?lang={lang}&id={shared['axe_cert']}")
-    expect(page.locator(".verdict--valid")).to_be_visible()
+    expect(page.locator(".verdict.valid")).to_be_visible()
     scan(page, f"{lang} verify (valid)", findings)
-    page.goto(f"{FRONTEND}verify/?lang={lang}&id=EA-ZZZZ-ZZZZ-ZZZ1")
-    expect(page.locator(".verdict--missing")).to_be_visible()
+    page.goto(f"{FRONTEND}verify/?lang={lang}&id=PA-ZZZZ-ZZZZ-ZZZ1")
+    expect(page.locator(".verdict.invalid")).to_be_visible()
     scan(page, f"{lang} verify (not found)", findings)
 
 
@@ -145,6 +189,7 @@ ADMIN_PAGES = [
     ("results", "/manage/awareness/"),
     ("certificates", "/manage/awareness/certificates/"),
     ("email provider", "/manage/email-provider/"),
+    ("email log", "/manage/email-log/"),
     ("audit log", "/manage/audit/"),
 ]
 

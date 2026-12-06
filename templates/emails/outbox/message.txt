@@ -1,0 +1,21 @@
+{% autoescape off %}{{ brand }}
+
+{{ heading }}
+
+{% for paragraph in lead %}{{ paragraph }}
+
+{% endfor %}{% if code %}    {{ code }}
+{% if code_note %}{{ code_note }}
+{% endif %}
+{% endif %}{% for label, value in facts %}{{ label }}: {{ value }}
+{% endfor %}{% if facts %}
+{% endif %}{% for paragraph in after %}{{ paragraph }}
+
+{% endfor %}{% if button %}{{ button.0 }}:
+{{ button.1 }}
+
+{% endif %}{% for paragraph in closing %}{{ paragraph }}
+
+{% endfor %}--
+{% for paragraph in footer %}{{ paragraph }}
+{% endfor %}{% endautoescape %}

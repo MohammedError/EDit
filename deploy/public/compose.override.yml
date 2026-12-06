@@ -1,0 +1,51 @@
+# The public Pause instance on this PC: same image, settings, networks, migrate step, API-only instance and backup
+# service as docker-compose.prod.yml, with these differences:
+#   - a Cloudflare Quick Tunnel (free, no account; random https://<words>.trycloudflare.com that changes when the
+#     tunnel restarts) routes to the API-only instance. `academy.cmd tunnel-sync -Public` publishes the current
+#     address as api.json next to the site on GitHub Pages, which the site reads on every page load;
+#   - email goes through the self-hosted Postal in deploy/postal (its own compose project), joined over the
+#     external "pause-mail" network. Postal's webhooks reach the admin instance as http://django-web:8000;
+#   - its own volumes (ACADEMY_INSTANCE=public), admin port 8445 and backups in ./backups/public.
+#
+#   deploy\postal\postal.cmd init && deploy\postal\postal.cmd provision   (once: Postal itself)
+#   deploy\pc\academy.cmd init -Public                                     (once: creates .env.public)
+#   deploy\pc\academy.cmd up -Public
+#   deploy\pc\academy.cmd tunnel-sync -Public                              (after every tunnel restart)
+#
+# Postal's admin UI stays on 127.0.0.1:5000; nothing here publishes a port beyond 127.0.0.1.
+
+services:
+  quick-tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://api:8001"]
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+
+  web:
+    networks:
+      backend: {}
+      mail:
+        aliases: [django-web]
+
+  worker:
+    networks: [backend, mail]
+
+  # Postal relays every message here while no real sending path exists (see docs/email.md). Nothing in it has
+  # been delivered to anyone: it is a local sandbox, reachable only from this PC.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8027:8025"
+    networks:
+      backend: {}
+      mail:
+        aliases: [mailpit]
+
+networks:
+  mail:
+    name: pause-mail
+    external: true

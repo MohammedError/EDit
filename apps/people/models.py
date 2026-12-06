@@ -77,6 +77,11 @@ class Employee(models.Model):
         _("email status"), max_length=10, choices=EmailStatus.choices, default=EmailStatus.OK
     )
     email_status_reason = models.CharField(max_length=255, blank=True)
+    class Source(models.TextChoices):
+        ROSTER = "roster", _("Added by an administrator")
+        SELF = "self", _("Registered themselves")
+
+    source = models.CharField(_("source"), max_length=10, choices=Source.choices, default=Source.ROSTER, db_index=True)
     # Last time this person proved they control the address (6-digit code in the awareness experience).
     email_verified_at = models.DateTimeField(_("email verified"), null=True, blank=True)
     user = models.OneToOneField(
@@ -110,6 +115,15 @@ class Employee(models.Model):
 
     def __str__(self):
         return f"{self.full_name} <{self.email}>"
+
+    @property
+    def audit_label(self):
+        """Self-registered members of the public appear in the audit log with a masked address."""
+        if self.source == self.Source.SELF:
+            from apps.outbox.models import mask_email
+
+            return f"{self.first_name or '-'} <{mask_email(self.email)}>"
+        return str(self)
 
 
 class ImportBatch(models.Model):

@@ -1,121 +1,161 @@
-# EVE'S ARTS Employee Awareness
+# Pause (تمهّل): a public digital-safety awareness experience
 
-A short, bilingual (Arabic RTL / English LTR) awareness experience for EVE'S ARTS employees, and the platform that
-runs it:
+**Pause** (تمهّل) is a short, bilingual digital-safety experience, *Five Pauses* (خمس وقفات), in Arabic RTL and
+English LTR, open to anyone. It is independent: it doesn't depend on any company account or infrastructure.
 
-- **Employee experience** (static site, GitHub Pages): sign in with a 6-digit code sent to the work email, five
-  short scenes from a working day, five questions with immediate feedback (pass mark 4 of 5, unlimited retries), and
-  a PDF certificate in the employee's name with a unique ID and a QR code. Anyone can verify a certificate at
-  `/verify/`. The employee can retrieve it again from any device by signing in.
-- **Administration** (server): employees, roster import with review, departments and branches, invitation and
-  reminder campaigns, results and participants, certificates (revoke, reissue), audit log, roles.
-- **Email**: queued, individually addressed, per-language emails (codes, invitations, reminders, certificates) with
-  delivery tracking. Microsoft 365 through the Graph API, or any SMTP/ESP. Test mode and a pilot allowlist keep real
-  employees from receiving anything until the owner authorises it.
+- **The journey (3–5 minutes).**
+  - Anyone registers with their own email (Gmail, Outlook, …) and confirms it with a 6-digit code. There's no
+    password.
+  - Five everyday situations each try to rush the person: an urgent text, a "helpful" caller, a leaked password, a
+    look-alike link, and the minute after a mistake. In each one the person presses the pause button and time stops.
+    They look closely (spot the signs, choose a response, or order the steps) and leave with one habit.
+  - Five questions follow, with immediate feedback checked on the server. The pass mark is 4 of 5 and retries are
+    unlimited.
+- **Certificates.**
+  - The server issues a PDF certificate in Arabic or English, with a unique number (`PA-XXXX-XXXX-XXXX`) and a QR code
+    that opens public verification at `/verify/`.
+  - It can be retrieved securely from another device by signing in, or through a signed, expiring email link.
+- **Email.** Transactional only, in the reader's language, through a self-hosted **Postal** server. Statuses are
+  honest: queued, accepted and delivered are never confused, and sandbox mail is labelled as such. See
+  [docs/email.md](docs/email.md).
+- **Administration** (this PC only): results and participants, certificates (revoke, reissue), the email log
+  (addresses masked, never any codes), audit log, roles. The earlier company features (roster import, campaigns)
+  remain available.
 
 | Document | What it covers |
 |---|---|
-| [docs/product/product-brief.md](docs/product/product-brief.md), [employee-journey.md](docs/product/employee-journey.md) | What the experience is, screen by screen |
-| [docs/deployment.md](docs/deployment.md) | Production on the PC with Cloudflare Tunnel, Microsoft 365, acceptance test, go-live and rollback, backups |
+| [docs/deployment.md](docs/deployment.md) | The public instance (Quick Tunnel + Postal, `tunnel-sync`), and the company variant: backups, rollback |
+| [docs/email.md](docs/email.md) | The outbox, statuses and what each proves, Postal, the sandbox, and what real delivery needs (SPF, DKIM, DMARC, PTR) |
 | [docs/security-model.md](docs/security-model.md) | Sign-in, sessions, authorisation, rate limits, data handling |
 | [docs/qa/acceptance-criteria.md](docs/qa/acceptance-criteria.md) | Acceptance criteria and the latest test results |
-| [docs/operations.md](docs/operations.md) | Email guarantees and webhooks |
+| [docs/qa/visual-critique.md](docs/qa/visual-critique.md) | Two screenshot critique passes, 34 screens × 3 sizes × 2 languages |
+| [docs/design/design-direction.md](docs/design/design-direction.md) | The visual direction |
 | [docs/adr/](docs/adr) | Architecture decisions |
 
-**Live site:** <https://mohammederror.github.io/EDit/> still serves the previous static edition (`site/`, see
-[docs/static-site.md](docs/static-site.md)) until the new version goes live. **Review preview** of the new
-experience (demo mode, runs in the browser, sends nothing): <https://mohammederror.github.io/EDit/preview/>.
+**Public preview:** <https://mohammederror.github.io/EDit/preview/>. The live backend runs on the owner's PC through a
+Cloudflare Quick Tunnel. Emails currently land only in a local sandbox (see [docs/email.md](docs/email.md)), so the
+preview is not yet ready to share. **Root site:** <https://mohammederror.github.io/EDit/> still serves the previous
+edition, protected, with its rollback point.
+
+## Design
+
+- **Palette:** fog `#EEF1F0`, ink `#0F2F2E`, one accent: saffron `#F5B700` for the pause. Risk `#B42318` and safe
+  `#12715B` are used only for verdicts, always with an icon and text.
+- **Fonts:** Reem Kufi for display lines and Readex Pro for text, both OFL and self-hosted. The PDF uses IBM Plex.
+- **Motion:** one orchestrated moment, a saffron sweep when time stops. Under reduced motion it becomes a static
+  banner.
+- **What it avoids:** gradients, neon, hackers, padlocks, shields and glass effects.
 
 ## Stack
 
-Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · django-anymail / Microsoft Graph · django-axes · ReportLab + segno
-(PDF certificates with QR) · vanilla JS static frontend (no build tools beyond `scripts/build_web.py`) · Docker Compose
-on Docker Desktop · Cloudflare Tunnel (public API) · Caddy (local admin HTTPS) · Mailpit (development) · Playwright +
-axe-core (browser and accessibility tests).
+Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · Postal 3.5 (self-hosted mail) · django-axes · ReportLab + segno (PDF
+certificates with QR) · vanilla JS static frontend (no build tools beyond `scripts/build_web.py`) · Docker Compose on
+Docker Desktop · Cloudflare Quick Tunnel (public API) · Caddy (local admin HTTPS) · Mailpit (development and sandbox) ·
+Playwright + axe-core (browser and accessibility tests).
 
 ## Development
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d --build
-docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py assign_role you@example.com system_admin
-python scripts/build_web.py --env dev        # the employee site, served at http://localhost:8090/EDit/
 ```
+
+```powershell
+docker compose up -d --build
+```
+
+```powershell
+docker compose exec web python manage.py createsuperuser
+```
+
+```powershell
+docker compose exec -T web python scripts/build_web.py --env dev
+```
+
+The last command builds the site, served at http://localhost:8090/EDit/.
 
 | Service | URL |
 |---|---|
-| Employee site (dev build) | http://localhost:8090/EDit/ |
+| Site (dev build) | http://localhost:8090/EDit/ |
 | API and admin | http://localhost:8000/api/v1/ · http://localhost:8000/manage/ |
-| Test mailbox (every email in test mode) | http://localhost:8025 |
+| Test mailbox | http://localhost:8025 |
 
-Roles: `system_admin`, `campaign_admin`, `content_editor`, `reporting_viewer`.
-
-The awareness content (scenes, questions, sources) lives in `content/awareness/*.json`. It is validated and loaded
-by `python manage.py load_awareness` (the production migrate step runs it). `build_web.py` validates the same content
-and refuses to publish answers in a live build.
+The content (scenes, questions, sources) lives in `content/awareness/*.json`. `python manage.py load_awareness`
+validates and loads it, and the production migrate step runs that command. `build_web.py` validates the same content.
 
 | Build | Command | Where |
 |---|---|---|
-| Development | `python scripts/build_web.py --env dev` | `build/web/dev`, served by the dev stack |
-| Review preview (demo) | `python scripts/build_web.py --env preview` | `/EDit/preview/` via `scripts/publish_pages.py --target preview` |
-| Production | `python scripts/build_web.py --env production --api-base https://<api-domain>/api/v1` | `/EDit/` via `scripts/publish_pages.py --target root` |
+| Development | `build_web.py --env dev` | `build/web/dev`, served by the dev stack |
+| Public preview | `build_web.py --env preview` (API address read at runtime from `api.json`) | `/EDit/preview/` via `scripts/publish_pages.py --target preview` |
 
 ## Routes
 
 | Path | Who | What |
 |---|---|---|
-| `/EDit/` (GitHub Pages) | Employees | The experience: `#/name`, `#/email`, `#/code`, `#/scene/1-5`, `#/question/1-5`, `#/result`, `#/done` |
-| `/EDit/verify/?id=EA-…` | Public | Certificate verification (name, title, date, issuer only) |
-| `/api/v1/` | The site | Sign-in, progress, answers, certificate, verification (bearer token, CORS-restricted) |
-| `/accounts/login/` | Admins | Password sign-in with lockout |
-| `/manage/` | Admins | Dashboard; employees, import, organisation; campaigns; awareness results, participants, certificates; email provider; audit log |
+| `/EDit/preview/` (GitHub Pages) | Anyone | `#/start`, `#/code`, `#/welcome`, `#/intro`, `#/pause/1-5`, `#/questions`, `#/question/1-5`, `#/result`, `#/certificate`, `#/retrieve`, `#/download/<token>` |
+| `/EDit/preview/verify/?id=PA-…` | Anyone | Certificate verification (name, experience, date, issuer only) |
+| `/api/v1/` | The site | Registration and sign-in codes, progress, answers, certificate, verification (bearer token, CORS-restricted) |
+| `/manage/` | Admins, this PC only | Results, participants, certificates, email log, audit log |
 | `/healthz` | Monitoring | App and database health |
-
-The previous server-rendered employee portal (`/sign-in/`, `/my-progress/`, …) is retired: those addresses redirect
-to the static site (`LEGACY_EMPLOYEE_PORTAL=false`).
 
 ## Tests
 
 ```powershell
-docker compose exec web pytest                                   # 280 tests, on PostgreSQL
-.venv\Scripts\python -m pip install -r requirements-e2e.txt
-.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e             # browser E2E + accessibility, against the running stack
+docker compose exec -T web python -m pytest -q -p no:cacheprovider tests
 ```
 
-The E2E suite drives the installed Edge through the full admin and employee journeys (Arabic on a phone viewport,
-English on desktop) and scans every screen with axe-core. It can also target the production rehearsal, which runs
-through a real Cloudflare tunnel ([docs/deployment.md](docs/deployment.md#rehearsal)).
+```powershell
+.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e
+```
+
+```powershell
+.venv\Scripts\python scripts\capture_screens.py --out build/critique/pass2
+```
+
+- **Backend:** the first command runs it on PostgreSQL.
+- **Browser E2E and accessibility:** the second command, against the running stack. It drives the installed Edge
+  through:
+  - the public journey: Arabic on a phone with mistakes and a retry; English with reduced motion; a second device;
+  - retrieval links, including tampered and expired ones;
+  - an expired session and an unreachable API;
+  - the admin journey.
+
+  It scans every screen and state with axe-core.
+- **Screenshots:** the third command captures every screen at 3 sizes in both languages.
 
 ## Security
 
-- Secrets live only in `.env.production` on the production PC. `.env*` files are git-ignored. Never commit real
-  addresses, rosters, keys, tunnel tokens, backups or certificates.
+- Secrets live only in git-ignored env files on the PC (`.env`, `.env.public`, `deploy/postal/.env`,
+  `deploy/postal/config/`). Never commit real addresses, keys, tunnel tokens, backups or certificates.
 - Tests and examples use fictitious addresses only (`example.com`, `example.test`).
+- Codes are never logged, stored in plain text, returned by the API or shown to administrators.
+- Only the API-only instance is reachable through the tunnel. The admin, PostgreSQL, Redis, Postal and Mailpit are
+  bound to 127.0.0.1 or internal Docker networks.
 - Details: [docs/security-model.md](docs/security-model.md).
 
-## Production
-
-Production runs on the owner's Windows PC: GitHub Pages serves the site, Docker Desktop runs the API, database, queue
-and backups, and a Cloudflare Tunnel publishes **only the API** over HTTPS without opening any port. The admin
-console is reachable only on that PC (`https://localhost:8443/manage/`). Everything is driven by one wrapper:
+## Running the public instance
 
 ```powershell
-deploy\pc\academy.cmd up        # build, migrate, start (plus the tunnel once its token is set)
-deploy\pc\academy.cmd status    # health, exposure, tunnel, email mode, last verified backup
+deploy\pc\academy.cmd up -Public
 ```
+
+```powershell
+deploy\pc\academy.cmd tunnel-sync -Public
+```
+
+```powershell
+deploy\pc\academy.cmd status -Public
+```
+
+- **`up -Public`:** builds, migrates and starts the instance, including the Quick Tunnel.
+- **`tunnel-sync -Public`:** run after each tunnel restart. It publishes the new address as `preview/api.json`.
+- **`status -Public`:** shows health, exposure, the tunnel, the email mode and the last verified backup.
 
 Runbook: [docs/deployment.md](docs/deployment.md).
 
-## Before go-live (needs the business owner)
+## Before it is ready to share
 
-The code, tests, rehearsal through a real tunnel, and runbook are complete, and `.env.production` exists on the PC.
-These items need company accounts or decisions ([details](docs/deployment.md#what-the-owner-provides)):
-
-1. A Cloudflare account and a domain on Cloudflare (a new domain costs about US$10–11 a year; needs approval), then the
-   tunnel token and API hostname.
-2. A Microsoft 365 app registration for the sending mailbox (tenant admin).
-3. An authorised test mailbox for the production acceptance test.
-4. The company's real reporting contact (`AWARENESS_REPORT_CONTACT_AR/EN`) and, optionally, the official logo.
-5. Docker Desktop set to start at sign-in, and the first administrator account.
-6. Approval to switch the public site to the new version (reversible), then, separately, to email real employees.
+Everything runs end to end for free. One thing needs the owner's decision: **a real, authenticated sending path for
+email.** Today Postal relays to a local sandbox, so a stranger who signs up would never receive their code. Real
+delivery to Gmail and Outlook needs a domain with SPF, DKIM and DMARC, plus a sending IP with matching reverse DNS, or
+an authenticated relay the owner chooses. [docs/email.md](docs/email.md#what-real-delivery-needs-one-owner-decision)
+lists the exact records and settings.

@@ -1,9 +1,9 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
-{% block title %}{{ employee.full_name }}{% endblock %}
+{% block title %}{% firstof employee.full_name p.display_name employee.audit_label %}{% endblock %}
 {% block content %}
 <div class="breadcrumb"><a href="{% url 'awareness_manage:results' %}">{% translate "Awareness results" %}</a></div>
 <div class="page-head">
-  <div><h1>{{ employee.full_name }}</h1><p class="ltr">{{ employee.email }}</p></div>
+  <div><h1>{% firstof employee.full_name p.display_name employee.audit_label %}</h1><p class="ltr">{{ employee.email }}</p></div>
 </div>
 
 <div class="grid grid--2">

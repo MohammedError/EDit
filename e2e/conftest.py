@@ -1,4 +1,4 @@
-"""Browser end-to-end tests: the employee journey and the admin journey, against a running stack.
+"""Browser end-to-end tests: the public Pause journey and the admin journey, against a running stack.
 
 Run against the local Docker stack (web on :8000, Mailpit on :8025, the dev frontend on :8090):
 
@@ -6,7 +6,7 @@ Run against the local Docker stack (web on :8000, Mailpit on :8025, the dev fron
     .venv\\Scripts\\python scripts\\build_web.py --env dev
     .venv\\Scripts\\python -m pytest -c e2e/pytest.ini e2e
 
-Everything here is fictitious: addresses are on the reserved example.test domain, emails go to Mailpit (test mode),
+Everything here is fictitious: addresses are on the reserved example.test domain, emails go to Mailpit (a sandbox),
 and the admin account is created for the run with a random password that is never printed or stored.
 Set E2E_SCREENSHOTS=<directory> to save screenshots of the key screens, E2E_HEADED=1 to watch.
 
@@ -107,9 +107,12 @@ class Mailpit:
         return match.group(1)
 
 
-KINDS = {
-    "code": ("Your code for", "رمز الدخول"),
-    "certificate": ("Your certificate", "شهادتك"),
+KINDS = {  # subject fragments (apps/outbox/copy.py and the campaign templates), checked in this order
+    "code": ("Confirm your email to begin", "أكّد بريدك لتبدأ", "Your sign-in code for", "رمز الدخول إلى"),
+    "welcome": ("Your email is confirmed", "تم تأكيد بريدك"),
+    "reissued": ("Your corrected certificate", "شهادتك المصحّحة"),
+    "link": ("download link inside", "رابط التنزيل"),
+    "certificate": ("you completed Five Pauses", "أتممت «خمس وقفات»"),
     "invitation": ("Invitation:", "دعوة:"),
     "reminder": ("Reminder:", "تذكير:"),
 }

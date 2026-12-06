@@ -1,0 +1,92 @@
+# Postal 3.5.0, the self-hosted mail server for Pause's transactional email.
+#
+# Isolated in its own Compose project ("pause-postal") with its own MariaDB. Nothing is published to the internet:
+# - the web UI/API listens on 127.0.0.1:5000 only (open http://postal.localhost:5000 on this PC);
+# - the SMTP server is reachable only on the private Docker network "pause-mail", as postal-smtp:25, which the
+#   Django web and worker containers join through deploy/postal/app.override.yml;
+# - webhooks go back to Django over the same private network (http://django-web:8000/webhooks/postal/).
+#
+# Bridge networking is officially supported when IP pools are not used (docs.postalserver.io/other/containers).
+# Generated, secret files live in deploy/postal/config/ (git-ignored). Run deploy\postal\postal.cmd init first.
+name: pause-postal
+
+x-postal: &postal
+  image: ghcr.io/postalserver/postal:3.5.0
+  volumes:
+    - ./config:/config:ro
+  depends_on:
+    mariadb:
+      condition: service_healthy
+  environment:
+    WAIT_FOR_TARGETS: "mariadb:3306"
+    MIGRATION_WAITER_ENABLED: "true"
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    command: ["--innodb-log-file-size=256M", "--max-connections=150"]
+    environment:
+      MARIADB_DATABASE: postal
+      MARIADB_ROOT_PASSWORD: "${POSTAL_DB_PASSWORD:?run deploy/postal/postal.cmd init first}"
+    volumes:
+      - postal-mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  postal-web:
+    <<: *postal
+    command: postal web-server
+    ports:
+      - "127.0.0.1:5000:5000"   # admin UI on this PC only; never published through the tunnel
+    networks:
+      default: {}
+      mail:
+        aliases: [postal-web]
+
+  postal-smtp:
+    <<: *postal
+    command: postal smtp-server
+    cap_add: [NET_BIND_SERVICE]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9091/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks:
+      default: {}
+      mail:
+        aliases: [postal-smtp]
+
+  postal-worker:
+    <<: *postal
+    command: postal worker
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9090/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks: [default, mail]
+
+  runner:
+    <<: *postal
+    profiles: ["tools"]
+    command: postal
+    restart: "no"
+    networks: [default, mail]
+
+volumes:
+  postal-mariadb:
+    name: pause-postal-mariadb
+
+networks:
+  mail:
+    name: pause-mail
+    external: true

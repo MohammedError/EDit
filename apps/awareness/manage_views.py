@@ -20,7 +20,7 @@ from apps.people.models import Branch, Department, Employee
 
 from . import content, services
 from .certificate_pdf import render_certificate
-from .models import AwarenessCertificate, Participation, normalise_public_id
+from .models import AwarenessCertificate, Participation, public_id_candidates
 from .validators import InvalidInput, clean_name
 
 STAGES = [
@@ -213,7 +213,7 @@ def participant(request, pk):
     return render(request, "awareness/manage/participant.html", {
         "p": participation, "employee": participation.employee, "attempts": attempts, "scenes": scenes,
         "certificates": certificates, "reason_form": ReasonForm(),
-        "reissue_form": ReissueForm(initial={"holder_name": participation.employee.full_name}),
+        "reissue_form": ReissueForm(initial={"holder_name": participation.employee.full_name or participation.display_name}),
     })
 
 
@@ -223,9 +223,9 @@ def certificates(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if q:
-        public_id = normalise_public_id(q)
         qs = qs.filter(
-            Q(holder_name__icontains=q) | Q(participation__employee__email__icontains=q) | Q(public_id=public_id or q)
+            Q(holder_name__icontains=q) | Q(participation__employee__email__icontains=q)
+            | Q(public_id__in=public_id_candidates(q) or [q])
         )
     if status in AwarenessCertificate.Status.values:
         qs = qs.filter(status=status)

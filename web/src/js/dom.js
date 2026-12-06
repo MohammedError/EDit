@@ -29,6 +29,13 @@ export function h(tag, attrs, ...children) {
   return el;
 }
 
+// Replace an element's children; like h(), it flattens arrays and skips null/false (replaceChildren does neither).
+export function fill(el, ...children) {
+  el.replaceChildren();
+  appendChildren(el, children);
+  return el;
+}
+
 export function s(tag, attrs, ...children) {
   const el = document.createElementNS(SVG_NS, tag);
   setAttributes(el, attrs);
@@ -77,7 +84,7 @@ export function focusHeading(root) {
 
 // Wrap e-mail addresses, web addresses, certificate IDs and key combinations in LTR isolates so they read
 // correctly inside Arabic text.
-const LTR_TOKEN = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\/[^\s،,]*|EA-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}|Windows\s?\+\s?L)/g;
+const LTR_TOKEN = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[^\s،,]*)?|[PE]A-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}|\+?\d[\d ,.]*\d)/g;
 
 export function bidiText(text) {
   const parts = [];

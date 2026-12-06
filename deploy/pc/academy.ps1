@@ -1,4 +1,4 @@
-# EVE'S ARTS awareness platform - production on this Windows PC (Docker Desktop + Cloudflare Tunnel).
+# Pause (and the earlier EVE'S ARTS academy stack) on this Windows PC (Docker Desktop + Cloudflare Tunnel).
 # Run it through academy.cmd (no execution-policy change needed), from any folder:
 #
 #   deploy\pc\academy.cmd init               create .env.production with generated secrets (once)
@@ -12,7 +12,11 @@
 #   deploy\pc\academy.cmd check              Django deployment checks on the API and the admin
 #   deploy\pc\academy.cmd stop               stop everything (data is kept)
 #   deploy\pc\academy.cmd compose <args>     any docker compose command with the right files and env
+#   deploy\pc\academy.cmd tunnel-sync -Public   publish the quick tunnel's current address as api.json on Pages
+#                                            (-Watch keeps checking every minute and republishes when it changes)
 #
+# -Public runs the independent public instance: .env.public, deploy/public/compose.override.yml, a free Cloudflare
+# Quick Tunnel in front of the API-only instance, and email through the self-hosted Postal (deploy/postal).
 # -Rehearsal uses .env.rehearsal and deploy/rehearsal/compose.override.yml: the same stack with fictitious data,
 # a temporary Cloudflare Quick Tunnel and Mailpit. Production data is never touched (separate volumes).
 # Data volumes are created here and are "external", so `docker compose down -v` cannot delete them.
@@ -21,18 +25,22 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet('init', 'up', 'stop', 'status', 'logs', 'backup', 'backups', 'restore', 'admin', 'check',
-        'tunnel-url', 'compose')]
+        'tunnel-url', 'tunnel-sync', 'compose')]
     [string]$Command = 'status',
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)]
     [string[]]$Rest = @(),
     [string]$EnvFile = '',
     [switch]$Rehearsal,
+    [switch]$Public,
+    [switch]$Watch,
     [switch]$Yes
 )
 
 $ErrorActionPreference = 'Continue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-if (-not $EnvFile) { $EnvFile = if ($Rehearsal) { '.env.rehearsal' } else { '.env.production' } }
+if ($Rehearsal -and $Public) { Write-Host 'Use either -Rehearsal or -Public, not both.'; exit 2 }
+if (-not $EnvFile) { $EnvFile = if ($Rehearsal) { '.env.rehearsal' } elseif ($Public) { '.env.public' } else { '.env.production' } }
+$Quick = $Rehearsal -or $Public
 
 function Write-Info([string]$Text) { Write-Host $Text }
 function Write-Ok([string]$Text) { Write-Host "  OK    $Text" -ForegroundColor Green }
@@ -101,9 +109,35 @@ try {
             }
             foreach ($key in $overrides.Keys) { $text = Set-EnvValue $text $key $overrides[$key] }
         }
+        if ($Public) {
+            $postalEnv = 'deploy/postal/config/app.env'
+            if (-not (Test-Path (Join-Path $Root $postalEnv))) {
+                Write-Bad "$postalEnv not found. Set up Postal first: deploy\postal\postal.cmd init, then provision."
+                exit 1
+            }
+            $pages = 'https://mohammederror.github.io'
+            $overrides = [ordered]@{
+                'ACADEMY_INSTANCE' = 'public'; 'APP_ENV_FILE' = '.env.public'; 'ADMIN_PORT' = '8445'
+                'DJANGO_CSRF_TRUSTED_ORIGINS' = 'https://localhost:8445'; 'SITE_URL' = 'https://localhost:8445'
+                'API_PUBLIC_HOST' = '.trycloudflare.com'; 'CLOUDFLARE_TUNNEL_TOKEN' = ''
+                'COMPANY_NAME' = 'Pause'
+                'AWARENESS_FRONTEND_URL' = "$pages/EDit/preview/"
+                'CERTIFICATE_VERIFY_BASE_URL' = "$pages/EDit/preview/verify/"
+                'API_ALLOWED_ORIGINS' = $pages
+                'AWARENESS_OPEN_REGISTRATION' = 'true'
+                'EMAIL_PILOT_RECIPIENTS' = ''
+                'BACKUP_DIR_HOST' = './backups/public'; 'BACKUP_COPY_DIR' = ''
+            }
+            foreach ($key in $overrides.Keys) { $text = Set-EnvValue $text $key $overrides[$key] }
+            # Postal's SMTP credential, webhook key and sender, written by `postal.cmd provision`.
+            $postal = Read-EnvFile $postalEnv
+            foreach ($key in $postal.Keys) { $text = Set-EnvValue $text $key $postal[$key] }
+        }
         [System.IO.File]::WriteAllText($target, $text, (New-Object System.Text.UTF8Encoding $false))
         Write-Ok "Created $EnvFile with new random secrets (git-ignored; keep it only on this PC)."
-        if (-not $Rehearsal) {
+        if ($Public) {
+            Write-Info "Next: deploy\pc\academy.cmd up -Public, then deploy\pc\academy.cmd tunnel-sync -Public"
+        } elseif (-not $Rehearsal) {
             Write-Info "Next: fill in API_PUBLIC_HOST, CLOUDFLARE_TUNNEL_TOKEN, the report contacts and, when ready,"
             Write-Info "the Microsoft 365 values. Then run: deploy\pc\academy.cmd up"
         }
@@ -111,25 +145,28 @@ try {
     }
 
     if (-not (Test-Path (Join-Path $Root $EnvFile))) {
-        Write-Bad "$EnvFile not found. Create it first: deploy\pc\academy.cmd init$(if ($Rehearsal) { ' -Rehearsal' })"
+        Write-Bad "$EnvFile not found. Create it first: deploy\pc\academy.cmd init$(if ($Rehearsal) { ' -Rehearsal' } elseif ($Public) { ' -Public' })"
         exit 1
     }
     $envValues = Read-EnvFile $EnvFile
     $instance = if ($envValues['ACADEMY_INSTANCE']) { $envValues['ACADEMY_INSTANCE'] } else { 'prod' }
     if ($Rehearsal -and $instance -eq 'prod') { Write-Bad "A rehearsal env file must set ACADEMY_INSTANCE (not prod)."; exit 1 }
-    if (-not $Rehearsal -and $instance -ne 'prod') { Write-Warn "ACADEMY_INSTANCE=$instance (not prod)." }
+    if ($Public -and $instance -ne 'public') { Write-Bad "A public env file must set ACADEMY_INSTANCE=public."; exit 1 }
+    if (-not $Quick -and $instance -ne 'prod') { Write-Warn "ACADEMY_INSTANCE=$instance (not prod)." }
     $project = "eves-arts-academy-$instance"
-    $tunnelOn = (-not $Rehearsal) -and [bool]$envValues['CLOUDFLARE_TUNNEL_TOKEN']
+    $tunnelOn = (-not $Quick) -and [bool]$envValues['CLOUDFLARE_TUNNEL_TOKEN']
     $adminPort = if ($envValues['ADMIN_PORT']) { $envValues['ADMIN_PORT'] } else { '8443' }
     $backupDir = if ($envValues['BACKUP_DIR_HOST']) { $envValues['BACKUP_DIR_HOST'] } else { './backups' }
     $env:APP_ENV_FILE = $EnvFile
 
     $compose = @('compose', '-p', $project, '--env-file', $EnvFile, '-f', 'docker-compose.prod.yml')
     if ($Rehearsal) { $compose += @('-f', 'deploy/rehearsal/compose.override.yml') }
+    if ($Public) { $compose += @('-f', 'deploy/public/compose.override.yml') }
     if ($tunnelOn) { $compose += @('--profile', 'tunnel') }
 
     function Get-EmailMode {
         if ($envValues['EMAIL_TEST_MODE'] -ne 'false') { return 'test mode: nothing is delivered (sandbox only)' }
+        if ($envValues['POSTAL_RELAY_IS_SANDBOX'] -eq 'true') { return 'Postal, relaying to the local Mailpit sandbox: nobody outside this PC receives anything' }
         $pilot = @(($envValues['EMAIL_PILOT_RECIPIENTS'] -split ',') | Where-Object { $_.Trim() })
         if ($pilot.Count -gt 0) { return "PILOT: real email only to $($pilot.Count) allowed address(es)/domain(s)" }
         if ($envValues['EMAIL_ALLOW_ALL_RECIPIENTS'] -eq 'true') { return 'LIVE: real email to every recipient' }
@@ -157,7 +194,11 @@ try {
             foreach ($name in @('db', 'redis', 'caddy')) {
                 & docker volume create "academy-$instance-$name" | Out-Null
             }
-            if (-not $Rehearsal -and -not $tunnelOn) {
+            if ($Public -and -not (& docker network ls --filter name=^pause-mail$ --format '{{.Name}}')) {
+                Write-Bad 'The pause-mail network does not exist: start Postal first (deploy\postal\postal.cmd up).'
+                exit 1
+            }
+            if (-not $Quick -and -not $tunnelOn) {
                 & docker @compose rm --stop --force cloudflared 2>$null | Out-Null
             }
             Write-Info "Starting $project (email: $(Get-EmailMode))"
@@ -165,12 +206,14 @@ try {
             if ($code -ne 0) { Write-Bad "docker compose up failed ($code)"; exit $code }
             Write-Info ""
             Write-Info "Admin console (this PC only): https://localhost:$adminPort/manage/"
-            if ($Rehearsal) {
+            if ($Public) {
+                Write-Info "Publish the API address for the site: deploy\pc\academy.cmd tunnel-sync -Public"
+            } elseif ($Rehearsal) {
                 Write-Info "Quick tunnel URL: deploy\pc\academy.cmd tunnel-url -Rehearsal (may take a few seconds)"
             } elseif (-not $tunnelOn) {
                 Write-Warn "No CLOUDFLARE_TUNNEL_TOKEN yet: the API is not reachable from the internet."
             }
-            Write-Info "Check health with: deploy\pc\academy.cmd status$(if ($Rehearsal) { ' -Rehearsal' })"
+            Write-Info "Check health with: deploy\pc\academy.cmd status$(if ($Rehearsal) { ' -Rehearsal' } elseif ($Public) { ' -Public' })"
         }
         'stop' {
             exit (Invoke-Docker ($compose + @('stop')))
@@ -182,10 +225,32 @@ try {
             exit (Invoke-Docker ($compose + $Rest))
         }
         'tunnel-url' {
-            if (-not $Rehearsal) { Write-Info "Production uses the named tunnel: https://$($envValues['API_PUBLIC_HOST'])"; exit 0 }
+            if (-not $Quick) { Write-Info "Production uses the named tunnel: https://$($envValues['API_PUBLIC_HOST'])"; exit 0 }
             $url = Get-QuickTunnelUrl
             if ($url) { Write-Output $url; exit 0 }
             Write-Bad 'No quick tunnel URL in the logs yet.'; exit 1
+        }
+        'tunnel-sync' {
+            if (-not $Public) { Write-Bad 'tunnel-sync is for the public instance: add -Public.'; exit 2 }
+            $published = ''
+            do {
+                $url = $null
+                for ($i = 0; $i -lt 18 -and -not $url; $i++) {
+                    $candidate = Get-QuickTunnelUrl
+                    if ($candidate -and (Test-Health "$candidate/healthz") -eq 200) { $url = $candidate }
+                    else { Start-Sleep -Seconds 5 }
+                }
+                if (-not $url) {
+                    Write-Bad 'The quick tunnel has no healthy address yet (is the stack up? academy.cmd status -Public).'
+                    if (-not $Watch) { exit 1 }
+                } elseif ($url -ne $published) {
+                    Write-Info "Publishing $url/api/v1 as preview/api.json on GitHub Pages"
+                    & python (Join-Path $Root 'scripts\publish_pages.py') --api-json "$url/api/v1" --target preview --push
+                    if ($LASTEXITCODE -ne 0) { Write-Bad "Publishing api.json failed ($LASTEXITCODE)"; if (-not $Watch) { exit $LASTEXITCODE } }
+                    else { $published = $url; Write-Ok "The site now uses $url (Pages takes a minute or two to update)" }
+                }
+                if ($Watch) { Start-Sleep -Seconds 60 }
+            } while ($Watch)
         }
         'status' {
             Write-Info "== $project ($EnvFile)"
@@ -194,23 +259,23 @@ try {
             Write-Info ""
             Write-Info "== Exposure"
             $rows = & docker ps --filter "label=com.docker.compose.project=$project" --format '{{.Names}}|{{.Ports}}'
-            $public = @()
+            $exposed = @()
             foreach ($row in $rows) {
                 $parts = $row -split '\|', 2
                 foreach ($port in ($parts[1] -split ',\s*')) {
-                    if ($port -match '->' -and $port -notmatch '^127\.0\.0\.1:') { $public += "$($parts[0]) $port" }
+                    if ($port -match '->' -and $port -notmatch '^127\.0\.0\.1:') { $exposed += "$($parts[0]) $port" }
                 }
             }
-            if ($public.Count -eq 0) { Write-Ok 'No port is published beyond 127.0.0.1 (database, Redis and the app are internal).' }
-            else { foreach ($p in $public) { Write-Bad "Published to the network: $p" } }
+            if ($exposed.Count -eq 0) { Write-Ok 'No port is published beyond 127.0.0.1 (database, Redis and the app are internal).' }
+            else { foreach ($p in $exposed) { Write-Bad "Published to the network: $p" } }
 
             Write-Info ""
             Write-Info "== Public API (Cloudflare Tunnel)"
-            if ($Rehearsal) {
+            if ($Quick) {
                 $url = Get-QuickTunnelUrl
                 if ($url) {
                     $status = Test-Health "$url/healthz"
-                    if ($status -eq 200) { Write-Ok "$url/healthz -> 200 (quick tunnel, rehearsal only)" } else { Write-Bad "$url/healthz -> $status" }
+                    if ($status -eq 200) { Write-Ok "$url/healthz -> 200 (quick tunnel)" } else { Write-Bad "$url/healthz -> $status" }
                 } else { Write-Warn 'Quick tunnel URL not found in the logs yet.' }
             } elseif ($tunnelOn) {
                 $tunnelLogs = & docker @compose logs --no-color --tail 300 cloudflared 2>$null
@@ -242,7 +307,7 @@ try {
                 else { Write-Bad "Last backup FAILED $ageText - $($last['reason'])" }
             } else { Write-Warn 'No backup yet (the first one runs within the hour after start; or run: academy.cmd backup).' }
 
-            if (-not $Rehearsal) {
+            if (-not $Quick -or $Public) {
                 Write-Info ""
                 Write-Info "== This PC"
                 $store = Join-Path $env:APPDATA 'Docker\settings-store.json'

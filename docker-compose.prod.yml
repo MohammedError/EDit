@@ -159,6 +159,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       PGHOST: db
       PGDATABASE: ${POSTGRES_DB:-academy}
@@ -173,6 +175,8 @@ services:
       - ${BACKUP_DIR_HOST:-./backups}:/backups
       - ${BACKUP_COPY_DIR:-${BACKUP_DIR_HOST:-./backups}}:/backups-copy
     entrypoint: ["sh", "/usr/local/bin/backup.sh", "--loop"]
+    # Wait for migrations: on a fresh instance the catch-up backup would otherwise dump an empty database and
+    # report a failed restore test.
     networks: [backend]
 
   # Named Cloudflare Tunnel (remotely managed): the token comes from the Cloudflare dashboard and lives only in the

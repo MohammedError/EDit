@@ -1,67 +1,61 @@
-// The employee journey on one page: welcome → name → emailed code → scenes → questions → celebration and
-// certificate. Hash routes (#/scene/2) work on GitHub Pages without server rewrites.
+// Pause, the public journey on one page: start → emailed code → name → five pauses → five questions → result →
+// certificate. Hash routes (#/pause/2) work on GitHub Pages without server rewrites.
 //
 // The API (PostgreSQL) is the source of truth for progress, answers and certificates. The browser keeps only the
 // language preference (localStorage) and, for this tab only, the sign-in in progress and the short-lived session
 // token (sessionStorage).
 
 import { ApiError, createApi } from "./api.js";
-import { renderSituation } from "./artefacts.js";
-import { CONFIG } from "./config.js";
 import { CONTENT } from "./content.js";
-import { announce, bidiText, busy, focusHeading, h, icons, s } from "./dom.js";
-import { applyLanguage, formatDate, initialLanguage, rememberLanguage, renderFrame, setTitle, wireSkipLink } from "./frame.js";
-import { minutesText, plural, t } from "./strings.js";
+import { announce, bidiText, busy, fill, focusHeading, h, icons } from "./dom.js";
+import { createChoose, createOrder, createSpot, situationView } from "./scenes.js";
+import { clock, formatDate, t } from "./strings.js";
 
-const SIGNIN_KEY = "ea.signin";
-const SEED_KEY = "ea.seed";
+const LANG_KEY = "pause.lang";
+const SIGNIN_KEY = "pause.signin";
+const SEED_KEY = "pause.seed";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME_PUNCTUATION = new Set([" ", "-", "'", ".", "’"]);
-const DEMO = CONFIG.mode === "demo";
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const app = {
-  lang: "ar",
-  api: null,
-  remote: null,          // public configuration from the API (open or closed, report contacts)
-  state: null,           // the journey state from the API; null when signed out
-  signin: readSignin(),  // name and email being confirmed, and the code timings (this tab only)
-  notice: null,          // a one-off message for the next screen ("expired")
-  ui: freshUi(),         // what the person has typed or chosen on screen; survives a language switch
-  keepUi: false,
-  keepFocus: false,
-  rendered: false,
+  lang: initialLanguage(),
+  api: createApi(),
+  state: null,
+  signin: readJson(SIGNIN_KEY),
+  ui: { fields: {}, scenes: {}, questions: {}, notice: null },
+  result: null,
   timers: [],
   blobs: [],
-  onOnline: null,
-  lastResync: 0,
+  retryDelay: 15,
 };
 
-function freshUi() {
-  return { fields: {}, scenes: {}, choices: {}, notice: null };
+// ---- Small helpers ----------------------------------------------------------------------------------------------
+
+function initialLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ar" || saved === "en") return saved;
+  } catch { /* storage unavailable */ }
+  const query = new URLSearchParams(window.location.search).get("lang");
+  if (query === "ar" || query === "en") return query;
+  return (navigator.languages || [navigator.language || "ar"]).some((l) => String(l).toLowerCase().startsWith("ar"))
+    ? "ar" : "en";
 }
 
-function readSignin() {
-  try { return JSON.parse(sessionStorage.getItem(SIGNIN_KEY)) || {}; } catch { return {}; }
+function readJson(key) {
+  try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch { return {}; }
 }
 
 function saveSignin() {
   try { sessionStorage.setItem(SIGNIN_KEY, JSON.stringify(app.signin)); } catch { /* memory only */ }
 }
 
-// ---- Content helpers ----------------------------------------------------------------------------------------
+const tr = (key, vars) => t(app.lang, key, vars);
 
-const sceneKeys = () => CONTENT.scenes.map((scene) => scene.key);
-
-function contact(lang = app.lang) {
-  const source = (app.remote && app.remote.report_contact) || CONFIG.report_contact || {};
-  return source[lang] || "";
-}
-
-const fillC = (text) => String(text ?? "").replaceAll("{report_contact}", contact());
-
-// Interface text with each {value} isolated in <bdi>, so a Latin name or address reads correctly in Arabic.
-function tNodes(key, vars) {
-  const text = t(app.lang, key);
+// Interface text with each {value} isolated, so a Latin name or address reads correctly in Arabic.
+function trNodes(key, vars) {
+  const text = tr(key);
   const nodes = [];
   let last = 0;
   for (const match of text.matchAll(/\{(\w+)\}/g)) {
@@ -73,7 +67,7 @@ function tNodes(key, vars) {
   return nodes;
 }
 
-// Mirrors the server's rule (apps/awareness/validators.py); the server still has the final word.
+// Mirrors apps/awareness/validators.py; the server still has the final word.
 function cleanName(raw) {
   const name = String(raw ?? "").normalize("NFC").replaceAll("ـ", "").split(/\s+/).filter(Boolean).join(" ");
   const chars = [...name];
@@ -94,7 +88,7 @@ function digitsOnly(value) {
     .replace(/\D/g, "");
 }
 
-// The same order for a question throughout an attempt (and after a reload), a new order on the next attempt.
+// A stable shuffle per tab (so a reload keeps the order).
 function shuffled(items, salt) {
   let seed = null;
   try { seed = sessionStorage.getItem(SEED_KEY); } catch { seed = null; }
@@ -103,10 +97,7 @@ function shuffled(items, salt) {
     try { sessionStorage.setItem(SEED_KEY, seed); } catch { /* memory only */ }
   }
   let hash = 2166136261;
-  for (const ch of `${seed}:${salt}`) {
-    hash ^= ch.codePointAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
+  for (const ch of `${seed}:${salt}`) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 16777619); }
   const random = () => {
     hash = (hash + 0x6d2b79f5) | 0;
     let value = Math.imul(hash ^ (hash >>> 15), hash | 1);
@@ -121,823 +112,169 @@ function shuffled(items, salt) {
   return out;
 }
 
-// ---- Journey state ------------------------------------------------------------------------------------------
+const scenes = () => CONTENT.scenes;
+const sceneIndex = (key) => scenes().findIndex((scene) => scene.key === key);
+const questions = () => CONTENT.questions;
+
+function every(seconds, fn) {
+  fn();
+  const id = window.setInterval(fn, seconds * 1000);
+  app.timers.push(id);
+  return id;
+}
+
+function clearScreen() {
+  app.timers.forEach((id) => { window.clearInterval(id); window.clearTimeout(id); });
+  app.timers = [];
+  app.blobs.forEach((url) => URL.revokeObjectURL(url));
+  app.blobs = [];
+  document.querySelectorAll(".sweep").forEach((node) => node.remove());
+}
+
+// ---- Journey state -------------------------------------------------------------------------------------------
 
 function firstUnseen(state = app.state) {
-  const index = sceneKeys().findIndex((key) => !state.scenes_seen.includes(key));
-  return index === -1 ? CONTENT.scenes.length : index;
+  return scenes().findIndex((scene) => !state.scenes_seen.includes(scene.key));
 }
 
-function openAttempt(state = app.state) {
-  return state && state.attempt && state.attempt.open ? state.attempt : null;
+function openAnswers(state = app.state) {
+  return (state.attempt && state.attempt.open && state.attempt.answered) || {};
 }
 
-function firstUnanswered(state = app.state) {
-  const answered = (openAttempt(state) || {}).answered || {};
-  const index = CONTENT.questions.findIndex((question) => !(question.key in answered));
-  return index === -1 ? CONTENT.questions.length : index;
-}
-
-// Where a signed-in person should be.
 function nextRoute(state = app.state) {
-  if (!state) return "";
-  if (state.stage === "passed") return "done";
-  if (state.stage === "scenes") return `scene/${firstUnseen(state) + 1}`;
-  if (openAttempt(state)) return `question/${Math.min(firstUnanswered(state) + 1, CONTENT.questions.length)}`;
-  if (state.last_result && !state.last_result.passed) return "result";
-  return "question/1";
-}
-
-function rememberName(name) {
-  if (name && app.signin.name !== name) {
-    app.signin.name = name;
-    saveSignin();
+  if (!state) return "start";
+  if (state.participant.name_needed) return "welcome";
+  if (state.stage === "passed") return "certificate";
+  if (state.stage === "assessment") {
+    const answered = openAnswers(state);
+    const index = questions().findIndex((q) => !(q.key in answered));
+    if (index < 0) return `question/${questions().length}`;
+    return Object.keys(answered).length ? `question/${index + 1}` : "questions";
   }
+  const unseen = firstUnseen(state);
+  if (unseen === 0) return "intro";
+  return `pause/${unseen + 1}`;
 }
 
-function expireSession() {
-  app.api.forget();
-  app.state = null;
-  app.notice = "expired";
+async function ensureState() {
+  if (app.state) return app.state;
+  if (!app.api.hasSession()) return null;
+  app.state = await app.api.me();
+  return app.state;
 }
 
-async function ensureLoaded() {
-  if (!app.remote) app.remote = await app.api.config();
-  if (!app.state && app.api.hasSession()) {
-    try {
-      app.state = await app.api.me();
-    } catch (error) {
-      if (error.code !== "unauthorized") throw error;
-      expireSession();
-    }
-  }
-  if (app.state) rememberName(app.state.participant.name);
-}
-
-// ---- Router -------------------------------------------------------------------------------------------------
-
-const SCREENS = {
-  "": welcome,
-  name: nameScreen,
-  email: emailScreen,
-  code: codeScreen,
-  scene: sceneScreen,
-  question: questionScreen,
-  result: resultScreen,
-  done: doneScreen,
-};
-
-let routing = 0;
+// ---- Routing -----------------------------------------------------------------------------------------------------
 
 function currentRoute() {
-  const hash = window.location.hash;
-  if (!hash.startsWith("#/")) return { name: "", params: [] };
-  const [name = "", ...params] = hash.slice(2).split("/").filter(Boolean);
-  return { name, params };
+  return decodeURIComponent(window.location.hash.replace(/^#\/?/, "")).split("/").filter(Boolean);
 }
 
 function go(path, { replace = false } = {}) {
   const target = `#/${path}`;
-  if (replace || window.location.hash === target) {
-    history.replaceState(null, "", target);
-    route();
-  } else {
-    window.location.hash = target;
-  }
+  if (window.location.hash === target) { route(); return; }
+  if (replace) { history.replaceState(null, "", target); route(); }
+  else window.location.hash = target;
 }
 
-// Draw the current screen again (language switch, retry) without forgetting what was typed or chosen.
-function rerender({ keepFocus = false } = {}) {
-  app.keepUi = true;
-  app.keepFocus = keepFocus;
-  route();
-}
+const ROUTES = {
+  "": landing,
+  start: startScreen,
+  code: codeScreen,
+  welcome: welcomeScreen,
+  intro: introScreen,
+  pause: sceneScreen,
+  questions: questionsIntro,
+  question: questionScreen,
+  result: resultScreen,
+  certificate: certificateScreen,
+  retrieve: retrieveScreen,
+  download: downloadScreen,
+};
 
-function clearScreenResources() {
-  app.timers.splice(0).forEach((id) => window.clearInterval(id));
-  app.blobs.splice(0).forEach((url) => URL.revokeObjectURL(url));
-  if (app.onOnline) {
-    window.removeEventListener("online", app.onOnline);
-    app.onOnline = null;
-  }
-}
+const PRIVATE = new Set(["welcome", "intro", "pause", "questions", "question", "result", "certificate"]);
 
 async function route() {
-  const ticket = ++routing;
-  clearScreenResources();
-  if (!app.keepUi) app.ui = freshUi();
-  app.keepUi = false;
-  const { name, params } = currentRoute();
-  const screen = SCREENS[name];
-  if (!screen) {
-    go("", { replace: true });
-    return;
-  }
+  clearScreen();
+  const [name = "", ...args] = currentRoute();
+  const screen = ROUTES[name];
+  if (!screen) { show(tr("notFoundTitle"), stateScreen("notFound")); return; }
   try {
-    await ensureLoaded();
-    if (ticket !== routing) return; // a newer navigation started meanwhile
-    await screen(ticket, ...params);
-  } catch (error) {
-    if (ticket === routing) failed(error);
-  }
-}
-
-function show(label, node) {
-  const main = document.getElementById("main");
-  main.replaceChildren(node);
-  setTitle(app.lang, label);
-  if (app.keepFocus) {
-    const toggle = document.querySelector(".lang-switch");
-    if (toggle) toggle.focus();
-  } else if (app.rendered) {
-    window.scrollTo(0, 0);
-    focusHeading(main);
-  }
-  app.keepFocus = false;
-  app.rendered = true;
-}
-
-function signedOut() {
-  go(app.notice === "expired" ? "email" : "", { replace: true });
-}
-
-// ---- Errors -------------------------------------------------------------------------------------------------
-
-const RESYNC_CODES = ["already_completed", "scenes_incomplete", "no_open_attempt", "assessment_incomplete", "no_certificate"];
-
-function failed(error) {
-  const code = error instanceof ApiError ? error.code : "unavailable";
-  if (!(error instanceof ApiError)) console.error(error); // eslint-disable-line no-console
-  if (code === "unauthorized") {
-    expireSession();
-    go("email", { replace: true });
-  } else if (code === "experience_closed") {
-    if (app.remote && app.remote.experience) app.remote.experience.open = false;
-    statusScreen("closed");
-  } else if (RESYNC_CODES.includes(code)) {
-    resync();
-  } else {
-    statusScreen(code === "offline" ? "offline" : "unavailable");
-  }
-}
-
-// The server disagrees with what this tab believed: fetch the real state and go where it says.
-async function resync() {
-  if (Date.now() - app.lastResync < 3000) {
-    statusScreen("unavailable");
-    return;
-  }
-  app.lastResync = Date.now();
-  try {
-    app.state = await app.api.me();
-    go(nextRoute(), { replace: true });
-  } catch (error) {
-    if (error.code === "unauthorized") {
-      expireSession();
-      go("email", { replace: true });
-    } else {
-      statusScreen(error.code === "offline" ? "offline" : "unavailable");
+    if (PRIVATE.has(name)) {
+      const state = await ensureState();
+      if (!state) { go(app.signin.email ? "code" : "start", { replace: true }); return; }
     }
-  }
-}
-
-// Inline messages for form submissions; anything else goes to failed().
-function formFailed(error, ui) {
-  const code = error instanceof ApiError ? error.code : "unavailable";
-  if (code === "rate_limited") {
-    ui.notice(t(app.lang, "rateLimited", { minutes: minutesText(app.lang, error.retryAfter || 60) }));
-  } else if (code === "offline" || code === "unavailable") {
-    ui.notice(t(app.lang, "notReachable"));
-  } else {
-    throw error;
-  }
-}
-
-async function act(control, work) {
-  try {
-    await busy(control, t(app.lang, "busy"), work);
+    await screen(...args);
   } catch (error) {
     failed(error);
   }
 }
 
-const STATUS = {
-  unavailable: { icon: icons.alert, heading: "unavailableHeading", text: "unavailableText", retry: true },
-  offline: { icon: icons.alert, heading: "offlineHeading", text: "offlineText", retry: true },
-  closed: { icon: icons.pause, heading: "closedHeading", text: "closedText", retry: false },
-};
+function show(title, node, { focus = true } = {}) {
+  const main = document.getElementById("main");
+  main.replaceChildren(node);
+  document.title = title === tr("brand") ? `${tr("brand")} | ${tr("experience")}` : `${title} | ${tr("brand")}`;
+  drawHeader();
+  if (focus) focusHeading(main);
+  window.scrollTo({ top: 0 });
+}
 
-function statusScreen(kind) {
-  const L = app.lang;
-  const spec = STATUS[kind];
-  const retry = () => rerender();
-  if (kind === "offline") {
-    app.onOnline = retry;
-    window.addEventListener("online", retry, { once: true });
+function failed(error) {
+  const code = error instanceof ApiError ? error.code : "error";
+  if (code === "unauthorized") {
+    app.state = null;
+    app.api.forget();
+    show(tr("sessionTitle"), stateScreen("session"));
+    return;
   }
-  const action = spec.retry
-    ? h("button", { type: "button", class: "button", onclick: retry }, t(L, "retry"))
-    : h("a", { class: "button button--secondary", href: "#/" }, t(L, "back"));
-  show(t(L, spec.heading), h("section", { class: "page screen status" },
-    h("div", { class: "status__mark" }, spec.icon()),
-    h("h1", {}, t(L, spec.heading)),
-    h("p", { class: "lead" }, t(L, spec.text)),
-    h("div", { class: "actions" }, action)));
-}
-
-// ---- Building blocks ----------------------------------------------------------------------------------------
-
-const page = (...children) => h("section", { class: "page screen" }, ...children);
-
-const backLink = (path) => h("a", { class: "back", href: `#/${path}` }, icons.back(), t(app.lang, "back"));
-
-const primaryButton = (label, onclick) => h("button", { type: "button", class: "button", onclick }, label);
-
-const linkButton = (label, onclick) => h("button", { type: "button", class: "link-button", onclick }, label);
-
-function progress(total, current, label) {
-  return h("div", { class: "progress" },
-    h("div", { class: "progress__line", "aria-hidden": "true" },
-      ...Array.from({ length: total }, (_, i) => {
-        const state = i < current - 1 ? " is-done" : i === current - 1 ? " is-current" : "";
-        return h("span", { class: `progress__seg${state}` });
-      })),
-    h("p", { class: "progress__label" }, label));
-}
-
-// A one-question form: the question is the label (inside the h1), with its hint, error and an optional notice.
-function textForm({ id, heading, hint, input, after = null, submitLabel, onSubmit }) {
-  const L = app.lang;
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const { value: initial = "", ...attrs } = input;
-  const noticeSlot = h("div", {});
-  const error = h("p", { class: "field__error", id: errorId, hidden: true });
-  const field = h("input", { class: "input", id, name: id, "aria-describedby": hintId, ...attrs });
-  field.value = app.ui.fields[id] ?? initial;
-  field.addEventListener("input", () => { app.ui.fields[id] = field.value; });
-  const wrapper = h("div", { class: "field" }, error, field);
-  const submit = h("button", { type: "submit", class: "button" }, submitLabel);
-
-  const ui = {
-    field,
-    submit,
-    error(message) {
-      error.replaceChildren(icons.alert(),
-        h("span", {}, h("span", { class: "visually-hidden" }, `${t(L, "errorPrefix")} `), ...bidiText(message)));
-      error.hidden = false;
-      wrapper.classList.add("field--error");
-      field.setAttribute("aria-invalid", "true");
-      field.setAttribute("aria-describedby", `${hintId} ${errorId}`);
-      field.focus();
-    },
-    notice(message, tone = "error") {
-      noticeSlot.replaceChildren(h("p", { class: `notice notice--${tone}`, role: tone === "error" ? "alert" : "status" },
-        ...bidiText(message)));
-    },
-    clear() {
-      error.hidden = true;
-      error.replaceChildren();
-      wrapper.classList.remove("field--error");
-      field.removeAttribute("aria-invalid");
-      field.setAttribute("aria-describedby", hintId);
-      noticeSlot.replaceChildren();
-    },
-  };
-
-  const form = h("form", { novalidate: true },
-    noticeSlot,
-    h("h1", {}, h("label", { for: id }, heading)),
-    h("p", { class: "field__hint", id: hintId }, ...[hint].flat()),
-    wrapper,
-    after,
-    h("div", { class: "actions" }, submit));
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    ui.clear();
-    act(submit, () => onSubmit(field.value, ui));
-  });
-  return { form, ui };
-}
-
-// ---- Screens: welcome and sign-in ---------------------------------------------------------------------------
-
-async function welcome() {
-  const L = app.lang;
-  const state = app.state;
-  const open = !(app.remote && app.remote.experience && app.remote.experience.open === false);
-  const passed = Boolean(state && state.stage === "passed");
-  const title = CONTENT.title[L];
-
-  let primary = null;
-  if (state) primary = primaryButton(t(L, passed ? "viewCertificate" : "resume"), () => go(nextRoute()));
-  else if (open) primary = primaryButton(t(L, "start"), () => go("name"));
-
-  const signedIn = state ? h("div", { class: "signed-in" },
-    h("p", {}, ...tNodes("signedInAs", { name: state.participant.name })),
-    h("p", { class: "signed-in__links" },
-      passed ? null : linkButton(t(L, "changeName"), () => go("name")),
-      linkButton(t(L, "notYou"), (event) => act(event.currentTarget, signOut)))) : null;
-
-  show(title, h("section", { class: "page welcome screen" },
-    h("h1", { class: "display" }, title),
-    h("p", { class: "lead" }, t(L, "welcomeLead")),
-    h("ul", { class: "facts" },
-      h("li", {}, t(L, "factMinutes")),
-      h("li", {}, t(L, "factScenes", { n: CONTENT.scenes.length })),
-      h("li", {}, t(L, "factQuestions", { n: CONTENT.questions.length })),
-      h("li", {}, t(L, "factCertificate"))),
-    !open && !passed ? h("p", { class: "notice" }, t(L, "closed")) : null,
-    primary ? h("div", { class: "actions" }, primary) : null,
-    signedIn));
-}
-
-async function nameScreen() {
-  const L = app.lang;
-  const editing = Boolean(app.state);
-  if (editing && app.state.stage === "passed") return go("done", { replace: true });
-
-  const { form } = textForm({
-    id: "name",
-    heading: t(L, "nameHeading"),
-    hint: t(L, "nameHint"),
-    input: {
-      type: "text", autocomplete: "name", autocapitalize: "words", spellcheck: "false", maxlength: "80", dir: "auto",
-      value: editing ? app.state.participant.name : app.signin.name || "",
-    },
-    after: h("p", { class: "small muted field__note" }, t(L, "nameNote")),
-    submitLabel: t(L, editing ? "saveName" : "continue"),
-    async onSubmit(value, ui) {
-      if (!value.trim()) return ui.error(t(L, "nameEmpty"));
-      const name = cleanName(value);
-      if (!name) return ui.error(t(L, "nameInvalid"));
-      if (!editing) {
-        rememberName(name);
-        return go("email");
-      }
-      try {
-        app.state = await app.api.updateMe({ name });
-      } catch (error) {
-        if (error.code === "invalid_name") return ui.error(t(L, "nameInvalid"));
-        if (error.code === "name_locked") return ui.error(t(L, "nameLocked", { report_contact: contact() }));
-        return formFailed(error, ui);
-      }
-      rememberName(name);
-      announce(t(L, "nameSaved"));
-      return go("");
-    },
-  });
-  show(t(L, "nameHeading"), page(backLink(""), form));
-}
-
-async function sendCode(email, ui) {
-  const L = app.lang;
-  try {
-    const result = await app.api.requestCode(email, app.signin.name, L);
-    const now = Date.now();
-    Object.assign(app.signin, {
-      email,
-      sentAt: now,
-      expiresAt: now + (result.expires_in || 300) * 1000,
-      resendAt: now + (result.resend_after || 60) * 1000,
-      demoCode: result.demo_code || null,
-    });
-    saveSignin();
-    return true;
-  } catch (error) {
-    if (error.code === "invalid_email") ui.error(t(L, "emailInvalid"));
-    else if (error.code === "invalid_name") go("name");
-    else formFailed(error, ui);
-    return false;
+  if (code === "offline" || code === "unavailable") {
+    show(code === "offline" ? tr("offlineTitle") : tr("unavailableTitle"), stateScreen(code));
+    return;
   }
+  if (!(error instanceof ApiError)) console.error(error); // eslint-disable-line no-console
+  show(tr("errGeneric"), stateScreen("generic"));
 }
 
-async function emailScreen() {
-  const L = app.lang;
-  if (app.state) return go(nextRoute(), { replace: true });
-  if (!app.signin.name) return go("name", { replace: true });
-  if (app.notice) {
-    app.ui.notice = app.notice;
-    app.notice = null;
+// ---- Frame -------------------------------------------------------------------------------------------------------
+
+function applyLanguage() {
+  document.documentElement.lang = app.lang;
+  document.documentElement.dir = app.lang === "ar" ? "rtl" : "ltr";
+  const skip = document.querySelector(".skip-link");
+  if (skip) skip.textContent = tr("skip");
+}
+
+function drawHeader() {
+  const header = document.getElementById("header");
+  const actions = [h("button", {
+    type: "button", class: "quiet-button lang-switch", lang: tr("otherLanguageCode"), onclick: switchLanguage,
+  }, tr("otherLanguage"))];
+  if (app.api.hasSession()) {
+    actions.unshift(h("button", { type: "button", class: "quiet-button", onclick: signOut }, tr("signOut")));
   }
-
-  const { form, ui } = textForm({
-    id: "email",
-    heading: t(L, "emailHeading"),
-    hint: t(L, "emailHint"),
-    input: {
-      type: "email", autocomplete: "email", inputmode: "email", autocapitalize: "none", spellcheck: "false",
-      dir: "ltr", maxlength: "254", value: app.signin.email || "",
-    },
-    submitLabel: t(L, "sendCode"),
-    async onSubmit(value, ui) {
-      const email = value.trim().toLowerCase();
-      if (!EMAIL_RE.test(email)) return ui.error(t(L, "emailInvalid"));
-      const s = app.signin;
-      const now = Date.now();
-      // A code for this address is still on its way: don't ask for another one.
-      if (s.email === email && s.sentAt && now < s.resendAt && now < s.expiresAt) return go("code");
-      if (await sendCode(email, ui)) go("code");
-      return undefined;
-    },
-  });
-  if (app.ui.notice === "expired") ui.notice(t(L, "expiredSession"), "info");
-  show(t(L, "emailHeading"), page(backLink("name"), form));
+  header.replaceChildren(
+    h("a", { class: "brand", href: "#/", translate: "no" }, h("span", { class: "mark", "aria-hidden": "true" }), tr("brand")),
+    h("div", { class: "header-actions" }, actions));
 }
 
-async function codeScreen() {
-  const L = app.lang;
-  if (app.state) return go(nextRoute(), { replace: true });
-  const signin = app.signin;
-  if (!signin.name) return go("name", { replace: true });
-  if (!signin.email || !signin.sentAt) return go("email", { replace: true });
-
-  const demoNote = h("div", { class: "field__note" });
-  const drawDemo = () => demoNote.replaceChildren(...(signin.demoCode
-    ? [h("p", { class: "notice notice--demo" }, ...tNodes("codeDemo", { code: signin.demoCode }))] : []));
-
-  const { form, ui } = textForm({
-    id: "code",
-    heading: t(L, "codeHeading"),
-    hint: tNodes("codeText", { email: signin.email }),
-    input: {
-      type: "text", inputmode: "numeric", autocomplete: "one-time-code", dir: "ltr", spellcheck: "false",
-      class: "input input--code", value: "",
-    },
-    after: demoNote,
-    submitLabel: t(L, "confirm"),
-    async onSubmit(value, ui) {
-      const code = digitsOnly(value);
-      if (code.length !== 6) return ui.error(t(L, "codeIncomplete"));
-      if (Date.now() > signin.expiresAt) return ui.error(t(L, "codeExpired"));
-      let state;
-      try {
-        state = await app.api.verifyCode(signin.email, code);
-      } catch (error) {
-        if (error.code === "invalid_code") {
-          const tries = plural(L, "triesLeft", Number(error.data.attempts_left ?? 0));
-          return ui.error(t(L, "codeWrong", { tries }));
-        }
-        if (error.code === "too_many_attempts") return ui.error(t(L, "codeLocked"));
-        if (error.code === "invalid_email") return go("email");
-        return formFailed(error, ui);
-      }
-      app.state = state;
-      Object.assign(app.signin, { sentAt: null, expiresAt: null, resendAt: null, demoCode: null });
-      saveSignin();
-      rememberName(state.participant.name);
-      // Replace the code screen in the history, so Back doesn't return to a used code.
-      return go(nextRoute(), { replace: true });
-    },
-  });
-
-  ui.field.addEventListener("input", () => {
-    const clean = digitsOnly(ui.field.value).slice(0, 6);
-    if (clean !== ui.field.value) ui.field.value = clean;
-    app.ui.fields.code = clean;
-  });
-
-  const resend = h("button", { type: "button", class: "link-button", hidden: true }, t(L, "resend"));
-  const wait = h("span", { class: "small muted" });
-  const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  let expiredShown = false;
-  const tick = () => {
-    const now = Date.now();
-    const left = Math.ceil((signin.resendAt - now) / 1000);
-    resend.hidden = left > 0;
-    wait.hidden = left <= 0;
-    if (left > 0) wait.replaceChildren(...tNodes("resendIn", { time: clock(left) }));
-    if (!expiredShown && now > signin.expiresAt) {
-      expiredShown = true;
-      ui.notice(t(L, "codeExpired"), "info");
-    }
-  };
-  resend.addEventListener("click", () => act(resend, async () => {
-    if (!(await sendCode(signin.email, ui))) return;
-    ui.field.value = "";
-    app.ui.fields.code = "";
-    expiredShown = false;
-    ui.clear();
-    ui.notice(t(L, "resent"), "info");
-    drawDemo();
-    tick();
-    ui.field.focus();
-  }));
-
-  drawDemo();
-  tick();
-  app.timers.push(window.setInterval(tick, 1000));
-
-  show(t(L, "codeHeading"), page(
-    backLink("email"),
-    form,
-    h("div", { class: "code-help" },
-      h("p", {}, resend, wait),
-      h("p", {}, linkButton(t(L, "otherEmail"), () => go("email"))),
-      h("p", { class: "small muted" }, ...bidiText(t(L, "codeHelp", { report_contact: contact() }))))));
-  return undefined;
+function drawFooter() {
+  document.getElementById("footer").replaceChildren(
+    h("p", {}, tr("footerIndependent")),
+    h("p", {}, tr("footerPrivacy")),
+    h("div", { class: "footer-links" },
+      h("a", { href: `verify/?lang=${app.lang}` }, tr("footerVerify")),
+      h("a", { href: "#/retrieve" }, tr("footerRetrieve"))));
 }
 
-// ---- Screens: scenes ----------------------------------------------------------------------------------------
-
-async function sceneScreen(ticket, rawNumber, mode) {
-  const L = app.lang;
-  if (!app.state) return signedOut();
-  const scenes = CONTENT.scenes;
-  const n = Number.parseInt(rawNumber, 10);
-  const review = mode === "review";
-  const passed = app.state.stage === "passed";
-  if (!(n >= 1 && n <= scenes.length)) return go(nextRoute(), { replace: true });
-  const reachable = Math.min(firstUnseen() + 1, scenes.length);
-  if (n > reachable) return go(`scene/${reachable}`, { replace: true });
-
-  const scene = scenes[n - 1];
-  const block = scene[L];
-  const last = n === scenes.length;
-  let label = t(L, "continue");
-  let next = `scene/${n + 1}`;
-  if (review) {
-    label = t(L, "backToResult");
-    next = "result";
-  } else if (last) {
-    label = t(L, passed ? "continue" : "toQuestions");
-    next = passed ? "done" : "question/1";
+function switchLanguage() {
+  app.lang = app.lang === "ar" ? "en" : "ar";
+  try { localStorage.setItem(LANG_KEY, app.lang); } catch { /* memory only */ }
+  applyLanguage();
+  drawFooter();
+  if (app.state && app.state.participant.language !== app.lang) {
+    app.api.updateMe({ language: app.lang }).then((state) => { app.state = state; }).catch(() => {});
   }
-
-  const proceed = primaryButton(label, () => act(proceed, async () => {
-    if (!app.state.scenes_seen.includes(scene.key)) app.state = await app.api.markScene(scene.key);
-    go(next);
-  }));
-
-  const channel = last && app.remote && app.remote.report_channel
-    ? h("p", { class: "action__channel small" }, ...bidiText(t(L, "channelLabel", { channel: app.remote.report_channel })))
-    : null;
-  const memory = app.ui.scenes[scene.key] || (app.ui.scenes[scene.key] = { found: [], choice: null });
-  const caption = t(L, "sceneCaption", { n, total: scenes.length });
-
-  show(`${caption}: ${block.title}`, h("article", { class: "page page--wide screen" },
-    review ? null : backLink(n > 1 ? `scene/${n - 1}` : ""),
-    progress(scenes.length, n, caption),
-    h("div", { class: "scene" },
-      h("div", { class: "scene__text" },
-        h("p", { class: "eyebrow" }, block.title),
-        h("h1", {}, ...bidiText(fillC(block.headline))),
-        h("div", { class: "prose" }, ...block.body.map((paragraph) => h("p", {}, ...bidiText(fillC(paragraph)))))),
-      h("div", { class: "scene__situation" }, renderSituation(block, L, fillC, memory)),
-      h("div", { class: "scene__close" },
-        h("div", { class: "action" },
-          h("p", { class: "action__label" }, t(L, "actionLabel")),
-          h("p", { class: "action__text" }, ...bidiText(fillC(block.action))),
-          channel),
-        h("div", { class: "actions" }, proceed)))));
-  return undefined;
-}
-
-// ---- Screens: questions and result --------------------------------------------------------------------------
-
-async function questionScreen(ticket, rawNumber) {
-  const L = app.lang;
-  if (!app.state) return signedOut();
-  const state = app.state;
-  if (state.stage === "passed") return go("done", { replace: true });
-  if (state.stage !== "assessment") return go(nextRoute(), { replace: true });
-  if (app.remote && app.remote.experience && app.remote.experience.open === false) return statusScreen("closed");
-
-  const questions = CONTENT.questions;
-  const n = Number.parseInt(rawNumber, 10);
-  if (!(n >= 1 && n <= questions.length)) return go(nextRoute(), { replace: true });
-  const reachable = Math.min(firstUnanswered() + 1, questions.length);
-  if (n > reachable) return go(`question/${reachable}`, { replace: true });
-
-  const question = questions[n - 1];
-  const block = question[L];
-  const attempt = openAttempt();
-  const attemptNumber = attempt ? attempt.number : state.attempts + 1;
-  const stored = attempt && attempt.answered[question.key];
-  // Already answered in this attempt (e.g. after a reload): the server repeats the locked result.
-  const replay = stored ? await app.api.answer(question.key, stored.option) : null;
-  if (ticket !== routing) return undefined;
-
-  const last = n === questions.length;
-  const group = `q-${question.key}`;
-  const rows = shuffled(Object.keys(block.options), `${question.key}:${attemptNumber}`).map((key) => {
-    const input = h("input", { type: "radio", name: group, value: key });
-    const verdict = h("span", { class: "choice__verdict", hidden: true });
-    const row = { key, input, verdict };
-    row.label = h("label", { class: "choice" }, input,
-      h("span", { class: "choice__text" }, ...bidiText(fillC(block.options[key])), verdict));
-    input.addEventListener("change", () => {
-      app.ui.choices[question.key] = key;
-      hideError();
-    });
-    return row;
-  });
-
-  const errorId = `${group}-error`;
-  const error = h("p", { class: "field__error", id: errorId, hidden: true });
-  const feedback = h("div", { class: "feedback", hidden: true });
-  const check = h("button", { type: "submit", class: "button" }, t(L, "check"));
-  const next = h("button", { type: "button", class: "button", hidden: true }, t(L, last ? "seeResult" : "nextQuestion"));
-  const fieldset = h("fieldset", {},
-    h("legend", {}, h("h1", {}, ...bidiText(fillC(block.prompt)))),
-    error,
-    h("div", { class: "choices" }, ...rows.map((row) => row.label)));
-  const form = h("form", { class: "question", novalidate: true }, fieldset, feedback, h("div", { class: "actions" }, check, next));
-
-  function hideError() {
-    error.hidden = true;
-    fieldset.removeAttribute("aria-describedby");
-  }
-
-  function reveal(result, fresh) {
-    for (const row of rows) {
-      row.input.disabled = true;
-      row.input.checked = row.key === result.option;
-      const right = row.key === result.correct_option;
-      if (right || row.key === result.option) {
-        row.label.classList.add(right ? "choice--right" : "choice--wrong");
-        row.verdict.hidden = false;
-        row.verdict.textContent = t(L, right ? "verdictSafest" : "verdictYours");
-      }
-    }
-    const title = t(L, result.correct ? "correct" : "incorrect");
-    const explain = fillC((result.explain || {})[L] || "");
-    const safest = result.correct ? "" : t(L, "safest", { option: fillC(block.options[result.correct_option]) });
-    feedback.hidden = false;
-    feedback.className = `feedback feedback--${result.correct ? "correct" : "incorrect"}`;
-    feedback.replaceChildren(
-      h("p", { class: "feedback__title" }, result.correct ? icons.check() : icons.cross(), title),
-      explain ? h("p", {}, ...bidiText(explain)) : null,
-      safest ? h("p", { class: "feedback__safest" }, ...bidiText(safest)) : null);
-    check.hidden = true;
-    next.hidden = false;
-    if (fresh) {
-      next.focus();
-      announce([title, explain, safest].filter(Boolean).join(" "));
-    }
-  }
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (check.hidden) return;
-    const chosen = rows.find((row) => row.input.checked);
-    if (!chosen) {
-      error.replaceChildren(icons.alert(),
-        h("span", {}, h("span", { class: "visually-hidden" }, `${t(L, "errorPrefix")} `), t(L, "chooseFirst")));
-      error.hidden = false;
-      fieldset.setAttribute("aria-describedby", errorId);
-      rows[0].input.focus();
-      announce(t(L, "chooseFirst"));
-      return;
-    }
-    act(check, async () => {
-      const result = await app.api.answer(question.key, chosen.key);
-      const current = openAttempt() || { number: attemptNumber, answered: {}, total: questions.length };
-      app.state.attempt = {
-        ...current,
-        answered: { ...current.answered, [result.question]: { option: result.option, correct: result.correct } },
-        open: true,
-      };
-      app.state.last_result = null;
-      reveal(result, true);
-    });
-  });
-
-  next.addEventListener("click", () => {
-    if (!last) {
-      go(`question/${n + 1}`);
-      return;
-    }
-    act(next, async () => {
-      const result = await app.api.submit();
-      app.state = result.state;
-      go(app.state.stage === "passed" ? "done" : "result");
-    });
-  });
-
-  if (replay) {
-    reveal(replay, false);
-  } else {
-    const remembered = rows.find((row) => row.key === app.ui.choices[question.key]);
-    if (remembered) remembered.input.checked = true;
-  }
-
-  const caption = t(L, "questionCaption", { n, total: questions.length });
-  show(caption, page(
-    backLink(n > 1 ? `question/${n - 1}` : `scene/${CONTENT.scenes.length}`),
-    progress(questions.length, n, caption),
-    form));
-  return undefined;
-}
-
-async function resultScreen() {
-  const L = app.lang;
-  if (!app.state) return signedOut();
-  const state = app.state;
-  if (state.stage === "passed") return go("done", { replace: true });
-  const result = state.last_result;
-  if (!result || openAttempt()) return go(nextRoute(), { replace: true });
-
-  const review = result.review.map((key) => {
-    const index = sceneKeys().indexOf(key);
-    if (index === -1) return null;
-    return h("li", {}, h("a", { href: `#/scene/${index + 1}/review` },
-      h("span", { class: "review__title" }, t(L, "review", { title: CONTENT.scenes[index][L].title })),
-      icons.forward()));
-  }).filter(Boolean);
-
-  const heading = t(L, "resultHeading", { correct: result.correct, total: result.total });
-  show(heading, page(
-    h("p", { class: "eyebrow" }, CONTENT.title[L]),
-    h("h1", {}, heading),
-    h("p", { class: "lead" }, t(L, "resultText", { pass: state.pass_mark })),
-    review.length ? h("ul", { class: "review" }, ...review) : null,
-    h("div", { class: "actions" }, primaryButton(t(L, "tryAgain"), () => go("question/1")))));
-  return undefined;
-}
-
-// ---- Screen: celebration and certificate --------------------------------------------------------------------
-
-async function doneScreen() {
-  const L = app.lang;
-  if (!app.state) return signedOut();
-  const state = app.state;
-  if (state.stage !== "passed") return go(nextRoute(), { replace: true });
-  const cert = state.certificate;
-  if (!cert) return statusScreen("unavailable");
-  const other = L === "ar" ? "en" : "ar";
-  const name = cert.holder_name || state.participant.name;
-
-  const celebration = h("div", { class: "celebration screen" },
-    h("div", { class: "celebration__inner" },
-      s("svg", { class: "celebration__ring", viewBox: "0 0 96 96", "aria-hidden": "true", focusable: "false" },
-        s("circle", { cx: "48", cy: "48", r: "44" }),
-        s("path", { d: "M32 49 l10 10 l22 -22" })),
-      h("h1", {}, ...tNodes("wellDone", { name })),
-      h("p", {}, t(L, "completed", { title: CONTENT.title[L] })),
-      h("div", { class: "gold-rule", "aria-hidden": "true" })));
-
-  const frame = h("div", { class: "certificate__frame" },
-    h("p", { class: "certificate__placeholder" }, t(L, "certificateLoading")));
-  const message = h("div", { class: "certificate__message" });
-  const download = h("button", { type: "button", class: "button" }, t(L, "download"));
-  const downloadOther = h("button", { type: "button", class: "link-button" }, t(L, "downloadOther"));
-  const signOutButton = h("button", { type: "button", class: "link-button" }, t(L, "signOut"));
-  download.addEventListener("click", () => savePdf(download, L, cert, message));
-  downloadOther.addEventListener("click", () => savePdf(downloadOther, other, cert, message));
-  signOutButton.addEventListener("click", () => act(signOutButton, signOut));
-
-  show(t(L, "wellDone", { name }), h("div", {},
-    celebration,
-    h("section", { class: "page certificate", "aria-labelledby": "certificate-heading" },
-      h("h2", { id: "certificate-heading" }, t(L, "certificateHeading")),
-      DEMO ? h("p", { class: "notice notice--demo certificate__sample" }, t(L, "sampleNote")) : null,
-      frame,
-      h("dl", { class: "meta" },
-        h("dt", {}, t(L, "certificateId")), h("dd", {}, h("bdi", { dir: "ltr", class: "mono" }, cert.id)),
-        h("dt", {}, t(L, "completedOn")), h("dd", {}, formatDate(L, cert.completed_on)),
-        h("dt", {}, t(L, "verifyAt")), h("dd", {}, h("a", { href: cert.verify_url }, t(L, "verifyLink")))),
-      message,
-      h("div", { class: "actions" }, download, downloadOther, signOutButton))));
-  loadPreview(frame, L, name);
-  return undefined;
-}
-
-async function loadPreview(frame, lang, name) {
-  const unavailable = () => frame.replaceChildren(
-    h("p", { class: "certificate__placeholder" }, t(lang, "certificateUnavailable")));
-  try {
-    const url = await app.api.certificateImage(lang);
-    if (url.startsWith("blob:")) app.blobs.push(url);
-    const img = h("img", {
-      src: url, alt: t(lang, "certificateAlt", { name }), width: "1400", height: "990", decoding: "async",
-    });
-    img.addEventListener("load", () => { if (frame.isConnected) frame.replaceChildren(img); }, { once: true });
-    img.addEventListener("error", unavailable, { once: true });
-  } catch (error) {
-    if (error.code === "unauthorized") failed(error);
-    else unavailable();
-  }
-}
-
-async function savePdf(trigger, lang, cert, message) {
-  message.replaceChildren();
-  try {
-    await busy(trigger, t(app.lang, "busy"), async () => {
-      const url = await app.api.certificatePdf(lang);
-      const link = h("a", { href: url, download: `certificate-${cert.id}-${lang}.pdf`, hidden: true });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      if (url.startsWith("blob:")) window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    });
-  } catch (error) {
-    if (error.code === "unauthorized") {
-      failed(error);
-      return;
-    }
-    message.replaceChildren(h("p", { class: "notice notice--error", role: "alert" }, t(app.lang, "notReachable")));
-  }
+  route();
+  announce(tr("otherLanguage") === "English" ? "العربية" : "English");
 }
 
 async function signOut() {
@@ -945,42 +282,666 @@ async function signOut() {
   app.state = null;
   app.signin = {};
   saveSignin();
+  app.ui = { fields: {}, scenes: {}, questions: {}, notice: null };
   go("");
 }
 
-// ---- Start --------------------------------------------------------------------------------------------------
+// ---- Building blocks ---------------------------------------------------------------------------------------------
 
-function switchLanguage() {
-  app.lang = app.lang === "ar" ? "en" : "ar";
-  rememberLanguage(app.lang);
-  applyLanguage(app.lang);
-  drawFrame();
-  // Emails and the default certificate language follow the choice; the screen doesn't wait for it.
-  if (app.state && app.api.hasSession()) app.api.updateMe({ language: app.lang }).catch(() => {});
-  rerender({ keepFocus: true });
+const screen = (...children) => h("section", { class: "screen" }, ...children);
+
+function errorLine(id) {
+  return h("p", { class: "error", id, hidden: true, role: "alert" }, icons.alert(), h("span", {}));
 }
 
-function drawFrame() {
-  renderFrame({
-    lang: app.lang,
-    demo: DEMO,
-    home: "#/",
-    footer: [
-      h("p", {}, t(app.lang, "footerFictitious")),
-      h("a", { href: "verify/" }, t(app.lang, "footerVerify")),
-    ],
-    onSwitch: switchLanguage,
+function setError(line, input, text) {
+  line.hidden = !text;
+  line.querySelector("span").replaceChildren(...(text ? bidiText(text) : []));
+  if (input) input.setAttribute("aria-invalid", text ? "true" : "false");
+}
+
+function progress(index) {
+  const total = scenes().length;
+  return h("div", { class: "progress" },
+    h("ol", { "aria-hidden": "true" }, scenes().map((scene, i) => h("li", {
+      class: app.state.scenes_seen.includes(scene.key) && i !== index ? "done" : i === index ? "current" : "",
+    }))),
+    h("span", { class: "label" }, tr("progressLabel", { n: index + 1, total })));
+}
+
+function apiMessage(error) {
+  if (!(error instanceof ApiError)) return tr("errGeneric");
+  if (error.code === "rate_limited") return tr("errRateLimited", { time: clock(error.retryAfter || 60) });
+  if (error.code === "invalid_email") return tr("errEmail");
+  if (error.code === "invalid_name") return tr("errName");
+  return tr("errGeneric");
+}
+
+const isConnectionError = (error) => error instanceof ApiError && ["offline", "unavailable", "unauthorized"].includes(error.code);
+
+function stateScreen(kind) {
+  const config = {
+    session: ["sessionTitle", "sessionLead", () => go("start"), "landingStart"],
+    offline: ["offlineTitle", "offlineLead", () => route(), "retryNow"],
+    unavailable: ["unavailableTitle", "unavailableLead", () => route(), "retryNow"],
+    generic: ["errGeneric", null, () => route(), "tryAgain"],
+    notFound: ["notFoundTitle", "notFoundLead", () => go(""), "home"],
+  }[kind];
+  const [title, lead, action, label] = config;
+  const node = screen(h("div", { class: `state-screen${kind === "notFound" || kind === "generic" ? "" : " warn"}` },
+    h("span", { class: "mark", "aria-hidden": "true" }),
+    h("h1", {}, tr(title)),
+    lead ? h("p", { class: "lead" }, tr(lead)) : null,
+    h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: action }, tr(label))),
+    kind === "offline" || kind === "unavailable" ? h("p", { class: "meta-line", "aria-live": "off" }) : null));
+  if (kind === "offline" || kind === "unavailable") {
+    const line = node.querySelector(".meta-line");
+    const delay = app.retryDelay;
+    app.retryDelay = Math.min(app.retryDelay * 2, 120);
+    const until = Date.now() + delay * 1000;
+    every(1, () => {
+      const left = (until - Date.now()) / 1000;
+      if (left <= 0) { route(); return; }
+      line.textContent = tr("retryingIn", { time: clock(left) });
+    });
+    if (kind === "offline") window.addEventListener("online", () => route(), { once: true });
+  }
+  return node;
+}
+
+// ---- Landing -----------------------------------------------------------------------------------------------------
+
+async function landing() {
+  const resume = app.api.hasSession();
+  show(tr("brand"), screen(h("div", { class: "landing" },
+    h("div", {},
+      h("h1", {}, tr("landingTitle")),
+      h("p", { class: "lead" }, tr("landingLead")),
+      h("p", { class: "landing-facts" }, tr("landingFacts")),
+      h("div", { class: "actions" },
+        h("a", { class: "btn", href: resume ? `#/${nextRoute(await ensureState().catch(() => null))}` : "#/start" },
+          resume ? tr("continue") : tr("landingStart"))),
+      h("p", { class: "muted small" }, tr("landingReturning")),
+      h("div", { class: "landing-links" },
+        h("a", { href: "#/retrieve" }, tr("landingRetrieve")),
+        h("a", { href: `verify/?lang=${app.lang}` }, tr("landingVerify")))),
+    h("div", { class: "landing-aside" },
+      h("h2", { class: "visually-hidden" }, tr("landingListLabel")),
+      h("ol", { class: "pause-list" }, scenes().map((scene) => h("li", {},
+        h("span", { class: "bars", "aria-hidden": "true" }), h("span", {}, scene[app.lang].title)))),
+      h("p", { class: "landing-how" }, tr("landingHow"))))));
+}
+
+// ---- Sign-in -----------------------------------------------------------------------------------------------------
+
+async function startScreen() {
+  if (app.api.hasSession()) {
+    const state = await ensureState().catch(() => null);
+    if (state) { go(nextRoute(state), { replace: true }); return; }
+  }
+  const error = errorLine("email-error");
+  const input = h("input", {
+    class: "input", id: "email", name: "email", type: "email", inputmode: "email", autocomplete: "email",
+    spellcheck: "false", autocapitalize: "off", dir: "ltr", required: true, "aria-describedby": "email-hint email-error",
+    value: app.ui.fields.email ?? app.signin.email ?? "", oninput: (e) => { app.ui.fields.email = e.target.value; setError(error, input, ""); },
+  });
+  const submit = h("button", { type: "submit", class: "btn" }, tr("sendCode"));
+  const form = h("form", { novalidate: true, onsubmit: async (event) => {
+    event.preventDefault();
+    const email = input.value.trim().toLowerCase();
+    if (!email) { setError(error, input, tr("errEmailEmpty")); input.focus(); return; }
+    if (!EMAIL_RE.test(email)) { setError(error, input, tr("errEmail")); input.focus(); return; }
+    await busy(submit, tr("sending"), async () => {
+      try {
+        await sendCode(email);
+        go("code");
+      } catch (err) {
+        if (isConnectionError(err)) { failed(err); return; }
+        setError(error, input, apiMessage(err));
+        input.focus();
+      }
+    });
+  } },
+  h("div", { class: "field" },
+    h("label", { for: "email" }, tr("emailLabel")),
+    h("p", { class: "hint", id: "email-hint" }, tr("emailHint")),
+    input, error),
+  h("div", { class: "actions" }, submit));
+  show(tr("startTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("startTitle")),
+    h("p", { class: "lead" }, tr("startLead")),
+    form,
+    h("p", { class: "meta-line" }, tr("startPrivacy")))));
+}
+
+async function sendCode(email) {
+  const data = await app.api.requestCode(email, app.lang);
+  const now = Date.now();
+  app.signin = {
+    email, sentAt: now, expiresAt: now + (data.expires_in || 300) * 1000, resendAt: now + (data.resend_after || 60) * 1000,
+  };
+  saveSignin();
+}
+
+async function codeScreen() {
+  const signin = app.signin;
+  if (!signin.email) { go("start", { replace: true }); return; }
+  const error = errorLine("code-error");
+  const status = h("p", { class: "meta-line", id: "code-status" });
+  const input = h("input", {
+    class: "input input--code", id: "code", name: "code", type: "text", inputmode: "numeric", autocomplete: "one-time-code",
+    pattern: "[0-9]*", maxlength: "12", spellcheck: "false", dir: "ltr", required: true,
+    "aria-describedby": "code-hint code-status code-error", value: app.ui.fields.code || "",
+    oninput: (e) => {
+      const digits = digitsOnly(e.target.value).slice(0, 6);
+      if (e.target.value !== digits) e.target.value = digits;
+      app.ui.fields.code = digits;
+      setError(error, input, "");
+      if (digits.length === 6 && !submit.disabled) form.requestSubmit();
+    },
+  });
+  const submit = h("button", { type: "submit", class: "btn" }, tr("confirm"));
+  const resend = h("button", { type: "button", class: "text-link", onclick: async () => {
+    await busy(resend, tr("sending"), async () => {
+      try {
+        await sendCode(signin.email);
+        app.ui.fields.code = "";
+        input.value = "";
+        setError(error, input, "");
+        app.ui.notice = tr("resent");
+        drawNotice();
+        announce(tr("resent"));
+        input.focus();
+      } catch (err) {
+        if (isConnectionError(err)) { failed(err); return; }
+        setError(error, input, apiMessage(err));
+      }
+    });
+  } }, tr("resend"));
+  const notice = h("div", { "aria-live": "polite" });
+  const drawNotice = () => notice.replaceChildren(...(app.ui.notice
+    ? [h("div", { class: "notice notice--good" }, icons.check(), h("p", {}, app.ui.notice))] : []));
+  drawNotice();
+
+  const form = h("form", { novalidate: true, onsubmit: async (event) => {
+    event.preventDefault();
+    const code = digitsOnly(input.value);
+    if (code.length !== 6) { setError(error, input, tr("errCodeShort")); input.focus(); return; }
+    if (Date.now() > app.signin.expiresAt) { setError(error, input, tr("errCodeExpired")); return; }
+    await busy(submit, tr("confirming"), async () => {
+      try {
+        app.state = await app.api.verifyCode(signin.email, code);
+        app.ui.fields.code = "";
+        app.ui.notice = null;
+        app.retryDelay = 15;
+        go("welcome");
+      } catch (err) {
+        if (isConnectionError(err) && err.code !== "unauthorized") { failed(err); return; }
+        let message = apiMessage(err);
+        if (err instanceof ApiError && err.code === "invalid_code") {
+          const left = err.data.attempts_left;
+          message = left === 1 ? tr("errCodeWrongOne") : tr("errCodeWrong", { n: left });
+        } else if (err instanceof ApiError && err.code === "too_many_attempts") {
+          message = tr("errCodeLocked");
+          app.signin.resendAt = Math.min(app.signin.resendAt, Date.now());
+        }
+        input.value = "";
+        app.ui.fields.code = "";
+        setError(error, input, message);
+        input.focus();
+      }
+    });
+  } },
+  h("div", { class: "field" },
+    h("label", { for: "code" }, tr("codeLabel")),
+    h("p", { class: "hint", id: "code-hint" }, tr("codeHint")),
+    input, error, status),
+  h("div", { class: "actions" }, submit, resend));
+
+  every(1, () => {
+    const now = Date.now();
+    const left = (app.signin.expiresAt - now) / 1000;
+    status.textContent = left > 0 ? tr("codeValid", { time: clock(left) }) : tr("codeExpiredNote");
+    const wait = (app.signin.resendAt - now) / 1000;
+    resend.disabled = wait > 0;
+    resend.textContent = wait > 0 ? tr("resendIn", { time: clock(wait) }) : tr("resend");
+  });
+
+  show(tr("codeTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("codeTitle")),
+    h("p", { class: "lead" }, trNodes("codeLead", { email: signin.email })),
+    notice, form,
+    h("p", {}, h("a", { href: "#/start", onclick: () => { app.ui.notice = null; } }, tr("changeEmail"))))));
+  input.focus();
+}
+
+// ---- Welcome and name --------------------------------------------------------------------------------------------
+
+async function welcomeScreen() {
+  const state = app.state;
+  if (!state.participant.name_needed) {
+    show(tr("welcomeBack", { name: state.participant.name }), screen(h("div", { class: "column" },
+      h("h1", {}, trNodes("welcomeBack", { name: state.participant.name })),
+      h("p", { class: "lead" }, tr("welcomeBackLead")),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: `#/${nextRoute()}` }, tr("continue"))))));
+    return;
+  }
+  const error = errorLine("name-error");
+  const input = h("input", {
+    class: "input", id: "name", name: "name", type: "text", autocomplete: "name", maxlength: "80", required: true,
+    "aria-describedby": "name-hint name-error", value: app.ui.fields.name || "",
+    oninput: (e) => { app.ui.fields.name = e.target.value; setError(error, input, ""); },
+  });
+  const submit = h("button", { type: "submit", class: "btn" }, tr("continue"));
+  const form = h("form", { novalidate: true, onsubmit: async (event) => {
+    event.preventDefault();
+    const name = cleanName(input.value);
+    if (!name) { setError(error, input, tr("errName")); input.focus(); return; }
+    await busy(submit, tr("loading"), async () => {
+      try {
+        app.state = await app.api.updateMe({ name, language: app.lang });
+        app.ui.fields.name = "";
+        go(nextRoute());
+      } catch (err) {
+        if (isConnectionError(err)) { failed(err); return; }
+        setError(error, input, apiMessage(err));
+        input.focus();
+      }
+    });
+  } },
+  h("div", { class: "field" },
+    h("label", { for: "name" }, tr("nameLabel")),
+    h("p", { class: "hint", id: "name-hint" }, tr("nameHint")),
+    input, error),
+  h("div", { class: "actions" }, submit));
+  show(tr("welcomeTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("welcomeTitle")),
+    h("p", { class: "lead" }, tr("welcomeNameLead")),
+    form)));
+}
+
+// ---- Journey intro -----------------------------------------------------------------------------------------------
+
+async function introScreen() {
+  const unseen = firstUnseen();
+  const label = unseen > 0 ? tr("introResume", { n: unseen + 1 }) : tr("introBegin");
+  show(tr("introTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("introTitle")),
+    h("p", { class: "lead" }, tr("introLead")),
+    h("ol", { class: "pause-list" },
+      ["introStep1", "introStep2", "introStep3"].map((key) => h("li", {},
+        h("span", { class: "bars", "aria-hidden": "true" }), h("span", {}, tr(key))))),
+    h("div", { class: "actions" },
+      h("a", { class: "btn", href: `#/pause/${Math.max(unseen, 0) + 1}` }, label)))));
+}
+
+// ---- A pause (scene) ---------------------------------------------------------------------------------------------
+
+async function sceneScreen(rawNumber) {
+  const index = Number(rawNumber) - 1;
+  const scene = scenes()[index];
+  if (!scene) { show(tr("notFoundTitle"), stateScreen("notFound")); return; }
+  if (app.state.stage === "passed") { go("certificate", { replace: true }); return; }
+  const block = scene[app.lang];
+  const memo = app.ui.scenes[scene.key] || (app.ui.scenes[scene.key] = {});
+  const interaction = block.interaction;
+  const say = (text) => announce(text);
+
+  const keep = h("section", { class: "keep", hidden: true, "aria-labelledby": `keep-${scene.key}` });
+  const onDone = () => {
+    revealKeep(true);
+    app.api.markScene(scene.key).then((state) => { app.state = state; }).catch((err) => {
+      if (err instanceof ApiError && err.code === "unauthorized") failed(err);
+    });
+  };
+  const inline = interaction.type === "spot" && block.situation.type !== "links";
+  const controller = interaction.type === "spot"
+    ? createSpot(interaction, app.lang, memo, { inline, onDone, say })
+    : interaction.type === "order"
+      ? createOrder(interaction, app.lang, memo, { onDone, say, shuffle: (items) => shuffled(items, scene.key) })
+      : createChoose(interaction, app.lang, memo, { onDone, say });
+
+  const device = situationView(block.situation, app.lang, inline ? controller : null);
+  const pressureText = h("span", {}, memo.paused ? tr("pressureStopped") : tr("pressure"));
+  const pauseButton = h("button", { type: "button", class: "pause-btn", "aria-describedby": "pause-hint",
+    "aria-label": tr("pauseButton"), onclick: () => pause() });
+  const stage = h("div", { class: `stage${memo.paused ? " is-paused" : ""}` },
+    h("p", { class: "stage-label" }, block.situation.label),
+    device,
+    h("div", { class: "pause-control" }, pauseButton,
+      h("span", { class: "pause-label", "aria-hidden": "true" }, memo.paused ? tr("pausedLabel") : tr("pauseButton")),
+      h("span", { class: "pause-hint", id: "pause-hint", hidden: memo.paused }, tr("pauseHint"))),
+    h("div", { class: "pressure" }, h("div", { class: "pressure-track", "aria-hidden": "true" }, h("div", { class: "pressure-fill" })),
+      pressureText));
+  const banner = h("p", { class: "paused-banner", hidden: !memo.paused },
+    h("span", { class: "mark", "aria-hidden": "true" }), tr("pausedBanner"));
+  const taskHeading = h("h2", { id: `task-${scene.key}` }, interaction.prompt);
+  const task = h("section", { class: "task", hidden: !memo.paused, "aria-labelledby": `task-${scene.key}` },
+    taskHeading, controller.controls);
+  // On wide screens, once time stops the situation stays in view beside the task (see .scene-body in app.css).
+  const body = h("div", { class: `scene-body${memo.paused ? " is-paused" : ""}` },
+    stage, h("div", { class: "scene-work" }, banner, task, keep));
+
+  function revealKeep(fresh) {
+    const last = index === scenes().length - 1;
+    const allSeen = scenes().every((s, i) => i === index || app.state.scenes_seen.includes(s.key));
+    keep.hidden = false;
+    fill(keep,
+      h("p", { class: "eyebrow" }, tr("keepTitle")),
+      h("h2", { id: `keep-${scene.key}` }, block.headline),
+      block.body.map((paragraph) => h("p", {}, bidiText(paragraph))),
+      h("p", { class: "habit" }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, bidiText(block.action))),
+      h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: async (event) => {
+        await busy(event.currentTarget, tr("loading"), async () => {
+          try {
+            app.state = await app.api.markScene(scene.key);
+            go(last || allSeen ? nextRoute() : `pause/${index + 2}`);
+          } catch (err) { failed(err); }
+        });
+      } }, last || allSeen ? tr("toQuestions") : tr("nextPause"))));
+    if (fresh) window.setTimeout(() => keep.scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" }), 250);
+  }
+
+  function pause() {
+    if (memo.paused) return;
+    memo.paused = true;
+    stage.classList.add("is-paused");
+    pressureText.textContent = tr("pressureStopped");
+    stage.querySelector(".pause-label").textContent = tr("pausedLabel");
+    stage.querySelector(".pause-hint").hidden = true;
+    pauseButton.disabled = true;
+    const reveal = () => {
+      body.classList.add("is-paused");
+      banner.hidden = false;
+      task.hidden = false;
+      controller.activate();
+      taskHeading.setAttribute("tabindex", "-1");
+      taskHeading.focus({ preventScroll: true });
+      taskHeading.scrollIntoView({ behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "start" });
+    };
+    announce(tr("pausedBanner"));
+    if (REDUCED_MOTION.matches) { reveal(); return; }
+    const sweep = h("div", { class: "sweep", "aria-hidden": "true" }, h("span", { class: "mark" }), h("p", {}, tr("pausedBanner")));
+    document.body.append(sweep);
+    const timer = window.setTimeout(reveal, 520);
+    app.timers.push(timer);
+    sweep.addEventListener("animationend", () => sweep.remove(), { once: true });
+  }
+
+  show(block.title, screen(
+    progress(index),
+    h("div", { class: "scene-head" }, h("h1", {}, block.title)),
+    body));
+  if (memo.paused) {
+    pauseButton.disabled = true;
+    controller.activate();
+    if (memo.complete) revealKeep(false);
+  }
+}
+
+// ---- Questions ---------------------------------------------------------------------------------------------------
+
+async function questionsIntro() {
+  if (app.state.stage === "scenes") { go(nextRoute(), { replace: true }); return; }
+  if (app.state.stage === "passed") { go("certificate", { replace: true }); return; }
+  show(tr("questionsTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("questionsTitle")),
+    h("p", { class: "lead" }, tr("questionsLead", { pass: app.state.pass_mark })),
+    h("div", { class: "actions" }, h("a", { class: "btn", href: "#/question/1" }, tr("questionsBegin"))))));
+}
+
+async function questionScreen(rawNumber) {
+  if (app.state.stage === "scenes") { go(nextRoute(), { replace: true }); return; }
+  if (app.state.stage === "passed") { go("certificate", { replace: true }); return; }
+  const index = Number(rawNumber) - 1;
+  const item = questions()[index];
+  if (!item) { show(tr("notFoundTitle"), stateScreen("notFound")); return; }
+  const block = item[app.lang];
+  const total = questions().length;
+  const last = index === total - 1;
+  const order = shuffled(Object.keys(block.options), `${item.key}:${app.state.attempts}`);
+  const feedback = h("div", { class: "feedback", hidden: true, "aria-live": "polite" });
+  const next = h("div", { class: "actions", hidden: true });
+  const error = errorLine(`q-error-${item.key}`);
+  const ltrOptions = Object.values(item.en.options).every((label) => /^[a-z0-9.-]+\.[a-z]+\//i.test(label));
+
+  const buttons = order.map((key) => h("button", {
+    type: "button", class: `choice${ltrOptions ? " link-choice" : ""}`, dataset: { option: key },
+    onclick: (event) => choose(key, event.currentTarget),
+  }, h("span", { dir: ltrOptions ? "ltr" : null }, bidiText(block.options[key])), h("span", { class: "state" })));
+
+  function reveal(result) {
+    app.ui.questions[item.key] = result;
+    buttons.forEach((button) => {
+      const key = button.dataset.option;
+      const chosen = key === result.option;
+      const right = key === result.correct_option;
+      button.disabled = true;
+      button.classList.toggle("is-right", Boolean(right));
+      button.classList.toggle("is-wrong", Boolean(chosen && !right));
+      button.classList.toggle("is-faded", Boolean(!chosen && !right));
+      button.setAttribute("aria-pressed", String(chosen));
+      fill(button.querySelector(".state"), right || chosen
+        ? [right ? icons.check() : icons.cross(), right ? tr("chooseRight") : tr("chooseWrong")] : null);
+    });
+    feedback.hidden = false;
+    feedback.className = `feedback ${result.correct ? "good" : "bad"}`;
+    fill(feedback,
+      h("strong", {}, result.correct ? tr("answerCorrect") : tr("answerWrong")),
+      result.correct ? null : h("p", {}, trNodes("rightAnswerWas", { answer: block.options[result.correct_option] })),
+      h("p", {}, bidiText(result.explain[app.lang])));
+    next.hidden = false;
+    next.replaceChildren(last
+      ? h("button", { type: "button", class: "btn", onclick: (event) => submit(event.currentTarget) }, tr("seeResult"))
+      : h("a", { class: "btn", href: `#/question/${index + 2}` }, tr("nextQuestion")));
+  }
+
+  async function choose(key, button) {
+    setError(error, null, "");
+    try {
+      buttons.forEach((b) => { b.disabled = true; });
+      button.setAttribute("aria-busy", "true");
+      const result = await app.api.answer(item.key, key);
+      button.removeAttribute("aria-busy");
+      reveal(result);
+      announce(`${result.correct ? tr("answerCorrect") : tr("answerWrong")}. ${result.explain[app.lang]}`);
+      // A closed (submitted) attempt's answers never carry into the next one.
+      const attempt = app.state.attempt && app.state.attempt.open ? app.state.attempt : { answered: {}, open: true };
+      attempt.answered = { ...attempt.answered, [item.key]: { option: result.option, correct: result.correct } };
+      app.state.attempt = attempt;
+      next.querySelector(".btn")?.focus();
+    } catch (err) {
+      button.removeAttribute("aria-busy");
+      buttons.forEach((b) => { b.disabled = false; });
+      if (isConnectionError(err)) { failed(err); return; }
+      setError(error, null, apiMessage(err));
+    }
+  }
+
+  async function submit(control) {
+    await busy(control, tr("issuing"), async () => {
+      try {
+        const result = await app.api.submit();
+        app.result = result;
+        app.state = result.state;
+        go("result");
+      } catch (err) {
+        if (err instanceof ApiError && err.code === "name_required") { app.state.participant.name_needed = true; go("welcome"); return; }
+        if (isConnectionError(err)) { failed(err); return; }
+        setError(error, null, apiMessage(err));
+      }
+    });
+  }
+
+  show(`${tr("questionLabel", { n: index + 1, total })}`, screen(h("div", { class: "question" },
+    h("p", { class: "meta-line" }, tr("questionLabel", { n: index + 1, total })),
+    h("h1", {}, bidiText(block.prompt)),
+    h("div", { class: "choices", role: "group", "aria-label": block.prompt }, buttons),
+    error, feedback, next)));
+
+  const stored = openAnswers()[item.key];
+  if (stored) {
+    const cached = app.ui.questions[item.key];
+    try {
+      reveal(cached && cached.option === stored.option ? cached : await app.api.answer(item.key, stored.option));
+    } catch (err) { failed(err); }
+  }
+}
+
+// ---- Result ------------------------------------------------------------------------------------------------------
+
+// "3 of 5. You need 4." -> the score as the big figure, the verdict on its own line under it (read as one sentence).
+function figure(text) {
+  const at = text.indexOf(". ");
+  if (at < 0) return text;
+  return [h("span", { class: "result-score" }, text.slice(0, at + 1)), " ", h("span", { class: "result-verdict" }, text.slice(at + 2))];
+}
+
+async function resultScreen() {
+  const result = app.result || (app.state.last_result && { ...app.state.last_result, pass_mark: app.state.pass_mark });
+  if (!result) { go(nextRoute(), { replace: true }); return; }
+  const vars = { correct: result.correct, total: result.total, pass: result.pass_mark || app.state.pass_mark };
+  if (result.passed) {
+    show(tr("passTitle", vars), screen(h("div", { class: "column" },
+      h("h1", { class: "result-figure" }, figure(tr("passTitle", vars))),
+      h("p", { class: "lead" }, tr("passLead")),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: "#/certificate" }, tr("certTitle"))))));
+    return;
+  }
+  const review = (result.review || []).map((key) => sceneIndex(key)).filter((i) => i >= 0);
+  show(tr("failTitle", vars), screen(h("div", { class: "column" },
+    h("h1", { class: "result-figure" }, figure(tr("failTitle", vars))),
+    h("p", { class: "lead" }, tr("failLead")),
+    review.length ? h("h2", { class: "review-title" }, tr("failReview")) : null,
+    review.length ? h("ul", { class: "review-list" }, review.map((i) => h("li", {},
+      h("a", { href: `#/pause/${i + 1}`, onclick: () => { delete app.ui.scenes[scenes()[i].key]; } }, scenes()[i][app.lang].title)))) : null,
+    h("div", { class: "actions" }, h("a", { class: "btn", href: "#/question/1", onclick: () => { app.ui.questions = {}; } }, tr("retry"))))));
+}
+
+// ---- Certificate -------------------------------------------------------------------------------------------------
+
+async function saveFile(trigger, makeUrl, filename) {
+  await busy(trigger, tr("loading"), async () => {
+    try {
+      const url = await makeUrl();
+      app.blobs.push(url);
+      const link = h("a", { href: url, download: filename, hidden: true });
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      if (isConnectionError(err)) { failed(err); return; }
+      announce(tr("errGeneric"));
+    }
   });
 }
 
+function certificateBody(cert, { pdf, image }) {
+  const preview = h("figure", { class: "cert-preview" }, h("span", {}, tr("loading")));
+  if (image) {
+    image(app.lang).then((url) => {
+      app.blobs.push(url);
+      preview.replaceChildren(h("img", { src: url, width: "1400", height: "990", alt: tr("certPreviewAlt", { name: cert.holder_name }) }));
+    }).catch(() => preview.replaceChildren(h("span", {}, tr("certPreviewMissing"))));
+  } else {
+    preview.hidden = true;
+  }
+  const copyButton = h("button", { type: "button", class: "btn btn--ghost", onclick: async () => {
+    try { await navigator.clipboard.writeText(cert.verify_url); announce(tr("copied")); copyButton.textContent = tr("copied"); }
+    catch { /* the link is visible and selectable */ }
+  } }, tr("copyLink"));
+  return h("div", { class: "cert-layout" },
+    preview,
+    h("div", { class: "cert-actions" },
+      h("button", { type: "button", class: "btn", onclick: (e) => saveFile(e.currentTarget, () => pdf("ar"), `certificate-${cert.id}-ar.pdf`) }, tr("certDownloadAr")),
+      h("button", { type: "button", class: "btn btn--ghost", onclick: (e) => saveFile(e.currentTarget, () => pdf("en"), `certificate-${cert.id}-en.pdf`) }, tr("certDownloadEn")),
+      h("h2", { class: "small" }, tr("certVerifyTitle")),
+      h("p", { class: "muted" }, tr("certVerifyLead")),
+      h("div", { class: "copy-row" }, h("code", { translate: "no" }, cert.verify_url), copyButton)));
+}
+
+async function certificateScreen() {
+  if (app.state.stage !== "passed" || !app.state.certificate) { go(nextRoute(), { replace: true }); return; }
+  const cert = app.state.certificate;
+  show(tr("certTitle"), screen(
+    h("h1", {}, tr("certTitle")),
+    h("p", { class: "lead" }, trNodes("certLead", { name: cert.holder_name, id: cert.id })),
+    certificateBody(cert, { pdf: app.api.certificatePdf, image: app.api.certificateImage }),
+    h("p", { class: "habit" }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, tr("certHabit"))),
+    h("p", { class: "meta-line" }, tr("certEmailNote"))));
+}
+
+// ---- Retrieval from another device -------------------------------------------------------------------------------
+
+async function retrieveScreen() {
+  const hours = 24;
+  const error = errorLine("retrieve-error");
+  const done = h("div", { "aria-live": "polite" });
+  const input = h("input", {
+    class: "input", id: "retrieve-email", type: "email", inputmode: "email", autocomplete: "email", spellcheck: "false",
+    autocapitalize: "off", dir: "ltr", required: true, "aria-describedby": "retrieve-error",
+    value: app.ui.fields.retrieve || "", oninput: (e) => { app.ui.fields.retrieve = e.target.value; setError(error, input, ""); },
+  });
+  const submit = h("button", { type: "submit", class: "btn" }, tr("retrieveSend"));
+  const form = h("form", { novalidate: true, onsubmit: async (event) => {
+    event.preventDefault();
+    const email = input.value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) { setError(error, input, email ? tr("errEmail") : tr("errEmailEmpty")); input.focus(); return; }
+    await busy(submit, tr("sending"), async () => {
+      try {
+        const data = await app.api.certificateLink(email, app.lang);
+        done.replaceChildren(h("div", { class: "notice notice--good" }, icons.check(),
+          h("p", {}, tr("retrieveSent", { hours: data.valid_hours || hours }))));
+      } catch (err) {
+        if (isConnectionError(err)) { failed(err); return; }
+        setError(error, input, apiMessage(err));
+      }
+    });
+  } },
+  h("div", { class: "field" }, h("label", { for: "retrieve-email" }, tr("emailLabel")), input, error),
+  h("div", { class: "actions" }, submit));
+  show(tr("retrieveTitle"), screen(h("div", { class: "column" },
+    h("h1", {}, tr("retrieveTitle")),
+    h("p", { class: "lead" }, tr("retrieveLead", { hours })),
+    form, done,
+    h("p", {}, h("a", { href: "#/start" }, tr("retrieveOr"))))));
+}
+
+async function downloadScreen(token = "") {
+  show(tr("downloadLoading"), screen(h("div", { class: "column" }, h("h1", {}, tr("downloadLoading")))), { focus: false });
+  let cert;
+  try {
+    cert = (await app.api.certificateByLink(token)).certificate;
+  } catch (err) {
+    if (err instanceof ApiError && ["link_expired", "link_invalid", "certificate_withdrawn"].includes(err.code)) {
+      const [title, lead] = {
+        link_expired: ["linkExpiredTitle", "linkExpiredLead"],
+        link_invalid: ["linkInvalidTitle", "linkInvalidLead"],
+        certificate_withdrawn: ["linkWithdrawnTitle", "linkWithdrawnLead"],
+      }[err.code];
+      show(tr(title), screen(h("div", { class: "state-screen warn" },
+        h("span", { class: "mark", "aria-hidden": "true" }),
+        h("h1", {}, tr(title)), h("p", { class: "lead" }, tr(lead)),
+        h("div", { class: "actions" },
+          h("a", { class: "btn", href: "#/retrieve" }, tr("requestNewLink")),
+          h("a", { href: "#/start" }, tr("retrieveOr"))))));
+      return;
+    }
+    throw err;
+  }
+  history.replaceState(null, "", "#/download"); // keep the token out of the address bar and history
+  show(tr("downloadTitle"), screen(
+    h("h1", {}, tr("downloadTitle")),
+    h("p", { class: "lead" }, trNodes("certLead", { name: cert.holder_name, id: cert.id })),
+    certificateBody(cert, { pdf: (lang) => app.api.certificateByLinkPdf(token, lang), image: null })));
+}
+
+// ---- Start -------------------------------------------------------------------------------------------------------
+
 function boot() {
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  app.lang = initialLanguage();
-  applyLanguage(app.lang);
-  app.api = createApi(CONFIG, CONTENT);
-  drawFrame();
-  wireSkipLink();
-  window.addEventListener("hashchange", () => route());
+  applyLanguage();
+  drawFooter();
+  window.addEventListener("hashchange", route);
   route();
 }
 

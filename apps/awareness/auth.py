@@ -1,8 +1,10 @@
 """Email-code sign-in and bearer sessions for the employee journey.
 
 Guarantees
+- Open registration: anyone can start with their own address. An unknown address becomes a self-registered person
+  (unverified until the code is entered); unverified people are deleted after a few days by the outbox retention task.
 - No account enumeration: requesting a code, and every failed verification, looks the same whether or not the
-  address is on the roster. Attempt counters and cooldowns are keyed on a hash of the *typed* address, so they
+  address is known. Attempt counters and cooldowns are keyed on a hash of the *typed* address, so they
   behave identically for unknown addresses.
 - Codes are 6 digits, valid 5 minutes, single use, at most 5 wrong tries. Each new request invalidates the
   previous code. The code is derived from a random nonce with a keyed HMAC and never stored or logged.
@@ -17,7 +19,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
@@ -57,16 +59,48 @@ def _fails_key(email):
     return f"awareness:fails:{_email_key(email)}"
 
 
-def eligible_employee(email):
-    """The roster employee who may sign in with this address, or None (inactive, undeliverable or disabled)."""
+def new_registrations_per_ip():
+    return ratelimit.Limit(settings.AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY, 86400)
+
+
+def _usable(employee):
     from apps.people.models import Employee
 
-    employee = Employee.objects.filter(email__iexact=email).first()
     if employee is None or not employee.can_receive_email:
         return None
     if employee.account_status == Employee.AccountStatus.DISABLED:
         return None
     return employee
+
+
+def eligible_employee(email):
+    """The person who may sign in with this address, or None (unknown, inactive, undeliverable or disabled)."""
+    from apps.people.models import Employee
+
+    return _usable(Employee.objects.filter(email__iexact=email).first())
+
+
+def person_for_request(email, *, name, language, ip):
+    """The person a code request is for. With open registration an unknown address becomes a new, unverified
+    self-registered person, within a per-IP daily ceiling (over the ceiling the request is silently dropped, which
+    looks the same from outside)."""
+    from apps.people.models import Employee
+
+    employee = Employee.objects.filter(email__iexact=email).first()
+    if employee is None:
+        if not settings.AWARENESS_OPEN_REGISTRATION:
+            return None
+        if ratelimit.hit(f"awareness:newreg:ip:{ip}", new_registrations_per_ip()):
+            return None
+        try:
+            with transaction.atomic():
+                employee = Employee.objects.create(
+                    email=email, full_name=name or "", preferred_language=language,
+                    source=Employee.Source.SELF, account_status=Employee.AccountStatus.INVITED,
+                )
+        except IntegrityError:  # registered by a concurrent request
+            employee = Employee.objects.filter(email__iexact=email).first()
+    return _usable(employee)
 
 
 @dataclass
@@ -90,18 +124,25 @@ def request_code(*, email, name, language, request=None):
         return RequestResult(False, retry)
     ratelimit.clear(_fails_key(email))  # a new code starts a fresh set of tries
 
-    employee = eligible_employee(email)
+    from apps.outbox import service as outbox
+    from apps.outbox.models import OutboundEmail
+
+    employee = person_for_request(email, name=name, language=language, ip=ip)
     if employee is None:
         return RequestResult(True)
     now = timezone.now()
     with transaction.atomic():
-        EmailCode.objects.filter(employee=employee, consumed_at__isnull=True, invalidated_at__isnull=True).update(
-            invalidated_at=now
-        )
+        previous = EmailCode.objects.filter(employee=employee, consumed_at__isnull=True, invalidated_at__isnull=True)
+        resend = previous.filter(expires_at__gt=now).exists()
+        previous.update(invalidated_at=now)
         code = EmailCode.objects.create(
-            employee=employee, nonce=secrets.token_hex(16), requested_name=name, requested_language=language,
+            employee=employee, nonce=secrets.token_hex(16), requested_name=name or "", requested_language=language,
             expires_at=now + CODE_TTL,
         )
+        kind = OutboundEmail.Kind.VERIFY_CODE if employee.email_verified_at is None else OutboundEmail.Kind.SIGNIN_CODE
+        outbox.cancel_pending_codes(employee, except_code=code)
+        outbox.enqueue(kind, to_email=employee.email, language=language, idempotency_key=f"code:{code.pk}",
+                       person=employee, code=code, options={"resend": resend})
     audit.record("awareness.code_requested", request=request, target=employee, details={"code_id": code.pk})
     return RequestResult(True, code=code)
 
@@ -167,13 +208,30 @@ def verify_code(*, email, code, request=None):
         now = timezone.now()
         record.consumed_at = now
         record.save(update_fields=["consumed_at"])
+        first_verification = employee.email_verified_at is None
         participation = services.start_or_resume(
             employee, name=record.requested_name, language=record.requested_language, verified_at=now
         )
         token, session = create_session(participation)
+        if first_verification:
+            _welcome(employee, participation)
     ratelimit.clear(_fails_key(email))
     audit.record("awareness.verified", request=request, target=employee, details={"participation": participation.pk})
     return VerifyResult(True, token=token, session=session)
+
+
+def _welcome(employee, participation):
+    """First confirmation of this address: activate the account and send one welcome email (idempotent)."""
+    from apps.outbox import service as outbox
+    from apps.outbox.models import OutboundEmail
+    from apps.people.models import Employee
+
+    if employee.account_status != Employee.AccountStatus.ACTIVE:
+        Employee.objects.filter(pk=employee.pk).update(account_status=Employee.AccountStatus.ACTIVE)
+    if participation.status == participation.Status.PASSED:
+        return  # nothing left to welcome them to
+    outbox.enqueue(OutboundEmail.Kind.WELCOME, to_email=employee.email, language=participation.language,
+                   idempotency_key=f"welcome:{employee.pk}", person=employee)
 
 
 def _token_hash(token):

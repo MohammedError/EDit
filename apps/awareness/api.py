@@ -17,9 +17,9 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import audit, ratelimit
 
-from . import auth, content, services, tasks
+from . import auth, content, links, services
 from .certificate_pdf import render_certificate, to_png
-from .models import AwarenessCertificate, normalise_public_id
+from .models import AwarenessCertificate, public_id_candidates
 from .validators import InvalidInput, clean_email, clean_name
 
 logger = logging.getLogger(__name__)
@@ -94,6 +94,8 @@ def config(request):
         "report_channel": settings.AWARENESS_REPORT_CHANNEL,
         "code_ttl_seconds": int(auth.CODE_TTL.total_seconds()),
         "resend_after_seconds": auth.RESEND_COOLDOWN,
+        "open_registration": settings.AWARENESS_OPEN_REGISTRATION,
+        "brand": {"ar": settings.BRAND_NAME_AR, "en": settings.BRAND_NAME_EN},
     })
 
 
@@ -107,17 +109,16 @@ def request_code(request):
     body = request.json
     try:
         email = clean_email(body.get("email"))
-        name = clean_name(body.get("name"))
+        # The name is optional here: a new person gives it after confirming their address, a returning one already
+        # has it. It is only required before the certificate is issued.
+        name = clean_name(body.get("name")) if str(body.get("name") or "").strip() else ""
     except InvalidInput as exc:
         return error(exc.code)
     language = body.get("language") if body.get("language") in ("ar", "en") else "ar"
     result = auth.request_code(email=email, name=name, language=language, request=request)
     if not result.accepted:
         return error("rate_limited", 429, retry_after=result.retry_after)
-    if result.code is not None:
-        code_id = result.code.pk
-        transaction.on_commit(lambda: tasks.send_code_email.delay(code_id))
-    # Identical for every address, on the roster or not.
+    # Identical for every address, known or new; the email itself is queued in the outbox inside request_code.
     return _json({
         "status": "sent_if_eligible",
         "expires_in": int(auth.CODE_TTL.total_seconds()),
@@ -152,10 +153,10 @@ def verify_certificate(request, public_id):
     retry = ratelimit.hit(f"awareness:verify-cert:ip:{audit.client_ip(request) or 'unknown'}", ratelimit.Limit(settings.AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN, 600))
     if retry:
         return error("rate_limited", 429, retry_after=retry)
-    normalised = normalise_public_id(public_id)
+    candidates = public_id_candidates(public_id)
     cert = None
-    if normalised:
-        cert = AwarenessCertificate.objects.select_related("replaced_by").filter(public_id=normalised).first()
+    if candidates:
+        cert = AwarenessCertificate.objects.select_related("replaced_by").filter(public_id__in=candidates).first()
     if cert is None:
         response = _json({"status": "not_found"}, status=404)
     else:
@@ -166,7 +167,7 @@ def verify_certificate(request, public_id):
                 "holder_name": cert.holder_name,
                 "title": {"ar": cert.experience_title_ar, "en": cert.experience_title_en},
                 "completed_on": services.certificate_state(cert)["completed_on"],
-                "issuer": settings.COMPANY_NAME,
+                "issuer": {"ar": settings.BRAND_NAME_AR, "en": settings.BRAND_NAME_EN},
             },
         }
         if not cert.is_valid:
@@ -261,5 +262,78 @@ def certificate_preview(request):
     cert = _own_certificate(request)
     lang = _language(request, cert)
     response = HttpResponse(to_png(render_certificate(cert, lang), width=1400), content_type="image/png")
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+# ---- Certificate retrieval from another device ---------------------------------------------------------------
+
+LINK_PER_EMAIL = ratelimit.Limit(3, 3600)
+
+
+@endpoint({"POST"})
+def certificate_link(request):
+    """Email a time-limited download link to the holder of a valid certificate. The answer is the same whether or
+    not the address has a certificate, so it reveals nothing."""
+    try:
+        email = clean_email(request.json.get("email"))
+    except InvalidInput as exc:
+        return error(exc.code)
+    language = request.json.get("language") if request.json.get("language") in ("ar", "en") else "ar"
+    ip = audit.client_ip(request) or "unknown"
+    retry = ratelimit.hit(f"awareness:certlink:ip:{ip}", auth.request_per_ip()) or ratelimit.hit(
+        f"awareness:certlink:email:{ratelimit.digest(email, 'awareness-email')}", LINK_PER_EMAIL)
+    if retry:
+        return error("rate_limited", 429, retry_after=retry)
+    employee = auth.eligible_employee(email)
+    cert = None
+    if employee is not None and employee.email_verified_at is not None:
+        cert = (AwarenessCertificate.objects.filter(participation__employee=employee,
+                                                    status=AwarenessCertificate.Status.VALID)
+                .order_by("-issued_at").first())
+    if cert is not None:
+        from apps.outbox import service as outbox
+        from apps.outbox.models import OutboundEmail
+
+        window = timezone.now().strftime("%Y%m%d%H") + f"-{timezone.now().minute // 10}"
+        with transaction.atomic():
+            outbox.enqueue(OutboundEmail.Kind.CERTIFICATE_LINK, to_email=employee.email, language=language,
+                           idempotency_key=f"certlink:{cert.pk}:{window}", person=employee, certificate=cert)
+        audit.record("awareness.certificate_link_requested", request=request, target=employee,
+                     details={"certificate": cert.public_id})
+    return _json({"status": "sent_if_eligible", "valid_hours": settings.CERTIFICATE_LINK_TTL_HOURS}, status=202)
+
+
+def _certificate_from_link(request):
+    public_id, problem = links.read_token(request.json.get("token"))
+    if problem:
+        raise services.JourneyError(f"link_{problem}", 410 if problem == "expired" else 404)
+    cert = AwarenessCertificate.objects.select_related("replaced_by").filter(public_id=public_id).first()
+    if cert is None:
+        raise services.JourneyError("link_invalid", 404)
+    if not cert.is_valid:
+        raise services.JourneyError("certificate_withdrawn", 410)
+    return cert
+
+
+@endpoint({"POST"})
+def certificate_by_link(request):
+    retry = ratelimit.hit(f"awareness:bylink:ip:{audit.client_ip(request) or 'unknown'}",
+                          ratelimit.Limit(settings.AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN, 600))
+    if retry:
+        return error("rate_limited", 429, retry_after=retry)
+    return _json({"certificate": services.certificate_state(_certificate_from_link(request))})
+
+
+@endpoint({"POST"})
+def certificate_by_link_pdf(request):
+    retry = ratelimit.hit(f"awareness:bylink:ip:{audit.client_ip(request) or 'unknown'}",
+                          ratelimit.Limit(settings.AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN, 600))
+    if retry:
+        return error("rate_limited", 429, retry_after=retry)
+    cert = _certificate_from_link(request)
+    lang = request.json.get("lang") if request.json.get("lang") in ("ar", "en") else cert.language
+    response = HttpResponse(render_certificate(cert, lang), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="certificate-{cert.public_id}-{lang}.pdf"'
     response["Cache-Control"] = "no-store"
     return response

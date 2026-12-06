@@ -18,3 +18,5 @@ venv/
 .idea/
 .vscode/
 /build/
+# Postal secrets and generated config (signing key, database password, SMTP credential)
+/deploy/postal/config/

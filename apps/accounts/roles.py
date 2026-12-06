@@ -44,6 +44,7 @@ _CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
     "campaigns.launch_campaign",
     "campaigns.retry_messages",
     "campaigns.verify_email_provider",
+    "outbox.view_email_log",
 ]
 
 _CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs

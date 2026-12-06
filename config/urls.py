@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from apps.accounts import views as account_views
 from apps.core import views as core_views
+from apps.outbox import views as outbox_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
@@ -30,6 +31,9 @@ urlpatterns = [
     path("api/v1/", include("apps.awareness.api_urls")),
     # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).
     path("webhooks/email/", include("anymail.urls")),
+    # Postal delivery reports. Reachable only on the private Docker network: the public API instance does not route it.
+    path("webhooks/postal/", outbox_views.postal_webhook, name="postal_webhook"),
+    path("manage/email-log/", outbox_views.email_log, name="email_log"),
     # Low-level Django admin: system administrators only.
     path("system-admin/", admin.site.urls),
 ]

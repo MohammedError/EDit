@@ -55,6 +55,8 @@ if not DEBUG and (SECRET_KEY.startswith("dev-") or len(SECRET_KEY) < 40) and SEC
     raise ImproperlyConfigured("Use a strong, unique DJANGO_SECRET_KEY outside development")
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Extra internal names (for example "django-web", the name Postal's webhooks use on the private mail network).
+ALLOWED_HOSTS += env_list("DJANGO_EXTRA_ALLOWED_HOSTS", "")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 COMPANY_NAME = env("COMPANY_NAME", "EVE'S ARTS")
@@ -82,6 +84,7 @@ INSTALLED_APPS = [
     "apps.learning",
     "apps.certificates",
     "apps.awareness",
+    "apps.outbox",
     "apps.campaigns",  # keep last: roles are synced after this app migrates
 ]
 
@@ -176,6 +179,22 @@ AWARENESS_REPORT_CHANNEL = env("AWARENESS_REPORT_CHANNEL", "")
 AWARENESS_CODE_REQUESTS_PER_IP_HOUR = int(env("AWARENESS_CODE_REQUESTS_PER_IP_HOUR", "300"))
 AWARENESS_CODE_CHECKS_PER_IP_10MIN = int(env("AWARENESS_CODE_CHECKS_PER_IP_10MIN", "300"))
 AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN = int(env("AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN", "120"))
+# Public, independent registration: anyone may sign up with their own address (Gmail, Outlook, ...). When false, only
+# people already on the roster can sign in (the earlier company mode).
+AWARENESS_OPEN_REGISTRATION = env_bool("AWARENESS_OPEN_REGISTRATION", True)
+# New addresses one IP may register per day. Over the limit the API answers exactly as usual but sends nothing, so
+# the limit cannot be used to find out which addresses already have an account.
+AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY = int(env("AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY", "30"))
+# Unverified sign-ups (an address typed but never confirmed) are deleted after this many days.
+AWARENESS_UNVERIFIED_RETENTION_DAYS = int(env("AWARENESS_UNVERIFIED_RETENTION_DAYS", "7"))
+# Certificate download links sent by email stay valid this long.
+CERTIFICATE_LINK_TTL_HOURS = int(env("CERTIFICATE_LINK_TTL_HOURS", "24"))
+# New certificate numbers start with this prefix (older ones keep theirs and still verify).
+CERTIFICATE_ID_PREFIX = env("CERTIFICATE_ID_PREFIX", "PA").upper()[:2]
+
+# ---- Product identity (independent platform) --------------------------------------------------------------
+BRAND_NAME_AR = env("BRAND_NAME_AR", "تمهّل")
+BRAND_NAME_EN = env("BRAND_NAME_EN", "Pause")
 
 # CORS for the API only, exact origins (scheme://host[:port]), no credentials (the API uses bearer tokens).
 CORS_ALLOWED_ORIGINS = env_list(
@@ -210,6 +229,10 @@ SECURE_REFERRER_POLICY = "same-origin"
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    # Postal posts its signed webhooks to the admin instance over the internal Docker network (pause-mail), in
+    # plain HTTP. Their authenticity comes from the RSA signature, not the transport; the admin instance is never
+    # reachable from the internet, and config.urls_api has no webhook routes.
+    SECURE_REDIRECT_EXEMPT = [r"^webhooks/"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     LANGUAGE_COOKIE_SECURE = True
@@ -273,6 +296,8 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.campaigns.tasks.dispatch_due_campaigns",
         "schedule": 60.0,
     },
+    "outbox-release-stale": {"task": "apps.outbox.tasks.release_stale", "schedule": 300.0},
+    "outbox-retention": {"task": "apps.outbox.tasks.apply_retention", "schedule": 6 * 3600.0},
 }
 
 # ---- Email ------------------------------------------------------------------------------
@@ -290,6 +315,17 @@ GRAPH_CLIENT_SECRET = env("GRAPH_CLIENT_SECRET", "")
 GRAPH_SENDER = env("GRAPH_SENDER", "")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVE'S ARTS Academy <academy@example.com>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# Optional Reply-To on transactional email (empty: none; replies then go to DEFAULT_FROM_EMAIL).
+EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")
+# Transactional outbox: at most this many messages per day (0 = no cap), kept this many days, retried this often.
+OUTBOX_DAILY_LIMIT = int(env("OUTBOX_DAILY_LIMIT", "2000"))
+OUTBOX_RETENTION_DAYS = int(env("OUTBOX_RETENTION_DAYS", "90"))
+OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
+# Postal delivery webhooks: the server's public signing key (base64 DER, from Postal), checked on every call.
+POSTAL_WEBHOOK_PUBLIC_KEY = env("POSTAL_WEBHOOK_PUBLIC_KEY", "")
+# True when Postal relays everything to the local test mailbox (Mailpit): "delivered" then means delivered there.
+POSTAL_RELAY_IS_SANDBOX = env_bool("POSTAL_RELAY_IS_SANDBOX", False)
 
 EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
 # Pilot safety net for real sending: when set, real (non-test-mode) email goes ONLY to these addresses or

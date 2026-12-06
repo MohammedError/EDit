@@ -1,7 +1,5 @@
 {
-  "description": "Owner-review preview on GitHub Pages at /EDit/preview/. Demo mode: runs entirely in the browser, sends no email and stores nothing on a server; the certificate is a sample.",
-  "mode": "demo",
-  "api_base": null,
-  "verify_base_url": "https://mohammederror.github.io/EDit/preview/verify/",
-  "report_contact": {"ar": "فريق تقنية المعلومات", "en": "your IT team"}
+  "description": "Public preview on GitHub Pages at /EDit/preview/. The API runs on the owner's PC behind a Cloudflare quick tunnel; its current https://*.trycloudflare.com address is read from ./api.json (published by `academy.cmd tunnel-sync`) every time the page loads.",
+  "api_base": "runtime",
+  "robots": "noindex, nofollow"
 }

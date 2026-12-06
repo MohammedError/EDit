@@ -5,92 +5,85 @@ Status as of 2026-12-06, branch `redesign/employee-awareness-experience`.
 **Where each result comes from:**
 
 - **Dev:** the local Docker stack (Django runserver, Mailpit).
-- **Rehearsal:** the production stack on the production PC with fictitious data. It uses the production image, gunicorn, DEBUG off, and the API-only instance published through a **real Cloudflare (quick) tunnel**. The admin runs behind Caddy on 127.0.0.1, and the production site build is served locally (see [deployment.md](../deployment.md#rehearsal)).
-- **Preview:** the public demo build at <https://mohammederror.github.io/EDit/preview/>.
-- **Production:** the same PC with the named tunnel. This needs the owner's items in [deployment.md](../deployment.md#what-the-owner-provides).
+- **Public:** the public Pause instance on this PC.
+  - It uses the production image, gunicorn, DEBUG off, and the API-only instance behind a real Cloudflare **Quick
+    Tunnel**.
+  - Mail goes through the self-hosted **Postal** server, which relays to a local sandbox.
+  - The site is the published build at <https://mohammederror.github.io/EDit/preview/>, reached over the internet
+    (see [deployment.md](../deployment.md#the-public-pause-instance-quick-tunnel--postal)).
 
 ## Final acceptance criteria
 
-| # | Criterion | Dev | Rehearsal | Production |
-|---|---|---|---|---|
-| 1 | An employee opens the public URL, verifies their email with a code, completes the journey and receives a certificate | ✅ E2E | ✅ E2E through the tunnel | ⏳ needs the Cloudflare domain and tunnel token, Microsoft 365, test mailbox |
-| 2 | The certificate verifies publicly and can be retrieved from another device | ✅ E2E | ✅ E2E | ⏳ |
-| 3 | An admin manages employees and campaigns and reviews results | ✅ E2E | ✅ E2E | ⏳ |
-| 4 | Arabic and English work on desktop and mobile | ✅ E2E (AR phone, EN desktop) + axe | ✅ | ⏳ (plus a real iPhone check) |
-| 5 | Data persists and backups restore | ✅ backup/restore scripts | ✅ nightly restore test; drill through the wrapper: data deleted, restored, identical | ✅ first backup passed its restore test (2026-12-06); drill before go-live |
-| 6 | Critical tests pass | ✅ 286 unit/integration on PostgreSQL, 20 browser | ✅ 20 browser | — |
-| 7 | HTTPS and only the API is public | — | ✅ Cloudflare HTTPS + HSTS on the API; every other path 404; nothing listens beyond 127.0.0.1 | ⏳ named tunnel hostname; Pages already HTTPS |
-| 8 | Real email delivered to an authorised test mailbox | — (test mode only) | — (test mode only) | ⏳ needs Microsoft 365 app registration |
+| # | Criterion | Dev | Public |
+|---|---|---|---|
+| 1 | Anyone registers with their own email, confirms it with a code, completes the journey and receives a certificate | ✅ E2E | ✅ Full journey on the public URL. The code arrived through Postal **in the sandbox** |
+| 2 | The certificate is issued by the server, unique, with a QR code to public verification | ✅ E2E | ✅ Verify page "valid" through the tunnel |
+| 3 | Retrieval from another device, and the emailed link (signed, expiring, tamper-proof) | ✅ E2E (second device, link, tampered link) | ✅ Link email through Postal (sandbox) |
+| 4 | Arabic RTL and English LTR, at 1440×900, 768×1024 and 390×844 | ✅ Two critique passes ([visual-critique.md](visual-critique.md)) + axe | ✅ 34 screens × 3 sizes captured on the public URL |
+| 5 | Feedback checked on the server; pass mark 4 of 5; unlimited retries | ✅ E2E + unit | ✅ |
+| 6 | Email statuses are honest (queued / accepted / delivered / bounced; sandbox labelled) | ✅ `tests/test_outbox.py` | ✅ Every message `delivered` with `sandbox=True` after a signed Postal `MessageSent` webhook |
+| 7 | Only the API is public, over HTTPS | — | ✅ Through the tunnel: `/manage/`, `/admin/` and `/webhooks/postal/` return 404. CORS allows only the Pages origin. Nothing listens beyond 127.0.0.1 |
+| 8 | **Real email reaches an outside inbox (Gmail/Outlook)** | — | ❌ **Not possible yet.** There is no domain (SPF, DKIM, DMARC) and no PTR. Postal relays only to the local sandbox. See [email.md](../email.md) |
+| 9 | Backups restore | ✅ | ✅ The public instance's backup is restore-tested (`./backups/public`) |
 
 ## What the browser tests cover (e2e/, Playwright + installed Edge)
 
-`test_acceptance_flow.py` runs these 15 steps in order:
+`test_acceptance_flow.py` has 18 tests:
 
-- **Admin setup (5 steps)**
-  1. The admin signs in. A wrong password is rejected first.
-  2. The admin adds a department and a branch.
-  3. The admin imports a CSV roster through the review screen.
-  4. The admin edits an employee.
-  5. The admin creates an invitation, sends a test to their own inbox, then launches it by confirming the count (3). All three employees receive it.
-- **Employee in Arabic on a phone viewport (one step)**
-  - Opens the emailed invitation link.
-  - The page is RTL and never scrolls sideways.
-  - Signs in. A wrong code is rejected first.
-  - Goes through the five scenes.
-  - Answers with no option selected and sees the error.
-  - Scores 3/5, follows a review link, then retries and passes.
-  - Sees the certificate preview and downloads the PDF in both languages.
-- **Certificate and second device (3 steps)**
-  1. The certificate email arrives once, in the employee's language, with the PDF attached.
-  2. The public verify page shows "valid" for a lowercase ID and "not found" for an unknown ID.
-  3. The holder signs in on another device and sees the same certificate. The resend cooldown message appears first, and the PDF downloads in English.
-- **Employee in English on desktop (one step)**
-  - Opens the invitation link, signs in, completes the journey and passes first time.
-- **Sign-out (one step)**
-  - Signing out ends the session. The token is cleared, the certificate screen can no longer be opened, and `/manage/` sends an employee to the admin login.
-- **Admin review (4 steps)**
-  1. The admin reviews results and exports them to CSV.
-  2. The admin opens the participant detail.
-  3. The admin reissues the certificate with a corrected name. The new certificate is emailed. The old ID shows "revoked" with a link to its replacement, and the new ID shows "valid".
-  4. The admin sends a reminder campaign. The launch screen counts 1 recipient, and only the employee who hasn't finished receives it.
-- **Audit log (one step)**
-  - The audit log records the admin's actions.
+- **Reem, Arabic, phone viewport**
+  - Registers. A wrong code is rejected first.
+  - Names the certificate and goes through the five pauses.
+  - Fails the questions (3/5), reviews, retries and passes.
+  - Downloads both PDFs.
+- **Certificate email:** arrives once, in Reem's language, with the PDF attached.
+- **Verification**
+  - Forgiving input: lowercase, no dashes, O/0 and I/1 mixups.
+  - An invalid format is rejected; an unknown number shows "not found".
+- **Sam, English, reduced motion:** the static paused banner appears instead of the sweep.
+- **Second device:** Reem is welcomed back, and only once. The retrieval link works; a tampered link is refused. The
+  answer to an unknown address is the same as for a known one, so accounts can't be discovered.
+- **Failure states and sign-out**
+  - An expired session sends the person back to sign in.
+  - An unreachable API shows "can't be reached right now", with a countdown and a retry.
+  - Signing out ends the session.
+- **Admin**
+  - Signs in. Sets up the organisation. Imports a roster (fictitious). Sends an invitation, which one invitee
+    completes.
+  - Exports results.
+  - The email log masks addresses and shows no codes.
+  - Reissuing a certificate invalidates the old number and validates the new one.
+  - A reminder goes only to the invitee who hasn't finished.
+  - The audit log records these actions.
 
-`test_accessibility.py` runs axe-core with the WCAG 2.0/2.1/2.2 A and AA rules plus best practice. It covers:
+`test_accessibility.py` has 5 tests. They run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best
+practice, on:
 
-- **Journey screens:** every screen, including the error states (empty name, invalid email, wrong code, no option chosen, wrong-answer feedback, retry result, certificate). English is tested on desktop and Arabic on a phone.
-- **Verify page:** empty, error, valid and not found, in both languages.
-- **Admin:** 12 admin pages.
+- every screen and state of the journey: landing, errors, every pause both rushing and done, questions, results,
+  certificate, retrieve, invalid link, not found, session expired;
+- the verify states;
+- the admin pages, including the email log.
 
-**Result: zero findings of any severity.**
+**Result: zero findings.**
 
-## Latest results
+## Latest results (2026-12-06)
 
 | Check | Result |
 |---|---|
-| Unit and integration tests (PostgreSQL 17, `docker compose exec web pytest`) | **286 passed** |
-| Browser E2E and accessibility against the dev stack | **20 passed** (about 1.5 minutes) |
-| Browser E2E and accessibility against the production rehearsal, API through a real Cloudflare tunnel | **20 passed** |
-| `manage.py check --deploy` (`academy.cmd check`: the API and the admin, production settings) | No issues. Silenced on purpose: HSTS preload on the API (a domain-wide commitment for the company's IT), and HSTS on the localhost-only admin. |
-| Lighthouse on the preview (mobile and desktop) | Performance 100, Accessibility 100, Best Practices 100. SEO is 60 only because the site is intentionally `noindex`. Cumulative Layout Shift is 0 after the fix. |
-| Backups (rehearsal and production) | Every dump is restored into a scratch database and compared: tables 45/45, migrations 44/44. A catch-up backup runs at start when the last one is over 25 hours old. |
-| Restore drill (rehearsal, `academy.cmd restore`) | Backup taken, audit rows deleted, restored: all counts identical to before the deletion; a certificate verifies through the tunnel. |
-| Exposure (rehearsal and production) | Windows listens only on 127.0.0.1 (admin, local site, Mailpit). PostgreSQL, Redis and the app are internal. Through the tunnel, `/manage/`, `/accounts/login/`, `/admin/`, `/static/…`, webhooks and old portal pages all return 404; only `/healthz` and `/api/v1/…` answer. |
-| Cloudflare caching | Every API response is `cf-cache-status: DYNAMIC` with `Cache-Control: no-store`, including the personal certificate PDF and `.png` preview on repeat requests. |
-| Client IP through the tunnel | A client-supplied `CF-Connecting-IP` is rejected by Cloudflare (error 1000). A forged `X-Forwarded-For` is ignored: the rate-limit key used the real address. |
-| Automatic restart | After the API and worker processes stopped, both came back (restart count 1); the tunnel kept serving `/healthz`. |
-| Headers (API through the tunnel) | HSTS, CSP, `X-Frame-Options: DENY`, nosniff, COOP and Referrer-Policy are present. |
-| CORS (through the tunnel) | The site's origin is allowed. Other origins get no CORS headers. |
+| Unit and integration tests (PostgreSQL 17) | **252 passed** |
+| Browser E2E (18) and accessibility (5) against the dev stack | **23 passed** |
+| Visual critique | Pass 1 found 8 issues, all fixed. Pass 2 confirmed them and caught one regression (a class clash), also fixed ([visual-critique.md](visual-critique.md)) |
+| Public journey on <https://mohammederror.github.io/EDit/preview/> (Pages → Quick Tunnel → this PC) | Passed end to end: 34 screens at 3 sizes, including the failure states |
+| Public outbox after that run | `verify_code`, `welcome`, `certificate`, `certificate_link`: each `delivered`, `sandbox=True`, 1 attempt, Postal reference stored, `MessageSent` event |
+| Exposure through the tunnel | `/healthz` 200. `/api/v1/`, `/manage/`, `/admin/` and `/webhooks/postal/` return 404. CORS answers `https://mohammederror.github.io` only; another origin gets no CORS header |
+| Root site | <https://mohammederror.github.io/EDit/> unchanged (previous edition); the rollback commit is recorded by `publish_pages.py` |
+| Earlier rehearsal results that still hold | `check --deploy` clean; Cloudflare never caches API responses (`no-store`); a forged client IP is ignored; restore drill identical; automatic restart |
 
-## Still to do by hand
+## Still to do
 
-- A real iPhone (Safari) and a real Android phone. The E2E tests emulate a phone in Edge.
-- A screen-reader pass with VoiceOver, TalkBack and NVDA, covering the journey and the verify page.
-- On production, before inviting anyone:
-  - the acceptance test in [deployment.md](../deployment.md#acceptance-test-on-production), with the pilot allowlist
-  - a restore drill
-  - an uptime monitor on `https://<API_PUBLIC_HOST>/healthz`
-
-## Screenshots
-
-Fictitious data only, taken from the E2E run: [screenshots/e2e/](screenshots/e2e/).
+- **External email delivery.** This needs the owner's decision on a sending path. See
+  [email.md](../email.md#what-real-delivery-needs-one-owner-decision).
+- **Manual checks:**
+  - a real iPhone (Safari) and Android phone;
+  - a screen-reader pass (VoiceOver, TalkBack, NVDA).
+- **A stable API address.** The Quick Tunnel address changes when the tunnel restarts; `tunnel-sync` republishes it.
+  A stable address needs a named tunnel on a domain.

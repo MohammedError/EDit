@@ -1,6 +1,5 @@
 {
-  "description": "GitHub Pages at /EDit/ with a live API. Build with --api-base set to the stable HTTPS API host (a named Cloudflare Tunnel or other HTTPS host); the API must list https://mohammederror.github.io in API_ALLOWED_ORIGINS. The report contact shown comes from the API; this one is only a fallback.",
-  "mode": "live",
-  "api_base": null,
-  "report_contact": {"ar": "فريق تقنية المعلومات", "en": "your IT team"}
+  "description": "GitHub Pages at /EDit/ with a live API. Same runtime address discovery as the preview; only built and published after the preview has passed acceptance and the owner approves replacing the root site.",
+  "api_base": "runtime",
+  "robots": "noindex, nofollow"
 }

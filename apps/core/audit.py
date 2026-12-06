@@ -17,7 +17,7 @@ def record(action, *, request=None, actor=None, target=None, details=None):
         action=action,
         target_type=target._meta.label if target is not None else "",
         target_id=str(target.pk) if target is not None else "",
-        target_label=str(target)[:255] if target is not None else "",
+        target_label=str(getattr(target, "audit_label", None) or target)[:255] if target is not None else "",
         details=details or {},
         ip_address=client_ip(request),
     )

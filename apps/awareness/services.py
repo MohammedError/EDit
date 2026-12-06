@@ -67,7 +67,7 @@ def start_or_resume(employee, *, name, language, verified_at):
         participation.last_activity_at = verified_at
         participation.language = language
         fields = ["verified_at", "last_activity_at", "language"]
-        if participation.status != Participation.Status.PASSED:
+        if participation.status != Participation.Status.PASSED and name:
             participation.display_name = name
             fields.append("display_name")
         participation.save(update_fields=fields)
@@ -127,7 +127,8 @@ def journey_state(participation):
     data = content.load()
     last = participation.attempts.order_by("-number").first()
     return {
-        "participant": {"name": participation.display_name, "language": participation.language},
+        "participant": {"name": participation.display_name, "language": participation.language,
+                        "name_needed": not participation.display_name.strip()},
         "content_version": data["version"],
         "stage": stage(participation),
         "scenes_seen": [key for key in content.scene_keys() if key in participation.scenes_seen],
@@ -239,6 +240,8 @@ def submit(participation, *, request=None):
         raise JourneyError("no_open_attempt")
     if set(attempt.answers) != set(content.question_keys()):
         raise JourneyError("assessment_incomplete")
+    if not participation.display_name.strip():
+        raise JourneyError("name_required")
     pass_mark = content.load()["pass_mark"]
     attempt.correct_count = sum(1 for value in attempt.answers.values() if value["correct"])
     attempt.passed = attempt.correct_count >= pass_mark
@@ -296,11 +299,16 @@ def issue_certificate(participation, attempt, *, request=None):
     return cert, True
 
 
-def _email_certificate_on_commit(cert):
-    from . import tasks
+def _email_certificate_on_commit(cert, *, reissued=False):
+    """Queue the certificate email. Only ever called after the backend has created the certificate row, inside the
+    same transaction: if the transaction rolls back, the outbox row disappears with it and nothing is sent."""
+    from apps.outbox import service as outbox
+    from apps.outbox.models import OutboundEmail
 
-    cert_id = cert.pk
-    transaction.on_commit(lambda: tasks.send_certificate_email.delay(cert_id))
+    employee = cert.participation.employee
+    kind = OutboundEmail.Kind.CERTIFICATE_REISSUED if reissued else OutboundEmail.Kind.CERTIFICATE
+    outbox.enqueue(kind, to_email=employee.email, language=cert.language, idempotency_key=f"certificate:{cert.pk}",
+                   person=employee, certificate=cert)
 
 
 @transaction.atomic
@@ -351,5 +359,5 @@ def reissue_certificate(cert, *, actor, reason, holder_name=None, request=None):
                                     note=f"{cert.public_id}: {reason}"[:300])
     audit.record("awareness.certificate_reissued", request=request, actor=actor, target=new,
                  details={"replaces": cert.public_id, "reason": reason[:300]})
-    _email_certificate_on_commit(new)
+    _email_certificate_on_commit(new, reissued=True)
     return new

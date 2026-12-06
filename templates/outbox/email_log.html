@@ -1,0 +1,38 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Email log" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Email log" %}</h1>
+<p>{% translate "Every transactional email the platform decided to send, and what happened to it. Addresses are masked; codes, links and message bodies are never stored." %}</p></div></div>
+{% if test_mode %}<div class="alert alert--info mb-5" role="status">{% translate "Test mode is on: messages go to the local test mailbox and never leave this computer." %}</div>
+{% elif relay_sandbox %}<div class="alert alert--info mb-5" role="status">{% translate "The mail server relays everything to the local test mailbox. “Delivered” here means delivered to that mailbox, not to a real inbox." %}</div>
+{% elif not sending_allowed %}<div class="alert alert--warning mb-5" role="status">{% translate "Sending is switched off: no verified mail server. New messages are recorded as blocked." %}</div>{% endif %}
+<div class="grid grid--4 mb-5">
+  <div class="stat"><div class="stat__value">{{ day_total }}</div><div class="stat__label">{% translate "Last 24 hours" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ day.accepted|default:0 }}</div><div class="stat__label">{% translate "Accepted by mail server" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ day.delivered|default:0 }}</div><div class="stat__label">{% translate "Delivered to recipient's server" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ daily_limit }}</div><div class="stat__label">{% translate "Daily ceiling" %}</div></div>
+</div>
+<form method="get" class="filters filters--compact">
+  <div class="field"><label for="f-kind">{% translate "Type" %}</label>
+    <select id="f-kind" name="kind"><option value="">{% translate "All" %}</option>{% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-status">{% translate "Status" %}</label>
+    <select id="f-status" name="status"><option value="">{% translate "All" %}</option>{% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Filter" %}</button></div>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "When" %}</th><th>{% translate "Type" %}</th><th>{% translate "Recipient" %}</th><th>{% translate "Status" %}</th><th>{% translate "Attempts" %}</th><th>{% translate "Problem" %}</th></tr></thead>
+  <tbody>{% for e in page %}<tr>
+    <td class="ltr">{{ e.created_at|date:"Y-m-d H:i" }}</td>
+    <td>{{ e.get_kind_display }} <span class="cell-sub">{{ e.language|upper }}</span></td>
+    <td class="ltr">{{ e.masked_recipient }}</td>
+    <td>{{ e.get_status_display }}{% if e.sandbox %} <span class="badge">{% translate "test mailbox" %}</span>{% endif %}</td>
+    <td>{{ e.attempts }}</td>
+    <td>{% if e.last_error %}<span class="mono ltr">{{ e.last_error }}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No emails yet" %}</div><p>{% translate "They appear here when someone requests a code or receives a certificate." %}</p></div></div>
+{% endif %}
+{% endblock %}

@@ -17,18 +17,38 @@ CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 _CROCKFORD_FIXES = str.maketrans({"I": "1", "L": "1", "O": "0"})
 
 
+# Certificate numbers are PREFIX-XXXX-XXXX-XXXX. "PA" (Pause) is current; "EA" numbers were issued by the earlier
+# employee edition and still verify.
+KNOWN_ID_PREFIXES = ("PA", "EA")
+
+
+def _current_prefix():
+    prefix = getattr(settings, "CERTIFICATE_ID_PREFIX", "PA") or "PA"
+    return prefix if len(prefix) == 2 and prefix.isalpha() else "PA"
+
+
 def new_public_id():
     body = "".join(secrets.choice(CROCKFORD) for _ in range(12))  # 60 random bits, never sequential
-    return f"EA-{body[:4]}-{body[4:8]}-{body[8:]}"
+    return f"{_current_prefix()}-{body[:4]}-{body[4:8]}-{body[8:]}"
+
+
+def public_id_candidates(value):
+    """Every stored form a typed certificate number could stand for (empty if it cannot be one). Typing is forgiving:
+    any case, spaces or dashes, I/L read as 1 and O as 0, and the prefix may be left out."""
+    raw = "".join(ch for ch in str(value or "").upper() if ch.isalnum()).translate(_CROCKFORD_FIXES)
+    prefix = None
+    known = tuple(dict.fromkeys((_current_prefix(), *KNOWN_ID_PREFIXES)))
+    if len(raw) == 14 and raw[:2] in known:  # a 12-character body may itself start with "PA" or "EA"
+        prefix, raw = raw[:2], raw[2:]
+    if len(raw) != 12 or any(ch not in CROCKFORD for ch in raw):
+        return []
+    body = f"{raw[:4]}-{raw[4:8]}-{raw[8:]}"
+    return [f"{p}-{body}" for p in ((prefix,) if prefix else known)]
 
 
 def normalise_public_id(value):
-    raw = "".join(ch for ch in str(value or "").upper() if ch.isalnum()).translate(_CROCKFORD_FIXES)
-    if len(raw) == 14 and raw.startswith("EA"):  # a 12-character body may itself start with "EA"
-        raw = raw[2:]
-    if len(raw) != 12 or any(ch not in CROCKFORD for ch in raw):
-        return None
-    return f"EA-{raw[:4]}-{raw[4:8]}-{raw[8:]}"
+    candidates = public_id_candidates(value)
+    return candidates[0] if candidates else None
 
 
 class Experience(models.Model):

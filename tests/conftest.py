@@ -37,12 +37,15 @@ def _no_broker(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def queued_code_emails(monkeypatch):
-    """Sign-in code emails are queued, not sent; tests deliver them explicitly with deliver_code_email()."""
-    from apps.awareness import tasks as awareness_tasks
+def queued_emails(monkeypatch):
+    """Outbox rows are scheduled, not sent: this records the ids handed to the worker. Tests deliver them
+    explicitly with tests.outbox_helpers (deliver_code_email, deliver_certificate_email, deliver_all)."""
+    from apps.outbox import tasks as outbox_tasks
 
     queued = []
-    monkeypatch.setattr(awareness_tasks.send_code_email, "delay", lambda pk: queued.append(pk))
+    monkeypatch.setattr(outbox_tasks.deliver, "apply_async",
+                        lambda args=(), countdown=0, **kwargs: queued.append(args[0]))
+    monkeypatch.setattr(outbox_tasks.deliver, "delay", lambda pk: queued.append(pk))
     return queued
 
 
@@ -53,14 +56,6 @@ def legacy_portal(settings):
     settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "sign_in"
 
 
-@pytest.fixture(autouse=True)
-def queued_certificate_emails(monkeypatch):
-    """Certificate emails are queued, not sent; tests deliver them explicitly with deliver_certificate_email()."""
-    from apps.awareness import tasks as awareness_tasks
-
-    queued = []
-    monkeypatch.setattr(awareness_tasks.send_certificate_email, "delay", lambda pk: queued.append(pk))
-    return queued
 
 
 def make_user(email, role=None, **extra):

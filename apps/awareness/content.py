@@ -22,7 +22,17 @@ LANGS = ("ar", "en")
 KEY_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PLACEHOLDER_RE = re.compile(r"\{([a-z_]+)\}")
 ALLOWED_PLACEHOLDERS = {"report_contact"}
-SITUATION_TYPES = {"email", "chat", "call", "desk", "browser"}
+# Each situation type has its own fields, rendered by the frontend (web/src/js/scenes.js):
+#   sms      from {text, item?}, time, parts [{text, item?}]      a text message whose pieces can be tapped
+#   call     caller, number, lines [{who, text}]                   an incoming call transcript
+#   notice   sender, headline, text, aside                         an email or notice from a service
+#   links    context                                               a set of addresses (the interaction lists them)
+#   signin   address, status, note                                 a page the person has just used
+SITUATION_TYPES = {"sms", "call", "notice", "links", "signin"}
+SITUATION_FIELDS = {
+    "sms": ("from", "time", "parts"), "call": ("caller", "number", "lines"), "notice": ("sender", "headline", "text"),
+    "links": ("context",), "signin": ("address", "status"),
+}
 SCENES_MIN, SCENES_MAX = 4, 5
 QUESTIONS_MIN, QUESTIONS_MAX = 3, 5
 # Hard limits keep every screen short enough to read in seconds on a phone.
@@ -68,7 +78,16 @@ def _validate_interaction(errors, where, interaction, keys_by_lang):
         if not any(item.get("risk") is True for item in items):
             errors.append(f"{where}: no item is marked as a risk")
         for item in items:
+            _check_text(errors, f"{where}.{item.get('key')}.label", item.get("label"))
             _check_text(errors, f"{where}.{item.get('key')}.note", item.get("note"))
+        _check_text(errors, f"{where}.done", interaction.get("done"))
+        keys = [item.get("key") for item in items]
+    elif kind == "order":
+        items = interaction.get("items") or []
+        if not 3 <= len(items) <= 5:
+            errors.append(f"{where}: an 'order' interaction needs 3-5 steps (listed in the right order)")
+        for item in items:
+            _check_text(errors, f"{where}.{item.get('key')}.label", item.get("label"))
         _check_text(errors, f"{where}.done", interaction.get("done"))
         keys = [item.get("key") for item in items]
     elif kind == "choose":
@@ -146,8 +165,17 @@ def validate(data, sources):
             if situation.get("type") not in SITUATION_TYPES:
                 errors.append(f"{where}.situation: unknown type {situation.get('type')!r}")
             _check_text(errors, f"{where}.situation.label", situation.get("label"))
+            for field in SITUATION_FIELDS.get(situation.get("type"), ()):
+                if not situation.get(field):
+                    errors.append(f"{where}.situation: a {situation.get('type')} needs '{field}'")
             if block.get("interaction"):
                 _validate_interaction(errors, f"{where}.interaction", block["interaction"], interaction_keys)
+                # Tappable pieces of a situation must point at items of the interaction.
+                pieces = list(situation.get("parts") or []) + [situation.get("from") or {}]
+                known = {item.get("key") for item in block["interaction"].get("items") or []}
+                for piece in pieces:
+                    if isinstance(piece, dict) and piece.get("item") and piece["item"] not in known:
+                        errors.append(f"{where}.situation: piece points at unknown item {piece['item']!r}")
         if len(situation_types) != 1:
             errors.append(f"scene {key}: Arabic and English situations must be the same type")
         if len(interaction_keys) not in (0, len(LANGS)) or (interaction_keys and interaction_keys[0] != interaction_keys[1]):

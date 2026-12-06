@@ -23,6 +23,7 @@
       {% if perms.campaigns.view_campaign %}
       <div class="nav__label">{% translate "Communication" %}</div>
       <a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>
+      {% if perms.outbox.view_email_log %}<a href="{% url 'email_log' %}" {% if url_name == 'email_log' %}aria-current="page"{% endif %}>{% translate "Email log" %}</a>{% endif %}
       {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
       {% endif %}
       {% if perms.learning.view_program or perms.certificates.view_certificate %}

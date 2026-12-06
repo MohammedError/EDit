@@ -49,7 +49,7 @@
   <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Stage" %}</th><th>{% translate "Questions" %}</th><th>{% translate "Certificate" %}</th></tr></thead>
   <tbody>{% for r in page %}<tr>
     <td>
-      {% if r.participation and perms.people.view_employee %}<a href="{% url 'awareness_manage:participant' r.participation.pk %}">{{ r.employee.full_name }}</a>{% else %}{{ r.employee.full_name }}{% endif %}
+      {% firstof r.employee.full_name r.participation.display_name r.employee.audit_label as label %}{% if r.participation and perms.people.view_employee %}<a href="{% url 'awareness_manage:participant' r.participation.pk %}">{{ label }}</a>{% else %}{{ label }}{% endif %}
       <span class="cell-sub ltr">{{ r.employee.email }}</span>
       {% if r.mismatch %}<span class="cell-sub"><span class="badge badge--warning">{% translate "Name differs" %}</span> {{ r.participation.display_name }}</span>{% endif %}
     </td>
