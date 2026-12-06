@@ -39,9 +39,11 @@ python -m http.server 8090 --bind 127.0.0.1 --directory site
 
 ## Publishing on GitHub Pages
 
+**Live site:** <https://mohammederror.github.io/EDit/>, served from the `gh-pages` branch with HTTPS enforced. It was first published on 2026-12-05, when the repository was made public.
+
 GitHub Pages serves private repositories only on paid plans (Pro, Team, Enterprise). On a free account the repository must be public. Check there is nothing sensitive in the history first; the repository contains no secrets by design.
 
-Publish the `site/` folder to a `gh-pages` branch, then enable Pages for that branch:
+To publish a change, rebuild the `gh-pages` branch from `site/` (GitHub redeploys automatically within about a minute):
 
 ```sh
 git subtree split --prefix site -b gh-pages-build
@@ -49,7 +51,7 @@ git push origin gh-pages-build:gh-pages --force
 git branch -D gh-pages-build
 ```
 
-Then in GitHub: **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`**. The site appears at `https://<owner>.github.io/<repo>/`. Repeat the three commands after each change.
+For a new repository, also set **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`**. GitHub may do this automatically when the branch is first pushed. The site appears at `https://<owner>.github.io/<repo>/`.
 
 ## Certificates and verification: what they prove
 
