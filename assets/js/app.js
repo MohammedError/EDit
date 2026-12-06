@@ -20,7 +20,7 @@
       heroLead: "دروس قصيرة وعملية بلغة بسيطة: كيف تكتشف الاحتيال، وتحمي المعلومات، وتحافظ على أجهزتك. أكمل البرنامج، واجتز الاختبار، واحصل على شهادة قابلة للتحقق.",
       start: "ابدأ البرنامج", resume: "تابع التعلّم", viewProgram: "استعرض المحاور",
       statLessons: "درساً قصيراً", statMinutes: "دقيقة تقريباً", statModules: "محاور", statCert: "شهادة قابلة للتحقق",
-      yourProgress: "تقدّمك", progressOf: "أكملت {done} من {total} دروس",
+      yourProgress: "تقدّمك", progressOf: "الدروس المكتملة: {done} من {total}",
       notStarted: "لم تبدأ بعد. أول درس يستغرق 6 دقائق فقط.",
       allDone: "أكملت كل الدروس. الاختبار النهائي بانتظارك.", passedAll: "مبروك! اجتزت البرنامج وحصلت على شهادتك.",
       goExam: "ابدأ الاختبار النهائي", goCert: "اعرض شهادتك",
@@ -30,7 +30,9 @@
       how3t: "احصل على الشهادة", how3: "شهادة باسمك فيها رمز QR ورقم تحقق، تحمّلها صورة أو PDF.",
       modulesKicker: "محاور البرنامج", modulesTitle: "خمسة محاور لعملك اليومي",
       modulesLead: "ابدأ من أي محور، لكن الترتيب المقترح يبني المعرفة خطوة بخطوة.",
-      moduleN: "المحور {n}", lessonsCount: "{n} دروس", minutesCount: "{n} دقيقة", completed: "مكتمل",
+      moduleN: "المحور {n}", completed: "مكتمل",
+      lessonsCount: function (v) { return arLessons(v.n); },
+      minutesCount: function (v) { return arCount(v.n, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"); },
       trust: "مصادر المحتوى", privacyNote: "لا حسابات ولا تتبّع: تقدّمك محفوظ في متصفحك فقط.",
       programTitle: "البرنامج", programLead: "كل المحاور والدروس في مكان واحد. الدروس المكتملة تظهر بعلامة خضراء.",
       lessonN: "الدرس {n}", openLesson: "افتح الدرس",
@@ -44,7 +46,7 @@
       examLead: "أسئلة مختارة عشوائياً من كل المحاور. اقرأ كل سؤال بتمعن واختر أفضل تصرف.",
       ruleQuestions: "سؤالاً", rulePass: "درجة النجاح", ruleAttempts: "المحاولات", unlimited: "غير محدودة", ruleTime: "بلا وقت محدد",
       ruleTimeL: "خذ وقتك",
-      examLocked: "يُفتح الاختبار بعد إكمال جميع الدروس. بقي لك {n} من الدروس.",
+      examLocked: function (v) { return "يُفتح الاختبار بعد إكمال جميع الدروس. المتبقي: " + arLessons(v.n) + "."; },
       examStart: "ابدأ الاختبار", examResume: "تابع الاختبار", examRestart: "ابدأ من جديد",
       qOf: "السؤال {i} من {n}", finish: "أنهِ الاختبار وسلّم", unanswered: "لم تُجب عن {n} من الأسئلة. هل تريد التسليم على أي حال؟",
       resultPass: "مبروك! لقد اجتزت الاختبار", resultFail: "لم تصل إلى درجة النجاح هذه المرة",
@@ -93,7 +95,8 @@
       how3t: "Get certified", how3: "A certificate in your name with a QR code and verification ID, as an image or PDF.",
       modulesKicker: "Program topics", modulesTitle: "Five topics for your everyday work",
       modulesLead: "Start anywhere — but the suggested order builds knowledge step by step.",
-      moduleN: "Topic {n}", lessonsCount: "{n} lessons", minutesCount: "{n} min", completed: "Complete",
+      moduleN: "Topic {n}", minutesCount: "{n} min", completed: "Complete",
+      lessonsCount: function (v) { return enLessons(v.n); },
       trust: "Content sources", privacyNote: "No accounts, no tracking: your progress stays in your browser.",
       programTitle: "Program", programLead: "Every topic and lesson in one place. Completed lessons show a green tick.",
       lessonN: "Lesson {n}", openLesson: "Open lesson",
@@ -107,9 +110,10 @@
       examLead: "Questions drawn at random from every topic. Read each one carefully and choose the best action.",
       ruleQuestions: "questions", rulePass: "pass mark", ruleAttempts: "attempts", unlimited: "Unlimited", ruleTime: "No time limit",
       ruleTimeL: "take your time",
-      examLocked: "The exam opens once you've completed every lesson. {n} lessons to go.",
+      examLocked: function (v) { return "The exam opens once you've completed every lesson. " + enLessons(v.n) + " to go."; },
       examStart: "Start the exam", examResume: "Resume the exam", examRestart: "Start over",
-      qOf: "Question {i} of {n}", finish: "Finish and submit", unanswered: "You haven't answered {n} questions. Submit anyway?",
+      qOf: "Question {i} of {n}", finish: "Finish and submit",
+      unanswered: function (v) { return "You haven't answered " + v.n + (v.n === 1 ? " question" : " questions") + ". Submit anyway?"; },
       resultPass: "Congratulations — you passed!", resultFail: "You didn't reach the pass mark this time",
       resultPassLead: "You scored {s}%. You can now issue your certificate.", resultFailLead: "You scored {s}%; the pass mark is {p}%. Review the answers below, then try again.",
       issueCert: "Issue my certificate", retry: "Try again", review: "Review your answers", yourAnswer: "Your answer:", noAnswer: "Not answered",
@@ -185,10 +189,21 @@
   /* Escape, substitute placeholders, then allow **bold** only. */
   function rich(s) { return esc(fill(s)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
   function t(key, vars) {
-    var s = (T[lang()][key] != null ? T[lang()][key] : T.en[key]) || key;
+    var v = T[lang()][key] != null ? T[lang()][key] : T.en[key];
+    if (typeof v === "function") return v(vars || {});
+    var s = v || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
     return s;
   }
+  /* Arabic counted nouns: 1 and 2 have their own forms, 3–10 take the plural, 11+ the singular accusative. */
+  function arCount(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    var r = n % 100;
+    return n + " " + (r >= 3 && r <= 10 ? few : many);
+  }
+  function arLessons(n) { return arCount(n, "درس واحد", "درسان", "دروس", "درساً"); }
+  function enLessons(n) { return n + (n === 1 ? " lesson" : " lessons"); }
   function L(obj, base) { return obj[base + "_" + lang()]; }
   function shuffle(a) {
     a = a.slice();
@@ -679,10 +694,10 @@
         '<text x="' + (W - 330) + '" y="697" font-size="13" fill="#8a6631">' + esc(T.en.cAdmin) + "</text>" +
       "</g>" +
       '<g>' +
-        '<rect x="' + (W - 196) + '" y="574" width="116" height="116" rx="8" fill="#fff" stroke="#e7e2ea"/>' +
-        qrPath(url, W - 188, 582, 100) +
-        '<text x="' + (W - 138) + '" y="706" text-anchor="middle" font-size="10.5" fill="#686475" direction="rtl">' + esc(T.ar.cVerify) + "</text>" +
-        '<text x="' + (W - 138) + '" y="720" text-anchor="middle" font-size="9.5" fill="#686475">' + esc(T.en.cVerify) + "</text>" +
+        '<rect x="' + (W - 220) + '" y="550" width="140" height="140" rx="8" fill="#fff" stroke="#e7e2ea"/>' +
+        qrPath(url, W - 212, 558, 124) +
+        '<text x="' + (W - 150) + '" y="706" text-anchor="middle" font-size="10.5" fill="#686475" direction="rtl">' + esc(T.ar.cVerify) + "</text>" +
+        '<text x="' + (W - 150) + '" y="720" text-anchor="middle" font-size="9.5" fill="#686475">' + esc(T.en.cVerify) + "</text>" +
       "</g>" +
       '<text x="' + cx + '" y="' + (H - 58) + '" text-anchor="middle" font-size="12" fill="#686475" letter-spacing="1.5" font-family="Consolas, \'Courier New\', monospace">' + esc(id) + "</text>" +
       "</svg>";
