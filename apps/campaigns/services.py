@@ -158,7 +158,14 @@ def daily_limit_reached(now=None):
 def deliver(message_id):
     """Send one message at most once. Returns None when finished, or a retry delay in seconds."""
     with transaction.atomic():
-        msg = Message.objects.select_for_update().select_related("campaign", "employee").filter(pk=message_id).first()
+        # Lock only the message row: PostgreSQL refuses FOR UPDATE on the nullable side of an outer join
+        # (Message.employee is nullable), and SQLite ignores FOR UPDATE, so only PostgreSQL shows the error.
+        msg = (
+            Message.objects.select_for_update(of=("self",))
+            .select_related("campaign", "employee")
+            .filter(pk=message_id)
+            .first()
+        )
         if msg is None or msg.status != Message.Status.QUEUED:
             return None  # already handled (sent/failed/etc.)
         if msg.claimed_at is not None:
