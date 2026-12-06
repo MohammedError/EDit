@@ -8,7 +8,7 @@
 | Staging | Same image as production, fictitious data only | Test mode, or a real provider restricted to internal test inboxes |
 | Production | Real employees | Real provider, only after verification in **Email provider** |
 
-GitHub hosts the source code and CI only. GitHub Pages cannot run this app, because the app needs Python, PostgreSQL, Redis and background workers.
+GitHub Pages cannot run the Django app, because the app needs Python, PostgreSQL, Redis and background workers. The separate static edition in `site/` does run on GitHub Pages; see [static-site.md](static-site.md).
 
 Production runs the same image as development with:
 

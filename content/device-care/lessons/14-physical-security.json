@@ -1,0 +1,94 @@
+{
+  "slug": "keeping-devices-safe",
+  "order": 14,
+  "minutes": 5,
+  "reviewed_on": "2026-12-05",
+  "sources": [
+    {"publisher": "UK NCSC", "title": "End user devices: advice for end users", "url": "https://www.ncsc.gov.uk/guidance/end-user-devices-advice-end-users"},
+    {"publisher": "CISA", "title": "Protect the Physical Security of Your Digital Devices", "url": "https://www.cisa.gov/resources-tools/training/protect-physical-security-your-digital-devices"}
+  ],
+  "ar": {
+    "title": "حماية الجهاز من الضياع والسرقة",
+    "objectives": [
+      "تعرف لماذا يكون الجهاز المفقود خطراً على معلومات الشركة.",
+      "تجهّز جهازك مسبقاً بحيث لا يستفيد منه من يجده.",
+      "تعرف ما تفعله فوراً إذا فقدت جهاز عمل."
+    ],
+    "explanation": [
+      "الجهاز المفقود ليس مجرد قطعة إلكترونية: فيه بريدك وملفاتك، وقد يكون متصلاً بحسابات الشركة. من يجده قد يصل إلى كل ذلك إذا لم يكن الجهاز محمياً.",
+      "توصي وكالة CISA بإبقاء الأجهزة **تحت نظرك** في الأماكن العامة، وعدم تركها في السيارة أو على الطاولة ولو لدقيقة.",
+      "الحماية تبدأ قبل الضياع: **قفل برمز أو بصمة**، وقفل تلقائي بعد مدة قصيرة، وتحديثات مثبّتة. هذه الإعدادات تجعل استغلال الجهاز المفقود أصعب بكثير.",
+      "يوضح المركز الوطني البريطاني للأمن السيبراني (NCSC) أنك **لن تُلام** على الإبلاغ عن فقدان الجهاز، وأن الإبلاغ السريع هو الأفضل؛ فقد يتمكن الدعم الفني من قفل الجهاز أو مسحه عن بعد وحماية حساباتك."
+    ],
+    "terms": [
+      {"term": "المسح عن بعد", "meaning": "حذف البيانات من الجهاز المفقود عبر الإنترنت دون الحاجة إلى الوصول إليه."},
+      {"term": "القفل التلقائي", "meaning": "إعداد يقفل الشاشة وحده بعد دقائق من عدم الاستخدام."}
+    ],
+    "example": "تترك حقيبة الحاسب على المقعد في المطعم وتذهب لاستلام طلبك. خلال أقل من دقيقة يمكن لأي شخص أن يأخذها. حمل الجهاز معك، أو تركه مع شخص تثق به، يزيل هذا الخطر.",
+    "scenario": "في طريق العودة إلى المنزل تكتشف أن جوال العمل ليس معك. تفكر أن تنتظر إلى الغد لعلك تجده في المكتب قبل أن تخبر أحداً.",
+    "steps": [
+      "فعّل القفل برمز أو بصمة، والقفل التلقائي، على كل أجهزة العمل.",
+      "أبقِ الجهاز معك أو تحت نظرك في الأماكن العامة، ولا تتركه في السيارة.",
+      "لا تُعِر جهاز العمل لأي شخص، ولو لفترة قصيرة.",
+      "إذا فقدت جهازاً أو سُرق، أبلغ {{report_contact}} فوراً، حتى لو لم تكن متأكداً.",
+      "إذا سُرق الجهاز، أبلغ الجهات الأمنية أيضاً واحتفظ برقم البلاغ."
+    ],
+    "check": {
+      "question": "لم تجد جوال العمل بعد خروجك من المكتب. متى تبلغ عن فقدانه؟",
+      "options": [
+        "فوراً، حتى قبل أن أتأكد أنه ضاع، فقد يحتاج الدعم الفني لقفله.",
+        "بعد يومين إذا لم أجده، حتى لا أزعج أحداً.",
+        "لا داعي للإبلاغ ما دام عليه رمز قفل."
+      ],
+      "answer": 0,
+      "explain": "الإبلاغ السريع يسمح بقفل الجهاز أو مسحه وحماية الحسابات قبل أن يُستغل. ولن تُلام على الإبلاغ، حتى لو وجدته لاحقاً."
+    },
+    "summary": [
+      "الجهاز المفقود قد يفتح الباب لمعلومات الشركة.",
+      "قفل برمز وقفل تلقائي، والجهاز دائماً تحت نظرك.",
+      "أبلغ فوراً عن أي جهاز مفقود؛ السرعة أهم من اليقين."
+    ]
+  },
+  "en": {
+    "title": "Keeping devices safe from loss and theft",
+    "objectives": [
+      "Understand why a lost device puts company information at risk.",
+      "Set up your device in advance so whoever finds it can't use it.",
+      "Know what to do straight away if you lose a work device."
+    ],
+    "explanation": [
+      "A lost device isn't just hardware: it holds your email and files, and it may be signed in to company accounts. Whoever finds it could reach all of that if it isn't protected.",
+      "CISA recommends keeping devices **within sight** in public places, and never leaving them in a car or on a table, even for a minute.",
+      "Protection starts before the loss: a **PIN or fingerprint lock**, automatic locking after a short time, and installed updates. These settings make a lost device far harder to exploit.",
+      "The UK National Cyber Security Centre (NCSC) says you **won't be in trouble** for reporting a lost device, and that reporting quickly is best — IT support may be able to lock or wipe it remotely and protect your accounts."
+    ],
+    "terms": [
+      {"term": "Remote wipe", "meaning": "Erasing the data on a lost device over the internet, without needing to get the device back."},
+      {"term": "Auto-lock", "meaning": "A setting that locks the screen by itself after a few minutes of inactivity."}
+    ],
+    "example": "You leave your laptop bag on a restaurant seat while you go to collect your order. In less than a minute anyone could walk off with it. Taking the device with you, or leaving it with someone you trust, removes the risk.",
+    "scenario": "On your way home you realise your work phone isn't with you. You think about waiting until tomorrow, in case you find it at the office, before telling anyone.",
+    "steps": [
+      "Turn on a PIN or fingerprint lock, and auto-lock, on every work device.",
+      "Keep the device with you or within sight in public, and never leave it in a car.",
+      "Don't lend your work device to anyone, even briefly.",
+      "If a device is lost or stolen, tell {{report_contact}} straight away — even if you're not sure.",
+      "If it was stolen, report it to the police too and keep the reference number."
+    ],
+    "check": {
+      "question": "You can't find your work phone after leaving the office. When do you report it?",
+      "options": [
+        "Straight away, even before I'm sure it's lost — IT support may need to lock it.",
+        "After two days if it hasn't turned up, so I don't bother anyone.",
+        "There's no need, as long as it has a PIN."
+      ],
+      "answer": 0,
+      "explain": "Reporting quickly lets the device be locked or wiped and accounts protected before it can be misused. You won't be blamed for reporting, even if it turns up later."
+    },
+    "summary": [
+      "A lost device can open the door to company information.",
+      "Use a PIN and auto-lock, and keep the device within sight.",
+      "Report a lost device straight away — speed matters more than certainty."
+    ]
+  }
+}

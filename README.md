@@ -8,6 +8,8 @@ Internal bilingual (Arabic RTL / English LTR) awareness academy for EVE'S ARTS e
 
 The architecture decision and its reasoning are in [docs/adr/0001-platform-architecture.md](docs/adr/0001-platform-architecture.md). Operations (email guarantees, webhooks) are in [docs/operations.md](docs/operations.md). Staging and production deployment, HTTPS, backups and restore are in [docs/deployment.md](docs/deployment.md). Quizzes, certificates and reports are explained in [ADR 0003](docs/adr/0003-quizzes-certificates-reports.md).
 
+**Static edition (free, GitHub Pages):** [`site/`](site) is a server-free version of the academy for staff. It has 15 lessons in 5 topics, including device care. A 20-question multiple-choice exam leads to a bilingual certificate with a QR code and a verification page. See [docs/static-site.md](docs/static-site.md) for how to publish it and what its verification proves.
+
 ## Stack
 
 Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · django-anymail (any SMTP/ESP) · django-axes · ReportLab + segno (PDF certificates with QR) · Caddy (HTTPS) · Mailpit (development sandbox) · Docker Compose.

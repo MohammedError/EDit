@@ -1,0 +1,46 @@
+{
+  "_note": "Program definition for the static GitHub Pages academy (built by scripts/build_site.py). Lesson paths are relative to content/. This folder has no program.json, so the Django content loader ignores it.",
+  "title_ar": "برنامج التوعية الرقمية للموظفين",
+  "title_en": "Digital Awareness Program for Staff",
+  "summary_ar": "خمسة محاور قصيرة وعملية: الأمن السيبراني، وحماية المعلومات، والمهارات الرقمية، والسلوك الآمن في العمل، والعناية بالأجهزة. تنتهي باختبار من خيارات متعددة وشهادة قابلة للتحقق.",
+  "summary_en": "Five short, practical topics: cybersecurity, protecting information, digital skills, safe workplace behaviour and device care. It ends with a multiple-choice exam and a verifiable certificate.",
+  "modules": [
+    {
+      "key": "cybersecurity", "icon": "shield",
+      "title_ar": "الأمن السيبراني", "title_en": "Cybersecurity Awareness",
+      "summary_ar": "اكتشف الرسائل الاحتيالية، واحمِ حساباتك، وأبقِ أجهزتك محدّثة.",
+      "summary_en": "Spot fake messages, protect your accounts, and keep your devices up to date.",
+      "lessons": ["general-awareness/lessons/01-phishing.json", "general-awareness/lessons/02-passwords.json", "general-awareness/lessons/03-mfa-updates.json"]
+    },
+    {
+      "key": "privacy", "icon": "lock",
+      "title_ar": "حماية المعلومات والخصوصية", "title_en": "Information Protection & Privacy",
+      "summary_ar": "ما المعلومات التي تحتاج إلى حماية، وكيف تشاركها وتحفظها بأمان.",
+      "summary_en": "Which information needs protecting, and how to share and keep it safely.",
+      "lessons": ["general-awareness/lessons/04-sensitive-information.json", "general-awareness/lessons/05-sharing-safely.json", "general-awareness/lessons/06-clean-desk.json"]
+    },
+    {
+      "key": "digital-literacy", "icon": "monitor",
+      "title_ar": "المهارات الرقمية الأساسية", "title_en": "Digital Skills Essentials",
+      "summary_ar": "أساسيات الملفات والبريد والمتصفح التي تجعل عملك أسهل وأكثر أماناً.",
+      "summary_en": "File, email and browser basics that make your work easier and safer.",
+      "lessons": ["general-awareness/lessons/07-files-and-cloud.json", "general-awareness/lessons/08-email-essentials.json", "general-awareness/lessons/09-safe-browsing.json"]
+    },
+    {
+      "key": "workplace-behaviour", "icon": "users",
+      "title_ar": "السلوك الرقمي الآمن في العمل", "title_en": "Safe Digital Behaviour at Work",
+      "summary_ar": "التعامل مع محاولات الخداع، والعمل خارج المكتب، والإبلاغ المبكر.",
+      "summary_en": "Handling manipulation, working away from the office, and reporting early.",
+      "lessons": ["general-awareness/lessons/10-social-engineering.json", "general-awareness/lessons/11-working-away.json", "general-awareness/lessons/12-reporting.json"]
+    },
+    {
+      "key": "device-care", "icon": "laptop",
+      "title_ar": "العناية بالأجهزة وحمايتها", "title_en": "Device Care & Protection",
+      "summary_ar": "حافظ على أجهزة العمل من التلف والضياع، وتعامل بحذر مع الذواكر والأجهزة المجهولة.",
+      "summary_en": "Keep work devices safe from damage and loss, and handle unknown drives and devices with care.",
+      "lessons": ["device-care/lessons/13-device-care.json", "device-care/lessons/14-physical-security.json", "device-care/lessons/15-usb-and-unknown-devices.json"]
+    }
+  ],
+  "extra_questions": "static-site/questions.json",
+  "shared_quiz": "general-awareness/quiz.json"
+}

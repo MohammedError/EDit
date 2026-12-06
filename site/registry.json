@@ -1,0 +1,4 @@
+{
+  "_note": "Certificates registered by the academy. Keys are SHA-256 hashes of certificate IDs, so this public file contains no names. Managed with scripts/register_certificate.py.",
+  "certificates": {}
+}

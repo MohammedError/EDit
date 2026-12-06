@@ -13,3 +13,6 @@ local.sqlite3
 x.sqlite3
 *.sqlite3
 docs
+
+# Static GitHub Pages edition (not part of the Django image)
+site/
