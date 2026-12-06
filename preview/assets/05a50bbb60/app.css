@@ -245,6 +245,8 @@ main:focus { outline: none; }
   margin-inline: auto;
 }
 .site-footer a { color: var(--ink-2); }
+/* Filled in by the script: until then it takes no space, so it never moves the page as it appears (CLS). */
+.site-footer:empty { display: none; }
 
 .loading { padding: var(--space-8) var(--gutter); color: var(--muted); text-align: center; }
 
