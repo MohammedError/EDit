@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}EVE'S ARTS · {{ title }}
+
+{% if name %}{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% endif %}{% translate "Here is your code to continue:" %}
+
+    {{ code }}
+
+{% blocktranslate %}It works once, for {{ minutes }} minutes. Never share it with anyone — not even someone who says they are from IT.{% endblocktranslate %}
+
+{% blocktranslate %}If you didn't ask for this code, you can ignore this email. If you keep receiving codes you didn't request, tell {{ report_contact }}.{% endblocktranslate %}
+{% endautoescape %}

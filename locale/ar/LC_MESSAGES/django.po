@@ -4,20 +4,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eves-arts-academy\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 02:15-0800\n"
+"POT-Creation-Date: 2026-12-06 00:55-0800\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: .\apps\accounts\magic_link.py:110
 msgid "Your sign-in link for EVE'S ARTS Academy"
 msgstr "رابط الدخول إلى أكاديمية EVE'S ARTS"
 
-#: .\apps\accounts\models.py:34 .\apps\campaigns\forms.py:113
-#: .\apps\people\models.py:41 .\config\settings.py:173
-#: .\templates\campaigns\campaign_detail.html:53
+#: .\apps\accounts\models.py:34 .\apps\awareness\models.py:13
+#: .\apps\campaigns\forms.py:117 .\apps\people\models.py:41
+#: .\config\settings.py:214 .\templates\campaigns\campaign_detail.html:53
 #: .\templates\campaigns\message_list.html:9
 #: .\templates\campaigns\message_list.html:19
 #: .\templates\people\employee_list.html:20
@@ -25,9 +26,9 @@ msgstr "رابط الدخول إلى أكاديمية EVE'S ARTS"
 msgid "Arabic"
 msgstr "العربية"
 
-#: .\apps\accounts\models.py:35 .\apps\campaigns\forms.py:113
-#: .\apps\people\models.py:42 .\config\settings.py:173
-#: .\templates\campaigns\campaign_detail.html:53
+#: .\apps\accounts\models.py:35 .\apps\awareness\models.py:13
+#: .\apps\campaigns\forms.py:117 .\apps\people\models.py:42
+#: .\config\settings.py:214 .\templates\campaigns\campaign_detail.html:53
 #: .\templates\campaigns\message_list.html:9
 #: .\templates\campaigns\message_list.html:19
 #: .\templates\people\employee_list.html:20
@@ -47,21 +48,21 @@ msgstr "الاسم الكامل"
 msgid "preferred language"
 msgstr "اللغة المفضلة"
 
-#: .\apps\accounts\roles.py:18
+#: .\apps\accounts\roles.py:22
 msgid "System administrator"
 msgstr "مسؤول النظام"
 
-#: .\apps\accounts\roles.py:19
-msgid "Academy administrator"
-msgstr "مسؤول الأكاديمية"
+#: .\apps\accounts\roles.py:23
+msgid "Campaign administrator"
+msgstr "مسؤول الحملات"
 
-#: .\apps\accounts\roles.py:20
+#: .\apps\accounts\roles.py:24
 msgid "Content editor"
 msgstr "محرر المحتوى"
 
-#: .\apps\accounts\roles.py:21
-msgid "Viewer"
-msgstr "مشاهد"
+#: .\apps\accounts\roles.py:25
+msgid "Reporting viewer"
+msgstr "مطّلع على التقارير"
 
 #: .\apps\accounts\views.py:16 .\templates\accounts\sign_in.html:11
 #: .\templates\learning\settings.html:19
@@ -70,76 +71,202 @@ msgstr "مشاهد"
 msgid "Work email"
 msgstr "البريد الوظيفي"
 
-#: .\apps\campaigns\forms.py:51
+#: .\apps\awareness\manage_views.py:27 .\templates\learning\home.html:30
+msgid "Not started"
+msgstr "لم يبدأ"
+
+#: .\apps\awareness\manage_views.py:28
+msgid "Watching the scenes"
+msgstr "في مرحلة المواقف"
+
+#: .\apps\awareness\manage_views.py:29
+msgid "Answering the questions"
+msgstr "في مرحلة الأسئلة"
+
+#: .\apps\awareness\manage_views.py:30 .\apps\awareness\models.py:60
+#: .\apps\campaigns\models.py:26
+#: .\templates\awareness\manage\certificates.html:18
+#: .\templates\awareness\manage\participant.html:20
+#: .\templates\certificates\manage_detail.html:22
+#: .\templates\certificates\manage_list.html:17
+#: .\templates\learning\program.html:23
+msgid "Completed"
+msgstr "مكتملة"
+
+#: .\apps\awareness\manage_views.py:173 .\apps\certificates\views.py:82
+#: .\templates\awareness\manage\participant.html:64
+#: .\templates\awareness\manage\participant.html:73
+#: .\templates\certificates\manage_detail.html:26
+#: .\templates\certificates\manage_detail.html:50
+#: .\templates\certificates\manage_detail.html:59
+msgid "Reason"
+msgstr "السبب"
+
+#: .\apps\awareness\manage_views.py:177
+#: .\templates\awareness\manage\participant.html:63
+msgid "Name on the new certificate"
+msgstr "الاسم على الشهادة الجديدة"
+
+#: .\apps\awareness\manage_views.py:183
+msgid "Use letters only — no numbers or symbols."
+msgstr "استخدم الحروف فقط، دون أرقام أو رموز."
+
+#: .\apps\awareness\manage_views.py:258 .\apps\certificates\views.py:126
+#: .\apps\certificates\views.py:141
+msgid "Please give a reason."
+msgstr "اكتب السبب من فضلك."
+
+#: .\apps\awareness\manage_views.py:260 .\apps\certificates\views.py:128
+msgid "This certificate is already revoked."
+msgstr "هذه الشهادة ملغاة مسبقاً."
+
+#: .\apps\awareness\manage_views.py:263 .\apps\certificates\views.py:131
+msgid "Certificate revoked. The verification page now shows it as revoked."
+msgstr "أُلغيت الشهادة، وصفحة التحقق تعرضها الآن على أنها ملغاة."
+
+#: .\apps\awareness\manage_views.py:276
+msgid "Only a valid certificate can be reissued."
+msgstr "لا يُعاد إصدار إلا شهادة سارية."
+
+#: .\apps\awareness\manage_views.py:282
+#, python-format
+msgid ""
+"New certificate %(id)s issued. The previous one is revoked and points to it."
+msgstr "صدرت الشهادة الجديدة %(id)s، وأُلغيت السابقة مع إحالة إليها."
+
+#: .\apps\awareness\models.py:45
+msgid "open to employees"
+msgstr "متاحة للموظفين"
+
+#: .\apps\awareness\models.py:59
+#: .\templates\awareness\manage\participant.html:33
+#: .\templates\learning\home.html:30
+#: .\templates\learning\manage\learner.html:30
+msgid "In progress"
+msgstr "قيد التقدم"
+
+#: .\apps\awareness\models.py:64
+msgid "name typed by the employee"
+msgstr "الاسم كما كتبه الموظف"
+
+#: .\apps\awareness\models.py:161 .\apps\certificates\models.py:29
+#: .\templates\awareness\manage\certificates.html:7
+#: .\templates\awareness\manage\certificates.html:23
+#: .\templates\awareness\manage\participant.html:44
+#: .\templates\certificates\manage_detail.html:7
+#: .\templates\certificates\manage_list.html:6
+#: .\templates\certificates\manage_list.html:24
+#: .\templates\learning\manage\learner.html:37
+msgid "Valid"
+msgstr "سارية"
+
+#: .\apps\awareness\models.py:162 .\apps\awareness\models.py:210
+#: .\apps\certificates\models.py:30 .\apps\certificates\models.py:80
+#: .\templates\awareness\manage\certificates.html:8
+#: .\templates\awareness\manage\certificates.html:23
+#: .\templates\awareness\manage\participant.html:44
+#: .\templates\awareness\manage\participant.html:48
+#: .\templates\certificates\manage_detail.html:7
+#: .\templates\certificates\manage_detail.html:25
+#: .\templates\certificates\manage_list.html:7
+#: .\templates\certificates\manage_list.html:24
+#: .\templates\learning\manage\learner.html:37
+msgid "Revoked"
+msgstr "ملغاة"
+
+#: .\apps\awareness\models.py:167 .\apps\certificates\models.py:37
+msgid "name on certificate"
+msgstr "الاسم على الشهادة"
+
+#: .\apps\awareness\models.py:181 .\apps\certificates\models.py:48
+msgid "reason"
+msgstr "السبب"
+
+#: .\apps\awareness\models.py:209 .\apps\certificates\models.py:79
+#: .\templates\awareness\manage\participant.html:47
+#: .\templates\certificates\manage_detail.html:23
+msgid "Issued"
+msgstr "صدرت"
+
+#: .\apps\awareness\models.py:211 .\apps\certificates\models.py:81
+msgid "Reissued"
+msgstr "أُعيد إصدارها"
+
+#: .\apps\awareness\tasks.py:48
+#, python-format
+msgid "Your code for %(title)s"
+msgstr "رمز الدخول إلى «%(title)s»"
+
+#: .\apps\campaigns\forms.py:52
 msgid "Links must start with https://"
 msgstr "يجب أن يبدأ الرابط بـ https://"
 
-#: .\apps\campaigns\forms.py:61
+#: .\apps\campaigns\forms.py:62
 #, python-format
 msgid "Unknown variable(s): %(bad)s. Allowed: %(allowed)s"
 msgstr "متغيرات غير معروفة: %(bad)s. المتغيرات المسموح بها: %(allowed)s"
 
-#: .\apps\campaigns\forms.py:73
+#: .\apps\campaigns\forms.py:74
 msgid "Choose at least one."
 msgstr "اختر عنصراً واحداً على الأقل."
 
-#: .\apps\campaigns\forms.py:76
-msgid "Add the link the button should open, or choose a program."
-msgstr "أضف الرابط الذي يفتحه الزر، أو اختر برنامجاً."
-
 #: .\apps\campaigns\forms.py:78
-msgid "Choose the program this invitation is for."
-msgstr "اختر البرنامج الذي تخصه هذه الدعوة."
+msgid ""
+"Add the link the button should open, or choose the awareness experience."
+msgstr "أضف الرابط الذي يفتحه الزر، أو اختر تجربة التوعية."
 
 #: .\apps\campaigns\forms.py:80
-msgid ""
-"Choose the program: the reminder goes only to people who haven't finished "
-"it."
-msgstr "اختر البرنامج: يصل التذكير فقط إلى من لم يُكمله بعد."
+msgid "Choose the awareness experience this invitation is for."
+msgstr "اختر تجربة التوعية التي تخصها هذه الدعوة."
 
-#: .\apps\campaigns\forms.py:86
+#: .\apps\campaigns\forms.py:83
+msgid ""
+"Choose the awareness experience: the reminder goes only to people who "
+"haven't completed it."
+msgstr "اختر تجربة التوعية: يصل التذكير فقط إلى من لم يُكملها بعد."
+
+#: .\apps\campaigns\forms.py:90
 msgid "Type the number of recipients to confirm"
 msgstr "اكتب عدد المستلمين للتأكيد"
 
-#: .\apps\campaigns\forms.py:90
+#: .\apps\campaigns\forms.py:94
 msgid "Send now"
 msgstr "إرسال الآن"
 
-#: .\apps\campaigns\forms.py:90
+#: .\apps\campaigns\forms.py:94
 msgid "Schedule for later"
 msgstr "جدولة لوقت لاحق"
 
-#: .\apps\campaigns\forms.py:91 .\templates\manage\audit_log.html:11
+#: .\apps\campaigns\forms.py:95 .\templates\manage\audit_log.html:11
 msgid "When"
 msgstr "متى"
 
-#: .\apps\campaigns\forms.py:94
+#: .\apps\campaigns\forms.py:98
 msgid "Date and time"
 msgstr "التاريخ والوقت"
 
-#: .\apps\campaigns\forms.py:104
+#: .\apps\campaigns\forms.py:108
 msgid "Choose a date and time."
 msgstr "اختر التاريخ والوقت."
 
-#: .\apps\campaigns\forms.py:106
+#: .\apps\campaigns\forms.py:110
 msgid "Choose a time in the future."
 msgstr "اختر وقتاً في المستقبل."
 
-#: .\apps\campaigns\forms.py:119
+#: .\apps\campaigns\forms.py:123
 msgid ""
 "Also retry messages whose outcome is unknown (the employee may receive the "
 "email twice)"
 msgstr ""
-"أعد أيضاً محاولة الرسائل غير المعروفة النتيجة (قد يستلم الموظف الرسالة "
-"مرتين)"
+"أعد أيضاً محاولة الرسائل غير المعروفة النتيجة (قد يستلم الموظف الرسالة مرتين)"
 
-#: .\apps\campaigns\forms.py:124
+#: .\apps\campaigns\forms.py:128
 msgid "Verification code"
 msgstr "رمز التحقق"
 
 #: .\apps\campaigns\models.py:10
-msgid "Program invitation"
-msgstr "دعوة إلى برنامج"
+msgid "Invitation"
+msgstr "دعوة"
 
 #: .\apps\campaigns\models.py:11
 msgid "Reminder (only people who haven't finished)"
@@ -185,13 +312,6 @@ msgstr "مجدولة"
 msgid "Sending"
 msgstr "قيد الإرسال"
 
-#: .\apps\campaigns\models.py:26
-#: .\templates\certificates\manage_detail.html:22
-#: .\templates\certificates\manage_list.html:17
-#: .\templates\learning\program.html:23
-msgid "Completed"
-msgstr "مكتملة"
-
 #: .\apps\campaigns\models.py:27
 msgid "Cancelled"
 msgstr "ملغاة"
@@ -229,84 +349,96 @@ msgid "English button text"
 msgstr "نص الزر بالإنجليزية"
 
 #: .\apps\campaigns\models.py:39
+msgid "awareness experience"
+msgstr "تجربة التوعية"
+
+#: .\apps\campaigns\models.py:41
+msgid ""
+"When set, the button opens the employee experience in each person's "
+"language, and reminders skip anyone who has already completed it."
+msgstr ""
+"عند اختيارها، يفتح الزر تجربة الموظف بلغة كل مستلم، ويتخطى التذكير كل من "
+"أكملها."
+
+#: .\apps\campaigns\models.py:45
 msgid "program"
 msgstr "البرنامج"
 
-#: .\apps\campaigns\models.py:40
+#: .\apps\campaigns\models.py:46
 msgid "When set, the program name and link are filled in automatically."
 msgstr "عند اختياره، يُضاف اسم البرنامج ورابطه تلقائياً."
 
-#: .\apps\campaigns\models.py:42
+#: .\apps\campaigns\models.py:48
 msgid "button link"
 msgstr "رابط الزر"
 
-#: .\apps\campaigns\models.py:43
+#: .\apps\campaigns\models.py:49
 msgid "program name (Arabic)"
 msgstr "اسم البرنامج (بالعربية)"
 
-#: .\apps\campaigns\models.py:44
+#: .\apps\campaigns\models.py:50
 msgid "program name (English)"
 msgstr "اسم البرنامج (بالإنجليزية)"
 
-#: .\apps\campaigns\models.py:45
+#: .\apps\campaigns\models.py:51
 msgid "due date"
 msgstr "الموعد النهائي"
 
-#: .\apps\campaigns\models.py:47
+#: .\apps\campaigns\models.py:53
 msgid "recipients"
 msgstr "المستلمون"
 
-#: .\apps\campaigns\models.py:48 .\apps\people\models.py:22
+#: .\apps\campaigns\models.py:54 .\apps\people\models.py:22
 msgid "departments"
 msgstr "الإدارات"
 
-#: .\apps\campaigns\models.py:49 .\apps\people\models.py:28
+#: .\apps\campaigns\models.py:55 .\apps\people\models.py:28
 msgid "branches"
 msgstr "الفروع"
 
-#: .\apps\campaigns\models.py:50 .\apps\people\models.py:34
+#: .\apps\campaigns\models.py:56 .\apps\people\models.py:34
 #: .\apps\people\models.py:69
 msgid "groups"
 msgstr "المجموعات"
 
-#: .\apps\campaigns\models.py:51 .\apps\people\models.py:89
+#: .\apps\campaigns\models.py:57 .\apps\people\models.py:91
 msgid "employees"
 msgstr "الموظفون"
 
-#: .\apps\campaigns\models.py:55
+#: .\apps\campaigns\models.py:61
 msgid "scheduled for"
 msgstr "موعد الإرسال"
 
-#: .\apps\campaigns\models.py:87
+#: .\apps\campaigns\models.py:93
 msgid "Pending"
 msgstr "بالانتظار"
 
-#: .\apps\campaigns\models.py:88
+#: .\apps\campaigns\models.py:94
 msgid "Queued"
 msgstr "في قائمة الانتظار"
 
-#: .\apps\campaigns\models.py:89
+#: .\apps\campaigns\models.py:95
 msgid "Sent"
 msgstr "أُرسلت"
 
-#: .\apps\campaigns\models.py:90
+#: .\apps\campaigns\models.py:96
 msgid "Delivered"
 msgstr "تم التسليم"
 
-#: .\apps\campaigns\models.py:91 .\templates\campaigns\campaign_detail.html:31
+#: .\apps\campaigns\models.py:97 .\templates\campaigns\campaign_detail.html:31
 msgid "Failed"
 msgstr "فشلت"
 
-#: .\apps\campaigns\models.py:92 .\apps\people\models.py:56
+#: .\apps\campaigns\models.py:98 .\apps\people\models.py:56
 #: .\templates\campaigns\campaign_detail.html:30
 msgid "Bounced"
 msgstr "مرتدة"
 
-#: .\apps\campaigns\services.py:248
+#: .\apps\campaigns\services.py:291
 msgid "EVE'S ARTS Academy: email provider verification code"
 msgstr "أكاديمية EVE'S ARTS: رمز التحقق من مزود البريد"
 
-#: .\apps\campaigns\services.py:249
+#: .\apps\campaigns\services.py:292
 #, python-format
 msgid ""
 "Your verification code is: %(code)s\n"
@@ -332,8 +464,8 @@ msgstr "لا يوجد مستلمون مؤهلون لهذه الحملة."
 
 #: .\apps\campaigns\views.py:26
 msgid ""
-"The number you typed does not match the current number of recipients. Please"
-" check and try again."
+"The number you typed does not match the current number of recipients. Please "
+"check and try again."
 msgstr ""
 "الرقم الذي كتبته لا يطابق العدد الحالي للمستلمين. يرجى المراجعة والمحاولة "
 "مرة أخرى."
@@ -343,126 +475,72 @@ msgid ""
 "Test mode is on. Turn it off in the server configuration before verifying a "
 "real provider."
 msgstr ""
-"وضع الاختبار مفعّل. يجب إيقافه من إعدادات الخادم قبل التحقق من مزود بريد "
-"فعلي."
+"وضع الاختبار مفعّل. يجب إيقافه من إعدادات الخادم قبل التحقق من مزود بريد فعلي."
 
-#: .\apps\campaigns\views.py:60
+#: .\apps\campaigns\views.py:72
 msgid "Draft saved. Preview it and send yourself a test before launching."
 msgstr "تم حفظ المسودة. عاين الرسالة وأرسل لنفسك نسخة اختبارية قبل الإطلاق."
 
-#: .\apps\campaigns\views.py:69
+#: .\apps\campaigns\views.py:81
 msgid "This campaign was already launched and can no longer be edited."
 msgstr "تم إطلاق هذه الحملة ولم يعد بالإمكان تعديلها."
 
-#: .\apps\campaigns\views.py:75 .\apps\people\views.py:91
+#: .\apps\campaigns\views.py:87 .\apps\people\views.py:95
 msgid "Changes saved."
 msgstr "تم حفظ التغييرات."
 
-#: .\apps\campaigns\views.py:102
+#: .\apps\campaigns\views.py:114
 msgid "Sara"
 msgstr "سارة"
 
-#: .\apps\campaigns\views.py:117
+#: .\apps\campaigns\views.py:129
 msgid "the test mailbox (sandbox)"
 msgstr "صندوق بريد الاختبار"
 
-#: .\apps\campaigns\views.py:118
+#: .\apps\campaigns\views.py:130
 #, python-format
 msgid ""
 "Test email handed to the mail server for %(where)s. Check that it arrived "
 "and looks right."
 msgstr ""
-"سُلّمت رسالة الاختبار إلى خادم البريد لإرسالها إلى %(where)s. تأكد من وصولها"
-" وظهورها بشكل صحيح."
+"سُلّمت رسالة الاختبار إلى خادم البريد لإرسالها إلى %(where)s. تأكد من وصولها "
+"وظهورها بشكل صحيح."
 
-#: .\apps\campaigns\views.py:120
+#: .\apps\campaigns\views.py:132
 #, python-format
 msgid "The test email could not be sent: %(error)s"
 msgstr "تعذر إرسال رسالة الاختبار: %(error)s"
 
-#: .\apps\campaigns\views.py:142
+#: .\apps\campaigns\views.py:154
 msgid "Campaign launched. Messages are being sent in the background."
 msgstr "تم إطلاق الحملة. يجري إرسال الرسائل في الخلفية."
 
-#: .\apps\campaigns\views.py:160
+#: .\apps\campaigns\views.py:172
 msgid "Schedule cancelled. The campaign is a draft again."
 msgstr "أُلغيت الجدولة وعادت الحملة مسودة."
 
-#: .\apps\campaigns\views.py:173
+#: .\apps\campaigns\views.py:185
 #, python-format
 msgid "%(count)s message(s) queued again."
 msgstr "أُعيدت %(count)s رسالة إلى قائمة الإرسال."
 
-#: .\apps\campaigns\views.py:217
+#: .\apps\campaigns\views.py:229
 #, python-format
 msgid "A 6-digit code was sent to %(email)s. Enter it below."
 msgstr "أُرسل رمز من 6 أرقام إلى %(email)s. أدخله أدناه."
 
-#: .\apps\campaigns\views.py:219
+#: .\apps\campaigns\views.py:231
 #, python-format
 msgid "The provider rejected the message: %(error)s"
 msgstr "رفض المزود الرسالة: %(error)s"
 
-#: .\apps\campaigns\views.py:223
+#: .\apps\campaigns\views.py:235
 msgid "Email provider verified. Real sending is now enabled."
 msgstr "تم التحقق من مزود البريد، وأصبح الإرسال الفعلي متاحاً."
 
-#: .\apps\campaigns\views.py:225
+#: .\apps\campaigns\views.py:237
 msgid "The code is wrong or expired."
 msgstr "الرمز غير صحيح أو منتهي الصلاحية."
-
-#: .\apps\certificates\models.py:29
-#: .\templates\certificates\manage_detail.html:7
-#: .\templates\certificates\manage_list.html:6
-#: .\templates\certificates\manage_list.html:24
-#: .\templates\learning\manage\learner.html:37
-msgid "Valid"
-msgstr "سارية"
-
-#: .\apps\certificates\models.py:30 .\apps\certificates\models.py:80
-#: .\templates\certificates\manage_detail.html:7
-#: .\templates\certificates\manage_detail.html:25
-#: .\templates\certificates\manage_list.html:7
-#: .\templates\certificates\manage_list.html:24
-#: .\templates\learning\manage\learner.html:37
-msgid "Revoked"
-msgstr "ملغاة"
-
-#: .\apps\certificates\models.py:37
-msgid "name on certificate"
-msgstr "الاسم على الشهادة"
-
-#: .\apps\certificates\models.py:48
-msgid "reason"
-msgstr "السبب"
-
-#: .\apps\certificates\models.py:79
-#: .\templates\certificates\manage_detail.html:23
-msgid "Issued"
-msgstr "صدرت"
-
-#: .\apps\certificates\models.py:81
-msgid "Reissued"
-msgstr "أُعيد إصدارها"
-
-#: .\apps\certificates\views.py:82
-#: .\templates\certificates\manage_detail.html:26
-#: .\templates\certificates\manage_detail.html:50
-#: .\templates\certificates\manage_detail.html:59
-msgid "Reason"
-msgstr "السبب"
-
-#: .\apps\certificates\views.py:126 .\apps\certificates\views.py:141
-msgid "Please give a reason."
-msgstr "اكتب السبب من فضلك."
-
-#: .\apps\certificates\views.py:128
-msgid "This certificate is already revoked."
-msgstr "هذه الشهادة ملغاة مسبقاً."
-
-#: .\apps\certificates\views.py:131
-msgid "Certificate revoked. The verification page now shows it as revoked."
-msgstr "أُلغيت الشهادة، وصفحة التحقق تعرضها الآن على أنها ملغاة."
 
 #: .\apps\certificates\views.py:146
 msgid "New certificate issued. The previous one is revoked and points to it."
@@ -538,7 +616,7 @@ msgstr "لم يسجّل الدخول بعد"
 msgid "Signed in, no lessons"
 msgstr "سجّل الدخول، دون دروس"
 
-#: .\apps\learning\manage_views.py:77 .\templates\manage\base_manage.html:19
+#: .\apps\learning\manage_views.py:77 .\templates\manage\base_manage.html:29
 msgid "Learning"
 msgstr "التعلّم"
 
@@ -606,20 +684,24 @@ msgstr "قائمة الموظفين (ملف Excel ‏.xlsx أو CSV)"
 msgid "Update employees that already exist (matched by email)"
 msgstr "تحديث بيانات الموظفين الموجودين مسبقاً (بالمطابقة عبر البريد)"
 
-#: .\apps\people\forms.py:53 .\templates\campaigns\message_list.html:10
+#: .\apps\people\forms.py:53 .\templates\awareness\manage\participant.html:16
+#: .\templates\awareness\manage\results.html:24
+#: .\templates\awareness\manage\results.html:49
+#: .\templates\campaigns\message_list.html:10
 #: .\templates\learning\manage\report.html:16
 #: .\templates\learning\manage\report.html:46
 #: .\templates\learning\settings.html:20
 #: .\templates\people\employee_list.html:15
-#: .\templates\people\employee_list.html:28
+#: .\templates\people\employee_list.html:30
 #: .\templates\people\import_review.html:29
 #: .\templates\people\import_upload.html:22
 msgid "Department"
 msgstr "الإدارة"
 
-#: .\apps\people\forms.py:53 .\templates\learning\manage\report.html:18
+#: .\apps\people\forms.py:53 .\templates\awareness\manage\results.html:26
+#: .\templates\learning\manage\report.html:18
 #: .\templates\people\employee_list.html:17
-#: .\templates\people\employee_list.html:28
+#: .\templates\people\employee_list.html:30
 #: .\templates\people\import_review.html:29
 #: .\templates\people\import_upload.html:23
 msgid "Branch"
@@ -629,10 +711,12 @@ msgstr "الفرع"
 msgid "Group"
 msgstr "المجموعة"
 
-#: .\apps\people\forms.py:54 .\templates\certificates\manage_list.html:17
+#: .\apps\people\forms.py:54 .\templates\awareness\manage\certificates.html:18
+#: .\templates\awareness\manage\results.html:49
+#: .\templates\certificates\manage_list.html:17
 #: .\templates\learning\manage\report.html:46
 #: .\templates\learning\settings.html:18
-#: .\templates\people\employee_list.html:28
+#: .\templates\people\employee_list.html:30
 #: .\templates\people\import_review.html:29
 #: .\templates\people\import_upload.html:19
 msgid "Name"
@@ -702,19 +786,23 @@ msgstr "حالة الحساب"
 msgid "email status"
 msgstr "حالة البريد"
 
-#: .\apps\people\models.py:88
+#: .\apps\people\models.py:81
+msgid "email verified"
+msgstr "التحقق من البريد"
+
+#: .\apps\people\models.py:90
 msgid "employee"
 msgstr "موظف"
 
-#: .\apps\people\models.py:117
+#: .\apps\people\models.py:119
 msgid "Awaiting review"
 msgstr "بانتظار المراجعة"
 
-#: .\apps\people\models.py:118
+#: .\apps\people\models.py:120
 msgid "Imported"
 msgstr "تم الاستيراد"
 
-#: .\apps\people\models.py:119
+#: .\apps\people\models.py:121
 msgid "Discarded"
 msgstr "تم التجاهل"
 
@@ -730,8 +818,7 @@ msgstr "يرجى رفع ملف Excel ‏(.xlsx) أو CSV."
 msgid ""
 "The file could not be read. Save it again as .xlsx or UTF-8 CSV and retry."
 msgstr ""
-"تعذرت قراءة الملف. احفظه مرة أخرى بصيغة ‎.xlsx أو CSV ‏(UTF-8) ثم أعد "
-"المحاولة."
+"تعذرت قراءة الملف. احفظه مرة أخرى بصيغة ‎.xlsx أو CSV ‏(UTF-8) ثم أعد المحاولة."
 
 #: .\apps\people\views.py:23
 #, python-format
@@ -755,31 +842,30 @@ msgstr "الملف فارغ."
 msgid "This import was already processed."
 msgstr "تمت معالجة هذا الاستيراد مسبقاً."
 
-#: .\apps\people\views.py:78
+#: .\apps\people\views.py:82
 msgid "Employee added."
 msgstr "تمت إضافة الموظف."
 
-#: .\apps\people\views.py:120
+#: .\apps\people\views.py:124
 msgid "Import discarded. No employees were changed."
 msgstr "تم تجاهل الاستيراد ولم يتغير أي موظف."
 
-#: .\apps\people\views.py:131
+#: .\apps\people\views.py:135
 #, python-format
 msgid ""
-"Import complete: %(created)s added, %(updated)s updated, %(skipped)s "
-"skipped."
+"Import complete: %(created)s added, %(updated)s updated, %(skipped)s skipped."
 msgstr ""
 "اكتمل الاستيراد: إضافة %(created)s، تحديث %(updated)s، تخطي %(skipped)s."
 
-#: .\apps\people\views.py:206
+#: .\apps\people\views.py:214
 msgid "Added."
 msgstr "تمت الإضافة."
 
-#: .\apps\people\views.py:208
+#: .\apps\people\views.py:216
 msgid "That name already exists."
 msgstr "هذا الاسم موجود مسبقاً."
 
-#: .\apps\people\views.py:210
+#: .\apps\people\views.py:218
 msgid "Please enter a name."
 msgstr "يرجى إدخال اسم."
 
@@ -909,6 +995,403 @@ msgstr ""
 msgid "Try again"
 msgstr "حاول مرة أخرى"
 
+#: .\templates\awareness\manage\_breakdown.html:5
+#: .\templates\learning\manage\_breakdown.html:5
+#, python-format
+msgid "%(c)s of %(n)s"
+msgstr "%(c)s من %(n)s"
+
+#: .\templates\awareness\manage\_breakdown.html:10
+#: .\templates\learning\manage\_breakdown.html:10
+msgid "No data yet."
+msgstr "لا توجد بيانات بعد."
+
+#: .\templates\awareness\manage\certificates.html:2
+#: .\templates\awareness\manage\certificates.html:5
+#: .\templates\manage\base_manage.html:21
+msgid "Awareness certificates"
+msgstr "شهادات التوعية"
+
+#: .\templates\awareness\manage\certificates.html:4
+#: .\templates\awareness\manage\participant.html:4
+#: .\templates\awareness\manage\results.html:2
+#: .\templates\awareness\manage\results.html:6
+msgid "Awareness results"
+msgstr "نتائج التوعية"
+
+#: .\templates\awareness\manage\certificates.html:5
+msgid ""
+"Issued by the server when an employee passes. Anyone can check one by "
+"scanning its QR code; revoke or reissue from the employee's page — every "
+"change is kept in the history."
+msgstr ""
+"يُصدرها الخادم عند اجتياز الموظف. يستطيع أي شخص التحقق منها بمسح رمز QR، "
+"ويمكنك إلغاؤها أو إعادة إصدارها من صفحة الموظف، وكل تغيير يُحفظ في السجل."
+
+#: .\templates\awareness\manage\certificates.html:11
+#: .\templates\certificates\manage_list.html:10
+msgid "Name, email or certificate ID"
+msgstr "الاسم أو البريد أو رقم الشهادة"
+
+#: .\templates\awareness\manage\certificates.html:12
+#: .\templates\awareness\manage\certificates.html:18
+#: .\templates\campaigns\campaign_list.html:17
+#: .\templates\campaigns\message_list.html:8
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\certificates\manage_list.html:11
+#: .\templates\certificates\manage_list.html:17
+#: .\templates\manage\dashboard.html:26
+#: .\templates\people\employee_list.html:30
+#: .\templates\people\import_upload.html:25
+msgid "Status"
+msgstr "الحالة"
+
+#: .\templates\awareness\manage\certificates.html:13
+#: .\templates\awareness\manage\results.html:25
+#: .\templates\awareness\manage\results.html:27
+#: .\templates\awareness\manage\results.html:29
+#: .\templates\awareness\manage\results.html:31
+#: .\templates\campaigns\message_list.html:8
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:10
+#: .\templates\certificates\manage_list.html:12
+#: .\templates\learning\manage\report.html:17
+#: .\templates\learning\manage\report.html:19
+#: .\templates\learning\manage\report.html:21
+#: .\templates\people\employee_list.html:16
+#: .\templates\people\employee_list.html:18
+#: .\templates\people\employee_list.html:20
+#: .\templates\people\employee_list.html:22
+#: .\templates\people\employee_list.html:24
+#: .\templates\people\import_review.html:24
+msgid "All"
+msgstr "الكل"
+
+#: .\templates\awareness\manage\certificates.html:14
+#: .\templates\certificates\manage_list.html:13
+#: .\templates\learning\manage\report.html:22
+#: .\templates\manage\audit_log.html:7
+msgid "Filter"
+msgstr "تصفية"
+
+#: .\templates\awareness\manage\certificates.html:18
+#: .\templates\certificates\manage_list.html:17
+#: .\templates\certificates\mine.html:11
+#: .\templates\certificates\verify.html:19
+#: .\templates\certificates\verify.html:26
+#: .\templates\certificates\verify.html:38
+msgid "Certificate ID"
+msgstr "رقم الشهادة"
+
+#: .\templates\awareness\manage\certificates.html:28
+#: .\templates\certificates\manage_list.html:29
+#: .\templates\certificates\mine.html:21
+msgid "No certificates yet"
+msgstr "لا توجد شهادات بعد"
+
+#: .\templates\awareness\manage\certificates.html:28
+msgid "They appear here as employees complete the experience."
+msgstr "تظهر هنا عندما يُكمل الموظفون التجربة."
+
+#: .\templates\awareness\manage\participant.html:11
+msgid "Journey"
+msgstr "المسار"
+
+#: .\templates\awareness\manage\participant.html:13
+msgid "Name typed by the employee"
+msgstr "الاسم كما كتبه الموظف"
+
+#: .\templates\awareness\manage\participant.html:14
+#: .\templates\awareness\manage\results.html:31
+msgid "Differs from the roster"
+msgstr "يختلف عن قائمة الموظفين"
+
+#: .\templates\awareness\manage\participant.html:15
+#: .\templates\campaigns\campaign_detail.html:72
+#: .\templates\campaigns\message_list.html:9
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\learning\settings.html:6
+#: .\templates\people\employee_list.html:19
+#: .\templates\people\employee_list.html:30
+#: .\templates\people\import_review.html:29
+#: .\templates\people\import_upload.html:21
+msgid "Language"
+msgstr "اللغة"
+
+#: .\templates\awareness\manage\participant.html:17
+#: .\templates\people\employee_list.html:23
+msgid "Email verified"
+msgstr "التحقق من البريد"
+
+#: .\templates\awareness\manage\participant.html:18
+#: .\templates\campaigns\campaign_detail.html:24
+#: .\templates\campaigns\campaign_list.html:17
+#: .\templates\learning\manage\learner.html:26
+msgid "Started"
+msgstr "البدء"
+
+#: .\templates\awareness\manage\participant.html:19
+msgid "Scenes completed"
+msgstr "اكتمال المواقف"
+
+#: .\templates\awareness\manage\participant.html:21
+#: .\templates\campaigns\message_list.html:16
+#: .\templates\learning\quiz_intro.html:16
+msgid "Attempts"
+msgstr "المحاولات"
+
+#: .\templates\awareness\manage\participant.html:21
+#, python-format
+msgid "best %(n)s correct"
+msgstr "أعلى عدد إجابات صحيحة: %(n)s"
+
+#: .\templates\awareness\manage\participant.html:25
+msgid "Scenes"
+msgstr "المواقف"
+
+#: .\templates\awareness\manage\participant.html:26
+msgid "seen"
+msgstr "تمت مشاهدته"
+
+#: .\templates\awareness\manage\participant.html:26
+msgid "not yet"
+msgstr "لم يُشاهَد بعد"
+
+#: .\templates\awareness\manage\participant.html:32
+#: .\templates\learning\quiz_attempt.html:7
+#: .\templates\learning\quiz_result.html:8
+#, python-format
+msgid "Attempt %(n)s"
+msgstr "المحاولة %(n)s"
+
+#: .\templates\awareness\manage\participant.html:33
+#, python-format
+msgid "Passed · %(c)s / %(t)s"
+msgstr "ناجحة · %(c)s من %(t)s"
+
+#: .\templates\awareness\manage\participant.html:33
+#, python-format
+msgid "Not passed · %(c)s / %(t)s"
+msgstr "غير ناجحة · %(c)s من %(t)s"
+
+#: .\templates\awareness\manage\participant.html:35
+msgid "Question"
+msgstr "السؤال"
+
+#: .\templates\awareness\manage\participant.html:35
+msgid "Answer given"
+msgstr "الإجابة المختارة"
+
+#: .\templates\awareness\manage\participant.html:35
+#: .\templates\learning\manage\learner.html:26
+#: .\templates\people\import_review.html:29
+msgid "Result"
+msgstr "الحالة"
+
+#: .\templates\awareness\manage\participant.html:36
+#: .\templates\learning\quiz_result.html:38
+msgid "Correct"
+msgstr "صحيحة"
+
+#: .\templates\awareness\manage\participant.html:36
+#: .\templates\learning\quiz_result.html:38
+msgid "Incorrect"
+msgstr "خاطئة"
+
+#: .\templates\awareness\manage\participant.html:46
+#: .\templates\awareness\manage\results.html:30
+#: .\templates\certificates\manage_detail.html:18
+msgid "Name on certificate"
+msgstr "الاسم على الشهادة"
+
+#: .\templates\awareness\manage\participant.html:49
+#: .\templates\certificates\manage_detail.html:28
+msgid "Replaced by"
+msgstr "استُبدلت بـ"
+
+#: .\templates\awareness\manage\participant.html:53
+msgid "PDF (Arabic)"
+msgstr "PDF بالعربية"
+
+#: .\templates\awareness\manage\participant.html:54
+msgid "PDF (English)"
+msgstr "PDF بالإنجليزية"
+
+#: .\templates\awareness\manage\participant.html:61
+msgid "Reissue with a corrected name"
+msgstr "إعادة الإصدار باسم مصحَّح"
+
+#: .\templates\awareness\manage\participant.html:62
+msgid ""
+"Issues a new certificate with a new ID. This one is revoked and the "
+"verification page points to the new one."
+msgstr ""
+"تُصدر شهادة جديدة برقم جديد، وتُلغى هذه الشهادة وتحيل صفحة التحقق إلى الجديدة."
+
+#: .\templates\awareness\manage\participant.html:65
+#: .\templates\certificates\manage_detail.html:51
+msgid "Issue a new certificate and revoke this one?"
+msgstr "إصدار شهادة جديدة وإلغاء هذه الشهادة؟"
+
+#: .\templates\awareness\manage\participant.html:65
+#: .\templates\certificates\manage_detail.html:51
+msgid "Reissue certificate"
+msgstr "إعادة إصدار الشهادة"
+
+#: .\templates\awareness\manage\participant.html:71
+#: .\templates\certificates\manage_detail.html:57
+msgid "Revoke"
+msgstr "الإلغاء"
+
+#: .\templates\awareness\manage\participant.html:72
+msgid ""
+"The public verification page will show this certificate as revoked. This "
+"cannot be undone. The employee can answer the questions again to earn a new "
+"certificate."
+msgstr ""
+"ستعرض صفحة التحقق العامة هذه الشهادة على أنها ملغاة، ولا يمكن التراجع عن "
+"ذلك. ويستطيع الموظف الإجابة عن الأسئلة مرة أخرى للحصول على شهادة جديدة."
+
+#: .\templates\awareness\manage\participant.html:74
+#: .\templates\certificates\manage_detail.html:60
+msgid "Revoke this certificate? This cannot be undone."
+msgstr "إلغاء هذه الشهادة؟ لا يمكن التراجع عن ذلك."
+
+#: .\templates\awareness\manage\participant.html:74
+#: .\templates\certificates\manage_detail.html:60
+msgid "Revoke certificate"
+msgstr "إلغاء الشهادة"
+
+#: .\templates\awareness\manage\results.html:7
+#, python-format
+msgid ""
+"%(title_ar)s · %(title_en)s — content version %(version)s. Based on server "
+"records: a verified work email, scenes seen and answers submitted."
+msgstr ""
+"%(title_ar)s · %(title_en)s — إصدار المحتوى %(version)s. مبنية على سجلات "
+"الخادم: بريد عمل مُتحقَّق منه، ومواقف تمت مشاهدتها، وإجابات مُرسلة."
+
+#: .\templates\awareness\manage\results.html:10
+#: .\templates\learning\manage\report.html:10
+#: .\templates\people\employee_list.html:7
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+#: .\templates\awareness\manage\results.html:11
+#: .\templates\certificates\manage_detail.html:4
+#: .\templates\certificates\manage_list.html:2
+#: .\templates\certificates\manage_list.html:4
+#: .\templates\certificates\mine.html:2 .\templates\manage\base_manage.html:31
+#: .\templates\simple_base.html:18
+msgid "Certificates"
+msgstr "الشهادات"
+
+#: .\templates\awareness\manage\results.html:16
+#: .\templates\learning\manage\report.html:26
+#: .\templates\manage\dashboard.html:17
+msgid "Active employees"
+msgstr "الموظفون النشطون"
+
+#: .\templates\awareness\manage\results.html:17
+#: .\templates\learning\manage\report.html:28
+#, python-format
+msgid "Started (%(n)s)"
+msgstr "بدؤوا (%(n)s)"
+
+#: .\templates\awareness\manage\results.html:18
+#, python-format
+msgid "Completed (%(n)s)"
+msgstr "أكملوا (%(n)s)"
+
+#: .\templates\awareness\manage\results.html:19
+msgid "Names to review"
+msgstr "أسماء للمراجعة"
+
+#: .\templates\awareness\manage\results.html:22
+msgid "Filter results"
+msgstr "تصفية النتائج"
+
+#: .\templates\awareness\manage\results.html:23
+#: .\templates\people\employee_list.html:14
+msgid "Search name or email"
+msgstr "ابحث بالاسم أو البريد"
+
+#: .\templates\awareness\manage\results.html:28
+#: .\templates\awareness\manage\results.html:49
+#: .\templates\learning\manage\report.html:20
+msgid "Stage"
+msgstr "المرحلة"
+
+#: .\templates\awareness\manage\results.html:32
+#: .\templates\campaigns\message_list.html:12
+#: .\templates\people\employee_list.html:25
+msgid "Apply"
+msgstr "تطبيق"
+
+#: .\templates\awareness\manage\results.html:37
+#: .\templates\learning\manage\report.html:34
+msgid "By department"
+msgstr "حسب القسم"
+
+#: .\templates\awareness\manage\results.html:41
+#: .\templates\learning\manage\report.html:38
+msgid "By branch"
+msgstr "حسب الفرع"
+
+#: .\templates\awareness\manage\results.html:46
+#, python-format
+msgid "%(n)s employee"
+msgid_plural "%(n)s employees"
+msgstr[0] "الموظفون: %(n)s"
+msgstr[1] "الموظفون: %(n)s"
+msgstr[2] "الموظفون: %(n)s"
+msgstr[3] "الموظفون: %(n)s"
+msgstr[4] "الموظفون: %(n)s"
+msgstr[5] "الموظفون: %(n)s"
+
+#: .\templates\awareness\manage\results.html:49
+#: .\templates\learning\quiz_intro.html:14
+msgid "Questions"
+msgstr "الأسئلة"
+
+#: .\templates\awareness\manage\results.html:49
+#: .\templates\learning\manage\learner.html:37
+#: .\templates\learning\manage\report.html:46
+msgid "Certificate"
+msgstr "الشهادة"
+
+#: .\templates\awareness\manage\results.html:54
+msgid "Name differs"
+msgstr "الاسم مختلف"
+
+#: .\templates\awareness\manage\results.html:58
+#, python-format
+msgid "%(n)s of %(total)s scenes"
+msgstr "المواقف: %(n)s من %(total)s"
+
+#: .\templates\awareness\manage\results.html:59
+#: .\templates\learning\manage\report.html:51
+#, python-format
+msgid "%(n)s attempt"
+msgid_plural "%(n)s attempts"
+msgstr[0] "لا محاولات"
+msgstr[1] "محاولة واحدة"
+msgstr[2] "محاولتان"
+msgstr[3] "%(n)s محاولات"
+msgstr[4] "%(n)s محاولة"
+msgstr[5] "%(n)s محاولة"
+
+#: .\templates\awareness\manage\results.html:65
+#: .\templates\learning\manage\report.html:57
+#: .\templates\people\employee_list.html:44
+msgid "No employees match these filters"
+msgstr "لا يوجد موظفون مطابقون لهذه التصفية"
+
+#: .\templates\awareness\manage\results.html:65
+#: .\templates\people\employee_list.html:44
+msgid "Clear filters"
+msgstr "مسح التصفية"
+
 #: .\templates\base.html:7
 msgid "EVE'S ARTS Academy"
 msgstr "أكاديمية EVE'S ARTS"
@@ -932,7 +1415,7 @@ msgid "Sent in test mode"
 msgstr "أُرسلت في وضع الاختبار"
 
 #: .\templates\campaigns\campaign_detail.html:12
-#: .\templates\people\employee_list.html:35
+#: .\templates\people\employee_list.html:37
 msgid "Edit"
 msgstr "تعديل"
 
@@ -959,12 +1442,6 @@ msgstr "سجل الرسائل"
 #: .\templates\campaigns\campaign_detail.html:23
 msgid "Delivery"
 msgstr "حالة التسليم"
-
-#: .\templates\campaigns\campaign_detail.html:24
-#: .\templates\campaigns\campaign_list.html:17
-#: .\templates\learning\manage\learner.html:26
-msgid "Started"
-msgstr "البدء"
 
 #: .\templates\campaigns\campaign_detail.html:24
 #: .\templates\campaigns\campaign_list.html:17
@@ -1010,8 +1487,8 @@ msgstr[5] "فشلت %(n)s رسالة."
 
 #: .\templates\campaigns\campaign_detail.html:39
 msgid ""
-"Review the reasons in the message log before retrying. Bounced addresses are"
-" never retried."
+"Review the reasons in the message log before retrying. Bounced addresses are "
+"never retried."
 msgstr ""
 "راجع الأسباب في سجل الرسائل قبل إعادة المحاولة. لا تُعاد المحاولة أبداً "
 "للعناوين المرتدة."
@@ -1062,19 +1539,7 @@ msgstr "معاينة الرسالة"
 msgid ""
 "The preview uses a sample first name. Each employee receives only their own "
 "copy, in their language."
-msgstr ""
-"تستخدم المعاينة اسماً تجريبياً. يستلم كل موظف نسخته الخاصة فقط، وبلغته."
-
-#: .\templates\campaigns\campaign_detail.html:72
-#: .\templates\campaigns\message_list.html:9
-#: .\templates\campaigns\message_list.html:16
-#: .\templates\learning\settings.html:6
-#: .\templates\people\employee_list.html:19
-#: .\templates\people\employee_list.html:28
-#: .\templates\people\import_review.html:29
-#: .\templates\people\import_upload.html:21
-msgid "Language"
-msgstr "اللغة"
+msgstr "تستخدم المعاينة اسماً تجريبياً. يستلم كل موظف نسخته الخاصة فقط، وبلغته."
 
 #: .\templates\campaigns\campaign_detail.html:74
 #, python-format
@@ -1141,8 +1606,7 @@ msgstr "وضع الاختبار مفعّل"
 
 #: .\templates\campaigns\campaign_launch.html:11
 msgid ""
-"Messages will go to the test mailbox only. No employee will receive "
-"anything."
+"Messages will go to the test mailbox only. No employee will receive anything."
 msgstr "ستذهب الرسائل إلى صندوق الاختبار فقط، ولن يستلم أي موظف شيئاً."
 
 #: .\templates\campaigns\campaign_launch.html:13
@@ -1175,11 +1639,10 @@ msgstr "مستلماً · %(ar)s بالعربية، و%(en)s بالإنجليز�
 
 #: .\templates\campaigns\campaign_launch.html:28
 msgid ""
-"Each person receives a separate email addressed only to them. No one can see"
-" other recipients."
+"Each person receives a separate email addressed only to them. No one can see "
+"other recipients."
 msgstr ""
-"يستلم كل شخص رسالة مستقلة موجهة إليه وحده، ولا يمكن لأحد رؤية بقية "
-"المستلمين."
+"يستلم كل شخص رسالة مستقلة موجهة إليه وحده، ولا يمكن لأحد رؤية بقية المستلمين."
 
 #: .\templates\campaigns\campaign_launch.html:33
 msgid "Confirm"
@@ -1218,17 +1681,6 @@ msgid "New invitation"
 msgstr "دعوة جديدة"
 
 #: .\templates\campaigns\campaign_list.html:17
-#: .\templates\campaigns\message_list.html:8
-#: .\templates\campaigns\message_list.html:16
-#: .\templates\certificates\manage_list.html:11
-#: .\templates\certificates\manage_list.html:17
-#: .\templates\manage\dashboard.html:26
-#: .\templates\people\employee_list.html:28
-#: .\templates\people\import_upload.html:25
-msgid "Status"
-msgstr "الحالة"
-
-#: .\templates\campaigns\campaign_list.html:17
 msgid "Problems"
 msgstr "المشكلات"
 
@@ -1258,34 +1710,9 @@ msgstr "قبل خادم البريد %(accepted)s من أصل %(total)s"
 msgid "Search email"
 msgstr "البحث بالبريد"
 
-#: .\templates\campaigns\message_list.html:8
-#: .\templates\campaigns\message_list.html:9
-#: .\templates\campaigns\message_list.html:10
-#: .\templates\certificates\manage_list.html:12
-#: .\templates\learning\manage\report.html:17
-#: .\templates\learning\manage\report.html:19
-#: .\templates\learning\manage\report.html:21
-#: .\templates\people\employee_list.html:16
-#: .\templates\people\employee_list.html:18
-#: .\templates\people\employee_list.html:20
-#: .\templates\people\employee_list.html:22
-#: .\templates\people\import_review.html:24
-msgid "All"
-msgstr "الكل"
-
-#: .\templates\campaigns\message_list.html:12
-#: .\templates\people\employee_list.html:23
-msgid "Apply"
-msgstr "تطبيق"
-
 #: .\templates\campaigns\message_list.html:16
 msgid "Recipient"
 msgstr "المستلم"
-
-#: .\templates\campaigns\message_list.html:16
-#: .\templates\learning\quiz_intro.html:16
-msgid "Attempts"
-msgstr "المحاولات"
 
 #: .\templates\campaigns\message_list.html:16
 msgid "Last update"
@@ -1308,11 +1735,11 @@ msgstr "مزود البريد"
 
 #: .\templates\campaigns\provider_status.html:4
 msgid ""
-"Connection settings come from the server's environment, never from this page"
-" or the code repository."
+"Connection settings come from the server's environment, never from this page "
+"or the code repository."
 msgstr ""
-"تُقرأ إعدادات الاتصال من بيئة الخادم فقط، ولا تُحفظ في هذه الصفحة أو في "
-"مستودع الكود."
+"تُقرأ إعدادات الاتصال من بيئة الخادم فقط، ولا تُحفظ في هذه الصفحة أو في مستودع "
+"الكود."
 
 #: .\templates\campaigns\provider_status.html:7
 msgid "Current status"
@@ -1335,6 +1762,7 @@ msgid "Real provider"
 msgstr "المزود الفعلي"
 
 #: .\templates\campaigns\provider_status.html:12
+#: .\templates\people\employee_list.html:24
 msgid "Verified"
 msgstr "تم التحقق"
 
@@ -1365,8 +1793,8 @@ msgstr "التحقق من المزود الفعلي"
 
 #: .\templates\campaigns\provider_status.html:20
 msgid ""
-"Test mode is on, so every email goes to the sandbox and nobody receives real"
-" messages. To send for real, an operator must set EMAIL_TEST_MODE=false and "
+"Test mode is on, so every email goes to the sandbox and nobody receives real "
+"messages. To send for real, an operator must set EMAIL_TEST_MODE=false and "
 "the provider credentials on the server, then verify here."
 msgstr ""
 "وضع الاختبار مفعّل، لذا تذهب كل الرسائل إلى صندوق الاختبار ولا يستلم أحد "
@@ -1378,8 +1806,8 @@ msgid ""
 "We send a 6-digit code to your own inbox through the provider. Entering it "
 "proves that emails really arrive, not only that the server accepted them."
 msgstr ""
-"سنرسل رمزاً من 6 أرقام إلى بريدك عبر المزود. إدخاله يثبت أن الرسائل تصل "
-"فعلاً، وليس فقط أن الخادم قبلها."
+"سنرسل رمزاً من 6 أرقام إلى بريدك عبر المزود. إدخاله يثبت أن الرسائل تصل فعلاً، "
+"وليس فقط أن الخادم قبلها."
 
 #: .\templates\campaigns\provider_status.html:23
 msgid "Send me a code"
@@ -1389,14 +1817,6 @@ msgstr "أرسل لي رمزاً"
 #: .\templates\certificates\verify.html:41
 msgid "Verify"
 msgstr "تحقق"
-
-#: .\templates\certificates\manage_detail.html:4
-#: .\templates\certificates\manage_list.html:2
-#: .\templates\certificates\manage_list.html:4
-#: .\templates\certificates\mine.html:2 .\templates\manage\base_manage.html:21
-#: .\templates\simple_base.html:18
-msgid "Certificates"
-msgstr "الشهادات"
 
 #: .\templates\certificates\manage_detail.html:9
 msgid "Open PDF"
@@ -1410,10 +1830,6 @@ msgstr "صفحة التحقق العامة"
 #: .\templates\manage\audit_log.html:11
 msgid "Details"
 msgstr "التفاصيل"
-
-#: .\templates\certificates\manage_detail.html:18
-msgid "Name on certificate"
-msgstr "الاسم على الشهادة"
 
 #: .\templates\certificates\manage_detail.html:19
 msgid "Account"
@@ -1430,10 +1846,6 @@ msgstr "البرنامج"
 #: .\templates\learning\manage\learner.html:26
 msgid "Score"
 msgstr "الدرجة"
-
-#: .\templates\certificates\manage_detail.html:28
-msgid "Replaced by"
-msgstr "استُبدلت بـ"
 
 #: .\templates\certificates\manage_detail.html:29
 msgid "Replaces"
@@ -1455,18 +1867,6 @@ msgstr ""
 "تُنشئ شهادة جديدة باسم الموظف الحالي (مثلاً بعد تصحيح الاسم)، وتُلغى هذه "
 "الشهادة مع إحالة إلى الجديدة."
 
-#: .\templates\certificates\manage_detail.html:51
-msgid "Issue a new certificate and revoke this one?"
-msgstr "إصدار شهادة جديدة وإلغاء هذه الشهادة؟"
-
-#: .\templates\certificates\manage_detail.html:51
-msgid "Reissue certificate"
-msgstr "إعادة إصدار الشهادة"
-
-#: .\templates\certificates\manage_detail.html:57
-msgid "Revoke"
-msgstr "الإلغاء"
-
 #: .\templates\certificates\manage_detail.html:58
 msgid ""
 "The public verification page will show this certificate as revoked. This "
@@ -1476,44 +1876,13 @@ msgstr ""
 "ستعرض صفحة التحقق العامة هذه الشهادة على أنها ملغاة، ولا يمكن التراجع عن "
 "ذلك. إذا كان الموظف يستحق الشهادة، فاختر إعادة الإصدار بدلاً من الإلغاء."
 
-#: .\templates\certificates\manage_detail.html:60
-msgid "Revoke this certificate? This cannot be undone."
-msgstr "إلغاء هذه الشهادة؟ لا يمكن التراجع عن ذلك."
-
-#: .\templates\certificates\manage_detail.html:60
-msgid "Revoke certificate"
-msgstr "إلغاء الشهادة"
-
 #: .\templates\certificates\manage_list.html:4
 msgid ""
 "Certificates are issued automatically when an employee passes the final "
 "quiz. Revoke or reissue them here; every change is kept in the history."
 msgstr ""
-"تصدر الشهادات تلقائياً عندما يجتاز الموظف الاختبار النهائي. يمكنك هنا "
-"إلغاؤها أو إعادة إصدارها، وكل تغيير يُحفظ في السجل."
-
-#: .\templates\certificates\manage_list.html:10
-msgid "Name, email or certificate ID"
-msgstr "الاسم أو البريد أو رقم الشهادة"
-
-#: .\templates\certificates\manage_list.html:13
-#: .\templates\learning\manage\report.html:22
-#: .\templates\manage\audit_log.html:7
-msgid "Filter"
-msgstr "تصفية"
-
-#: .\templates\certificates\manage_list.html:17
-#: .\templates\certificates\mine.html:11
-#: .\templates\certificates\verify.html:19
-#: .\templates\certificates\verify.html:26
-#: .\templates\certificates\verify.html:38
-msgid "Certificate ID"
-msgstr "رقم الشهادة"
-
-#: .\templates\certificates\manage_list.html:29
-#: .\templates\certificates\mine.html:21
-msgid "No certificates yet"
-msgstr "لا توجد شهادات بعد"
+"تصدر الشهادات تلقائياً عندما يجتاز الموظف الاختبار النهائي. يمكنك هنا إلغاؤها "
+"أو إعادة إصدارها، وكل تغيير يُحفظ في السجل."
 
 #: .\templates\certificates\manage_list.html:29
 msgid "They will appear here as employees pass the final quiz."
@@ -1600,8 +1969,7 @@ msgid "No certificate found with this ID."
 msgstr "لا توجد شهادة بهذا الرقم."
 
 #: .\templates\certificates\verify.html:32
-msgid ""
-"Check the ID printed under the QR code — it looks like EVA-XXXXX-XXXXX."
+msgid "Check the ID printed under the QR code — it looks like EVA-XXXXX-XXXXX."
 msgstr "تحقق من الرقم المطبوع تحت رمز QR، وشكله EVA-XXXXX-XXXXX."
 
 #: .\templates\certificates\verify.html:43
@@ -1637,6 +2005,38 @@ msgid ""
 "receive an email."
 msgstr "عند إسناد برنامج إليك سيظهر هنا، وستصلك رسالة بريدية أيضاً."
 
+#: .\templates\emails\awareness_code.html:13
+#: .\templates\emails\awareness_code.txt:3 .\templates\emails\sign_in.html:13
+#: .\templates\emails\sign_in.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "مرحباً %(name)s،"
+
+#: .\templates\emails\awareness_code.html:14
+#: .\templates\emails\awareness_code.txt:5
+msgid "Here is your code to continue:"
+msgstr "هذا رمزك للمتابعة:"
+
+#: .\templates\emails\awareness_code.html:16
+#: .\templates\emails\awareness_code.txt:9
+#, python-format
+msgid ""
+"It works once, for %(minutes)s minutes. Never share it with anyone — not "
+"even someone who says they are from IT."
+msgstr ""
+"يصلح لمرة واحدة خلال %(minutes)s دقائق. لا تشاركه مع أي أحد، حتى لو قال إنه "
+"من فريق تقنية المعلومات."
+
+#: .\templates\emails\awareness_code.html:17
+#: .\templates\emails\awareness_code.txt:11
+#, python-format
+msgid ""
+"If you didn't ask for this code, you can ignore this email. If you keep "
+"receiving codes you didn't request, tell %(report_contact)s."
+msgstr ""
+"إذا لم تطلب هذا الرمز فيمكنك تجاهل هذه الرسالة. وإذا تكرر وصول رموز لم "
+"تطلبها، فأبلغ %(report_contact)s."
+
 #: .\templates\emails\campaign.html:16 .\templates\emails\sign_in.html:10
 #: .\templates\includes\wordmark.html:3
 msgid "ACADEMY"
@@ -1652,13 +2052,8 @@ msgid ""
 "This message was sent to you individually by the %(company_name)s Academy "
 "for internal training purposes."
 msgstr ""
-"أُرسلت إليك هذه الرسالة بشكل فردي من أكاديمية %(company_name)s لأغراض "
-"التدريب الداخلي."
-
-#: .\templates\emails\sign_in.html:13 .\templates\emails\sign_in.txt:1
-#, python-format
-msgid "Hello %(name)s,"
-msgstr "مرحباً %(name)s،"
+"أُرسلت إليك هذه الرسالة بشكل فردي من أكاديمية %(company_name)s لأغراض التدريب "
+"الداخلي."
 
 #: .\templates\emails\sign_in.html:14 .\templates\emails\sign_in.txt:3
 msgid ""
@@ -1668,9 +2063,9 @@ msgstr "اضغط على الزر أدناه للدخول إلى الأكاديم
 #: .\templates\emails\sign_in.html:18 .\templates\emails\sign_in.txt:7
 #, python-format
 msgid ""
-"The link works once and expires in %(minutes)s minutes. If you didn't ask to"
-" sign in, you can ignore this email — nobody can sign in without opening "
-"this link."
+"The link works once and expires in %(minutes)s minutes. If you didn't ask to "
+"sign in, you can ignore this email — nobody can sign in without opening this "
+"link."
 msgstr ""
 "الرابط يعمل مرة واحدة وتنتهي صلاحيته خلال %(minutes)s دقيقة. إذا لم تطلب "
 "الدخول، يمكنك تجاهل هذه الرسالة، فلا أحد يستطيع الدخول دون فتح هذا الرابط."
@@ -1701,8 +2096,8 @@ msgid ""
 "Short, practical lessons to help you stay safe at work. Each lesson takes "
 "about 5 minutes."
 msgstr ""
-"دروس قصيرة وعملية تساعدك على البقاء في أمان أثناء العمل. كل درس يستغرق نحو 5"
-" دقائق."
+"دروس قصيرة وعملية تساعدك على البقاء في أمان أثناء العمل. كل درس يستغرق نحو 5 "
+"دقائق."
 
 #: .\templates\learning\home.html:11 .\templates\learning\program.html:31
 #: .\templates\learning\program.html:36
@@ -1762,15 +2157,6 @@ msgstr "برامجك"
 #: .\templates\learning\home.html:30 .\templates\learning\progress.html:17
 msgid "Lessons complete"
 msgstr "اكتملت الدروس"
-
-#: .\templates\learning\home.html:30
-#: .\templates\learning\manage\learner.html:30
-msgid "In progress"
-msgstr "قيد التقدم"
-
-#: .\templates\learning\home.html:30
-msgid "Not started"
-msgstr "لم يبدأ"
 
 #: .\templates\learning\home.html:33 .\templates\learning\program.html:14
 #: .\templates\learning\progress.html:8
@@ -1875,15 +2261,6 @@ msgstr "الدرس التالي"
 msgid "Back to the program"
 msgstr "العودة إلى البرنامج"
 
-#: .\templates\learning\manage\_breakdown.html:5
-#, python-format
-msgid "%(c)s of %(n)s"
-msgstr "%(c)s من %(n)s"
-
-#: .\templates\learning\manage\_breakdown.html:10
-msgid "No data yet."
-msgstr "لا توجد بيانات بعد."
-
 #: .\templates\learning\manage\learner.html:8
 msgid "This employee hasn't signed in yet, so there is no progress to show."
 msgstr "هذا الموظف لم يسجّل الدخول بعد، فلا يوجد تقدم لعرضه."
@@ -1907,11 +2284,6 @@ msgstr "فُتح"
 msgid "Final quiz"
 msgstr "الاختبار النهائي"
 
-#: .\templates\learning\manage\learner.html:26
-#: .\templates\people\import_review.html:29
-msgid "Result"
-msgstr "الحالة"
-
 #: .\templates\learning\manage\learner.html:30
 msgid "Passed"
 msgstr "ناجح"
@@ -1928,11 +2300,6 @@ msgstr "لا توجد محاولات بعد."
 #, python-format
 msgid "%(used)s of %(allowed)s attempts used."
 msgstr "استُخدمت %(used)s من %(allowed)s محاولات."
-
-#: .\templates\learning\manage\learner.html:37
-#: .\templates\learning\manage\report.html:46
-msgid "Certificate"
-msgstr "الشهادة"
 
 #: .\templates\learning\manage\learner.html:43
 msgid "Allow more attempts"
@@ -1955,8 +2322,8 @@ msgstr "البرامج"
 
 #: .\templates\learning\manage\program_settings.html:5
 msgid ""
-"Changes apply to attempts started from now on. Attempts already started keep"
-" the pass mark they began with."
+"Changes apply to attempts started from now on. Attempts already started keep "
+"the pass mark they began with."
 msgstr ""
 "تُطبَّق التغييرات على المحاولات التي تبدأ من الآن. أما المحاولات التي بدأت "
 "فتحتفظ بدرجة النجاح التي بدأت بها."
@@ -1968,13 +2335,12 @@ msgstr "حفظ"
 
 #: .\templates\learning\manage\programs.html:4
 msgid ""
-"Lessons and quiz questions are reviewed in the content files and loaded with"
-" load_content. Here you publish programs, set the pass mark and attempts, "
-"and follow completion."
+"Lessons and quiz questions are reviewed in the content files and loaded with "
+"load_content. Here you publish programs, set the pass mark and attempts, and "
+"follow completion."
 msgstr ""
-"تُراجَع الدروس وأسئلة الاختبار في ملفات المحتوى وتُحمَّل بالأمر "
-"load_content. هنا تنشر البرامج، وتحدد درجة النجاح وعدد المحاولات، وتتابع "
-"الإنجاز."
+"تُراجَع الدروس وأسئلة الاختبار في ملفات المحتوى وتُحمَّل بالأمر load_content. هنا "
+"تنشر البرامج، وتحدد درجة النجاح وعدد المحاولات، وتتابع الإنجاز."
 
 #: .\templates\learning\manage\programs.html:8
 msgid "Published"
@@ -2022,48 +2388,21 @@ msgid ""
 "Based on real activity: signing in, finishing lessons and passing the quiz. "
 "Email opens are not counted as reading."
 msgstr ""
-"مبني على نشاط فعلي: تسجيل الدخول وإنهاء الدروس واجتياز الاختبار. فتح الرسائل"
-" لا يُحتسب قراءة."
+"مبني على نشاط فعلي: تسجيل الدخول وإنهاء الدروس واجتياز الاختبار. فتح الرسائل "
+"لا يُحتسب قراءة."
 
 #: .\templates\learning\manage\report.html:9
 msgid "Export Excel"
 msgstr "تصدير Excel"
 
-#: .\templates\learning\manage\report.html:10
-#: .\templates\people\employee_list.html:7
-msgid "Export CSV"
-msgstr "تصدير CSV"
-
-#: .\templates\learning\manage\report.html:20
-msgid "Stage"
-msgstr "المرحلة"
-
-#: .\templates\learning\manage\report.html:26
-#: .\templates\manage\dashboard.html:17
-msgid "Active employees"
-msgstr "الموظفون النشطون"
-
 #: .\templates\learning\manage\report.html:27
 msgid "Signed in"
 msgstr "سجّلوا الدخول"
-
-#: .\templates\learning\manage\report.html:28
-#, python-format
-msgid "Started (%(n)s)"
-msgstr "بدؤوا (%(n)s)"
 
 #: .\templates\learning\manage\report.html:29
 #, python-format
 msgid "Certified (%(n)s)"
 msgstr "حصلوا على الشهادة (%(n)s)"
-
-#: .\templates\learning\manage\report.html:34
-msgid "By department"
-msgstr "حسب القسم"
-
-#: .\templates\learning\manage\report.html:38
-msgid "By branch"
-msgstr "حسب الفرع"
 
 #: .\templates\learning\manage\report.html:43
 #: .\templates\manage\base_manage.html:12
@@ -2079,25 +2418,9 @@ msgstr "الموظفون"
 msgid "Quiz"
 msgstr "الاختبار"
 
-#: .\templates\learning\manage\report.html:51
-#, python-format
-msgid "%(n)s attempt"
-msgid_plural "%(n)s attempts"
-msgstr[0] "لا محاولات"
-msgstr[1] "محاولة واحدة"
-msgstr[2] "محاولتان"
-msgstr[3] "%(n)s محاولات"
-msgstr[4] "%(n)s محاولة"
-msgstr[5] "%(n)s محاولة"
-
 #: .\templates\learning\manage\report.html:55
 msgid "Showing the first 500 employees. Export the report to see everyone."
 msgstr "يُعرض أول 500 موظف فقط. صدّر التقرير لرؤية الجميع."
-
-#: .\templates\learning\manage\report.html:57
-#: .\templates\people\employee_list.html:42
-msgid "No employees match these filters"
-msgstr "لا يوجد موظفون مطابقون لهذه التصفية"
 
 #: .\templates\learning\program.html:11
 msgid "Preview: this program is not published yet. Employees cannot see it."
@@ -2126,8 +2449,7 @@ msgstr "تفاصيل الاختبار"
 msgid "Final quiz and certificate"
 msgstr "الاختبار النهائي والشهادة"
 
-#: .\templates\learning\program.html:38
-#: .\templates\learning\quiz_intro.html:32
+#: .\templates\learning\program.html:38 .\templates\learning\quiz_intro.html:32
 msgid "The final quiz opens when you have finished every lesson."
 msgstr "يُفتح الاختبار النهائي عندما تنهي جميع الدروس."
 
@@ -2162,12 +2484,6 @@ msgstr "حصلت عليها"
 #: .\templates\learning\progress.html:29
 msgid "Not earned yet"
 msgstr "لم تحصل عليها بعد"
-
-#: .\templates\learning\quiz_attempt.html:7
-#: .\templates\learning\quiz_result.html:8
-#, python-format
-msgid "Attempt %(n)s"
-msgstr "المحاولة %(n)s"
 
 #: .\templates\learning\quiz_attempt.html:7
 #, python-format
@@ -2213,10 +2529,6 @@ msgstr "إرسال إجاباتي"
 #: .\templates\learning\quiz_intro.html:8
 msgid "You passed — your certificate is ready."
 msgstr "نجحت، وشهادتك جاهزة."
-
-#: .\templates\learning\quiz_intro.html:14
-msgid "Questions"
-msgstr "الأسئلة"
 
 #: .\templates\learning\quiz_intro.html:15
 msgid "Pass mark"
@@ -2344,14 +2656,6 @@ msgstr "العودة إلى الدروس"
 msgid "Review your answers"
 msgstr "راجع إجاباتك"
 
-#: .\templates\learning\quiz_result.html:38
-msgid "Correct"
-msgstr "صحيحة"
-
-#: .\templates\learning\quiz_result.html:38
-msgid "Incorrect"
-msgstr "خاطئة"
-
 #: .\templates\learning\quiz_result.html:43
 msgid "Your order"
 msgstr "ترتيبك"
@@ -2381,14 +2685,13 @@ msgid "To correct your details, contact the Academy team."
 msgstr "لتصحيح بياناتك، تواصل مع فريق الأكاديمية."
 
 #: .\templates\manage\audit_log.html:2 .\templates\manage\audit_log.html:4
-#: .\templates\manage\base_manage.html:30
+#: .\templates\manage\base_manage.html:35
 msgid "Audit log"
 msgstr "سجل التدقيق"
 
 #: .\templates\manage\audit_log.html:4
 msgid ""
-"Every administrative action is recorded here and cannot be edited or "
-"deleted."
+"Every administrative action is recorded here and cannot be edited or deleted."
 msgstr "يُسجّل هنا كل إجراء إداري، ولا يمكن تعديل السجل أو حذفه."
 
 #: .\templates\manage\audit_log.html:6
@@ -2431,7 +2734,7 @@ msgid "People"
 msgstr "الموظفون"
 
 #: .\templates\manage\base_manage.html:13 .\templates\manage\dashboard.html:10
-#: .\templates\people\employee_list.html:44
+#: .\templates\people\employee_list.html:46
 #: .\templates\people\import_review.html:4
 #: .\templates\people\import_upload.html:2
 #: .\templates\people\import_upload.html:5
@@ -2444,27 +2747,35 @@ msgstr "استيراد الموظفين"
 msgid "Departments & branches"
 msgstr "الإدارات والفروع"
 
+#: .\templates\manage\base_manage.html:19
+msgid "Awareness"
+msgstr "التوعية"
+
 #: .\templates\manage\base_manage.html:20
-msgid "Programs & reports"
-msgstr "البرامج والتقارير"
+msgid "Results"
+msgstr "النتائج"
 
 #: .\templates\manage\base_manage.html:24
 msgid "Communication"
 msgstr "التواصل"
 
-#: .\templates\manage\base_manage.html:29
+#: .\templates\manage\base_manage.html:30
+msgid "Programs & reports"
+msgstr "البرامج والتقارير"
+
+#: .\templates\manage\base_manage.html:34
 msgid "Security"
 msgstr "الأمان"
 
-#: .\templates\manage\base_manage.html:34
+#: .\templates\manage\base_manage.html:39
 msgid "Internal use only"
 msgstr "للاستخدام الداخلي فقط"
 
-#: .\templates\manage\base_manage.html:38
+#: .\templates\manage\base_manage.html:43
 msgid "Menu"
 msgstr "القائمة"
 
-#: .\templates\manage\base_manage.html:43 .\templates\simple_base.html:9
+#: .\templates\manage\base_manage.html:48 .\templates\simple_base.html:9
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
@@ -2548,32 +2859,34 @@ msgstr "استيراد"
 msgid "Filter employees"
 msgstr "تصفية الموظفين"
 
-#: .\templates\people\employee_list.html:14
-msgid "Search name or email"
-msgstr "ابحث بالاسم أو البريد"
-
 #: .\templates\people\employee_list.html:21
 msgid "Email status"
 msgstr "حالة البريد"
 
-#: .\templates\people\employee_list.html:28
+#: .\templates\people\employee_list.html:24
+#: .\templates\people\employee_list.html:36
+msgid "Not yet verified"
+msgstr "لم يُتحقَّق منه بعد"
+
+#: .\templates\people\employee_list.html:30
 #: .\templates\people\import_review.html:29
 msgid "Email"
 msgstr "البريد"
 
-#: .\templates\people\employee_list.html:28
+#: .\templates\people\employee_list.html:30
 msgid "Actions"
 msgstr "الإجراءات"
 
-#: .\templates\people\employee_list.html:42
-msgid "Clear filters"
-msgstr "مسح التصفية"
+#: .\templates\people\employee_list.html:36
+#, python-format
+msgid "Verified %(d)s"
+msgstr "تم التحقق %(d)s"
 
-#: .\templates\people\employee_list.html:43
+#: .\templates\people\employee_list.html:45
 msgid "The roster is empty"
 msgstr "لا يوجد موظفون بعد"
 
-#: .\templates\people\employee_list.html:43
+#: .\templates\people\employee_list.html:45
 msgid "Import an Excel or CSV file, or add employees one by one."
 msgstr "استورد ملف Excel أو CSV، أو أضف الموظفين واحداً تلو الآخر."
 
@@ -2727,8 +3040,7 @@ msgstr "طريقة تجهيز الملف"
 
 #: .\templates\people\import_upload.html:15
 msgid ""
-"The first row must contain column titles. Titles can be in English or "
-"Arabic:"
+"The first row must contain column titles. Titles can be in English or Arabic:"
 msgstr ""
 "يجب أن يحتوي الصف الأول على عناوين الأعمدة، ويمكن كتابتها بالعربية أو "
 "الإنجليزية:"
@@ -2771,8 +3083,8 @@ msgid ""
 "Used to organise employees and target campaigns. Imports create missing "
 "names automatically."
 msgstr ""
-"تُستخدم لتنظيم الموظفين واستهداف الحملات. يضيف الاستيراد الأسماء غير "
-"الموجودة تلقائياً."
+"تُستخدم لتنظيم الموظفين واستهداف الحملات. يضيف الاستيراد الأسماء غير الموجودة "
+"تلقائياً."
 
 #: .\templates\people\organisation.html:10
 msgid "Add"

@@ -15,7 +15,7 @@ class CampaignForm(forms.ModelForm):
             "name", "kind",
             "subject_ar", "body_ar", "cta_label_ar",
             "subject_en", "body_en", "cta_label_en",
-            "program", "cta_url", "course_name_ar", "course_name_en", "due_date",
+            "experience", "program", "cta_url", "course_name_ar", "course_name_en", "due_date",
             "audience", "departments", "branches", "groups", "employees",
         ]
         widgets = {
@@ -38,6 +38,7 @@ class CampaignForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["program"].label_from_instance = lambda p: p.title
+        self.fields["experience"].label_from_instance = lambda e: f"{e.title_ar} · {e.title_en}"
         # Hand-picking individuals requires permission to see the employee list.
         if user is not None and not user.has_perm("people.view_employee"):
             self.fields.pop("employees")
@@ -71,13 +72,16 @@ class CampaignForm(forms.ModelForm):
         field = needs.get(audience)
         if field and field in self.fields and not cleaned.get(field):
             self.add_error(field, _("Choose at least one."))
-        has_link = cleaned.get("cta_url") or cleaned.get("program")
+        target = cleaned.get("experience") or cleaned.get("program")
+        has_link = cleaned.get("cta_url") or target
         if (cleaned.get("cta_label_ar") or cleaned.get("cta_label_en")) and not has_link:
-            self.add_error("cta_url", _("Add the link the button should open, or choose a program."))
-        if cleaned.get("kind") == Campaign.Kind.INVITATION and not (cleaned.get("program") or cleaned.get("course_name_ar")):
-            self.add_error("program", _("Choose the program this invitation is for."))
-        if cleaned.get("kind") == Campaign.Kind.REMINDER and not cleaned.get("program"):
-            self.add_error("program", _("Choose the program: the reminder goes only to people who haven't finished it."))
+            self.add_error("cta_url", _("Add the link the button should open, or choose the awareness experience."))
+        if cleaned.get("kind") == Campaign.Kind.INVITATION and not (target or cleaned.get("course_name_ar")):
+            self.add_error("experience", _("Choose the awareness experience this invitation is for."))
+        if cleaned.get("kind") == Campaign.Kind.REMINDER and not target:
+            self.add_error(
+                "experience", _("Choose the awareness experience: the reminder goes only to people who haven't completed it.")
+            )
         return cleaned
 
 

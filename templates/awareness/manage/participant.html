@@ -1,0 +1,81 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{{ employee.full_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'awareness_manage:results' %}">{% translate "Awareness results" %}</a></div>
+<div class="page-head">
+  <div><h1>{{ employee.full_name }}</h1><p class="ltr">{{ employee.email }}</p></div>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "Journey" %}</h2>
+    <dl class="dl">
+      <dt>{% translate "Name typed by the employee" %}</dt>
+      <dd>{{ p.display_name }}{% if p.name_mismatch %} <span class="badge badge--warning">{% translate "Differs from the roster" %}</span>{% endif %}</dd>
+      <dt>{% translate "Language" %}</dt><dd>{{ p.get_language_display }}</dd>
+      <dt>{% translate "Department" %}</dt><dd>{{ employee.department.name|default:"—" }} · {{ employee.branch.name|default:"—" }}</dd>
+      <dt>{% translate "Email verified" %}</dt><dd>{{ p.verified_at|date:"Y-m-d H:i" }}</dd>
+      <dt>{% translate "Started" %}</dt><dd>{{ p.started_at|date:"Y-m-d H:i" }}</dd>
+      <dt>{% translate "Scenes completed" %}</dt><dd>{{ p.scenes_completed_at|date:"Y-m-d H:i"|default:"—" }}</dd>
+      <dt>{% translate "Completed" %}</dt><dd>{{ p.completed_at|date:"Y-m-d H:i"|default:"—" }}</dd>
+      <dt>{% translate "Attempts" %}</dt><dd>{{ p.attempts_count }}{% if p.best_correct is not None %} · {% blocktranslate with n=p.best_correct %}best {{ n }} correct{% endblocktranslate %}{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>{% translate "Scenes" %}</h2>
+    <ol class="timeline">{% for s in scenes %}<li>{% if s.seen %}<strong>{{ s.title }}</strong> · {% translate "seen" %}{% else %}<span class="muted">{{ s.title }} · {% translate "not yet" %}</span>{% endif %}</li>{% endfor %}</ol>
+  </section>
+</div>
+
+{% for item in attempts %}
+<section class="card mt-5">
+  <h2>{% blocktranslate with n=item.attempt.number %}Attempt {{ n }}{% endblocktranslate %}
+    {% if item.attempt.is_open %}<span class="badge">{% translate "In progress" %}</span>{% elif item.attempt.passed %}<span class="badge badge--success">{% blocktranslate with c=item.attempt.correct_count t=item.attempt.total %}Passed · {{ c }} / {{ t }}{% endblocktranslate %}</span>{% else %}<span class="badge badge--danger">{% blocktranslate with c=item.attempt.correct_count t=item.attempt.total %}Not passed · {{ c }} / {{ t }}{% endblocktranslate %}</span>{% endif %}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Question" %}</th><th>{% translate "Answer given" %}</th><th>{% translate "Result" %}</th></tr></thead>
+    <tbody>{% for q in item.questions %}<tr><td>{{ q.prompt }}</td><td>{{ q.chosen }}</td><td>{% if q.correct is None %}—{% elif q.correct %}<span class="badge badge--success">{% translate "Correct" %}</span>{% else %}<span class="badge badge--danger">{% translate "Incorrect" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+
+{% for cert in certificates %}
+<section class="card mt-5">
+  <h2><span class="mono ltr">{{ cert.public_id }}</span>
+    {% if cert.is_valid %}<span class="badge badge--success">{% translate "Valid" %}</span>{% else %}<span class="badge badge--danger">{% translate "Revoked" %}</span>{% endif %}</h2>
+  <dl class="dl">
+    <dt>{% translate "Name on certificate" %}</dt><dd>{{ cert.holder_name }}</dd>
+    <dt>{% translate "Issued" %}</dt><dd>{{ cert.issued_at|date:"Y-m-d H:i" }}</dd>
+    {% if not cert.is_valid %}<dt>{% translate "Revoked" %}</dt><dd>{{ cert.revoked_at|date:"Y-m-d H:i" }} · <span class="ltr">{{ cert.revoked_by.email }}</span> — {{ cert.revoke_reason }}</dd>{% endif %}
+    {% if cert.replaced_by %}<dt>{% translate "Replaced by" %}</dt><dd class="mono ltr">{{ cert.replaced_by.public_id }}</dd>{% endif %}
+  </dl>
+  <ol class="timeline">{% for e in cert.events.all %}<li><strong>{{ e.get_action_display }}</strong> · {{ e.at|date:"Y-m-d H:i" }}{% if e.actor %} · <span class="ltr">{{ e.actor.email }}</span>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}</li>{% endfor %}</ol>
+  <p class="actions">
+    <a class="btn btn--secondary btn--sm" href="{% url 'awareness_manage:certificate_pdf' cert.public_id %}?lang=ar" target="_blank" rel="noopener">{% translate "PDF (Arabic)" %}</a>
+    <a class="btn btn--secondary btn--sm" href="{% url 'awareness_manage:certificate_pdf' cert.public_id %}?lang=en" target="_blank" rel="noopener">{% translate "PDF (English)" %}</a>
+  </p>
+  {% if cert.is_valid %}
+  <div class="grid grid--2 mt-4">
+    {% if perms.awareness.reissue_awarenesscertificate and perms.awareness.revoke_awarenesscertificate %}
+    <form method="post" action="{% url 'awareness_manage:certificate_reissue' cert.public_id %}" class="card">
+      {% csrf_token %}
+      <h3>{% translate "Reissue with a corrected name" %}</h3>
+      <p class="small muted">{% translate "Issues a new certificate with a new ID. This one is revoked and the verification page points to the new one." %}</p>
+      <div class="field"><label for="rn-{{ cert.pk }}">{% translate "Name on the new certificate" %}</label><input id="rn-{{ cert.pk }}" name="holder_name" maxlength="80" required value="{{ reissue_form.initial.holder_name }}"></div>
+      <div class="field"><label for="rr-{{ cert.pk }}">{% translate "Reason" %}</label><textarea id="rr-{{ cert.pk }}" name="reason" rows="2" maxlength="300" required></textarea></div>
+      <button class="btn btn--secondary" type="submit" data-confirm="{% translate 'Issue a new certificate and revoke this one?' %}">{% translate "Reissue certificate" %}</button>
+    </form>
+    {% endif %}
+    {% if perms.awareness.revoke_awarenesscertificate %}
+    <form method="post" action="{% url 'awareness_manage:certificate_revoke' cert.public_id %}" class="card card--danger">
+      {% csrf_token %}
+      <h3>{% translate "Revoke" %}</h3>
+      <p class="small muted">{% translate "The public verification page will show this certificate as revoked. This cannot be undone. The employee can answer the questions again to earn a new certificate." %}</p>
+      <div class="field"><label for="vr-{{ cert.pk }}">{% translate "Reason" %}</label><textarea id="vr-{{ cert.pk }}" name="reason" rows="2" maxlength="300" required></textarea></div>
+      <button class="btn btn--danger" type="submit" data-confirm="{% translate 'Revoke this certificate? This cannot be undone.' %}">{% translate "Revoke certificate" %}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

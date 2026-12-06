@@ -20,6 +20,8 @@
     <select id="f-lang" name="language"><option value="">{% translate "All" %}</option><option value="ar" {% if filters.language == 'ar' %}selected{% endif %}>{% translate "Arabic" %}</option><option value="en" {% if filters.language == 'en' %}selected{% endif %}>{% translate "English" %}</option></select></div>
   <div class="field"><label for="f-es">{% translate "Email status" %}</label>
     <select id="f-es" name="email_status"><option value="">{% translate "All" %}</option>{% for v, l in email_statuses %}<option value="{{ v }}" {% if filters.email_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-ver">{% translate "Email verified" %}</label>
+    <select id="f-ver" name="verified"><option value="">{% translate "All" %}</option><option value="yes" {% if filters.verified == 'yes' %}selected{% endif %}>{% translate "Verified" %}</option><option value="no" {% if filters.verified == 'no' %}selected{% endif %}>{% translate "Not yet verified" %}</option></select></div>
   <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Apply" %}</button></div>
 </form>
 
@@ -31,7 +33,7 @@
     <td>{{ e.get_preferred_language_display }}</td>
     <td>{{ e.department.name|default:"—" }}<span class="cell-sub">{{ e.branch.name|default:"" }}</span></td>
     <td>{% if e.employment_status == "active" %}<span class="badge badge--success">{{ e.get_employment_status_display }}</span>{% else %}<span class="badge">{{ e.get_employment_status_display }}</span>{% endif %}<span class="cell-sub">{{ e.get_account_status_display }}</span></td>
-    <td>{% if e.email_status == "ok" %}<span class="badge badge--success">{{ e.get_email_status_display }}</span>{% else %}<span class="badge badge--danger" title="{{ e.email_status_reason }}">{{ e.get_email_status_display }}</span>{% endif %}</td>
+    <td>{% if e.email_status == "ok" %}<span class="badge badge--success">{{ e.get_email_status_display }}</span>{% else %}<span class="badge badge--danger" title="{{ e.email_status_reason }}">{{ e.get_email_status_display }}</span>{% endif %}<span class="cell-sub">{% if e.email_verified_at %}{% blocktranslate with d=e.email_verified_at|date:"Y-m-d" %}Verified {{ d }}{% endblocktranslate %}{% else %}{% translate "Not yet verified" %}{% endif %}</span></td>
     <td>{% if perms.people.change_employee %}<a class="btn btn--ghost btn--sm" href="{% url 'people:edit' e.pk %}">{% translate "Edit" %}</a>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

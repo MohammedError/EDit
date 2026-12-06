@@ -14,6 +14,14 @@ def targeted_employees(campaign):
         qs = qs.filter(groups__in=campaign.groups.all())
     elif campaign.audience == Campaign.Audience.MANUAL:
         qs = qs.filter(pk__in=campaign.employees.values("pk"))
+    if campaign.kind == Campaign.Kind.REMINDER and campaign.experience_id:
+        # Reminders skip anyone who has completed the awareness experience (holds a valid certificate for it).
+        from apps.awareness.models import AwarenessCertificate
+
+        completed = AwarenessCertificate.objects.filter(
+            participation__experience_id=campaign.experience_id, status=AwarenessCertificate.Status.VALID
+        ).values("participation__employee_id")
+        qs = qs.exclude(pk__in=completed)
     if campaign.kind == Campaign.Kind.REMINDER and campaign.program_id:
         # Reminders skip anyone who already holds a valid certificate for the program.
         from apps.certificates.models import Certificate

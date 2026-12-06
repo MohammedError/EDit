@@ -33,6 +33,16 @@ def _no_broker(monkeypatch):
     return calls
 
 
+@pytest.fixture(autouse=True)
+def queued_code_emails(monkeypatch):
+    """Sign-in code emails are queued, not sent; tests deliver them explicitly with deliver_code_email()."""
+    from apps.awareness import tasks as awareness_tasks
+
+    queued = []
+    monkeypatch.setattr(awareness_tasks.send_code_email, "delay", lambda pk: queued.append(pk))
+    return queued
+
+
 def make_user(email, role=None, **extra):
     user = User.objects.create_user(email=email, password="correct-horse-battery-staple", **extra)
     if role:

@@ -72,16 +72,19 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "axes",
     "anymail",
+    "corsheaders",
     "apps.core",
     "apps.accounts",
     "apps.people",
     "apps.learning",
     "apps.certificates",
+    "apps.awareness",
     "apps.campaigns",  # keep last: roles are synced after this app migrates
 ]
 
 MIDDLEWARE = [
     "apps.core.middleware.TrustedProxyMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -96,7 +99,10 @@ MIDDLEWARE = [
     "axes.middleware.AxesMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
+# config.urls_api serves only /api/v1/ and /healthz: use it for any instance reachable from the internet.
+ROOT_URLCONF = env("DJANGO_ROOT_URLCONF", "config.urls")
+if ROOT_URLCONF not in {"config.urls", "config.urls_api"}:
+    raise ImproperlyConfigured("DJANGO_ROOT_URLCONF must be config.urls or config.urls_api")
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
@@ -142,6 +148,32 @@ LOGOUT_REDIRECT_URL = "sign_in"
 # Company-specific contact shown in lessons (e.g. where to report a suspicious email). Never invented in content.
 ACADEMY_REPORT_CONTACT_AR = env("ACADEMY_REPORT_CONTACT_AR", "فريق تقنية المعلومات في الشركة")
 ACADEMY_REPORT_CONTACT_EN = env("ACADEMY_REPORT_CONTACT_EN", "your company's IT team")
+
+# ---- Employee awareness experience (frontend on GitHub Pages, API here) ------------------------------------
+# Where employees take the experience (used in invitation emails). Never put personal data in this URL.
+AWARENESS_FRONTEND_URL = env("AWARENESS_FRONTEND_URL", "http://localhost:8090/EDit/")
+# The QR code on every certificate points here, with ?id=<certificate id>. It must stay stable for years, so it
+# is the GitHub Pages verify page, which asks this API for the record.
+CERTIFICATE_VERIFY_BASE_URL = env("CERTIFICATE_VERIFY_BASE_URL", "http://localhost:8090/EDit/verify/")
+# Who employees should tell about a suspicious message or a mistake. Company-specific: set it, never invent it.
+AWARENESS_REPORT_CONTACT_AR = env("AWARENESS_REPORT_CONTACT_AR", "فريق تقنية المعلومات")
+AWARENESS_REPORT_CONTACT_EN = env("AWARENESS_REPORT_CONTACT_EN", "your IT team")
+# Optional concrete channel shown in Scene 5 (for example an internal address or extension). Empty = not shown.
+AWARENESS_REPORT_CHANNEL = env("AWARENESS_REPORT_CHANNEL", "")
+
+# CORS for the API only, exact origins (scheme://host[:port]), no credentials (the API uses bearer tokens).
+CORS_ALLOWED_ORIGINS = env_list(
+    "API_ALLOWED_ORIGINS", "http://localhost:8090,http://127.0.0.1:8090" if DEBUG else ""
+)
+CORS_URLS_REGEX = r"^/api/.*$"
+CORS_ALLOW_METHODS = ("GET", "POST", "OPTIONS")
+CORS_ALLOW_HEADERS = ("authorization", "content-type")
+CORS_EXPOSE_HEADERS = ("content-disposition", "retry-after")
+CORS_ALLOW_CREDENTIALS = False
+CORS_PREFLIGHT_MAX_AGE = 600
+for _origin in CORS_ALLOWED_ORIGINS:
+    if not DEBUG and not _origin.startswith("https://"):
+        raise ImproperlyConfigured("API_ALLOWED_ORIGINS must use https:// outside development")
 
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)

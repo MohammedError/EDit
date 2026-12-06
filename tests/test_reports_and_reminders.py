@@ -135,13 +135,13 @@ def test_reminder_skips_certified_employees(activity, program, admin_user):
     assert {"james@example.com", "layla@example.com"} <= emails  # in progress / not signed in (user is NULL)
 
 
-def test_reminder_requires_program(admin_client):
+def test_reminder_requires_experience_or_program(admin_client):
     response = admin_client.post(reverse("campaigns:create") + "?kind=reminder", {
         "name": "R", "kind": "reminder", "subject_ar": "ت", "body_ar": "ت", "subject_en": "R", "body_en": "R",
         "audience": "all",
     })
     assert response.status_code == 200
-    assert "program" in response.context["form"].errors
+    assert "experience" in response.context["form"].errors
 
 
 def test_progress_page_shows_badges(client, activity):

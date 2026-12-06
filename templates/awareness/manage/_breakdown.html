@@ -1,0 +1,10 @@
+{% load i18n %}{% if groups %}
+<ul class="breakdown">
+  {% for g in groups %}
+  <li>
+    <div class="breakdown__head"><span>{{ g.name }}</span><span class="small muted">{% blocktranslate with c=g.passed n=g.total %}{{ c }} of {{ n }}{% endblocktranslate %} · <strong>{{ g.pct }}%</strong></span></div>
+    <progress class="progress progress--thin" max="100" value="{{ g.pct }}" aria-label="{{ g.name }}: {{ g.pct }}%">{{ g.pct }}%</progress>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted">{% translate "No data yet." %}</p>{% endif %}

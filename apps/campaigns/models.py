@@ -7,7 +7,7 @@ from apps.people.models import Branch, Department, Employee, EmployeeGroup
 
 class Campaign(models.Model):
     class Kind(models.TextChoices):
-        INVITATION = "invitation", _("Program invitation")
+        INVITATION = "invitation", _("Invitation")
         REMINDER = "reminder", _("Reminder (only people who haven't finished)")
         AWARENESS = "awareness", _("Awareness message")
         ANNOUNCEMENT = "announcement", _("Internal announcement")
@@ -35,6 +35,12 @@ class Campaign(models.Model):
     subject_en = models.CharField(_("English subject"), max_length=200)
     body_en = models.TextField(_("English message"))
     cta_label_en = models.CharField(_("English button text"), max_length=60, blank=True)
+    experience = models.ForeignKey(
+        "awareness.Experience", verbose_name=_("awareness experience"), null=True, blank=True,
+        on_delete=models.PROTECT, related_name="campaigns",
+        help_text=_("When set, the button opens the employee experience in each person's language, and reminders "
+                    "skip anyone who has already completed it."),
+    )
     program = models.ForeignKey(
         "learning.Program", verbose_name=_("program"), null=True, blank=True, on_delete=models.PROTECT,
         help_text=_("When set, the program name and link are filled in automatically."),

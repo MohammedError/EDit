@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "slug": "everyday-digital-awareness",
+  "version": "2026.12.1",
+  "reviewed_on": "2026-12-06",
+  "pass_mark": 4,
+  "title": {
+    "ar": "وعي يحمي",
+    "en": "Everyday Digital Awareness"
+  },
+  "scenes": [
+    {
+      "key": "stop-before-you-click",
+      "sources": ["nist-phishing", "ncsc-spot-scams", "ncsc-report-email", "cisa-recognize-phishing", "cisa-social-engineering"],
+      "ar": {
+        "title": "توقّف قبل أن تضغط",
+        "headline": "الاستعجال علامة تحذير، لا أمرٌ واجب التنفيذ.",
+        "body": [
+          "تحاول الرسائل الاحتيالية أن تدفعك إلى التصرّف قبل أن تفكّر: مهلة تنتهي اليوم، أو حساب سيُغلق، أو طلب عاجل باسم شخص مهم.",
+          "أوضح العلامات: مرسل لا يطابق الجهة التي يدّعيها، وضغط بالوقت أو تهديد، ورابط أو مرفق يطلب تسجيل الدخول أو إدخال بيانات. ولم تعد الأخطاء الإملائية دليلًا يُعتمد عليه؛ فكثير من الرسائل المزيفة اليوم مكتوب بإتقان."
+        ],
+        "situation": {
+          "type": "email",
+          "label": "رسالة بريد إلكتروني (مثال مختلَق)",
+          "from_name": "الموارد البشرية | الرواتب",
+          "from_address": "payroll@evesarts-hr.example",
+          "subject": "إجراء مطلوب: حدّث بياناتك البنكية قبل الساعة 5 مساءً اليوم",
+          "greeting": "عزيزي الموظف،",
+          "lines": [
+            "تعذّر إيداع راتب هذا الشهر بسبب نقص في بياناتك البنكية.",
+            "حدّث بياناتك خلال ساعتين، وإلا سيتأخر صرف راتبك إلى الشهر القادم."
+          ],
+          "link_text": "تحديث البيانات الآن",
+          "link_url": "evesarts-payroll.example/login",
+          "signature": "فريق الرواتب"
+        },
+        "interaction": {
+          "type": "spot",
+          "prompt": "اضغط على العلامات الثلاث التي تستدعي التوقّف في هذه الرسالة.",
+          "items": [
+            {"key": "sender", "risk": true, "note": "العنوان يشبه عنوانًا داخليًا لكنه ليس كذلك. تحقّق من النطاق بعد @، لا من الاسم الظاهر."},
+            {"key": "deadline", "risk": true, "note": "مهلة قصيرة وتهديد براتبك: ضغط مقصود لتتصرّف دون تفكير."},
+            {"key": "link", "risk": true, "note": "رابط يطلب تسجيل الدخول في موقع غير مألوف. لا تُدخل بياناتك فيه."}
+          ],
+          "done": "وجدتها كلها. أيٌّ منها وحده يكفي للتوقّف."
+        },
+        "action": "لا تضغط ولا تردّ. تحقّق من الطلب عبر جهة اتصال تعرفها أنت، ثم أبلغ عن الرسالة."
+      },
+      "en": {
+        "title": "Stop Before You Click",
+        "headline": "Urgency is a warning sign, not an instruction.",
+        "body": [
+          "Scam messages try to make you act before you think: a deadline that ends today, an account about to close, an urgent request in a senior colleague's name.",
+          "The clearest signs are a sender who doesn't match who they claim to be, pressure or threats, and a link or attachment that asks you to sign in or enter details. Spelling mistakes are no longer a reliable clue — many fakes are well written."
+        ],
+        "situation": {
+          "type": "email",
+          "label": "Email (fictitious example)",
+          "from_name": "HR | Payroll",
+          "from_address": "payroll@evesarts-hr.example",
+          "subject": "Action required: update your bank details by 5 pm today",
+          "greeting": "Dear employee,",
+          "lines": [
+            "We couldn't pay this month's salary because some of your bank details are missing.",
+            "Update them within two hours, or your salary will be delayed until next month."
+          ],
+          "link_text": "Update my details now",
+          "link_url": "evesarts-payroll.example/login",
+          "signature": "Payroll team"
+        },
+        "interaction": {
+          "type": "spot",
+          "prompt": "Tap the three things in this email that should make you stop.",
+          "items": [
+            {"key": "sender", "risk": true, "note": "It looks like an internal address, but it isn't. Check the domain after the @, not the display name."},
+            {"key": "deadline", "risk": true, "note": "A short deadline and a threat to your salary: pressure designed to stop you thinking."},
+            {"key": "link", "risk": true, "note": "A link asking you to sign in on an unfamiliar site. Don't enter your details there."}
+          ],
+          "done": "You found all three. Any one of them is reason enough to stop."
+        },
+        "action": "Don't click or reply. Check the request with a contact you already know, then report the message."
+      }
+    },
+    {
+      "key": "information-deserves-care",
+      "sources": ["gdpr-art5", "editorial-work-accounts"],
+      "ar": {
+        "title": "المعلومات أمانة",
+        "headline": "شارك ما يلزم فقط، ومع من يحتاجه فقط.",
+        "body": [
+          "ملفات العملاء والموظفين والعقود أمانة لدى من يحملها. قبل أن ترسل شيئًا اسأل: هل يحتاج هذا الشخص هذه المعلومات فعلًا؟ وهل يحتاجها كلها؟",
+          "وأبقِ معلومات العمل داخل حسابات العمل؛ فالبريد الشخصي ليس مكانًا لها، مهما كان الطلب ودّيًا أو عاجلًا."
+        ],
+        "situation": {
+          "type": "chat",
+          "label": "رسالة من زميل (مثال مختلَق)",
+          "from_name": "خالد | المبيعات",
+          "messages": [
+            "مساء الخير، هل يمكنك إرسال ملف العملاء؟ لديّ اتصالات مع العملاء الخمسة الذين تأخرت طلباتهم.",
+            "أرسله إلى بريدي الشخصي khalid.m@mail.example لأنني سأعمل من المنزل الليلة. شكرًا!"
+          ]
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "ماذا ترسل؟",
+          "options": [
+            {"key": "full-personal", "correct": false, "label": "الملف كاملًا إلى بريده الشخصي.", "feedback": "أكثر مما يحتاج، وإلى مكان خارج حسابات العمل."},
+            {"key": "minimum-work", "correct": true, "label": "أسماء العملاء الخمسة وأرقامهم فقط، عبر بريد العمل.", "feedback": "صحيح: قدر الحاجة فقط، وعبر حساب العمل."},
+            {"key": "full-work", "correct": false, "label": "الملف كاملًا، لكن عبر بريد العمل.", "feedback": "القناة صحيحة، لكنه يحتاج خمسة عملاء لا الملف كله."}
+          ]
+        },
+        "action": "قبل الإرسال اسأل: هل يحتاجه؟ هل يحتاجه كله؟ وهل هذه قناة عمل؟"
+      },
+      "en": {
+        "title": "Information Deserves Care",
+        "headline": "Share only what's needed, only with who needs it.",
+        "body": [
+          "Customer files, staff records and contracts are held in trust. Before you send anything, ask: does this person really need it? Do they need all of it?",
+          "And keep work information in work accounts. A personal mailbox is not the place for it, however friendly or urgent the request."
+        ],
+        "situation": {
+          "type": "chat",
+          "label": "Message from a colleague (fictitious example)",
+          "from_name": "Khalid | Sales",
+          "messages": [
+            "Evening! Could you send me the customer file? I need to call the five customers whose orders were delayed.",
+            "Send it to my personal email, khalid.m@mail.example, as I'm working from home tonight. Thanks!"
+          ]
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "What do you send?",
+          "options": [
+            {"key": "full-personal", "correct": false, "label": "The whole file, to his personal email.", "feedback": "More than he needs, and outside work accounts."},
+            {"key": "minimum-work", "correct": true, "label": "Just those five customers' names and numbers, by work email.", "feedback": "Right: only what's needed, through a work account."},
+            {"key": "full-work", "correct": false, "label": "The whole file, but by work email.", "feedback": "Right channel, but he needs five customers, not the whole file."}
+          ]
+        },
+        "action": "Before you send, ask: do they need it, do they need all of it, and is this a work channel?"
+      }
+    },
+    {
+      "key": "protect-your-account",
+      "sources": ["ncsc-2sv", "ncsc-spot-scams", "microsoft-support-scams"],
+      "ar": {
+        "title": "احمِ حسابك",
+        "headline": "الرمز الذي يصلك لك وحدك.",
+        "body": [
+          "رمز التحقق خطوة ثانية لا يملكها غيرك، ولهذا يحاول المحتالون الحصول عليه منك مباشرة، وكثيرًا ما يكون ذلك بمكالمة تدّعي أنها من الدعم الفني.",
+          "الجهات الرسمية لا تتصل بك لتطلب تأكيد بيانات حسابك. إذا وصلتك مكالمة كهذه فأنهِها، وتواصل مع {report_contact} بالطريقة التي تعرفها."
+        ],
+        "situation": {
+          "type": "call",
+          "label": "مكالمة ورسالة نصية (مثال مختلَق)",
+          "caller": "رقم غير معروف",
+          "caller_claim": "«الدعم الفني»",
+          "transcript": "مرحبًا، معك الدعم الفني. لاحظنا محاولة دخول غريبة إلى حسابك، وأرسلنا لك رمزًا الآن. اقرأه لي لنؤمّن حسابك فورًا.",
+          "sms": "رمز التحقق الخاص بك: 482913. لا تشاركه مع أي شخص."
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "ماذا تفعل؟",
+          "options": [
+            {"key": "read", "correct": false, "label": "أقرأ الرمز، فالمتصل يعرف اسمي وقسمي.", "feedback": "معرفة اسمك وقسمك سهلة على المحتال. الرمز هو ما ينقصه ليدخل حسابك."},
+            {"key": "verify-first", "correct": false, "label": "أطلب رقمه الوظيفي أولًا، ثم أقرأ الرمز.", "feedback": "أي معلومة يذكرها قد تكون مختلقة. لا تشارك الرمز في كل الأحوال."},
+            {"key": "hang-up", "correct": true, "label": "أنهي المكالمة، وأتواصل مع {report_contact} بطريقتي المعتادة.", "feedback": "صحيح: الرمز لك وحدك، والتحقق يكون بطريقة تختارها أنت."}
+          ]
+        },
+        "action": "لا تشارك رمز التحقق مع أحد، مهما بدا الطلب رسميًا."
+      },
+      "en": {
+        "title": "Protect Your Account",
+        "headline": "The code you receive is for you alone.",
+        "body": [
+          "A verification code is a second step that only you have — which is exactly why scammers try to get it from you, often with a call that claims to be IT support.",
+          "Official teams don't call to ask you to confirm your account details. If you get a call like this, hang up and contact {report_contact} the way you normally would."
+        ],
+        "situation": {
+          "type": "call",
+          "label": "A call and a text message (fictitious example)",
+          "caller": "Unknown number",
+          "caller_claim": "“IT Support”",
+          "transcript": "Hi, this is IT support. We've spotted an unusual sign-in to your account and just sent you a code. Read it out to me and we'll secure your account right away.",
+          "sms": "Your verification code is 482913. Don't share it with anyone."
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "What do you do?",
+          "options": [
+            {"key": "read", "correct": false, "label": "Read the code out — the caller knows my name and team.", "feedback": "Your name and team are easy to find. The code is the one thing they're missing to get into your account."},
+            {"key": "verify-first", "correct": false, "label": "Ask for their employee number first, then read the code out.", "feedback": "Anything they tell you could be made up. Don't share the code either way."},
+            {"key": "hang-up", "correct": true, "label": "Hang up, and contact {report_contact} the way I normally would.", "feedback": "Right: the code is yours alone, and you check through a route you choose."}
+          ]
+        },
+        "action": "Never share a verification code, however official the request sounds."
+      }
+    },
+    {
+      "key": "protect-your-device",
+      "sources": ["microsoft-shortcuts", "cisa-usb", "cisa-portable-devices", "cisa-passwords"],
+      "ar": {
+        "title": "احمِ جهازك",
+        "headline": "قفلٌ في ثانية يحمي ساعات من عملك.",
+        "body": [
+          "جهاز مفتوح على مكتب فارغ يتيح لأي شخص أن يقرأ رسائلك أو يرسل باسمك. اضغط مفتاح Windows مع حرف L كلما قمت من مكانك، ولو لدقيقة.",
+          "ولا توصل وحدة USB لا تعرف مصدرها، حتى لو وجدتها داخل الشركة؛ سلّمها إلى {report_contact} كما هي. وإذا فقدت جهاز عمل، فأبلغ عنه فورًا."
+        ],
+        "situation": {
+          "type": "desk",
+          "label": "مكتبك بعد أن قمت لاجتماع سريع (مثال مختلَق)"
+        },
+        "interaction": {
+          "type": "spot",
+          "prompt": "اضغط على كل ما يشكّل خطرًا على هذا المكتب.",
+          "items": [
+            {"key": "screen", "risk": true, "label": "الحاسوب مفتوح، والبريد ظاهر على الشاشة", "note": "أي شخص يمرّ يستطيع القراءة أو الإرسال باسمك. Windows + L يقفله في ثانية."},
+            {"key": "mug", "risk": false, "label": "كوب قهوة لم يكتمل", "note": "لا خطر هنا، سوى أن القهوة ستبرد."},
+            {"key": "usb", "risk": true, "label": "وحدة USB وجدتها قرب الطابعة، مكتوب عليها «رواتب 2026»", "note": "لا توصلها أبدًا. سلّمها إلى {report_contact} كما هي."},
+            {"key": "note", "risk": true, "label": "ورقة ملصقة على الشاشة: «كلمة المرور: Summer2026!»", "note": "كلمة مرور مكتوبة في متناول الجميع. احفظها في مدير كلمات مرور بدلًا من الورق."}
+          ],
+          "done": "وجدت المخاطر الثلاثة."
+        },
+        "action": "اقفل شاشتك كلما ابتعدت (Windows + L)، ولا توصل أي USB مجهول."
+      },
+      "en": {
+        "title": "Protect Your Device",
+        "headline": "A one-second lock protects hours of work.",
+        "body": [
+          "An unlocked computer on an empty desk lets anyone read your messages or send as you. Press the Windows key + L whenever you step away, even for a minute.",
+          "Don't plug in a USB drive you don't know, even one you found in the office — hand it to {report_contact} as it is. And if you lose a work device, report it straight away."
+        ],
+        "situation": {
+          "type": "desk",
+          "label": "Your desk while you're in a quick meeting (fictitious example)"
+        },
+        "interaction": {
+          "type": "spot",
+          "prompt": "Tap everything on this desk that's a risk.",
+          "items": [
+            {"key": "screen", "risk": true, "label": "Laptop unlocked, email open on screen", "note": "Anyone passing can read or send as you. Windows + L locks it in a second."},
+            {"key": "mug", "risk": false, "label": "A half-finished coffee", "note": "No risk here — except that it's getting cold."},
+            {"key": "usb", "risk": true, "label": "A USB drive found near the printer, labelled “Salaries 2026”", "note": "Never plug it in. Hand it to {report_contact} as it is."},
+            {"key": "note", "risk": true, "label": "A sticky note on the screen: “Password: Summer2026!”", "note": "A written password anyone can read. Keep it in a password manager instead."}
+          ],
+          "done": "You found all three risks."
+        },
+        "action": "Lock your screen whenever you step away (Windows + L), and never plug in an unknown USB drive."
+      }
+    },
+    {
+      "key": "report-early",
+      "sources": ["nist-phishing", "ncsc-report-email", "ncsc-what-to-do", "ncsc-phishing-org"],
+      "ar": {
+        "title": "أبلغ مبكرًا",
+        "headline": "الخطأ وارد. المهم ما تفعله بعده.",
+        "body": [
+          "إذا ضغطت رابطًا مريبًا أو أدخلت كلمة مرورك في صفحة مشكوك فيها، فأبلغ {report_contact} فورًا، حتى لو لم تكن متأكدًا.",
+          "ثم غيّر كلمة المرور من الصفحة التي تعرفها، لا من رابط في رسالة. الإبلاغ السريع هو التصرف الصحيح، حتى لو كان الخطأ منك."
+        ],
+        "situation": {
+          "type": "browser",
+          "label": "بعد الضغط على الرابط (مثال مختلَق)",
+          "address": "evesarts-login.example/verify",
+          "page_title": "تسجيل الدخول",
+          "field_label": "كلمة المرور",
+          "caption": "بعد ثوانٍ من إدخال كلمة المرور، تلاحظ أن العنوان ليس عنوان الشركة."
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "ما خطوتك التالية؟",
+          "options": [
+            {"key": "wait", "correct": false, "label": "أنتظر لأرى إن حدث شيء غريب.", "feedback": "الانتظار يمنح من حصل على كلمة مرورك وقتًا لاستخدامها."},
+            {"key": "report", "correct": true, "label": "أبلغ {report_contact} الآن، ثم أغيّر كلمة المرور من الصفحة التي أعرفها.", "feedback": "صحيح: أبلغ أولًا، ثم غيّر كلمة المرور من مصدر تعرفه."},
+            {"key": "quiet", "correct": false, "label": "أغيّر كلمة المرور فقط ولا أخبر أحدًا، تجنبًا للإحراج.", "feedback": "تغيير كلمة المرور مهم، لكن الفريق المختص يحتاج أن يعلم ليتحقق مما قد يكون تأثر."}
+          ]
+        },
+        "action": "أبلغ فورًا، ثم غيّر كلمة المرور من مصدر تعرفه."
+      },
+      "en": {
+        "title": "Report Early",
+        "headline": "Mistakes happen. What matters is what you do next.",
+        "body": [
+          "If you clicked a suspicious link or typed your password into a doubtful page, tell {report_contact} straight away — even if you're not sure.",
+          "Then change your password from the page you know, not from a link in a message. Reporting quickly is the right thing to do, even if the mistake was yours."
+        ],
+        "situation": {
+          "type": "browser",
+          "label": "After the click (fictitious example)",
+          "address": "evesarts-login.example/verify",
+          "page_title": "Sign in",
+          "field_label": "Password",
+          "caption": "Seconds after entering your password, you notice the address isn't the company's."
+        },
+        "interaction": {
+          "type": "choose",
+          "prompt": "What's your next step?",
+          "options": [
+            {"key": "wait", "correct": false, "label": "Wait and see if anything odd happens.", "feedback": "Waiting gives whoever has your password time to use it."},
+            {"key": "report", "correct": true, "label": "Tell {report_contact} now, then change my password from the page I know.", "feedback": "Right: report first, then change your password from a source you know."},
+            {"key": "quiet", "correct": false, "label": "Just change my password and tell no one, to avoid embarrassment.", "feedback": "Changing it helps, but the team needs to know so they can check what else may be affected."}
+          ]
+        },
+        "action": "Report it at once, then change your password from a source you know."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "key": "urgent-account",
+      "scene": "stop-before-you-click",
+      "answer": "verify",
+      "ar": {
+        "prompt": "وصلتك رسالة تقول إن حسابك سيُغلق خلال ساعة ما لم تضغط الرابط وتسجّل الدخول. ما التصرف الأسلم؟",
+        "options": {
+          "click": "أضغط الرابط بسرعة قبل أن يُغلق الحساب.",
+          "reply": "أردّ على الرسالة وأسأل إن كانت حقيقية.",
+          "verify": "أتجاهل الرابط، وأتحقق من حسابي بطريقة أعرفها، ثم أبلغ عن الرسالة."
+        },
+        "explain": "الاستعجال علامة تحذير. تحقّق عبر قناة تعرفها أنت، لا عبر الرسالة نفسها، ثم أبلغ عنها."
+      },
+      "en": {
+        "prompt": "A message says your account will close within the hour unless you click the link and sign in. What's the safest move?",
+        "options": {
+          "click": "Click quickly before the account closes.",
+          "reply": "Reply and ask whether it's genuine.",
+          "verify": "Ignore the link, check your account a way you already know, then report the message."
+        },
+        "explain": "Urgency is a warning sign. Check through a channel you know — never through the message itself — then report it."
+      }
+    },
+    {
+      "key": "personal-email",
+      "scene": "information-deserves-care",
+      "answer": "work-minimum",
+      "ar": {
+        "prompt": "طلب منك زميل قائمة العملاء على بريده الشخصي «لليلة واحدة فقط». ما الصواب؟",
+        "options": {
+          "work-minimum": "أشارك ما يحتاجه فقط، وعبر قنوات العمل.",
+          "send-colleague": "أرسلها، فهو يعمل معنا.",
+          "zip-password": "أرسلها بعد ضغطها بكلمة مرور."
+        },
+        "explain": "شارك قدر الحاجة فقط، ومع من يحتاجه، وعبر حسابات العمل؛ فالبريد الشخصي ليس مكانًا لمعلومات العمل."
+      },
+      "en": {
+        "prompt": "A colleague asks for the customer list at his personal email, “just for tonight”. What's right?",
+        "options": {
+          "work-minimum": "Share only what he needs, through work channels.",
+          "send-colleague": "Send it — he works here.",
+          "zip-password": "Send it after zipping it with a password."
+        },
+        "explain": "Share only what's needed, with who needs it, through work accounts. A personal mailbox isn't the place for work information."
+      }
+    },
+    {
+      "key": "code-call",
+      "scene": "protect-your-account",
+      "answer": "hang-up",
+      "ar": {
+        "prompt": "اتصل بك شخص يقول إنه من الدعم الفني، وطلب رمز التحقق الذي وصلك للتو «لتأمين حسابك». ماذا تفعل؟",
+        "options": {
+          "give": "أعطيه الرمز، فهو من الدعم الفني.",
+          "hang-up": "أنهي المكالمة دون مشاركة الرمز، وأتواصل مع {report_contact} بطريقتي المعتادة.",
+          "credentials": "أعطيه الرمز إن ذكر اسمي ورقمي الوظيفي بشكل صحيح."
+        },
+        "explain": "الرمز لك وحدك. الجهات الرسمية لا تتصل لتطلب تأكيد بيانات حسابك."
+      },
+      "en": {
+        "prompt": "Someone calls saying they're from IT support and asks for the code you've just received, “to secure your account”. What do you do?",
+        "options": {
+          "give": "Give them the code — they're IT support.",
+          "hang-up": "Hang up without sharing it, and contact {report_contact} the way you normally would.",
+          "credentials": "Give it if they know your name and employee number."
+        },
+        "explain": "The code is for you alone. Official teams don't call to ask you to confirm your account details."
+      }
+    },
+    {
+      "key": "unknown-usb",
+      "scene": "protect-your-device",
+      "answer": "hand-in",
+      "ar": {
+        "prompt": "وجدت وحدة USB قرب الطابعة مكتوبًا عليها «رواتب 2026». ما التصرف الصحيح؟",
+        "options": {
+          "plug-in": "أوصلها بجهازي لأعرف صاحبها.",
+          "spare-pc": "أوصلها بجهاز غير مستخدم حتى لا يتأثر جهازي.",
+          "hand-in": "أسلّمها إلى {report_contact} دون توصيلها."
+        },
+        "explain": "لا توصل وحدة تخزين مجهولة بأي جهاز. سلّمها كما هي."
+      },
+      "en": {
+        "prompt": "You find a USB drive near the printer labelled “Salaries 2026”. What's the right move?",
+        "options": {
+          "plug-in": "Plug it in to find out whose it is.",
+          "spare-pc": "Plug it into a spare computer so mine stays safe.",
+          "hand-in": "Hand it to {report_contact} without plugging it in."
+        },
+        "explain": "Don't plug an unknown drive into any computer. Hand it in as it is."
+      }
+    },
+    {
+      "key": "after-the-click",
+      "scene": "report-early",
+      "answer": "report",
+      "ar": {
+        "prompt": "ضغطت رابطًا في رسالة وأدخلت كلمة مرورك، ثم لاحظت أن عنوان الصفحة غريب. ما الخطوة التالية؟",
+        "options": {
+          "report": "أبلغ {report_contact} فورًا، ثم أغيّر كلمة المرور من الصفحة التي أعرفها.",
+          "wait": "لا شيء الآن؛ إن حدث شيء فسيتواصلون معي.",
+          "quiet": "أغيّر كلمة المرور فقط ولا أخبر أحدًا."
+        },
+        "explain": "أبلغ فورًا حتى لو لم تكن متأكدًا، ثم غيّر كلمة المرور من مصدر تعرفه."
+      },
+      "en": {
+        "prompt": "You clicked a link in a message and entered your password, then noticed the page address looked wrong. What next?",
+        "options": {
+          "report": "Tell {report_contact} straight away, then change your password from the page you know.",
+          "wait": "Nothing for now — if something happens, they'll contact me.",
+          "quiet": "Just change my password and tell no one."
+        },
+        "explain": "Report it at once, even if you're not sure, then change your password from a source you know."
+      }
+    }
+  ]
+}

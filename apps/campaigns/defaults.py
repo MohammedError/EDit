@@ -1,61 +1,64 @@
-"""Starting text for new campaigns. Arabic and English are written independently, not machine-translated."""
+"""Starting text for new campaigns. Arabic and English are written independently, not machine-translated.
+
+Invitations and reminders point to the employee awareness experience: a few short scenes, a few quick questions,
+then a verifiable certificate. The copy avoids fixed counts so it stays true when the content changes.
+"""
 
 DEFAULTS = {
     "invitation": {
-        "subject_ar": "دعوة للمشاركة في {{course_name}}",
+        "subject_ar": "دعوة: {{course_name}}",
         "body_ar": (
             "مرحباً {{first_name}}،\n\n"
-            "يسعدنا دعوتك للمشاركة في {{course_name}} ضمن أكاديمية {{company_name}}.\n\n"
-            "البرنامج قصير وعملي: دروس لا تتجاوز بضع دقائق، بأمثلة من بيئة العمل اليومية، "
-            "وفي نهايته اختبار بسيط وشهادة إتمام.\n\n"
-            "نرجو إكمال البرنامج قبل {{due_date}}.\n\n"
-            "مع خالص التحية،\nفريق أكاديمية {{company_name}}"
+            "ندعوك إلى «{{course_name}}»، تجربة قصيرة عن مواقف رقمية نمرّ بها جميعاً في العمل: "
+            "رسالة مستعجلة، أو طلب بيانات، أو رمز تحقق، أو شاشة تُركت مفتوحة.\n\n"
+            "تستغرق دقائق قليلة: مواقف قصيرة ثم أسئلة سريعة. تدخل باسمك وبريد العمل، "
+            "ويصلك رمز تحقق لمرة واحدة، وفي النهاية تحصل على شهادة يمكن لأي أحد التحقق منها.\n\n"
+            "مع التحية،\n{{company_name}}"
         ),
-        "cta_label_ar": "ابدأ البرنامج",
-        "subject_en": "You're invited: {{course_name}}",
+        "cta_label_ar": "ابدأ التجربة",
+        "subject_en": "Invitation: {{course_name}}",
         "body_en": (
             "Hello {{first_name}},\n\n"
-            "You're invited to join {{course_name}} at the {{company_name}} Academy.\n\n"
-            "It's short and practical: lessons of a few minutes each, real workplace examples, "
-            "and a short quiz at the end with a certificate of completion.\n\n"
-            "Please complete the program by {{due_date}}.\n\n"
-            "Kind regards,\nThe {{company_name}} Academy team"
+            "You're invited to {{course_name}}, a short experience about everyday digital moments at work: "
+            "an urgent message, a request for information, a verification code, a screen left unlocked.\n\n"
+            "It takes a few minutes: a handful of short scenes, then a few quick questions. You sign in with your "
+            "name and work email, we send you a one-time code, and at the end you receive a certificate that "
+            "anyone can verify.\n\n"
+            "Kind regards,\n{{company_name}}"
         ),
-        "cta_label_en": "Start the program",
+        "cta_label_en": "Start the experience",
     },
     "reminder": {
-        "subject_ar": "تذكير: {{course_name}} بانتظارك",
+        "subject_ar": "تذكير: {{course_name}}",
         "body_ar": (
             "مرحباً {{first_name}}،\n\n"
-            "نذكّرك بإكمال {{course_name}}. الدروس قصيرة، ويمكنك المتابعة من حيث توقفت، "
-            "حتى من جوالك.\n\n"
-            "نرجو إكماله قبل {{due_date}}.\n\n"
-            "شكراً لك،\nفريق أكاديمية {{company_name}}"
+            "تذكير لطيف بإكمال «{{course_name}}». لا يستغرق إلا دقائق قليلة، "
+            "ويمكنك المتابعة من حيث توقفت، حتى من جوالك.\n\n"
+            "شكراً لك،\n{{company_name}}"
         ),
-        "cta_label_ar": "أكمل البرنامج",
-        "subject_en": "Reminder: {{course_name}} is waiting for you",
+        "cta_label_ar": "أكمل التجربة",
+        "subject_en": "Reminder: {{course_name}}",
         "body_en": (
             "Hello {{first_name}},\n\n"
-            "This is a friendly reminder to finish {{course_name}}. The lessons are short, and you can "
-            "pick up where you left off — even on your phone.\n\n"
-            "Please complete it by {{due_date}}.\n\n"
-            "Thank you,\nThe {{company_name}} Academy team"
+            "A friendly reminder to finish {{course_name}}. It only takes a few minutes, and you can pick up "
+            "where you left off, even on your phone.\n\n"
+            "Thank you,\n{{company_name}}"
         ),
-        "cta_label_en": "Continue the program",
+        "cta_label_en": "Continue",
     },
     "awareness": {
-        "subject_ar": "تذكير توعوي من أكاديمية {{company_name}}",
+        "subject_ar": "ملاحظة توعوية من {{company_name}}",
         "body_ar": "مرحباً {{first_name}}،\n\n",
         "cta_label_ar": "اعرف المزيد",
-        "subject_en": "An awareness tip from the {{company_name}} Academy",
+        "subject_en": "An awareness note from {{company_name}}",
         "body_en": "Hello {{first_name}},\n\n",
         "cta_label_en": "Learn more",
     },
     "announcement": {
-        "subject_ar": "إعلان من أكاديمية {{company_name}}",
+        "subject_ar": "إعلان من {{company_name}}",
         "body_ar": "مرحباً {{first_name}}،\n\n",
         "cta_label_ar": "",
-        "subject_en": "Announcement from the {{company_name}} Academy",
+        "subject_en": "An announcement from {{company_name}}",
         "body_en": "Hello {{first_name}},\n\n",
         "cta_label_en": "",
     },

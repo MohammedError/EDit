@@ -43,6 +43,10 @@ def filtered_employees(request):
         qs = qs.filter(employment_status=params["status"])
     if params.get("email_status") in Employee.EmailStatus.values:
         qs = qs.filter(email_status=params["email_status"])
+    if params.get("verified") == "yes":
+        qs = qs.filter(email_verified_at__isnull=False)
+    elif params.get("verified") == "no":
+        qs = qs.filter(email_verified_at__isnull=True)
     return qs.distinct()
 
 
@@ -157,7 +161,10 @@ def employee_export(request):
     response["Content-Disposition"] = f'attachment; filename="employees-{timezone.localdate():%Y%m%d}.csv"'
     response.write("﻿")  # BOM so Excel opens Arabic text correctly
     writer = csv.writer(response)
-    writer.writerow(["name", "email", "language", "department", "branch", "groups", "status", "account_status", "email_status"])
+    writer.writerow([
+        "name", "email", "language", "department", "branch", "groups", "status", "account_status", "email_status",
+        "email_verified_at",
+    ])
     for e in qs:
         writer.writerow(
             [
@@ -172,6 +179,7 @@ def employee_export(request):
                     e.employment_status,
                     e.account_status,
                     e.email_status,
+                    timezone.localtime(e.email_verified_at).strftime("%Y-%m-%d %H:%M") if e.email_verified_at else "",
                 )
             ]
         )

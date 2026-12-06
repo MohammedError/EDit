@@ -1,4 +1,12 @@
-# Development environment. NOT for production (see docs/operations.md).
+# Development environment. NOT for production (see docs/architecture/deployment-plan.md).
+#
+#   docker compose up -d                      # admin + API on http://127.0.0.1:8000, mail sandbox on :8025,
+#                                             # employee frontend on http://localhost:8090/EDit/
+#   docker compose --profile tunnel up -d     # also an API-only instance behind a Cloudflare Quick Tunnel (demo)
+#
+# Every published port is bound to 127.0.0.1: nothing here is reachable from the network, and PostgreSQL and
+# Redis are never published at all. The only way in from the internet is the optional tunnel profile, which
+# exposes the API-only instance (config.urls_api) and nothing else.
 name: eves-arts-academy
 
 x-app: &app
@@ -13,7 +21,7 @@ x-app: &app
     db:
       condition: service_healthy
     redis:
-      condition: service_started
+      condition: service_healthy
 
 services:
   db:
@@ -32,21 +40,34 @@ services:
 
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  # Local mail sandbox: catches every message in test mode. UI on http://localhost:8025
+  # Local mail sandbox: catches every message in test mode. UI and API on http://127.0.0.1:8025
   mailpit:
     image: axllent/mailpit:v1.21
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
+  # Administration and API (full URLconf), development server.
   web:
     <<: *app
     command: >
       sh -c "python manage.py compilemessages --ignore=.venv -v 0 &&
              python manage.py migrate --noinput &&
+             python manage.py load_awareness &&
              python manage.py runserver 0.0.0.0:8000"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
 
   worker:
     <<: *app
@@ -55,6 +76,62 @@ services:
   beat:
     <<: *app
     command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+
+  # The employee frontend exactly as GitHub Pages serves it: static files under /EDit/.
+  # Build it first:  python scripts/build_web.py --env dev
+  frontend:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./build/web/dev:/usr/share/nginx/html/EDit:ro
+      - ./docker/frontend.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:8090:8090"
+
+  # ---- Optional: public API for a demo (profile "tunnel" or "named-tunnel") ----------------------------------
+  # API-only URLconf (no admin, no sign-in pages), DEBUG off, real client IPs from Cloudflare's X-Forwarded-For.
+  # Requires a strong DJANGO_SECRET_KEY in .env (shared with web and worker: the worker derives the emailed code).
+  api:
+    <<: *app
+    profiles: ["tunnel", "named-tunnel"]
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_ROOT_URLCONF: config.urls_api
+      DJANGO_ALLOWED_HOSTS: ${API_PUBLIC_HOSTS:-.trycloudflare.com,api,localhost,127.0.0.1}
+      API_ALLOWED_ORIGINS: ${API_PUBLIC_ORIGINS:-https://mohammederror.github.io}
+      TRUSTED_PROXY_COUNT: "1"
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8001", "--workers", "2",
+              "--timeout", "60", "--access-logfile", "-"]
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8001/healthz', headers={'X-Forwarded-Proto': 'https'}), timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # Quick Tunnel: a random https://<words>.trycloudflare.com URL (printed in this service's logs), no account,
+  # no domain. For demos only: the URL changes on every restart and has no uptime guarantee.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://api:8001"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Named tunnel: a stable hostname on a domain in your Cloudflare account. Create the tunnel in the Cloudflare
+  # dashboard, route a public hostname to http://api:8001, and put its token in .env as CLOUDFLARE_TUNNEL_TOKEN.
+  tunnel-named:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["named-tunnel"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   db_data:

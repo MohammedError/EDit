@@ -6,6 +6,7 @@ Only whitelisted {{variables}} are substituted, and every value is HTML-escaped.
 
 import re
 from dataclasses import dataclass
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -31,9 +32,19 @@ class RenderedEmail:
     language: str
 
 
-def campaign_link(campaign):
+def experience_link(language=None):
+    """The employee experience (static frontend), opened in the recipient's language when known."""
+    base = settings.AWARENESS_FRONTEND_URL
+    if language not in ("ar", "en"):
+        return base
+    return f"{base}{'&' if '?' in base else '?'}{urlencode({'lang': language})}"
+
+
+def campaign_link(campaign, language=None):
     if campaign.cta_url:
         return campaign.cta_url
+    if campaign.experience_id:
+        return experience_link(language)
     if campaign.program_id:
         return settings.SITE_URL + reverse("learning:program", args=[campaign.program.slug])
     return ""
@@ -43,12 +54,14 @@ def build_variables(campaign, *, first_name, language):
     with translation.override(language):
         due = date_format(campaign.due_date, "j F Y") if campaign.due_date else ""
     course_name = campaign.course_name_ar if language == "ar" else campaign.course_name_en
+    if not course_name and campaign.experience_id:
+        course_name = campaign.experience.title_for(language)
     if not course_name and campaign.program_id:
         course_name = campaign.program.title_ar if language == "ar" else campaign.program.title_en
     return {
         "first_name": first_name,
         "course_name": course_name,
-        "course_link": campaign_link(campaign) or settings.SITE_URL,
+        "course_link": campaign_link(campaign, language) or settings.SITE_URL,
         "due_date": due,
         "company_name": settings.COMPANY_NAME,
     }
@@ -72,7 +85,7 @@ def render_campaign_email(campaign, *, first_name, language):
 
     subject = " ".join(substitute(subject_src, variables).split())  # no header injection via newlines
     body = substitute(body_src, variables)
-    cta_url = campaign_link(campaign)
+    cta_url = campaign_link(campaign, language)
 
     with translation.override(language):
         context = {

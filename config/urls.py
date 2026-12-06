@@ -25,6 +25,9 @@ urlpatterns = [
     path("manage/learning/", include("apps.learning.manage_urls")),
     path("manage/employees/", include("apps.people.urls")),
     path("manage/campaigns/", include("apps.campaigns.urls")),
+    path("manage/awareness/", include("apps.awareness.manage_urls")),
+    # Employee awareness API (cross-site JSON for the GitHub Pages frontend).
+    path("api/v1/", include("apps.awareness.api_urls")),
     # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).
     path("webhooks/email/", include("anymail.urls")),
     # Low-level Django admin: system administrators only.

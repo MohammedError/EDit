@@ -28,6 +28,16 @@ CAMPAIGN_ERRORS = {
 }
 
 
+def _current_experience():
+    """The awareness experience new invitations and reminders point to by default (None if its content is broken)."""
+    from apps.awareness import content, services as awareness
+
+    try:
+        return awareness.current_experience()
+    except content.ContentError:
+        return None
+
+
 def message_stats(campaign):
     counts = dict(campaign.messages.values_list("status").annotate(n=Count("id")).values_list("status", "n"))
     stats = {status: counts.get(status, 0) for status in Message.Status.values}
@@ -50,6 +60,8 @@ def campaign_list(request):
 def campaign_create(request):
     kind = request.GET.get("kind", Campaign.Kind.INVITATION)
     initial = {"kind": kind, **DEFAULTS.get(kind, DEFAULTS["invitation"])}
+    if kind in (Campaign.Kind.INVITATION, Campaign.Kind.REMINDER):
+        initial["experience"] = _current_experience()
     form = CampaignForm(request.POST or None, initial=initial, user=request.user)
     if request.method == "POST" and form.is_valid():
         campaign = form.save(commit=False)

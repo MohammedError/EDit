@@ -15,15 +15,20 @@
       {% if perms.people.view_department %}
       <a href="{% url 'people:organisation' %}" {% if url_name == 'people:organisation' %}aria-current="page"{% endif %}>{% translate "Departments & branches" %}</a>
       {% endif %}
-      {% if perms.learning.view_program or perms.certificates.view_certificate %}
-      <div class="nav__label">{% translate "Learning" %}</div>
-      {% if perms.learning.view_program %}<a href="{% url 'learning_manage:programs' %}" {% if 'learning_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Programs & reports" %}</a>{% endif %}
-      {% if perms.certificates.view_certificate %}<a href="{% url 'certificates_manage:list' %}" {% if 'certificates_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Certificates" %}</a>{% endif %}
+      {% if perms.awareness.view_results or perms.awareness.view_awarenesscertificate %}
+      <div class="nav__label">{% translate "Awareness" %}</div>
+      {% if perms.awareness.view_results %}<a href="{% url 'awareness_manage:results' %}" {% if url_name == 'awareness_manage:results' or url_name == 'awareness_manage:participant' %}aria-current="page"{% endif %}>{% translate "Results" %}</a>{% endif %}
+      {% if perms.awareness.view_awarenesscertificate %}<a href="{% url 'awareness_manage:certificates' %}" {% if url_name == 'awareness_manage:certificates' %}aria-current="page"{% endif %}>{% translate "Awareness certificates" %}</a>{% endif %}
       {% endif %}
       {% if perms.campaigns.view_campaign %}
       <div class="nav__label">{% translate "Communication" %}</div>
       <a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>
       {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
+      {% endif %}
+      {% if perms.learning.view_program or perms.certificates.view_certificate %}
+      <div class="nav__label">{% translate "Learning" %}</div>
+      {% if perms.learning.view_program %}<a href="{% url 'learning_manage:programs' %}" {% if 'learning_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Programs & reports" %}</a>{% endif %}
+      {% if perms.certificates.view_certificate %}<a href="{% url 'certificates_manage:list' %}" {% if 'certificates_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Certificates" %}</a>{% endif %}
       {% endif %}
       {% if perms.core.view_auditlog %}
       <div class="nav__label">{% translate "Security" %}</div>

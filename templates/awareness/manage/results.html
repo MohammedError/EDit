@@ -1,0 +1,67 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Awareness results" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Awareness results" %}</h1>
+    <p>{% blocktranslate with title_ar=experience.title_ar title_en=experience.title_en version=experience.content_version %}{{ title_ar }} · {{ title_en }} — content version {{ version }}. Based on server records: a verified work email, scenes seen and answers submitted.{% endblocktranslate %}</p>
+  </div>
+  <div class="actions">
+    {% if perms.awareness.export_results %}<a class="btn btn--secondary" href="{% url 'awareness_manage:results_export' %}?{{ querystring }}">{% translate "Export CSV" %}</a>{% endif %}
+    {% if perms.awareness.view_awarenesscertificate %}<a class="btn btn--ghost" href="{% url 'awareness_manage:certificates' %}">{% translate "Certificates" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid grid--4">
+  <div class="stat"><div class="stat__value">{{ summary.population }}</div><div class="stat__label">{% translate "Active employees" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.started_pct }}%</div><div class="stat__label">{% blocktranslate with n=summary.started %}Started ({{ n }}){% endblocktranslate %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.passed_pct }}%</div><div class="stat__label">{% blocktranslate with n=summary.passed %}Completed ({{ n }}){% endblocktranslate %}</div></div>
+  <div class="stat"><div class="stat__value">{{ summary.mismatches }}</div><div class="stat__label">{% translate "Names to review" %}</div></div>
+</div>
+
+<form method="get" class="filters mt-5" role="search" aria-label="{% translate 'Filter results' %}">
+  <div class="field"><label for="f-q">{% translate "Search name or email" %}</label><input type="search" id="f-q" name="q" value="{{ filters.q|default:'' }}"></div>
+  <div class="field"><label for="f-dep">{% translate "Department" %}</label>
+    <select id="f-dep" name="department"><option value="">{% translate "All" %}</option>{% for d in departments %}<option value="{{ d.pk }}" {% if filters.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-br">{% translate "Branch" %}</label>
+    <select id="f-br" name="branch"><option value="">{% translate "All" %}</option>{% for b in branches %}<option value="{{ b.pk }}" {% if filters.branch == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-stage">{% translate "Stage" %}</label>
+    <select id="f-stage" name="stage"><option value="">{% translate "All" %}</option>{% for value, label in stages %}<option value="{{ value }}" {% if filters.stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="f-mm">{% translate "Name on certificate" %}</label>
+    <select id="f-mm" name="mismatch"><option value="">{% translate "All" %}</option><option value="1" {% if filters.mismatch == '1' %}selected{% endif %}>{% translate "Differs from the roster" %}</option></select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Apply" %}</button></div>
+</form>
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>{% translate "By department" %}</h2>
+    {% include "awareness/manage/_breakdown.html" with groups=by_department %}
+  </section>
+  <section class="card">
+    <h2>{% translate "By branch" %}</h2>
+    {% include "awareness/manage/_breakdown.html" with groups=by_branch %}
+  </section>
+</div>
+
+<h2 class="section-title">{% blocktranslate count n=shown %}{{ n }} employee{% plural %}{{ n }} employees{% endblocktranslate %}</h2>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Stage" %}</th><th>{% translate "Questions" %}</th><th>{% translate "Certificate" %}</th></tr></thead>
+  <tbody>{% for r in page %}<tr>
+    <td>
+      {% if r.participation and perms.people.view_employee %}<a href="{% url 'awareness_manage:participant' r.participation.pk %}">{{ r.employee.full_name }}</a>{% else %}{{ r.employee.full_name }}{% endif %}
+      <span class="cell-sub ltr">{{ r.employee.email }}</span>
+      {% if r.mismatch %}<span class="cell-sub"><span class="badge badge--warning">{% translate "Name differs" %}</span> {{ r.participation.display_name }}</span>{% endif %}
+    </td>
+    <td>{{ r.employee.department.name|default:"—" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
+    <td>{% for value, label in stages %}{% if value == r.stage %}{% if value == "passed" %}<span class="badge badge--success">{{ label }}</span>{% else %}{{ label }}{% endif %}{% endif %}{% endfor %}
+      {% if r.participation and r.stage == "scenes" %}<span class="cell-sub">{% blocktranslate with n=r.participation.scenes_seen|length total=data.scenes|length %}{{ n }} of {{ total }} scenes{% endblocktranslate %}</span>{% endif %}</td>
+    <td>{% if r.participation.attempts_count %}{{ r.participation.best_correct }} / {{ data.questions|length }}<span class="cell-sub">{% blocktranslate count n=r.participation.attempts_count %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}—{% endif %}</td>
+    <td>{% if r.certificate %}<span class="mono ltr">{{ r.certificate.public_id }}</span><span class="cell-sub">{{ r.participation.completed_at|date:"Y-m-d" }}</span>{% else %}—{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No employees match these filters" %}</div><p><a href="{% url 'awareness_manage:results' %}">{% translate "Clear filters" %}</a></p></div></div>
+{% endif %}
+{% endblock %}

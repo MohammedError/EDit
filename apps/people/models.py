@@ -77,6 +77,8 @@ class Employee(models.Model):
         _("email status"), max_length=10, choices=EmailStatus.choices, default=EmailStatus.OK
     )
     email_status_reason = models.CharField(max_length=255, blank=True)
+    # Last time this person proved they control the address (6-digit code in the awareness experience).
+    email_verified_at = models.DateTimeField(_("email verified"), null=True, blank=True)
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="employee"
     )
