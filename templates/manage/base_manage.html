@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}
-{% if EMAIL_TEST_MODE %}<div class="banner-test" role="note">{% translate "Test mode: emails go to the test mailbox only. No real employee receives anything." %}</div>{% endif %}
+{% if EMAIL_TEST_MODE %}<div class="banner-test" role="region" aria-label="{% translate 'Test mode (sandbox)' %}">{% translate "Test mode: emails go to the test mailbox only. No real employee receives anything." %}</div>{% endif %}
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{% translate 'Administration' %}">
     {% include "includes/wordmark.html" %}

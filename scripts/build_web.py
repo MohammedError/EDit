@@ -12,8 +12,10 @@ without a server. Every path in the output is relative, so the site works under 
 
 import argparse
 import hashlib
+from html import escape
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, time
 from pathlib import Path
@@ -26,6 +28,11 @@ FONTS = ROOT / "static" / "fonts"
 SAMPLE_ID = "EA-0000-0000-0000"
 SAMPLE_HOLDER = {"ar": "اسم الموظف", "en": "Employee Name"}
 TITLES = {"index": "EVE'S ARTS | توعية الموظفين", "verify": "التحقق من شهادة — EVE'S ARTS"}
+DESCRIPTIONS = {
+    "index": "تجربة توعوية قصيرة لموظفي EVE'S ARTS: خمسة مواقف وخمسة أسئلة وشهادة إتمام. "
+             "A short awareness experience for EVE'S ARTS employees: five scenes, five questions, a certificate.",
+    "verify": "تحقق من صحة شهادة إتمام صادرة من EVE'S ARTS. Verify a completion certificate issued by EVE'S ARTS.",
+}
 
 
 def setup_django():
@@ -170,12 +177,19 @@ def build(env, api_base=None, out=None):
         write(target / "assets" / version / name, data)
 
     template = (WEB / "index.html").read_text(encoding="utf-8")
+    if config["mode"] == "demo":
+        # Pre-render the demo notice (in the default language) so it holds its space from the first paint; the
+        # script swaps in the chosen language. Without it the page jumps down when the notice appears (CLS).
+        notice = re.search(r'demoStrip:\s*"([^"]+)"', (SRC / "js" / "strings.js").read_text(encoding="utf-8"))
+        template = template.replace('<div id="strip"></div>',
+                                    f'<div id="strip"><p class="demo-strip">{escape(notice.group(1))}</p></div>')
     policy = csp(config)
     for page, prefix, entry in (("index", ".", "app.js"), ("verify", "..", "verify.js")):
         html = (template.replace("__CSP__", policy)
                 .replace("__ASSETS__", f"{prefix}/assets/{version}")
                 .replace("__ENTRY__", entry)
-                .replace("__TITLE__", TITLES[page]))
+                .replace("__TITLE__", TITLES[page])
+                .replace("__DESCRIPTION__", escape(DESCRIPTIONS[page])))
         html = html.replace("<!-- Template for both pages (the journey and /verify/). "
                             "scripts/build_web.py fills the __PLACEHOLDERS__. -->\n", "")
         write(target / ("index.html" if page == "index" else "verify/index.html"), html.encode("utf-8"))
