@@ -3,3 +3,6 @@
 pytest>=8,<9
 playwright>=1.49,<2
 axe-playwright-python>=0.1.10,<1
+# scripts/public_check.py: renders certificate PDFs and decodes their QR codes.
+pypdfium2>=4,<5
+zxing-cpp>=2.2,<3

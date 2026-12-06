@@ -152,3 +152,17 @@ def apply_retention():
     ).filter(Q(awareness_participations__isnull=True))
     people, _ = stale_people.delete()
     return {"emails": old, "people": people}
+
+
+@shared_task(ignore_result=True)
+def poll_relay_bounces():
+    """Bounces returned to the relay mailbox (authenticated SMTP relay mode only; a no-op otherwise)."""
+    from . import relay
+
+    if not relay.configured():
+        return 0
+    try:
+        return relay.poll_bounces()
+    except Exception as exc:  # noqa: BLE001 - the mailbox may be briefly unreachable; the next run retries
+        logger.warning("relay bounce check failed: %s", type(exc).__name__)
+        return 0

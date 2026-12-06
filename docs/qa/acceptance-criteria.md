@@ -69,21 +69,26 @@ practice, on:
 
 | Check | Result |
 |---|---|
-| Unit and integration tests (PostgreSQL 17) | **252 passed** |
+| Unit and integration tests (PostgreSQL 17), including 14 for the relay mode | **338 passed** |
 | Browser E2E (18) and accessibility (5) against the dev stack | **23 passed** |
 | Visual critique | Pass 1 found 8 issues, all fixed. Pass 2 confirmed them and caught one regression (a class clash), also fixed ([visual-critique.md](visual-critique.md)) |
 | Public journey on <https://mohammederror.github.io/EDit/preview/> (Pages → Quick Tunnel → this PC) | Passed end to end: 34 screens at 3 sizes, including the failure states |
 | Public outbox after that run | `verify_code`, `welcome`, `certificate`, `certificate_link`: each `delivered`, `sandbox=True`, 1 attempt, Postal reference stored, `MessageSent` event |
 | Exposure through the tunnel | `/healthz` 200. `/api/v1/`, `/manage/`, `/admin/` and `/webhooks/postal/` return 404. CORS answers `https://mohammederror.github.io` only; another origin gets no CORS header |
+| `scripts/public_check.py` against the deployed site (Pages, then the tunnel, then this PC; real browser) | **Passed.** Registration with the emailed code, a wrong code refused first; the five pauses; the server scored 3/5 and then 5/5; both PDFs downloaded and their QR codes decoded to the verify address; that address showed `valid` with the holder's name in a fresh browser; an unknown number was reported not found; the certificate email carried the PDF; a second device signed in with a new code; a third device used the retrieval link. Console clean. Email was read from the sandbox, so this is not proof of external delivery |
+| Reachability from outside this PC | check-host.net, 8 locations in 7 countries: HTTP 200 from `/healthz` and from the public certificate endpoint. Cloudflare refuses AI-crawler user agents on `trycloudflare.com` (403); browsers and HTTP clients are served |
+| Honest email status | `/api/v1/config` reports `email_delivery: sandbox`; the live start and retrieve screens say that codes don't reach real inboxes yet |
 | Root site | <https://mohammederror.github.io/EDit/> unchanged (previous edition); the rollback commit is recorded by `publish_pages.py` |
 | Earlier rehearsal results that still hold | `check --deploy` clean; Cloudflare never caches API responses (`no-store`); a forged client IP is ignored; restore drill identical; automatic restart |
 
 ## Still to do
 
-- **External email delivery.** This needs the owner's decision on a sending path. See
-  [email.md](../email.md#what-real-delivery-needs-one-owner-decision).
+- **Real email delivery.** The code is ready: an authenticated relay with bounce tracking and a delivery round-trip.
+  It needs the owner's sending account, such as a dedicated Gmail account with an app password, entered with
+  `deploy\pc\academy.cmd email-relay -Public`. Then run `scripts/public_check.py --mailbox imap`.
+  [email.md](../email.md#switching-on-real-email-one-command-one-credential) explains it.
 - **Manual checks:**
   - a real iPhone (Safari) and Android phone;
   - a screen-reader pass (VoiceOver, TalkBack, NVDA).
-- **A stable API address.** The Quick Tunnel address changes when the tunnel restarts; `tunnel-sync` republishes it.
-  A stable address needs a named tunnel on a domain.
+- **A stable API address.** The Quick Tunnel address changes when the tunnel restarts; the `tunnel-sync -Watch`
+  watcher republishes it within a minute. A stable address needs a named tunnel on a domain.

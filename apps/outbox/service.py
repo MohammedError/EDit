@@ -45,3 +45,12 @@ def cancel_pending_codes(person, *, except_code=None):
     if except_code is not None:
         pending = pending.exclude(code=except_code)
     return pending.update(status=OutboundEmail.Status.CANCELLED, last_error="superseded", finished_at=timezone.now())
+
+
+def suppress(email, reason):
+    """Stop emailing an address after a bounce or a permanent failure (the person's record says why)."""
+    from apps.people.models import Employee
+
+    if email.person_id:
+        Employee.objects.filter(pk=email.person_id).update(email_status=Employee.EmailStatus.BOUNCED,
+                                                           email_status_reason=reason[:255])

@@ -131,7 +131,9 @@ class ProviderVerification(models.Model):
     fingerprint = models.CharField(max_length=64, db_index=True)
     sent_to = models.EmailField()
     code_hash = models.CharField(max_length=128)
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    # Empty when the code was read back automatically from the relay mailbox (`manage.py verify_mail_relay`).
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                   null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     verified_at = models.DateTimeField(null=True, blank=True)
     failed_attempts = models.PositiveSmallIntegerField(default=0)

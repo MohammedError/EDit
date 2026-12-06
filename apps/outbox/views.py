@@ -17,6 +17,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.roles import permission_required_403
 
 from .models import DeliveryEvent, OutboundEmail
+from . import relay
+from .service import suppress
 
 logger = logging.getLogger(__name__)
 S = OutboundEmail.Status
@@ -55,14 +57,6 @@ def signature_valid(body, signature_b64):
     return True
 
 
-def _suppress(email, reason):
-    from apps.people.models import Employee
-
-    if email.person_id:
-        Employee.objects.filter(pk=email.person_id).update(email_status=Employee.EmailStatus.BOUNCED,
-                                                           email_status_reason=reason[:255])
-
-
 def apply_event(event, payload, ref=""):
     """Record one Postal event and move the matching outbox row forward. Returns the row (or None)."""
     message = payload.get("message") or payload.get("original_message") or {}
@@ -93,10 +87,10 @@ def apply_event(event, payload, ref=""):
     elif event == "MessageDeliveryFailed":
         rows.update(status=S.FAILED, last_error="rejected_by_recipient", last_error_detail=detail, finished_at=now,
                     updated_at=now)
-        _suppress(email, f"Hard failure reported by the mail server: {detail}")
+        suppress(email, f"Hard failure reported by the mail server: {detail}")
     elif event == "MessageBounced":
         rows.update(status=S.BOUNCED, last_error="bounced", last_error_detail=detail, finished_at=now, updated_at=now)
-        _suppress(email, f"Bounce received: {detail}")
+        suppress(email, f"Bounce received: {detail}")
     return email
 
 
@@ -138,5 +132,6 @@ def email_log(request):
         "page": page, "status": status, "kind": kind, "statuses": S.choices, "kinds": OutboundEmail.Kind.choices,
         "day": day, "day_total": sum(day.values()), "test_mode": settings.EMAIL_TEST_MODE,
         "sending_allowed": email_service.sending_allowed(), "daily_limit": settings.OUTBOX_DAILY_LIMIT,
-        "relay_sandbox": settings.POSTAL_RELAY_IS_SANDBOX,
+        "relay_sandbox": settings.POSTAL_RELAY_IS_SANDBOX and not relay.configured(),
+        "relay_host": settings.EMAIL_HOST if relay.configured() else "",
     })

@@ -96,7 +96,21 @@ def config(request):
         "resend_after_seconds": auth.RESEND_COOLDOWN,
         "open_registration": settings.AWARENESS_OPEN_REGISTRATION,
         "brand": {"ar": settings.BRAND_NAME_AR, "en": settings.BRAND_NAME_EN},
+        "email_delivery": email_delivery_mode(),
     })
+
+
+def email_delivery_mode():
+    """What happens to a code email right now, so the site can say so honestly:
+    "live" (a verified real provider), "sandbox" (a local test mailbox: nobody receives it) or "off"."""
+    from apps.campaigns import email_service
+    from apps.outbox import relay
+
+    if settings.EMAIL_TEST_MODE:
+        return "sandbox"
+    if settings.POSTAL_RELAY_IS_SANDBOX and not relay.configured():
+        return "sandbox"
+    return "live" if email_service.provider_verified() else "off"
 
 
 @endpoint({"GET"})

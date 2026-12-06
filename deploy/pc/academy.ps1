@@ -14,6 +14,12 @@
 #   deploy\pc\academy.cmd compose <args>     any docker compose command with the right files and env
 #   deploy\pc\academy.cmd tunnel-sync -Public   publish the quick tunnel's current address as api.json on Pages
 #                                            (-Watch keeps checking every minute and republishes when it changes)
+#   deploy\pc\academy.cmd email-relay -Public   real email through an authenticated relay (for example a Gmail
+#                                            account with an app password): asks for the account and the app
+#                                            password (hidden), restarts the stack and proves delivery (email-verify)
+#   deploy\pc\academy.cmd email-verify -Public  send a code through the relay to its own mailbox and read it back
+#   deploy\pc\academy.cmd autostart -Public     after every Windows sign-in: start Docker Desktop and keep api.json in
+#                                            step with the quick tunnel (a per-user scheduled task; "autostart off")
 #
 # -Public runs the independent public instance: .env.public, deploy/public/compose.override.yml, a free Cloudflare
 # Quick Tunnel in front of the API-only instance, and email through the self-hosted Postal (deploy/postal).
@@ -25,7 +31,7 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet('init', 'up', 'stop', 'status', 'logs', 'backup', 'backups', 'restore', 'admin', 'check',
-        'tunnel-url', 'tunnel-sync', 'compose')]
+        'tunnel-url', 'tunnel-sync', 'compose', 'email-relay', 'email-verify', 'autostart')]
     [string]$Command = 'status',
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)]
     [string[]]$Rest = @(),
@@ -166,6 +172,9 @@ try {
 
     function Get-EmailMode {
         if ($envValues['EMAIL_TEST_MODE'] -ne 'false') { return 'test mode: nothing is delivered (sandbox only)' }
+        if ($envValues['EMAIL_RELAY_IMAP_HOST'] -and $envValues['EMAIL_HOST'] -and $envValues['EMAIL_HOST'] -ne 'postal-smtp') {
+            return "LIVE through the authenticated relay $($envValues['EMAIL_HOST']) (real email to every recipient; bounces read over IMAP)"
+        }
         if ($envValues['POSTAL_RELAY_IS_SANDBOX'] -eq 'true') { return 'Postal, relaying to the local Mailpit sandbox: nobody outside this PC receives anything' }
         $pilot = @(($envValues['EMAIL_PILOT_RECIPIENTS'] -split ',') | Where-Object { $_.Trim() })
         if ($pilot.Count -gt 0) { return "PILOT: real email only to $($pilot.Count) allowed address(es)/domain(s)" }
@@ -233,6 +242,10 @@ try {
         'tunnel-sync' {
             if (-not $Public) { Write-Bad 'tunnel-sync is for the public instance: add -Public.'; exit 2 }
             $published = ''
+            try {
+                $live = Invoke-WebRequest -UseBasicParsing -TimeoutSec 15 -Uri ("https://mohammederror.github.io/EDit/preview/api.json?v=" + [DateTime]::UtcNow.Ticks)
+                $published = (($live.Content | ConvertFrom-Json).api_base -replace '/api/v1$', '')
+            } catch { $published = '' }
             do {
                 $url = $null
                 for ($i = 0; $i -lt 18 -and -not $url; $i++) {
@@ -251,6 +264,81 @@ try {
                 }
                 if ($Watch) { Start-Sleep -Seconds 60 }
             } while ($Watch)
+        }
+        'email-relay' {
+            if (-not $Public) { Write-Bad 'email-relay is for the public instance: add -Public.'; exit 2 }
+            Write-Info 'Real email for Pause through an authenticated SMTP relay.'
+            Write-Info 'Free option: a Gmail account with 2-Step Verification and an app password'
+            Write-Info '(https://myaccount.google.com/apppasswords). Recipients see this account as the sender,'
+            Write-Info 'so a dedicated account created only for this (a new Gmail address of your choice) is best.'
+            Write-Info 'The password is typed here only, stored in .env.public on this PC (git-ignored), never shown.'
+            $address = (Read-Host 'Sending account (email address)').Trim()
+            if ($address -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { Write-Bad 'That is not an email address.'; exit 2 }
+            $domain = $address.Split('@')[1].ToLowerInvariant()
+            $known = @{
+                'gmail.com' = @('smtp.gmail.com', 'imap.gmail.com'); 'googlemail.com' = @('smtp.gmail.com', 'imap.gmail.com')
+                'zohomail.com' = @('smtp.zoho.com', 'imap.zoho.com'); 'zoho.com' = @('smtp.zoho.com', 'imap.zoho.com')
+                'gmx.com' = @('mail.gmx.com', 'imap.gmx.com'); 'yahoo.com' = @('smtp.mail.yahoo.com', 'imap.mail.yahoo.com')
+            }
+            if ($known.ContainsKey($domain)) { $smtpHost, $imapHost = $known[$domain] }
+            else {
+                $smtpHost = (Read-Host 'SMTP server (port 587, STARTTLS)').Trim()
+                $imapHost = (Read-Host 'IMAP server (port 993, for bounces and the delivery check)').Trim()
+            }
+            $secure = Read-Host 'App password (input hidden)' -AsSecureString
+            $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+            try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+            $plain = $plain -replace '\s', ''   # Google shows app passwords in groups of four
+            if (-not $plain) { Write-Bad 'No password entered; nothing changed.'; exit 2 }
+            $path = Join-Path $Root $EnvFile
+            $backup = "$path.before-relay-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+            Copy-Item $path $backup
+            $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
+            $values = [ordered]@{
+                'EMAIL_TEST_MODE' = 'false'; 'EMAIL_BACKEND' = 'django.core.mail.backends.smtp.EmailBackend'
+                'EMAIL_HOST' = $smtpHost; 'EMAIL_PORT' = '587'; 'EMAIL_USE_TLS' = 'true'
+                'EMAIL_HOST_USER' = $address; 'EMAIL_HOST_PASSWORD' = $plain
+                'DEFAULT_FROM_EMAIL' = "Pause <$address>"; 'EMAIL_RELAY_IMAP_HOST' = $imapHost; 'EMAIL_RELAY_IMAP_PORT' = '993'
+                'POSTAL_RELAY_IS_SANDBOX' = 'false'; 'EMAIL_PILOT_RECIPIENTS' = ''; 'EMAIL_ALLOW_ALL_RECIPIENTS' = 'true'
+                # Consumer Gmail allows about 500 recipients a day; stay below it so the account is never suspended.
+                'OUTBOX_DAILY_LIMIT' = '400'
+            }
+            foreach ($key in $values.Keys) { $text = Set-EnvValue $text $key $values[$key] }
+            [System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding $false))
+            $plain = $null; $text = $null
+            Write-Ok "Saved the relay settings in $EnvFile (previous version: $(Split-Path $backup -Leaf))."
+            Write-Info 'Restarting the app services with the new settings (the tunnel and its address stay as they are)...'
+            $code = Invoke-Docker ($compose + @('up', '-d', 'api', 'web', 'worker', 'beat'))
+            if ($code -ne 0) { Write-Bad "docker compose up failed ($code)"; exit $code }
+            Write-Info 'Proving delivery: a code goes through the relay to its own mailbox and is read back over IMAP...'
+            $code = Invoke-Docker ($compose + @('exec', '-T', 'worker', 'python', 'manage.py', 'verify_mail_relay'))
+            if ($code -ne 0) {
+                Write-Bad 'The relay check failed. Usual causes: a mistyped app password, 2-Step Verification off, or IMAP'
+                Write-Bad 'disabled for the account. Run this command again to correct it; until then nothing is sent.'
+                exit $code
+            }
+            Write-Ok 'Real email is on: codes and certificates now reach real inboxes.'
+        }
+        'email-verify' {
+            exit (Invoke-Docker ($compose + @('exec', '-T', 'worker', 'python', 'manage.py', 'verify_mail_relay')))
+        }
+        'autostart' {
+            if (-not $Public) { Write-Bad 'autostart is for the public instance: add -Public.'; exit 2 }
+            $taskName = 'Pause public instance'
+            if ($Rest.Count -gt 0 -and $Rest[0] -eq 'off') {
+                Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+                Write-Ok "Removed the scheduled task '$taskName'."
+                exit 0
+            }
+            $script = Join-Path $Root 'deploy\pc\autostart.ps1'
+            $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
+                -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`"" -WorkingDirectory $Root
+            $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+            $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+                -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 5)
+            Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings `
+                -Description 'Pause: start Docker Desktop and keep preview/api.json in step with the quick tunnel.' -Force | Out-Null
+            Write-Ok "Registered '$taskName' (runs at your sign-in; log: build\logs\autostart.log). Remove: academy.cmd autostart off -Public"
         }
         'status' {
             Write-Info "== $project ($EnvFile)"

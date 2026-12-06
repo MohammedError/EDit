@@ -298,6 +298,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "outbox-release-stale": {"task": "apps.outbox.tasks.release_stale", "schedule": 300.0},
     "outbox-retention": {"task": "apps.outbox.tasks.apply_retention", "schedule": 6 * 3600.0},
+    "outbox-relay-bounces": {"task": "apps.outbox.tasks.poll_relay_bounces", "schedule": 300.0},
 }
 
 # ---- Email ------------------------------------------------------------------------------
@@ -326,6 +327,11 @@ OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
 POSTAL_WEBHOOK_PUBLIC_KEY = env("POSTAL_WEBHOOK_PUBLIC_KEY", "")
 # True when Postal relays everything to the local test mailbox (Mailpit): "delivered" then means delivered there.
 POSTAL_RELAY_IS_SANDBOX = env_bool("POSTAL_RELAY_IS_SANDBOX", False)
+# Authenticated SMTP relay (for example a Gmail account with an app password, EMAIL_HOST=smtp.gmail.com): the relay
+# mailbox is read over IMAP with the same account for bounces and for the delivery round-trip check
+# (apps/outbox/relay.py, `manage.py verify_mail_relay`). Empty: no IMAP access.
+EMAIL_RELAY_IMAP_HOST = env("EMAIL_RELAY_IMAP_HOST", "")
+EMAIL_RELAY_IMAP_PORT = int(env("EMAIL_RELAY_IMAP_PORT", "993"))
 
 EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
 # Pilot safety net for real sending: when set, real (non-test-mode) email goes ONLY to these addresses or

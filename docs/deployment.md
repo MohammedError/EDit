@@ -61,6 +61,16 @@ deploy\pc\academy.cmd tunnel-sync -Public
   3. publishes `preview/api.json` on GitHub Pages. No other file changes.
 
   `publish_pages.py --api-json` accepts only an `https://<name>.trycloudflare.com/api/v1` address.
+- **`academy.cmd tunnel-sync -Public -Watch`:** does the same every minute, and republishes only when the address
+  changes. It starts from what is already published, so restarting the watcher causes no extra commit. It is running
+  now in the background, logging to `build\logs\tunnel-sync.log`.
+- **`academy.cmd autostart -Public`:** registers a per-user scheduled task, "Pause public instance". At each Windows
+  sign-in, the task starts Docker Desktop and runs the watcher ([`deploy/pc/autostart.ps1`](../deploy/pc/autostart.ps1),
+  log `build\logs\autostart.log`). Docker Desktop's own start-at-sign-in is off on this PC, so without this task a
+  reboot leaves the site offline until Docker is opened and `tunnel-sync` runs. Remove it with
+  `academy.cmd autostart off -Public`.
+- **`academy.cmd email-relay -Public`:** switches on real email through an authenticated relay, then proves delivery.
+  **`academy.cmd email-verify -Public`** repeats the proof. See [docs/email.md](email.md#switching-on-real-email-one-command-one-credential).
 
 **Runtime API address.** The preview is built with `"api_base": "runtime"`.
 
@@ -84,8 +94,23 @@ its "can't be reached right now" state with an automatic retry; it never shows a
 
 That is acceptable for a free public preview, not for a guaranteed service.
 
-**Email:** honest sandbox. Postal relays everything to the local Mailpit, so nobody outside this PC receives mail
-yet. [docs/email.md](email.md) explains why (no domain, no PTR) and the one owner decision that unlocks real delivery.
+Cloudflare's edge for `trycloudflare.com` refuses AI-crawler user agents (`ClaudeBot`, `Claude-User`) with 403.
+Browsers and ordinary HTTP clients get 200. On 2026-12-06, independent checks from 8 check-host.net locations in 7
+countries got HTTP 200 from `/healthz` and from the public certificate verification endpoint.
+
+**Email:** sandbox until `email-relay` is run with a sending account. Postal relays everything to the local
+Mailpit, so nobody outside this PC receives mail. The site says so on its start and retrieve screens (`email_delivery`
+in `/api/v1/config`). [docs/email.md](email.md) explains why direct sending is impossible here (no PTR, no domain)
+and how the relay gives real delivery for free.
+
+**Checking the deployed site:** `.venv\Scripts\python scripts\public_check.py --mailbox mailpit` (sandbox) or
+`--mailbox imap` (real email). It covers:
+- registration with the emailed code, the pauses, and the questions failed once and then passed (server-side score);
+- both PDFs, with their QR codes decoded and opened in a fresh browser;
+- the certificate email with its attachment;
+- a second-device sign-in, and the retrieval link.
+
+Reports go to `build/public-check/<time>/`.
 
 
 ## How it fits together

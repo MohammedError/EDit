@@ -98,62 +98,113 @@ deploy\postal\postal.cmd dkim
 
 Secrets live in `deploy/postal/.env` and `deploy/postal/config/`. Both are git-ignored and never committed.
 
-## Current delivery mode: local sandbox (honest status)
+## Why this PC cannot send to Gmail or Outlook by itself (measured 2026-12-06)
 
-**No email from this setup reaches Gmail, Outlook or any real inbox today.** Postal is configured to relay every
-message to a local Mailpit sandbox (`127.0.0.1:8027` for the public instance). This proves:
+| Check | Result |
+|---|---|
+| Outbound TCP 25 to `gmail-smtp-in.l.google.com` | Open: Google's MX answered `220 mx.google.com ESMTP` |
+| Reverse DNS (PTR) of the public IPv4 address | **None** |
+| Reverse DNS (PTR) of the IPv6 address Google saw | **None** |
+| A domain whose DNS we control | **None** (no paid domain; `trycloudflare.com` and `github.io` are not ours) |
 
-- rendering in both languages, the attachment, the outbox, retries and idempotency;
-- the SMTP hand-over;
-- the signed webhook path end to end.
+Gmail rejects mail from an IP without a PTR record (`550-5.7.25`). Since 2024 (Gmail) and 2025 (Outlook), both
+also require SPF or DKIM aligned with the sender's domain, and both refuse or junk residential IP ranges. The ISP
+controls the PTR, not us. So Postal can never deliver from this PC directly. That stays true even though port 25
+is open.
 
-It does **not** prove external delivery, and nothing in the product claims it does.
+**The free, working route is an authenticated relay.** Mail is submitted with a username and app password to a
+mailbox provider's own SMTP server, for example Gmail (`smtp.gmail.com:587`, free, about 500 recipients a day). The
+provider then sends it from its own servers, which have PTR, SPF, DKIM and DMARC alignment for its own domain.
+Port 587 to `smtp.gmail.com` is open from this PC.
 
-Why external delivery is not possible yet, with the free-only constraints (no paid domain, no VPS, no commercial
-email provider):
+## Delivery modes
 
-1. **No domain.** Gmail and Outlook now require authenticated mail (Gmail's sender rules from February 2024,
-   Outlook's from May 2025, strictest for bulk senders):
-   - SPF for the sending IP;
-   - a DKIM signature aligned with the From domain;
-   - a DMARC record.
+| Mode | Set by | What happens to a code email | Shown on the site |
+|---|---|---|---|
+| **Sandbox** (current) | `POSTAL_RELAY_IS_SANDBOX=true` | Postal relays it to the local Mailpit (`127.0.0.1:8027`). Nobody outside this PC receives it | Start and retrieve screens say email is still being set up, and that codes don't reach real inboxes yet |
+| **Relay** (real email) | `academy.cmd email-relay -Public` | The worker submits it to the relay over SMTP with STARTTLS; the provider delivers it | No notice |
+| Off | A real provider that hasn't been verified | Recorded as `blocked`; nothing is sent | Notice, as for sandbox |
 
-   All three are DNS records on a domain you control. `trycloudflare.com` and `github.io` are not ours to add
-   records to. Postal's placeholder domain `pause.test` is reserved and cannot be published.
-2. **No reverse DNS (PTR) on a static IP.** A home connection has a dynamic, residential IP without a matching
-   PTR record, and most ISPs block outbound port 25. Gmail and Outlook reject or spam-folder such mail, even when
-   SPF and DKIM pass.
-3. **No sending reputation.** A brand-new IP and domain also need gradual warm-up.
+The site learns the mode from `GET /api/v1/config` (`email_delivery`: `live`, `sandbox` or `off`). It never claims to
+send a code that cannot arrive.
 
-## What real delivery needs (one owner decision)
+## Switching on real email (one command, one credential)
 
-Either one of these paths works with the code as it is. Only configuration changes.
+```powershell
+deploy\pc\academy.cmd email-relay -Public
+```
 
-**A. A domain plus an authenticated relay.**
-- Point Postal's smart-host at the relay, or point Django straight at its SMTP.
-- The relay can be the owner's existing mailbox provider's authenticated SMTP, or a provider the owner explicitly
-  chooses.
-- Publish the DNS records from `postal.cmd dkim`:
+Before running it, you need a sending account with an app password. For Gmail:
+- turn on 2-Step Verification;
+- create an app password at <https://myaccount.google.com/apppasswords>.
 
-  | Record | Name | Value |
-  |---|---|---|
-  | SPF (TXT) | `@` | `v=spf1 include:<relay> ~all` |
-  | DKIM (TXT) | `postal-<id>._domainkey` | `v=DKIM1; k=rsa; p=…` (the key Postal generated) |
-  | DMARC (TXT) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:<owner-chosen address>` (tighten to `quarantine` later) |
-  | Return path (CNAME) | `psrp` | the return-path host Postal shows |
+Recipients see this account as the sender, so a dedicated account is best.
 
-- Then set `POSTAL_RELAY_IS_SANDBOX=false`.
+The command then:
 
-**B. Postal sending directly.**
-- Needs a domain as above, plus a server with a static IP, a PTR record matching the HELO name, and port 25 open
-  outbound. In practice that means a VPS, which these constraints exclude.
+1. **Asks for the account and the app password.** The password input is hidden; it never appears on screen, in
+   logs or in Git.
+2. **Writes the relay settings to `.env.public`,** which is git-ignored. The previous version is kept as
+   `.env.public.before-relay-<time>`. The settings:
+   - `EMAIL_HOST`, port 587 with STARTTLS;
+   - `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`;
+   - `DEFAULT_FROM_EMAIL=Pause <account>`;
+   - `EMAIL_RELAY_IMAP_HOST`;
+   - `OUTBOX_DAILY_LIMIT=400`, which stays under Gmail's daily limit.
+3. **Restarts the app services.** The tunnel and its address are untouched.
+4. **Proves delivery** with `manage.py verify_mail_relay`:
+   - it sends a one-time code through the relay to the relay mailbox;
+   - it reads the code back over IMAP;
+   - only if the code arrives does it record the provider as verified. Until then the outbox sends nothing.
 
-Until the owner picks a path, the platform keeps working end to end:
-- codes and certificates are issued;
-- certificates verify publicly;
-- emails land in the local sandbox.
+Then run the full public journey with real email:
 
-So the public site is **not yet ready to share**: a stranger who signs up would never receive their code.
+```powershell
+.venv\Scripts\python scripts\public_check.py --mailbox imap
+```
+
+The checker:
+- registers a plus-address of the relay account (`name+pause-<random>@gmail.com`), so each run is a new user whose
+  mail lands in a mailbox the checker can read;
+- reads the real code from it, completes the journey and checks both PDFs;
+- decodes each QR code and opens it in a fresh browser;
+- checks the certificate email attachment, a second-device sign-in and the retrieval link.
+
+To go back to the sandbox, restore the `.env.public.before-relay-…` copy and run `academy.cmd up -Public`.
+
+### Statuses in relay mode
+
+- **`accepted`** means the relay's submission server took the message for delivery. It is the strongest status a
+  relay can report, and the outbox never upgrades it to `delivered` on its own.
+- **`bounced` / `delayed`:**
+  - A recipient's server that refuses the message sends a bounce (RFC 3464) back to the relay mailbox.
+  - Every 5 minutes, the beat task `poll_relay_bounces` reads unread bounces there over IMAP, using the same account
+    and app password.
+  - It matches each one to its outbox row by Message-ID or the `X-Pause-Ref` header, and records it.
+  - After a permanent failure it marks the row `bounced` and suppresses the address.
+  - Notifications that aren't about Pause messages are left unread and untouched.
+- **Admin email log:** says "Real email goes through the authenticated relay …", and explains that *accepted is not
+  proof of delivery*.
+
+Gmail keeps a copy of every sent message in the account's Sent folder. That is another reason to use a dedicated
+account.
+
+## With a domain later (optional)
+
+With a domain of your own, publish SPF, DKIM and DMARC for it. Then either:
+- keep the relay and send from an address on that domain (most providers support this); or
+- point Postal at a relay that accepts its mail.
+
+These are the records `postal.cmd dkim` prints:
+
+| Record | Name | Value |
+|---|---|---|
+| SPF (TXT) | `@` | `v=spf1 include:<relay> ~all` |
+| DKIM (TXT) | `postal-<id>._domainkey` | `v=DKIM1; k=rsa; p=…` (the key Postal generated) |
+| DMARC (TXT) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:<owner-chosen address>` (tighten to `quarantine` later) |
+| Return path (CNAME) | `psrp` | the return-path host Postal shows |
+
+Postal sending directly from this PC still needs a PTR on a static IP: in practice a VPS, which is excluded here.
 
 ## Testing
 
@@ -163,3 +214,10 @@ So the public site is **not yet ready to share**: a stranger who signs up would 
   - bilingual rendering.
 - The E2E suite reads codes and certificate emails from Mailpit and checks the attachment and links. It labels
   them as sandbox mail, never as delivered.
+- `tests/test_outbox_relay.py` covers relay mode:
+  - bounces parsed from Gmail-style notifications, matched by Message-ID or `X-Pause-Ref`, applied once, and
+    suppressing the address; delay notices; foreign notifications left unread;
+  - the round-trip, which verifies only when the code comes back;
+  - the `email_delivery` mode the site is told.
+- `scripts/public_check.py` runs the deployed journey: `--mailbox mailpit` for the sandbox, `--mailbox imap` for real
+  email.

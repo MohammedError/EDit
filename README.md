@@ -149,13 +149,29 @@ deploy\pc\academy.cmd status -Public
 - **`up -Public`:** builds, migrates and starts the instance, including the Quick Tunnel.
 - **`tunnel-sync -Public`:** run after each tunnel restart. It publishes the new address as `preview/api.json`.
 - **`status -Public`:** shows health, exposure, the tunnel, the email mode and the last verified backup.
+- **`tunnel-sync -Public -Watch`:** does the same automatically, every minute. **`autostart -Public`** runs it, after
+  starting Docker Desktop, at each Windows sign-in.
+- **`email-relay -Public`:** switches on real email through an authenticated relay (for example a Gmail account with
+  an app password) and proves delivery with a round-trip. **`email-verify -Public`** repeats the proof.
+
+Checking the deployed site end to end:
+
+```powershell
+.venv\Scripts\python scripts\public_check.py --mailbox mailpit
+```
+
+This runs from this PC through GitHub Pages and the tunnel. Use `--mailbox imap` once real email is on. It covers
+registration with the emailed code, the pauses, server-side scoring, both PDFs and their QR codes, public
+verification, the certificate email, a second-device sign-in and the retrieval link.
 
 Runbook: [docs/deployment.md](docs/deployment.md).
 
 ## Before it is ready to share
 
-Everything runs end to end for free. One thing needs the owner's decision: **a real, authenticated sending path for
-email.** Today Postal relays to a local sandbox, so a stranger who signs up would never receive their code. Real
-delivery to Gmail and Outlook needs a domain with SPF, DKIM and DMARC, plus a sending IP with matching reverse DNS, or
-an authenticated relay the owner chooses. [docs/email.md](docs/email.md#what-real-delivery-needs-one-owner-decision)
-lists the exact records and settings.
+Everything runs end to end for free, and the public journey passes from outside this PC. One thing needs the owner:
+**a sending account for email.** This PC has no reverse DNS and no domain, so Gmail and Outlook refuse mail sent from
+it directly (measured, see [docs/email.md](docs/email.md#why-this-pc-cannot-send-to-gmail-or-outlook-by-itself-measured-2026-12-06)).
+The free fix is already built in: an authenticated relay through a mailbox the owner controls, such as a dedicated Gmail
+account with an app password. `deploy\pc\academy.cmd email-relay -Public` asks for the address and the app password
+(hidden input, kept only in the git-ignored `.env.public`), then proves delivery before anything is sent for real.
+Until then, the site tells visitors that codes don't reach real inboxes yet.

@@ -407,11 +407,24 @@ async function startScreen() {
     h("p", { class: "hint", id: "email-hint" }, tr("emailHint")),
     input, error),
   h("div", { class: "actions" }, submit));
+  const notice = await emailNotice();
   show(tr("startTitle"), screen(h("div", { class: "column" },
     h("h1", {}, tr("startTitle")),
     h("p", { class: "lead" }, tr("startLead")),
+    notice,
     form,
     h("p", { class: "meta-line" }, tr("startPrivacy")))));
+}
+
+// Whether code emails really reach inboxes ("live"), or only a local test mailbox ("sandbox") or nowhere ("off").
+// Asked once per page load; when the API cannot say, no notice is shown (the request itself will explain).
+let deliveryMode = null;
+async function emailNotice() {
+  if (deliveryMode === null) {
+    deliveryMode = await app.api.config().then((c) => c.email_delivery || "live").catch(() => "live");
+  }
+  return deliveryMode === "live" ? null
+    : h("div", { class: "notice notice--warn", role: "note" }, icons.alert(), h("p", {}, tr("emailNotLive")));
 }
 
 async function sendCode(email) {
@@ -900,10 +913,11 @@ async function retrieveScreen() {
   } },
   h("div", { class: "field" }, h("label", { for: "retrieve-email" }, tr("emailLabel")), input, error),
   h("div", { class: "actions" }, submit));
+  const notice = await emailNotice();
   show(tr("retrieveTitle"), screen(h("div", { class: "column" },
     h("h1", {}, tr("retrieveTitle")),
     h("p", { class: "lead" }, tr("retrieveLead", { hours })),
-    form, done,
+    notice, form, done,
     h("p", {}, h("a", { href: "#/start" }, tr("retrieveOr"))))));
 }
 
