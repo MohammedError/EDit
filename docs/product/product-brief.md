@@ -2,7 +2,7 @@
 
 ## The product in one sentence
 
-A short, guided experience of 3–5 minutes in which an administrative employee sees five everyday digital risks, answers four practical questions, and receives a verifiable certificate in their name.
+A short, guided experience of 3–5 minutes in which an administrative employee sees five everyday digital risks, answers five practical questions, and receives a verifiable certificate in their name.
 
 ## Who it is for
 
@@ -24,7 +24,7 @@ The first editions were built as an academy, with programs, 15 lessons, objectiv
 | Outcome | Measure |
 |---|---|
 | People finish | Median time 3–5 minutes (never more than 7). Most invited employees complete within the campaign window. |
-| People remember the action | 3 of 4 questions answered correctly on the first attempt. Each scene ends with one concrete action. |
+| People remember the action | 4 of 5 questions answered correctly on the first attempt. Each scene ends with one concrete action. |
 | Records can be trusted | Every completion and certificate exists in PostgreSQL, tied to a roster employee who proved control of their work email. |
 | Certificates can be checked | Anyone can scan the QR code and see valid / revoked / not found from the server record. |
 | Administrators stay in control | Invitations and reminders are individually addressed and test-mode by default. Every sensitive action is audited. |
@@ -42,7 +42,7 @@ The first editions were built as an academy, with programs, 15 lessons, objectiv
    5. Report Early
 
    Each scene has a headline, a short explanation, a realistic situation, one action and, where it helps, a small interaction.
-5. **Four questions** with immediate feedback. Pass mark 3 of 4, with unlimited retries; every attempt is recorded.
+5. **Five questions**, one per scene, with immediate feedback. Pass mark 4 of 5, with unlimited retries; every attempt is recorded.
 6. **Celebration** (quiet, no confetti) and the **certificate**: a server-generated PDF with a QR code and a verification link.
 
 ## Principles

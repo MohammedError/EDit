@@ -10,14 +10,14 @@
 | Name | 1 | 10 s |
 | Work email and code | 2 | 45 s (includes waiting for the email) |
 | Five scenes | 5 | 2 min 15 s (about 25 s each) |
-| Four questions | 4 | 50 s |
+| Five questions | 5 | 1 min |
 | Celebration and certificate | 1 | 20 s |
-| **Total** | **14** | **about 4 min 30 s** |
+| **Total** | **15** | **about 4 min 40 s** |
 
 ## Flow
 
 ```
-Welcome ─▶ Name ─▶ Email ─▶ Code ─▶ Scene 1 … Scene 5 ─▶ Question 1 … Question 4 ─▶ Result
+Welcome ─▶ Name ─▶ Email ─▶ Code ─▶ Scene 1 … Scene 5 ─▶ Question 1 … Question 5 ─▶ Result
                                                                     │                 │
                                                                     └── not passed ◀──┘ (review, then retry)
                                                          passed ─▶ Celebration ─▶ Certificate
@@ -33,7 +33,7 @@ Each step pushes a browser history entry, so the browser or Android back button 
   - the wordmark
   - "وعي يحمي | Everyday Digital Awareness"
   - one sentence on what this is
-  - "About 4 minutes · 5 short scenes · 4 questions · a certificate in your name"
+  - "About 4 minutes · 5 short scenes · 5 questions · a certificate in your name"
 - **Actions:** language switch (العربية / English), then "Start". The language follows the browser on first visit and is remembered on the device (presentation preference only).
 - **Returning employee** with a live session in this tab: resume at their step.
 
@@ -87,7 +87,7 @@ Each step pushes a browser history entry, so the browser or Android back button 
 
 The server records each scene as seen. The questions unlock only when all five are recorded.
 
-### 10–13. Questions (4)
+### 10–14. Questions (5)
 
 - **Structure:** one question per screen, as a radio group whose legend is the heading. Options are shuffled per attempt.
 - **Interaction:**
@@ -100,9 +100,9 @@ The server records each scene as seen. The questions unlock only when all five a
 
 ### Result
 
-- **Passed (3 or 4 correct):** go to the celebration.
+- **Passed (4 or 5 correct):** go to the celebration.
 - **Not passed:**
-  - "You got 2 of 4. Have another look at the two ideas below, then try again."
+  - "You got 3 of 5. You need 4 to complete the experience. Have another look at the ideas below, then try again."
   - It links to the relevant scenes and offers "Try again".
   - Retries are unlimited. Each attempt is recorded, and options are reshuffled.
 

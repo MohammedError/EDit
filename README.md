@@ -1,91 +1,105 @@
-# EVE'S ARTS Academy
+# EVE'S ARTS Employee Awareness
 
-Internal bilingual (Arabic RTL / English LTR) awareness academy for EVE'S ARTS employees. It has three parts:
+A short, bilingual (Arabic RTL / English LTR) awareness experience for EVE'S ARTS employees, and the platform that
+runs it:
 
-- **Employee portal:** programs, lessons, quizzes and certificates.
-- **Administration:** roster import and roles.
-- **Email Campaign Manager:** queued, per-language, individually addressed email with delivery and bounce tracking.
+- **Employee experience** (static site, GitHub Pages): sign in with a 6-digit code sent to the work email, five
+  short scenes from a working day, five questions with immediate feedback (pass mark 4 of 5, unlimited retries), and
+  a PDF certificate in the employee's name with a unique ID and a QR code. Anyone can verify a certificate at
+  `/verify/`. The employee can retrieve it again from any device by signing in.
+- **Administration** (server): employees, roster import with review, departments and branches, invitation and
+  reminder campaigns, results and participants, certificates (revoke, reissue), audit log, roles.
+- **Email**: queued, individually addressed, per-language emails (codes, invitations, reminders, certificates) with
+  delivery tracking. Microsoft 365 through the Graph API, or any SMTP/ESP. Test mode and a pilot allowlist keep real
+  employees from receiving anything until the owner authorises it.
 
-The architecture decision and its reasoning are in [docs/adr/0001-platform-architecture.md](docs/adr/0001-platform-architecture.md). Operations (email guarantees, webhooks) are in [docs/operations.md](docs/operations.md). Staging and production deployment, HTTPS, backups and restore are in [docs/deployment.md](docs/deployment.md). Quizzes, certificates and reports are explained in [ADR 0003](docs/adr/0003-quizzes-certificates-reports.md).
+| Document | What it covers |
+|---|---|
+| [docs/product/product-brief.md](docs/product/product-brief.md), [employee-journey.md](docs/product/employee-journey.md) | What the experience is, screen by screen |
+| [docs/deployment.md](docs/deployment.md) | Architecture, server, Microsoft 365, acceptance test, go-live and rollback, backups |
+| [docs/security-model.md](docs/security-model.md) | Sign-in, sessions, authorisation, rate limits, data handling |
+| [docs/qa/acceptance-criteria.md](docs/qa/acceptance-criteria.md) | Acceptance criteria and the latest test results |
+| [docs/operations.md](docs/operations.md) | Email guarantees and webhooks |
+| [docs/adr/](docs/adr) | Architecture decisions |
 
-**Static edition (free, GitHub Pages), live at <https://mohammederror.github.io/EDit/>:** [`site/`](site) is a server-free version of the academy for staff. It has 15 lessons in 5 topics, including device care. A 20-question multiple-choice exam leads to a bilingual certificate with a QR code and a verification page. See [docs/static-site.md](docs/static-site.md) for how to publish it and what its verification proves.
+**Live site:** <https://mohammederror.github.io/EDit/> still serves the previous static edition (`site/`, see
+[docs/static-site.md](docs/static-site.md)) until the new version goes live. **Review preview** of the new
+experience (demo mode, runs in the browser, sends nothing): <https://mohammederror.github.io/EDit/preview/>.
 
 ## Stack
 
-Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · django-anymail (any SMTP/ESP) · django-axes · ReportLab + segno (PDF certificates with QR) · Caddy (HTTPS) · Mailpit (development sandbox) · Docker Compose.
+Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · django-anymail / Microsoft Graph · django-axes · ReportLab + segno
+(PDF certificates with QR) · vanilla JS static frontend (no build tools beyond `scripts/build_web.py`) · Caddy (HTTPS)
+· Mailpit (development) · Docker Compose · Playwright + axe-core (browser and accessibility tests).
 
-## Quick start (development)
+## Development
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up --build
+docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py assign_role you@example.com system_admin
+python scripts/build_web.py --env dev        # the employee site, served at http://localhost:8090/EDit/
 ```
 
 | Service | URL |
 |---|---|
-| App | http://localhost:8000 |
-| Test mailbox (all emails in test mode) | http://localhost:8025 |
+| Employee site (dev build) | http://localhost:8090/EDit/ |
+| API and admin | http://localhost:8000/api/v1/ · http://localhost:8000/manage/ |
+| Test mailbox (every email in test mode) | http://localhost:8025 |
 
-To give an existing account a management role:
+Roles: `system_admin`, `campaign_admin`, `content_editor`, `reporting_viewer`.
 
-```powershell
-docker compose exec web python manage.py assign_role someone@example.com academy_admin
-```
+The awareness content (scenes, questions, sources) lives in `content/awareness/*.json`. It is validated and loaded
+by `python manage.py load_awareness` (the production migrate step runs it). `build_web.py` validates the same content
+and refuses to publish answers in a live build.
 
-Roles: `system_admin`, `academy_admin`, `content_editor`, `viewer`.
-
-Load (or update) the program content from `content/`, and publish it to employees:
-
-```powershell
-docker compose exec web python manage.py load_content --check
-docker compose exec web python manage.py load_content --publish
-```
-
-Employees sign in with a single-use email link at `/sign-in/`; management accounts sign in with a password at `/accounts/login/`.
+| Build | Command | Where |
+|---|---|---|
+| Development | `python scripts/build_web.py --env dev` | `build/web/dev`, served by the dev stack |
+| Review preview (demo) | `python scripts/build_web.py --env preview` | `/EDit/preview/` via `scripts/publish_pages.py --target preview` |
+| Production | `python scripts/build_web.py --env production --api-base https://<api-domain>/api/v1` | `/EDit/` via `scripts/publish_pages.py --target root` |
 
 ## Routes
 
 | Path | Who | What |
 |---|---|---|
-| `/` | Employees | Home: next step, programs, progress |
-| `/programs/<slug>/quiz/` | Employees | Final quiz |
-| `/certificates/` | Employees | My certificates (PDF download) |
-| `/verify/<code>/` | Public | Certificate verification (minimal data) |
-| `/manage/people/` | Admins | Roster and Excel/CSV import with review |
-| `/manage/campaigns/` | Admins | Email campaigns: invitations and reminders |
-| `/manage/learning/` | Admins and viewers | Program settings, reports, exports, learner detail |
-| `/manage/certificates/` | Admins and viewers | Certificates, revoke, reissue |
+| `/EDit/` (GitHub Pages) | Employees | The experience: `#/name`, `#/email`, `#/code`, `#/scene/1-5`, `#/question/1-5`, `#/result`, `#/done` |
+| `/EDit/verify/?id=EA-…` | Public | Certificate verification (name, title, date, issuer only) |
+| `/api/v1/` | The site | Sign-in, progress, answers, certificate, verification (bearer token, CORS-restricted) |
+| `/accounts/login/` | Admins | Password sign-in with lockout |
+| `/manage/` | Admins | Dashboard; employees, import, organisation; campaigns; awareness results, participants, certificates; email provider; audit log |
+| `/healthz` | Monitoring | App and database health |
+
+The previous server-rendered employee portal (`/sign-in/`, `/my-progress/`, …) is retired: those addresses redirect
+to the static site (`LEGACY_EMPLOYEE_PORTAL=false`).
 
 ## Tests
 
 ```powershell
-docker compose run --rm web pytest
+docker compose exec web pytest                                   # 280 tests, on PostgreSQL
+.venv\Scripts\python -m pip install -r requirements-e2e.txt
+.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e             # browser E2E + accessibility, against the running stack
 ```
 
-CI (GitHub Actions) runs the tests against PostgreSQL, checks that migrations are up to date, compiles translations, and runs `manage.py check --deploy` with production settings.
+The E2E suite drives the installed Edge through the full admin and employee journeys (Arabic on a phone viewport,
+English on desktop) and scans every screen with axe-core. It can also target the production rehearsal
+([docs/deployment.md](docs/deployment.md#rehearse-the-production-stack-on-a-workstation)).
 
-## Delivery status
+## Security
 
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Foundation, roles, audit log, bilingual UI, roster plus CSV/Excel import with review, Email Campaign Manager (queue, retries, idempotency, test mode, provider verification, delivery and bounce webhooks, statistics) | Implemented on branch `phase-1/foundation` |
-| 2 | Employee sign-in by magic link, programs and lessons, the General Employee Awareness Program content (4 modules, 12 lessons, AR/EN, sourced) | Implemented on branch `phase-2/learning` |
-| 3 | Final quiz (4 question types, configurable pass mark and attempts, extra-attempt grants), PDF certificates (bilingual, QR, unique ID), public verification, revocation and reissue with history, private badges, "not completed" reminder campaigns | Implemented |
-| 4 | Program reports with department/branch breakdowns, CSV/Excel export, production stack (Caddy HTTPS, Gunicorn, Celery), nightly verified backups and restore script, trusted-proxy client IP | Implemented. Going live needs the items in "Before go-live" below |
-
-## Security notes
-
-- Secrets come only from environment variables or a secret manager. `.env` is git-ignored. Never commit real addresses or keys.
-- Test data uses fictitious `example.com` addresses only.
-- Production refuses to start with a weak or development `DJANGO_SECRET_KEY`. Production also enables HTTPS-only cookies, HSTS, a strict CSP and login lockout.
+- Secrets come only from environment variables on the server. `.env*` files are git-ignored. Never commit real
+  addresses, rosters, keys, backups or certificates.
+- Tests and examples use fictitious addresses only (`example.com`, `example.test`).
+- Details: [docs/security-model.md](docs/security-model.md).
 
 ## Before go-live (needs the business owner)
 
-The code is complete. These items need company accounts or decisions, so they are deliberately not in the repository:
+The code, tests, rehearsal and runbook are complete. These items need company accounts or decisions
+([details](docs/deployment.md#what-the-owner-provides)):
 
-1. **Server and domain:** a Linux server with Docker and a DNS record for the academy domain. See [docs/deployment.md](docs/deployment.md).
-2. **Email provider:** SMTP or SES credentials and a sender domain with SPF/DKIM/DMARC, verified in **Email provider**. Then authorise turning test mode off.
-3. **Official logo:** a PNG with a transparent background, set through `BRAND_LOGO_PATH`.
-4. **Report contact:** where employees report suspicious emails (`ACADEMY_REPORT_CONTACT_AR/EN`).
-5. **Real roster:** the employee Excel file. Import it on the server through the review screen and never commit it.
+1. A server (or approval of its cost) and a hostname for the API.
+2. A Microsoft 365 app registration for the sending mailbox (tenant admin).
+3. An authorised test mailbox for the production acceptance test.
+4. The company's real reporting contact (`AWARENESS_REPORT_CONTACT_AR/EN`) and, optionally, the official logo.
+5. Approval to switch the public site to the new version (reversible), then to email real employees.
