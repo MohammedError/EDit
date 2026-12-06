@@ -1,0 +1,9 @@
+# Rehearsal only: the production site block, plus the static site on :9443 (standing in for GitHub Pages).
+import /etc/caddy/Caddyfile.prod
+
+https://localhost:9443 {
+	tls internal
+	root * /srv/site
+	file_server
+	header -Server
+}

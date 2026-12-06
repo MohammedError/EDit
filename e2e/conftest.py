@@ -9,12 +9,17 @@ Run against the local Docker stack (web on :8000, Mailpit on :8025, the dev fron
 Everything here is fictitious: addresses are on the reserved example.test domain, emails go to Mailpit (test mode),
 and the admin account is created for the run with a random password that is never printed or stored.
 Set E2E_SCREENSHOTS=<directory> to save screenshots of the key screens, E2E_HEADED=1 to watch.
+
+Against the production rehearsal (docs/deployment.md, "Rehearse the production stack") set E2E_FRONTEND, E2E_SERVER,
+E2E_MAILPIT, E2E_COMPOSE (the compose command for that stack) and E2E_INSECURE_TLS=1 (Caddy's local CA).
 """
 
 import json
 import os
 import re
 import secrets
+import shlex
+import ssl
 import subprocess
 import time
 import urllib.parse
@@ -30,17 +35,21 @@ FRONTEND = os.environ.get("E2E_FRONTEND", "http://localhost:8090/EDit/")
 SERVER = os.environ.get("E2E_SERVER", "http://127.0.0.1:8000")
 MAILPIT = os.environ.get("E2E_MAILPIT", "http://127.0.0.1:8025")
 SHOTS = os.environ.get("E2E_SCREENSHOTS")
+COMPOSE = shlex.split(os.environ.get("E2E_COMPOSE", "docker compose"))
+INSECURE_TLS = os.environ.get("E2E_INSECURE_TLS") == "1"  # only for a local CA (the rehearsal), never a real host
 CONTENT = json.loads((ROOT / "content" / "awareness" / "experience.json").read_text(encoding="utf-8"))
 
-MOBILE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}
-DESKTOP = {"viewport": {"width": 1366, "height": 900}}
+_TLS = {"ignore_https_errors": True} if INSECURE_TLS else {}
+MOBILE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True,
+          **_TLS}
+DESKTOP = {"viewport": {"width": 1366, "height": 900}, **_TLS}
 
 
 # ---- Stack helpers ----------------------------------------------------------------------------------------------
 
 def django_shell(code):
     """Run Python in the web container's Django shell (stdin, so nothing sensitive shows in a process list)."""
-    done = subprocess.run(["docker", "compose", "exec", "-T", "web", "python", "manage.py", "shell"],
+    done = subprocess.run([*COMPOSE, "exec", "-T", "web", "python", "manage.py", "shell"],
                           input=code, text=True, encoding="utf-8", capture_output=True, cwd=ROOT, timeout=120)
     if done.returncode:
         raise RuntimeError(f"Django shell failed:\n{done.stderr[-2000:]}")
@@ -58,7 +67,8 @@ cache.delete("awareness:cooldown:" + ratelimit.digest({email.lower()!r}, "awaren
 
 
 def _get(url):
-    with urllib.request.urlopen(url, timeout=15) as response:
+    context = ssl._create_unverified_context() if INSECURE_TLS else None
+    with urllib.request.urlopen(url, timeout=15, context=context) as response:
         return response.read()
 
 

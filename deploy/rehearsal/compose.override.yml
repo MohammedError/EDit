@@ -1,0 +1,32 @@
+# Rehearse the PRODUCTION stack on a workstation before deploying it to a server (never use this on a server).
+# Same image, settings, Caddy, migrate step and backup service as docker-compose.prod.yml, with three changes:
+#   - Caddy listens on 127.0.0.1 only (8443 for the API/admin, 9443 for the static site) with its internal CA;
+#   - the static site (a production build) is served by Caddy at https://localhost:9443/, like GitHub Pages would;
+#   - emails stay in test mode and land in a local Mailpit (http://127.0.0.1:8026), nobody receives anything.
+# See docs/deployment.md, "Rehearse the production stack on a workstation".
+#
+#   docker compose -p academy-rehearsal -f docker-compose.prod.yml -f deploy/rehearsal/compose.override.yml \
+#     --env-file <rehearsal env file> up -d --build
+
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:9443:9443"
+    volumes: !override
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile.prod:ro
+      - ./deploy/rehearsal/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./build/web/rehearsal:/srv/site:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  backup:
+    volumes: !override
+      - ./deploy/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./backups/rehearsal:/backups
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
