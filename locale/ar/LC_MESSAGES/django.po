@@ -3156,6 +3156,9 @@ msgstr "الرئيسية"
 msgid "Pilot mode"
 msgstr "وضع التجربة"
 
+msgid "Real email blocked: no allowed addresses are set"
+msgstr "البريد الحقيقي متوقف: لم تُحدَّد عناوين مسموحة"
+
 msgid "Real email only to %(counter)s allowed address"
 msgid_plural "Real email only to %(counter)s allowed addresses"
 msgstr[0] "لا يُرسَل بريد حقيقي إلا إلى %(counter)s عنوان مسموح"

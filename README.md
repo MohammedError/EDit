@@ -16,7 +16,7 @@ runs it:
 | Document | What it covers |
 |---|---|
 | [docs/product/product-brief.md](docs/product/product-brief.md), [employee-journey.md](docs/product/employee-journey.md) | What the experience is, screen by screen |
-| [docs/deployment.md](docs/deployment.md) | Architecture, server, Microsoft 365, acceptance test, go-live and rollback, backups |
+| [docs/deployment.md](docs/deployment.md) | Production on the PC with Cloudflare Tunnel, Microsoft 365, acceptance test, go-live and rollback, backups |
 | [docs/security-model.md](docs/security-model.md) | Sign-in, sessions, authorisation, rate limits, data handling |
 | [docs/qa/acceptance-criteria.md](docs/qa/acceptance-criteria.md) | Acceptance criteria and the latest test results |
 | [docs/operations.md](docs/operations.md) | Email guarantees and webhooks |
@@ -29,8 +29,9 @@ experience (demo mode, runs in the browser, sends nothing): <https://mohammederr
 ## Stack
 
 Django 5.2 LTS · PostgreSQL 17 · Celery + Redis · django-anymail / Microsoft Graph · django-axes · ReportLab + segno
-(PDF certificates with QR) · vanilla JS static frontend (no build tools beyond `scripts/build_web.py`) · Caddy (HTTPS)
-· Mailpit (development) · Docker Compose · Playwright + axe-core (browser and accessibility tests).
+(PDF certificates with QR) · vanilla JS static frontend (no build tools beyond `scripts/build_web.py`) · Docker Compose
+on Docker Desktop · Cloudflare Tunnel (public API) · Caddy (local admin HTTPS) · Mailpit (development) · Playwright +
+axe-core (browser and accessibility tests).
 
 ## Development
 
@@ -83,23 +84,38 @@ docker compose exec web pytest                                   # 280 tests, on
 ```
 
 The E2E suite drives the installed Edge through the full admin and employee journeys (Arabic on a phone viewport,
-English on desktop) and scans every screen with axe-core. It can also target the production rehearsal
-([docs/deployment.md](docs/deployment.md#rehearse-the-production-stack-on-a-workstation)).
+English on desktop) and scans every screen with axe-core. It can also target the production rehearsal, which runs
+through a real Cloudflare tunnel ([docs/deployment.md](docs/deployment.md#rehearsal)).
 
 ## Security
 
-- Secrets come only from environment variables on the server. `.env*` files are git-ignored. Never commit real
-  addresses, rosters, keys, backups or certificates.
+- Secrets live only in `.env.production` on the production PC. `.env*` files are git-ignored. Never commit real
+  addresses, rosters, keys, tunnel tokens, backups or certificates.
 - Tests and examples use fictitious addresses only (`example.com`, `example.test`).
 - Details: [docs/security-model.md](docs/security-model.md).
 
+## Production
+
+Production runs on the owner's Windows PC: GitHub Pages serves the site, Docker Desktop runs the API, database, queue
+and backups, and a Cloudflare Tunnel publishes **only the API** over HTTPS without opening any port. The admin
+console is reachable only on that PC (`https://localhost:8443/manage/`). Everything is driven by one wrapper:
+
+```powershell
+deploy\pc\academy.cmd up        # build, migrate, start (plus the tunnel once its token is set)
+deploy\pc\academy.cmd status    # health, exposure, tunnel, email mode, last verified backup
+```
+
+Runbook: [docs/deployment.md](docs/deployment.md).
+
 ## Before go-live (needs the business owner)
 
-The code, tests, rehearsal and runbook are complete. These items need company accounts or decisions
-([details](docs/deployment.md#what-the-owner-provides)):
+The code, tests, rehearsal through a real tunnel, and runbook are complete, and `.env.production` exists on the PC.
+These items need company accounts or decisions ([details](docs/deployment.md#what-the-owner-provides)):
 
-1. A server (or approval of its cost) and a hostname for the API.
+1. A Cloudflare account and a domain on Cloudflare (a new domain costs about US$10–11 a year; needs approval), then the
+   tunnel token and API hostname.
 2. A Microsoft 365 app registration for the sending mailbox (tenant admin).
 3. An authorised test mailbox for the production acceptance test.
 4. The company's real reporting contact (`AWARENESS_REPORT_CONTACT_AR/EN`) and, optionally, the official logo.
-5. Approval to switch the public site to the new version (reversible), then to email real employees.
+5. Docker Desktop set to start at sign-in, and the first administrator account.
+6. Approval to switch the public site to the new version (reversible), then, separately, to email real employees.

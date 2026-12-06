@@ -1,7 +1,10 @@
-# Rehearsal only: the production site block, plus the static site on :9443 (standing in for GitHub Pages).
-import /etc/caddy/Caddyfile.prod
+# The production build of the static site for the rehearsal, at https://localhost:9443/ (stands in for GitHub Pages).
+{
+	auto_https disable_redirects
+	admin off
+}
 
-https://localhost:9443 {
+https://localhost {
 	tls internal
 	root * /srv/site
 	file_server

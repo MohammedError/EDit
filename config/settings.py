@@ -62,6 +62,9 @@ COMPANY_NAME = env("COMPANY_NAME", "EVE'S ARTS")
 BRAND_LOGO_PATH = env("BRAND_LOGO_PATH", "")
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (Caddy in production = 1).
 TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "0"))
+# A header set by the edge that carries the client address, e.g. CF-Connecting-IP behind a Cloudflare Tunnel.
+# Only set it where every request comes through that edge (the API-only instance reachable solely via cloudflared).
+CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", "").strip()
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -99,11 +102,15 @@ MIDDLEWARE = [
     "apps.core.middleware.SecurityHeadersMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
-
 # config.urls_api serves only /api/v1/ and /healthz: use it for any instance reachable from the internet.
 ROOT_URLCONF = env("DJANGO_ROOT_URLCONF", "config.urls")
 if ROOT_URLCONF not in {"config.urls", "config.urls_api"}:
     raise ImproperlyConfigured("DJANGO_ROOT_URLCONF must be config.urls or config.urls_api")
+# The API-only instance (published through the tunnel) answers /healthz and /api/v1/ only: no static files and
+# no redirects from the retired portal's addresses.
+if ROOT_URLCONF == "config.urls_api":
+    MIDDLEWARE.remove("whitenoise.middleware.WhiteNoiseMiddleware")
+    MIDDLEWARE.remove("apps.core.middleware.LegacyPortalMiddleware")
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
@@ -210,8 +217,13 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     # HSTS preload is a near-irreversible, domain-wide commitment owned by the company's IT, not this app.
     SECURE_HSTS_PRELOAD = env_bool("DJANGO_HSTS_PRELOAD", False)
+    SILENCED_SYSTEM_CHECKS = []
     if not SECURE_HSTS_PRELOAD:
-        SILENCED_SYSTEM_CHECKS = ["security.W021"]
+        SILENCED_SYSTEM_CHECKS.append("security.W021")
+    if SECURE_HSTS_SECONDS == 0:
+        # Only the admin console on https://localhost runs without HSTS (it would force HTTPS on every localhost
+        # port); the internet-facing API keeps it.
+        SILENCED_SYSTEM_CHECKS.append("security.W004")
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
@@ -283,6 +295,9 @@ EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
 # Pilot safety net for real sending: when set, real (non-test-mode) email goes ONLY to these addresses or
 # @domains, and every other recipient is refused before contacting the provider. Leave empty to send normally.
 EMAIL_PILOT_RECIPIENTS = [a.lower() for a in env_list("EMAIL_PILOT_RECIPIENTS", "")]
+# Fail-safe: with real sending on and an empty pilot list, nobody receives email unless this is explicitly true.
+# Set it only when the owner authorises sending to all employees.
+EMAIL_ALLOW_ALL_RECIPIENTS = env_bool("EMAIL_ALLOW_ALL_RECIPIENTS", False)
 EMAIL_TEST_BACKEND = env("EMAIL_TEST_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
 EMAIL_TEST_HOST = env("EMAIL_TEST_HOST", "localhost")
 EMAIL_TEST_PORT = int(env("EMAIL_TEST_PORT", "1025"))

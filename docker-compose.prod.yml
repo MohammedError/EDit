@@ -1,8 +1,23 @@
-# Production / staging stack on a single Linux server (Docker Engine + Compose v2).
-#   cp .env.production.example .env.production   # fill in real values ON THE SERVER, never in git
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-# See docs/deployment.md for the full checklist. Staging uses the same file with its own .env.staging.
+# Production stack on the owner's Windows PC (Docker Desktop), published through a Cloudflare Tunnel.
+#
+#   Employees ──> GitHub Pages (static site) ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──> api   (/api/v1, /healthz)
+#   Admin     ──> https://localhost:8443/manage/ on this PC only ──> caddy ──> web
+#
+# Nothing listens on the network: the only published port is the admin console on 127.0.0.1. The tunnel is an
+# outbound connection, and cloudflared shares a network with the API-only instance and nothing else, so even a
+# wrong route in the Cloudflare dashboard cannot reach the admin, PostgreSQL or Redis.
+#
+# Always start and stop it with the wrapper, which adds the env file, the tunnel and the protected volumes:
+#   deploy\pc\academy.cmd init      (once: creates .env.production with generated secrets)
+#   deploy\pc\academy.cmd up        (build, migrate, start; starts the tunnel once its token is set)
+#   deploy\pc\academy.cmd status    (health, published ports, tunnel, last verified backup)
+# Full runbook: docs/deployment.md
 name: eves-arts-academy-prod
+
+# The env file holds every secret; the tunnel token is blanked in the app containers, which never need it.
+x-app-env: &app-env
+  DJANGO_DEBUG: "false"
+  CLOUDFLARE_TUNNEL_TOKEN: ""
 
 x-app: &app
   build:
@@ -11,15 +26,22 @@ x-app: &app
       REQUIREMENTS: requirements.txt
   image: eves-arts-academy:latest
   env_file: ${APP_ENV_FILE:-.env.production}
-  environment:
-    DJANGO_DEBUG: "false"
-    TRUSTED_PROXY_COUNT: "1"   # Caddy
+  environment: *app-env
   restart: unless-stopped
+  networks: [backend]
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
+
+x-after-migrate: &after-migrate
+  db:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
 
 services:
   db:
@@ -31,12 +53,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
     volumes:
       - db_data:/var/lib/postgresql/data
+    networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 10
-    # No published ports: the database is reachable only inside this stack.
 
   redis:
     image: redis:7-alpine
@@ -44,6 +66,7 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
+    networks: [backend]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -51,18 +74,49 @@ services:
       retries: 10
 
   # One-off: apply migrations and sync the awareness content (validated; idempotent), then exit.
-  # web/worker/beat wait for it, so a failed migration or invalid content never goes live.
+  # Everything else waits for it, so a failed migration or invalid content never goes live.
   migrate:
     <<: *app
     restart: "no"
     command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py load_awareness"]
 
+  # The only service the internet can reach (through cloudflared). config.urls_api serves /healthz and /api/v1/
+  # and nothing else: no admin, no sign-in pages, no static files.
+  api:
+    <<: *app
+    depends_on: *after-migrate
+    environment:
+      <<: *app-env
+      # The API only queues email (the worker sends it), so it gets no mail credentials either.
+      GRAPH_CLIENT_SECRET: ""
+      EMAIL_HOST_PASSWORD: ""
+      DJANGO_ROOT_URLCONF: config.urls_api
+      DJANGO_ALLOWED_HOSTS: ${API_PUBLIC_HOST:-api.invalid},api,localhost,127.0.0.1
+      # Cloudflare overwrites CF-Connecting-IP with the visitor's address; nothing but cloudflared reaches this
+      # container, so the header cannot be forged. X-Forwarded-For (last hop) is the fallback.
+      CLIENT_IP_HEADER: CF-Connecting-IP
+      TRUSTED_PROXY_COUNT: "1"
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8001", "--workers", "${API_WORKERS:-3}",
+              "--timeout", "60", "--access-logfile", "-", "--forwarded-allow-ips", "*"]
+    networks: [backend, edge]
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request as u;u.urlopen(u.Request('http://127.0.0.1:8001/healthz',headers={'X-Forwarded-Proto':'https'}),timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Admin console and management pages, reachable only from this PC through caddy.
   web:
     <<: *app
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3",
+    depends_on: *after-migrate
+    environment:
+      <<: *app-env
+      TRUSTED_PROXY_COUNT: "1"   # caddy
+      # HSTS on "localhost" would make the browser force HTTPS on every localhost port (development servers too).
+      DJANGO_HSTS_SECONDS: "0"
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "${WEB_WORKERS:-2}",
               "--timeout", "60", "--access-logfile", "-", "--forwarded-allow-ips", "*"]
     healthcheck:
       test: ["CMD", "python", "-c",
@@ -70,43 +124,35 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 20s
+      start_period: 30s
 
   worker:
     <<: *app
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+    depends_on: *after-migrate
     command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
 
   beat:
     <<: *app
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+    depends_on: *after-migrate
     command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
 
-  # TLS termination with automatic Let's Encrypt certificates. Only ports 80/443 are exposed.
+  # HTTPS for the admin console on this PC only (Caddy's own local certificate authority, no internet needed).
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
       web:
         condition: service_healthy
-    environment:
-      ACADEMY_DOMAIN: ${ACADEMY_DOMAIN:?set ACADEMY_DOMAIN in the env file}
-      # Space-separated IPs/CIDRs allowed to reach /manage/ and the admin sign-in. Default: everyone.
-      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "127.0.0.1:${ADMIN_PORT:-8443}:443"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks: [backend]
 
-  # Nightly pg_dump with retention, verified after each run. Files land in ./backups on the host.
+  # Nightly pg_dump, verified by restoring it into a scratch database. Files land in ./backups on the Windows
+  # disk, outside Docker, so they survive a Docker Desktop reset. Optional second copy: BACKUP_COPY_DIR.
   backup:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -120,25 +166,45 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
       BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-23}
+      BACKUP_COPY: ${BACKUP_COPY_DIR:+yes}
     volumes:
       - ./deploy/backup.sh:/usr/local/bin/backup.sh:ro
-      - ./backups:/backups
+      - ./deploy/restore.sh:/usr/local/bin/restore.sh:ro
+      - ${BACKUP_DIR_HOST:-./backups}:/backups
+      - ${BACKUP_COPY_DIR:-${BACKUP_DIR_HOST:-./backups}}:/backups-copy
     entrypoint: ["sh", "/usr/local/bin/backup.sh", "--loop"]
+    networks: [backend]
 
-  # Optional: keep a free DuckDNS name pointed at this server. Enable with --profile duckdns.
-  duckdns:
-    image: alpine:3.20
-    profiles: ["duckdns"]
+  # Named Cloudflare Tunnel (remotely managed): the token comes from the Cloudflare dashboard and lives only in the
+  # env file. In the dashboard, route the public hostname (API_PUBLIC_HOST) to http://api:8001 and nothing else.
+  # The wrapper enables this profile when CLOUDFLARE_TUNNEL_TOKEN is set.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["tunnel"]
     restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
     environment:
-      DUCKDNS_SUBDOMAIN: ${DUCKDNS_SUBDOMAIN:-}
-      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:-}
-    volumes:
-      - ./deploy/duckdns.sh:/usr/local/bin/duckdns.sh:ro
-    entrypoint: ["sh", "/usr/local/bin/duckdns.sh"]
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
 
+networks:
+  backend: {}
+  # cloudflared and the API-only instance, nothing else.
+  edge: {}
+
+# Data volumes are "external": the wrapper creates them, and `docker compose down -v` can never delete them.
+# Their names carry ACADEMY_INSTANCE, so a rehearsal can never touch production data.
 volumes:
   db_data:
+    external: true
+    name: academy-${ACADEMY_INSTANCE:-prod}-db
   redis_data:
+    external: true
+    name: academy-${ACADEMY_INSTANCE:-prod}-redis
   caddy_data:
+    external: true
+    name: academy-${ACADEMY_INSTANCE:-prod}-caddy
   caddy_config:

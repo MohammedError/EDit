@@ -13,6 +13,9 @@ def _settings(settings):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.EMAIL_TEST_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.EMAIL_TEST_MODE = True
+    # Tests that switch to real sending exercise the provider path; test_email_pilot covers the fail-safe.
+    settings.EMAIL_PILOT_RECIPIENTS = []
+    settings.EMAIL_ALLOW_ALL_RECIPIENTS = True
     settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
     settings.CELERY_TASK_ALWAYS_EAGER = False
     settings.STORAGES = {

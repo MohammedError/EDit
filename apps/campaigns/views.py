@@ -245,6 +245,7 @@ def provider_status(request):
             "from_email": settings.DEFAULT_FROM_EMAIL,
             "rate_limit": settings.EMAIL_RATE_LIMIT,
             "pilot_recipients": settings.EMAIL_PILOT_RECIPIENTS,
+            "allow_all_recipients": settings.EMAIL_ALLOW_ALL_RECIPIENTS,
             "code_form": code_form,
         },
     )

@@ -10,7 +10,7 @@ Everything here is fictitious: addresses are on the reserved example.test domain
 and the admin account is created for the run with a random password that is never printed or stored.
 Set E2E_SCREENSHOTS=<directory> to save screenshots of the key screens, E2E_HEADED=1 to watch.
 
-Against the production rehearsal (docs/deployment.md, "Rehearse the production stack") set E2E_FRONTEND, E2E_SERVER,
+Against the production rehearsal (docs/deployment.md, "Rehearsal") set E2E_FRONTEND, E2E_SERVER,
 E2E_MAILPIT, E2E_COMPOSE (the compose command for that stack) and E2E_INSECURE_TLS=1 (Caddy's local CA).
 """
 

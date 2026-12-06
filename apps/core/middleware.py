@@ -1,3 +1,5 @@
+import ipaddress
+
 from django.conf import settings
 from django.utils import translation
 
@@ -11,24 +13,38 @@ EMAIL_PREVIEW_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe
 
 
 class TrustedProxyMiddleware:
-    """Behind N trusted reverse proxies, take the real client IP from X-Forwarded-For.
+    """Find the real client IP behind trusted proxies, so audit logs, rate limits and django-axes agree on it.
 
-    Each trusted proxy appends the address it received the request from, so the client is the Nth entry from the
-    right. Entries further left were supplied by the client and are ignored (they are spoofable). With
-    TRUSTED_PROXY_COUNT=0 (the default) REMOTE_ADDR is used as is. Runs first so audit logs, rate limits and
-    django-axes all see the same address.
+    CLIENT_IP_HEADER (e.g. CF-Connecting-IP): the edge overwrites this header with the client address. Used first,
+    only where every request arrives through that edge (the API-only instance that only cloudflared can reach).
+
+    TRUSTED_PROXY_COUNT: each trusted proxy appends the address it received the request from to X-Forwarded-For,
+    so the client is the Nth entry from the right. Entries further left were supplied by the client and are ignored
+    (they are spoofable). With 0 (the default) and no header, REMOTE_ADDR is used as is. Runs first.
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
         self.count = int(getattr(settings, "TRUSTED_PROXY_COUNT", 0) or 0)
+        header = (getattr(settings, "CLIENT_IP_HEADER", "") or "").strip()
+        self.header = "HTTP_" + header.upper().replace("-", "_") if header else ""
 
     def __call__(self, request):
-        if self.count > 0:
+        edge_ip = _valid_ip(request.META.get(self.header, "")) if self.header else None
+        if edge_ip:
+            request.META["REMOTE_ADDR"] = edge_ip
+        elif self.count > 0:
             hops = [h.strip() for h in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if h.strip()]
             if len(hops) >= self.count:
                 request.META["REMOTE_ADDR"] = hops[-self.count]
         return self.get_response(request)
+
+
+def _valid_ip(value):
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return None
 
 
 class UserLanguageMiddleware:

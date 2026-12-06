@@ -58,10 +58,17 @@ def sending_allowed():
 
 
 def pilot_blocked(address):
-    """True when EMAIL_PILOT_RECIPIENTS is set, sending is real, and the address is not on that list."""
-    allowed = settings.EMAIL_PILOT_RECIPIENTS
-    if not allowed or settings.EMAIL_TEST_MODE:
+    """True when real sending must not reach this address.
+
+    Test mode never blocks (everything stays in the sandbox). With real sending, only addresses or @domains on
+    EMAIL_PILOT_RECIPIENTS get through; an empty list blocks everyone unless EMAIL_ALLOW_ALL_RECIPIENTS is true,
+    so a forgotten setting can never open sending to all employees.
+    """
+    if settings.EMAIL_TEST_MODE:
         return False
+    allowed = settings.EMAIL_PILOT_RECIPIENTS
+    if not allowed:
+        return not settings.EMAIL_ALLOW_ALL_RECIPIENTS
     address = (address or "").strip().lower()
     return not any(address == entry or (entry.startswith("@") and address.endswith(entry)) for entry in allowed)
 

@@ -1,10 +1,7 @@
 #!/bin/sh
 # Restore a backup made by backup.sh. DESTRUCTIVE: replaces the current database contents.
-#
-#   docker compose -f docker-compose.prod.yml --env-file .env.production stop web worker beat
-#   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm \
-#       -v ./deploy/restore.sh:/restore.sh:ro --entrypoint sh backup /restore.sh /backups/academy-YYYYMMDD-HHMMSS.dump --yes
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+# Use the wrapper, which stops the app first and starts it again afterwards:
+#   deploy/pc/academy.cmd restore academy-YYYYMMDD-HHMMSS.dump -Yes
 #
 # A fresh safety backup is always taken first, so a restore can itself be undone.
 set -eu

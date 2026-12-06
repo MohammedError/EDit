@@ -1,6 +1,15 @@
-# Caddy obtains and renews the TLS certificate for ACADEMY_DOMAIN automatically (ports 80/443 must reach the server).
-# It replaces any client-supplied X-Forwarded-For with the real client address, so the app trusts exactly one hop.
-{$ACADEMY_DOMAIN} {
+# Admin console on the production PC: https://localhost:8443/manage/ (the port is published on 127.0.0.1 only).
+# Caddy issues the certificate from its own local authority, so the browser shows a warning until that
+# authority is trusted on this PC (optional, see docs/deployment.md). Employees never use this address: they
+# reach the API through the Cloudflare Tunnel.
+{
+	# No port 80 listener, no public certificates: this site is local.
+	auto_https disable_redirects
+	admin off
+}
+
+https://localhost {
+	tls internal
 	encode zstd gzip
 
 	# Roster spreadsheets are the largest uploads; nothing legitimate is bigger than this.
@@ -8,24 +17,15 @@
 		max_size 20MB
 	}
 
-	# Optional: limit the management area (and its sign-in page) to the company's networks, e.g.
-	#   ADMIN_ALLOWED_IPS=203.0.113.0/24 198.51.100.7
-	# Default: open to all (still behind the password login, lockout and RBAC). The employee API, the certificate
-	# verification API and the health check are never restricted.
-	@admin_outside {
-		path /manage /manage/* /accounts/* /system-admin /system-admin/*
-		not remote_ip {$ADMIN_ALLOWED_IPS:0.0.0.0/0 ::/0}
-	}
-	respond @admin_outside 404
-
+	# Caddy replaces any client-supplied X-Forwarded-For with the real client address, so the app trusts one hop.
 	# Static files are fingerprinted by Django (ManifestStaticFilesStorage) and served by WhiteNoise.
 	reverse_proxy web:8000 {
 		header_up X-Forwarded-Proto https
 	}
 
 	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server
+		X-Robots-Tag "noindex, nofollow"
 	}
 
 	log {

@@ -5,18 +5,19 @@
 | Environment | Purpose | Email |
 |---|---|---|
 | Development | `docker compose up` on a laptop | Test mode: everything goes to Mailpit (http://localhost:8025) |
-| Staging | Same image as production, fictitious data only | Test mode, or a real provider restricted to internal test inboxes |
-| Production | Real employees | Real provider, only after verification in **Email provider** |
+| Rehearsal | The production stack on the production PC with fictitious data, API through a temporary Cloudflare quick tunnel | Test mode: everything goes to a local Mailpit |
+| Production | The owner's Windows PC (Docker Desktop), API published through a named Cloudflare Tunnel | Microsoft 365 (Graph), only after verification in **Email provider**, and only to the pilot list until the owner authorises everyone |
 
 GitHub Pages cannot run the Django app, because the app needs Python, PostgreSQL, Redis and background workers. The separate static edition in `site/` does run on GitHub Pages; see [static-site.md](static-site.md).
 
 Production runs the same image as development with:
 
-- `gunicorn` as the web server (the image default),
-- `celery -A config worker`,
-- `celery -A config beat`,
-- a managed PostgreSQL and Redis,
-- a TLS-terminating reverse proxy.
+- `gunicorn` for the internet-facing API-only instance and for the local admin console,
+- `celery -A config worker` and `celery -A config beat`,
+- PostgreSQL 17 and Redis in Docker volumes,
+- Cloudflare (via the tunnel) terminating TLS for the API, and Caddy for the local admin.
+
+See [deployment.md](deployment.md).
 
 ## Required production environment variables
 
@@ -24,10 +25,12 @@ Production runs the same image as development with:
 |---|---|
 | `DJANGO_DEBUG=false` | Never `true` in production |
 | `DJANGO_SECRET_KEY` | 50+ random characters, from the secret manager |
-| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL` | The public HTTPS hostname |
+| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL` | The admin console (`localhost`, `https://localhost:8443`) |
+| `API_PUBLIC_HOST`, `CLOUDFLARE_TUNNEL_TOKEN` | The tunnel's public hostname for the API, and its token |
+| `EMAIL_PILOT_RECIPIENTS`, `EMAIL_ALLOW_ALL_RECIPIENTS` | Pilot allowlist; with an empty list nobody receives real email unless the switch is `true` |
 | `DATABASE_URL`, `REDIS_URL` | |
 | `EMAIL_TEST_MODE=false` | Only when you are ready for real sending |
-| `EMAIL_BACKEND` + credentials | SMTP (`EMAIL_HOST`, …) or an Anymail ESP (`ANYMAIL_*`) |
+| `EMAIL_BACKEND` + credentials | Microsoft 365 Graph (`GRAPH_*`), or SMTP / an Anymail ESP |
 | `DEFAULT_FROM_EMAIL` | Sender domain must have SPF/DKIM/DMARC configured |
 | `ANYMAIL_WEBHOOK_SECRET` | `user:password` for the delivery/bounce webhook |
 | `EMAIL_RATE_LIMIT` | Keep below the provider's per-second quota divided by the number of workers |
@@ -47,7 +50,9 @@ Production runs the same image as development with:
 
 ## Delivery webhooks
 
-Configure the provider to post to:
+Not used in the PC deployment: only the API is published through the tunnel, and Microsoft 365 (Graph) has no
+delivery webhooks, so messages stay at **Sent** unless they fail. With another provider and a public admin host,
+configure the provider to post to:
 
 ```
 https://<host>/webhooks/email/<esp>/tracking/

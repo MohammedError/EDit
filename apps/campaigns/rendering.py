@@ -61,7 +61,7 @@ def build_variables(campaign, *, first_name, language):
     return {
         "first_name": first_name,
         "course_name": course_name,
-        "course_link": campaign_link(campaign, language) or settings.SITE_URL,
+        "course_link": campaign_link(campaign, language) or experience_link(language),
         "due_date": due,
         "company_name": settings.COMPANY_NAME,
     }

@@ -1,4 +1,4 @@
-# Development environment. NOT for production (see docs/architecture/deployment-plan.md).
+# Development environment. NOT for production (production runs from docker-compose.prod.yml, see docs/deployment.md).
 #
 #   docker compose up -d                      # admin + API on http://127.0.0.1:8000, mail sandbox on :8025,
 #                                             # employee frontend on http://localhost:8090/EDit/

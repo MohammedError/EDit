@@ -1,4 +1,4 @@
-"""Pilot mode: with EMAIL_PILOT_RECIPIENTS set, real email reaches only the allowed test mailboxes."""
+"""Pilot mode: real email reaches only the allowed test mailboxes; an empty list blocks everyone (fail-safe)."""
 
 import pytest
 from django.core import mail
@@ -12,6 +12,7 @@ def real_sending(settings):
     settings.EMAIL_TEST_MODE = False
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.EMAIL_PILOT_RECIPIENTS = ["pilot@example.test", "@qa.example.test"]
+    settings.EMAIL_ALLOW_ALL_RECIPIENTS = False
     return settings
 
 
@@ -34,9 +35,24 @@ def test_everyone_else_is_refused_before_the_provider(real_sending, address):
     assert mail.outbox == []
 
 
-def test_no_list_means_normal_sending(real_sending):
+def test_an_empty_list_blocks_everyone(real_sending):
+    """Forgetting the pilot list must never open real sending to all employees."""
     real_sending.EMAIL_PILOT_RECIPIENTS = []
+    result = _send("employee@example.test")
+    assert not result.ok and result.error_code == "pilot_blocked"
+    assert mail.outbox == []
+
+
+def test_sending_to_everyone_needs_the_explicit_switch(real_sending):
+    real_sending.EMAIL_PILOT_RECIPIENTS = []
+    real_sending.EMAIL_ALLOW_ALL_RECIPIENTS = True
     assert _send("employee@example.test").ok
+
+
+def test_the_pilot_list_wins_over_the_switch(real_sending):
+    """While a pilot list is set it stays the only way through, even if the switch is flipped early."""
+    real_sending.EMAIL_ALLOW_ALL_RECIPIENTS = True
+    assert _send("employee@example.test").error_code == "pilot_blocked"
 
 
 def test_test_mode_ignores_the_list(real_sending):
