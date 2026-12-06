@@ -292,7 +292,15 @@ def issue_certificate(participation, attempt, *, request=None):
     CertificateEvent.objects.create(certificate=cert, action=CertificateEvent.Action.ISSUED)
     audit.record("awareness.certificate_issued", request=request, target=participation.employee,
                  details={"certificate": cert.public_id})
+    _email_certificate_on_commit(cert)
     return cert, True
+
+
+def _email_certificate_on_commit(cert):
+    from . import tasks
+
+    cert_id = cert.pk
+    transaction.on_commit(lambda: tasks.send_certificate_email.delay(cert_id))
 
 
 @transaction.atomic
@@ -343,4 +351,5 @@ def reissue_certificate(cert, *, actor, reason, holder_name=None, request=None):
                                     note=f"{cert.public_id}: {reason}"[:300])
     audit.record("awareness.certificate_reissued", request=request, actor=actor, target=new,
                  details={"replaces": cert.public_id, "reason": reason[:300]})
+    _email_certificate_on_commit(new)
     return new

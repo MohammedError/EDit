@@ -15,6 +15,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
@@ -31,9 +32,16 @@ MAX_FAILED = 5
 RESEND_COOLDOWN = 60  # seconds
 SESSION_TTL = timedelta(hours=2)
 
-REQUEST_PER_IP = ratelimit.Limit(20, 3600)
 REQUEST_PER_EMAIL = ratelimit.Limit(5, 3600)
-VERIFY_PER_IP = ratelimit.Limit(30, 600)
+
+
+def request_per_ip():
+    # Read on each call so the ceiling can be tuned per deployment (settings.AWARENESS_CODE_REQUESTS_PER_IP_HOUR).
+    return ratelimit.Limit(settings.AWARENESS_CODE_REQUESTS_PER_IP_HOUR, 3600)
+
+
+def verify_per_ip():
+    return ratelimit.Limit(settings.AWARENESS_CODE_CHECKS_PER_IP_10MIN, 600)
 
 
 def derive_code(nonce):
@@ -70,7 +78,7 @@ class RequestResult:
 
 def request_code(*, email, name, language, request=None):
     ip = audit.client_ip(request) or "unknown"
-    retry = ratelimit.hit(f"awareness:req:ip:{ip}", REQUEST_PER_IP)
+    retry = ratelimit.hit(f"awareness:req:ip:{ip}", request_per_ip())
     if retry:
         return RequestResult(False, retry)
     key = _email_key(email)
@@ -126,7 +134,7 @@ def _failed(email, code_record):
 
 def verify_code(*, email, code, request=None):
     ip = audit.client_ip(request) or "unknown"
-    retry = ratelimit.hit(f"awareness:verify:ip:{ip}", VERIFY_PER_IP)
+    retry = ratelimit.hit(f"awareness:verify:ip:{ip}", verify_per_ip())
     if retry:
         return VerifyResult(False, "rate_limited", retry_after=retry)
     if int(cache.get(_fails_key(email)) or 0) >= MAX_FAILED:

@@ -93,6 +93,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.UserLanguageMiddleware",
+    "apps.core.middleware.LegacyPortalMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
@@ -141,9 +142,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
-LOGIN_URL = "sign_in"  # employees: email link. Administrators use /accounts/login/ (password).
+# The earlier employee learning portal (lessons, quizzes) is retired: its pages redirect to the awareness experience.
+LEGACY_EMPLOYEE_PORTAL = env_bool("LEGACY_EMPLOYEE_PORTAL", False)
+# Administrators sign in with a password at /accounts/login/. The earlier portal's employees used an email link.
+LOGIN_URL = "sign_in" if LEGACY_EMPLOYEE_PORTAL else "login"
 LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "sign_in"
+LOGOUT_REDIRECT_URL = LOGIN_URL
 
 # Company-specific contact shown in lessons (e.g. where to report a suspicious email). Never invented in content.
 ACADEMY_REPORT_CONTACT_AR = env("ACADEMY_REPORT_CONTACT_AR", "فريق تقنية المعلومات في الشركة")
@@ -160,6 +164,11 @@ AWARENESS_REPORT_CONTACT_AR = env("AWARENESS_REPORT_CONTACT_AR", "فريق تق�
 AWARENESS_REPORT_CONTACT_EN = env("AWARENESS_REPORT_CONTACT_EN", "your IT team")
 # Optional concrete channel shown in Scene 5 (for example an internal address or extension). Empty = not shown.
 AWARENESS_REPORT_CHANNEL = env("AWARENESS_REPORT_CHANNEL", "")
+# Per-IP ceilings for the public API. Generous on purpose: a whole office can share one public address and start
+# at the same time. The strict limits are per email address (5 codes an hour, 60 s apart, 5 wrong tries per code).
+AWARENESS_CODE_REQUESTS_PER_IP_HOUR = int(env("AWARENESS_CODE_REQUESTS_PER_IP_HOUR", "300"))
+AWARENESS_CODE_CHECKS_PER_IP_10MIN = int(env("AWARENESS_CODE_CHECKS_PER_IP_10MIN", "300"))
+AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN = int(env("AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN", "120"))
 
 # CORS for the API only, exact origins (scheme://host[:port]), no credentials (the API uses bearer tokens).
 CORS_ALLOWED_ORIGINS = env_list(
@@ -262,10 +271,18 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 30
+# Microsoft 365 through Graph (EMAIL_BACKEND=apps.core.mail_graph.GraphEmailBackend). No mailbox password.
+GRAPH_TENANT_ID = env("GRAPH_TENANT_ID", "")
+GRAPH_CLIENT_ID = env("GRAPH_CLIENT_ID", "")
+GRAPH_CLIENT_SECRET = env("GRAPH_CLIENT_SECRET", "")
+GRAPH_SENDER = env("GRAPH_SENDER", "")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVE'S ARTS Academy <academy@example.com>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
+# Pilot safety net for real sending: when set, real (non-test-mode) email goes ONLY to these addresses or
+# @domains, and every other recipient is refused before contacting the provider. Leave empty to send normally.
+EMAIL_PILOT_RECIPIENTS = [a.lower() for a in env_list("EMAIL_PILOT_RECIPIENTS", "")]
 EMAIL_TEST_BACKEND = env("EMAIL_TEST_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
 EMAIL_TEST_HOST = env("EMAIL_TEST_HOST", "localhost")
 EMAIL_TEST_PORT = int(env("EMAIL_TEST_PORT", "1025"))

@@ -12,6 +12,7 @@
       <dt>{% translate "Verified" %}</dt><dd>{% if verified %}<span class="badge badge--success">{% translate "Yes" %}</span>{% else %}<span class="badge badge--danger">{% translate "No" %}</span>{% endif %}</dd>
       <dt>{% translate "Sender" %}</dt><dd class="ltr">{{ from_email }}</dd>
       <dt>{% translate "Rate limit per worker" %}</dt><dd class="mono ltr">{{ rate_limit }}</dd>
+      {% if pilot_recipients and not test_mode %}<dt>{% translate "Pilot mode" %}</dt><dd><span class="badge badge--warning">{% blocktranslate count counter=pilot_recipients|length %}Real email only to {{ counter }} allowed address{% plural %}Real email only to {{ counter }} allowed addresses{% endblocktranslate %}</span></dd>{% endif %}
     </dl>
   </section>
   <section class="card">

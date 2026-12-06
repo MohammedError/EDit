@@ -50,11 +50,12 @@ services:
       timeout: 5s
       retries: 10
 
-  # One-off: apply migrations, then exit. web/worker/beat wait for it.
+  # One-off: apply migrations and sync the awareness content (validated; idempotent), then exit.
+  # web/worker/beat wait for it, so a failed migration or invalid content never goes live.
   migrate:
     <<: *app
     restart: "no"
-    command: ["python", "manage.py", "migrate", "--noinput"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py load_awareness"]
 
   web:
     <<: *app
@@ -94,6 +95,8 @@ services:
         condition: service_healthy
     environment:
       ACADEMY_DOMAIN: ${ACADEMY_DOMAIN:?set ACADEMY_DOMAIN in the env file}
+      # Space-separated IPs/CIDRs allowed to reach /manage/ and the admin sign-in. Default: everyone.
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
       - "80:80"
       - "443:443"

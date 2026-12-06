@@ -180,6 +180,7 @@ class AwarenessCertificate(models.Model):
     )
     revoke_reason = models.CharField(_("reason"), max_length=300, blank=True)
     replaced_by = models.OneToOneField("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replaces")
+    emailed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-issued_at"]

@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}EVE'S ARTS · {{ title }}
+
+{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate %}Well done on completing {{ title }}. Your certificate is attached as a PDF.{% endblocktranslate %}
+
+{% translate "Certificate ID" %}: {{ certificate_id }}
+{% translate "Anyone can confirm it here:" %} {{ verify_url }}
+
+{% blocktranslate %}To view or download it again on any device, open {{ frontend_url }} and confirm your work email.{% endblocktranslate %}
+{% endautoescape %}

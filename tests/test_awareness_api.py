@@ -281,13 +281,34 @@ def test_unknown_addresses_fail_exactly_like_known_ones(client, employee):
     assert known == unknown
 
 
-def test_verify_attempts_per_ip_are_limited(client):
+def test_verify_attempts_per_ip_are_limited(client, settings):
+    settings.AWARENESS_CODE_CHECKS_PER_IP_10MIN = 30
     statuses = [
         api(client, "verify_code", {"email": f"person{i}@example.com", "code": "000000"}).status_code
         for i in range(31)
     ]
     assert statuses[:30] == [400] * 30
     assert statuses[30] == 429
+
+
+def test_code_requests_per_ip_are_limited(client, settings):
+    settings.AWARENESS_CODE_REQUESTS_PER_IP_HOUR = 10
+    statuses = [request_code(client, f"person{i}@example.com").status_code for i in range(11)]
+    assert statuses[:10] == [202] * 10
+    assert statuses[10] == 429
+
+
+def test_an_office_behind_one_address_can_sign_in_together(client):
+    """Defaults: 60 colleagues sharing one public IP each request and enter a code within minutes."""
+    from django.conf import settings
+
+    assert settings.AWARENESS_CODE_REQUESTS_PER_IP_HOUR >= 200
+    assert settings.AWARENESS_CODE_CHECKS_PER_IP_10MIN >= 200
+    requests_ = [request_code(client, f"colleague{i}@example.com").status_code for i in range(60)]
+    checks = [api(client, "verify_code", {"email": f"colleague{i}@example.com", "code": "000000"}).status_code
+              for i in range(60)]
+    assert set(requests_) == {202}
+    assert set(checks) == {400}  # wrong code, but never rate limited
 
 
 # ---- Sessions ------------------------------------------------------------------------------------------------
@@ -496,7 +517,8 @@ def test_verification_of_unknown_and_malformed_ids(client):
         assert response.status_code == 404 and response.json() == {"status": "not_found"}
 
 
-def test_verification_lookups_are_rate_limited(client):
+def test_verification_lookups_are_rate_limited(client, settings):
+    settings.AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN = 60
     statuses = [api(client, "verify_certificate", method="get", args=["EA-0000-0000-0000"]).status_code
                 for _ in range(61)]
     assert statuses[-1] == 429 and set(statuses[:60]) == {404}
@@ -543,3 +565,24 @@ def test_api_only_urlconf_exposes_nothing_else(client, settings):
         response = client.get(path)
         assert response.status_code == 404, path
         assert response.json() == {"error": "not_found"}
+
+
+def test_a_certificate_can_be_retrieved_again_from_another_device(client, employee):
+    from django.test import Client
+
+    token = sign_in(client, employee, name="Sara Khalid")
+    complete_scenes(client, token)
+    answer_all(client, token)
+    issued = api(client, "submit", token=token).json()["certificate"]
+
+    other_device = Client()
+    cache.clear()  # a different device and network: no shared rate-limit counters
+    second = sign_in(other_device, employee, name="Someone Else", language="en")
+    state = api(other_device, "me", token=second, method="get").json()
+    assert state["stage"] == "passed"
+    assert state["certificate"]["id"] == issued["id"]
+    assert state["certificate"]["holder_name"] == "Sara Khalid"  # fixed once issued
+    pdf = api(other_device, "certificate_pdf", token=second, method="get")
+    assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-"
+    # The first device's session stays valid until it expires or signs out.
+    assert api(client, "me", token=token, method="get").status_code == 200

@@ -43,6 +43,23 @@ def queued_code_emails(monkeypatch):
     return queued
 
 
+@pytest.fixture(autouse=True)
+def legacy_portal(settings):
+    """The earlier portal's own tests still exercise its pages; production turns it off."""
+    settings.LEGACY_EMPLOYEE_PORTAL = True
+    settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "sign_in"
+
+
+@pytest.fixture(autouse=True)
+def queued_certificate_emails(monkeypatch):
+    """Certificate emails are queued, not sent; tests deliver them explicitly with deliver_certificate_email()."""
+    from apps.awareness import tasks as awareness_tasks
+
+    queued = []
+    monkeypatch.setattr(awareness_tasks.send_certificate_email, "delay", lambda pk: queued.append(pk))
+    return queued
+
+
 def make_user(email, role=None, **extra):
     user = User.objects.create_user(email=email, password="correct-horse-battery-staple", **extra)
     if role:

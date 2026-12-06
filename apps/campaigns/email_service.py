@@ -36,7 +36,8 @@ def open_connection():
 def provider_fingerprint():
     """Identifies the real provider configuration (never contains secrets in clear)."""
     raw = "|".join(
-        [settings.EMAIL_BACKEND, settings.EMAIL_HOST, str(settings.EMAIL_PORT), settings.EMAIL_HOST_USER, settings.DEFAULT_FROM_EMAIL]
+        [settings.EMAIL_BACKEND, settings.EMAIL_HOST, str(settings.EMAIL_PORT), settings.EMAIL_HOST_USER, settings.DEFAULT_FROM_EMAIL,
+         settings.GRAPH_TENANT_ID, settings.GRAPH_CLIENT_ID, settings.GRAPH_SENDER]
     )
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -54,6 +55,15 @@ def can_send_for_real():
 
 def sending_allowed():
     return settings.EMAIL_TEST_MODE or provider_verified()
+
+
+def pilot_blocked(address):
+    """True when EMAIL_PILOT_RECIPIENTS is set, sending is real, and the address is not on that list."""
+    allowed = settings.EMAIL_PILOT_RECIPIENTS
+    if not allowed or settings.EMAIL_TEST_MODE:
+        return False
+    address = (address or "").strip().lower()
+    return not any(address == entry or (entry.startswith("@") and address.endswith(entry)) for entry in allowed)
 
 
 @dataclass
@@ -83,6 +93,11 @@ def build_message(rendered, to_address, *, headers=None):
 def send(msg, message_id, connection=None):
     from anymail.exceptions import AnymailAPIError, AnymailError, AnymailInvalidAddress, AnymailRecipientsRefused
 
+    from apps.core.mail_graph import GraphError
+
+    if any(pilot_blocked(address) for address in msg.recipients()):
+        return SendResult(False, temporary=False, error_code="pilot_blocked",
+                          error="Recipient is not on EMAIL_PILOT_RECIPIENTS (pilot mode); nothing was sent")
     try:
         msg.connection = connection or open_connection()
         sent = msg.send()
@@ -100,6 +115,11 @@ def send(msg, message_id, connection=None):
         status = getattr(exc, "status_code", None)
         temporary = status is None or status == 429 or status >= 500
         return SendResult(False, temporary=temporary, error_code=f"api_{status or 'error'}", error=str(exc)[:2000])
+    except GraphError as exc:
+        if exc.code in {"ErrorInvalidRecipients", "ErrorInvalidUser"}:
+            return SendResult(False, temporary=False, error_code="recipient_refused", error=str(exc)[:2000])
+        code = f"graph_{exc.status or 'network'}"
+        return SendResult(False, temporary=exc.temporary, error_code=code, error=str(exc)[:2000])
     except AnymailError as exc:
         return SendResult(False, temporary=False, error_code="provider_config", error=str(exc)[:2000])
     except OSError as exc:

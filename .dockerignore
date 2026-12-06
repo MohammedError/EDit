@@ -16,3 +16,10 @@ docs
 
 # Static GitHub Pages edition (not part of the Django image)
 site/
+
+# Local tooling and build output (never part of the server image)
+.venv
+venv
+build
+node_modules
+.claude

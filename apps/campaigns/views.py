@@ -244,6 +244,7 @@ def provider_status(request):
             "verified": email_service.provider_verified(),
             "from_email": settings.DEFAULT_FROM_EMAIL,
             "rate_limit": settings.EMAIL_RATE_LIMIT,
+            "pilot_recipients": settings.EMAIL_PILOT_RECIPIENTS,
             "code_form": code_form,
         },
     )

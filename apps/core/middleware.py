@@ -62,3 +62,44 @@ class SecurityHeadersMiddleware:
         if request.user.is_authenticated if hasattr(request, "user") else False:
             response.setdefault("Cache-Control", "no-store")
         return response
+
+
+class LegacyPortalMiddleware:
+    """Retires the earlier employee learning portal unless LEGACY_EMPLOYEE_PORTAL is on.
+
+    Employees now use the awareness experience (the static frontend), so the old employee pages send people there
+    and old verification links go to the new verification page. Management pages, the API and webhooks are
+    unaffected. Data from the earlier portal is kept.
+    """
+
+    PREFIXES = ("/sign-in/", "/my-progress/", "/settings/", "/programs/", "/certificates/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not settings.LEGACY_EMPLOYEE_PORTAL:
+            target = self._redirect_for(request)
+            if target:
+                from django.http import HttpResponseRedirect
+
+                return HttpResponseRedirect(target)
+        return self.get_response(request)
+
+    def _redirect_for(self, request):
+        from urllib.parse import quote
+
+        from apps.accounts.roles import has_management_access
+
+        path = request.path
+        if path == "/":
+            return None if has_management_access(request.user) else settings.AWARENESS_FRONTEND_URL
+        if path.startswith("/verify/"):
+            code = path[len("/verify/"):].strip("/")
+            base = settings.CERTIFICATE_VERIFY_BASE_URL
+            if not code:
+                return base
+            return f"{base}{'&' if '?' in base else '?'}id={quote(code)}"
+        if path.startswith(self.PREFIXES):
+            return settings.AWARENESS_FRONTEND_URL
+        return None

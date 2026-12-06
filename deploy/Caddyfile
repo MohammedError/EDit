@@ -3,6 +3,21 @@
 {$ACADEMY_DOMAIN} {
 	encode zstd gzip
 
+	# Roster spreadsheets are the largest uploads; nothing legitimate is bigger than this.
+	request_body {
+		max_size 20MB
+	}
+
+	# Optional: limit the management area (and its sign-in page) to the company's networks, e.g.
+	#   ADMIN_ALLOWED_IPS=203.0.113.0/24 198.51.100.7
+	# Default: open to all (still behind the password login, lockout and RBAC). The employee API, the certificate
+	# verification API and the health check are never restricted.
+	@admin_outside {
+		path /manage /manage/* /accounts/* /system-admin /system-admin/*
+		not remote_ip {$ADMIN_ALLOWED_IPS:0.0.0.0/0 ::/0}
+	}
+	respond @admin_outside 404
+
 	# Static files are fingerprinted by Django (ManifestStaticFilesStorage) and served by WhiteNoise.
 	reverse_proxy web:8000 {
 		header_up X-Forwarded-Proto https

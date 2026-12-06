@@ -24,7 +24,6 @@ from .validators import InvalidInput, clean_email, clean_name
 
 logger = logging.getLogger(__name__)
 MAX_BODY = 4096
-VERIFY_LOOKUPS_PER_IP = ratelimit.Limit(60, 600)
 ANSWERS_PER_SESSION = ratelimit.Limit(120, 600)
 
 
@@ -150,7 +149,7 @@ def verify_code(request):
 
 @endpoint({"GET"})
 def verify_certificate(request, public_id):
-    retry = ratelimit.hit(f"awareness:verify-cert:ip:{audit.client_ip(request) or 'unknown'}", VERIFY_LOOKUPS_PER_IP)
+    retry = ratelimit.hit(f"awareness:verify-cert:ip:{audit.client_ip(request) or 'unknown'}", ratelimit.Limit(settings.AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN, 600))
     if retry:
         return error("rate_limited", 429, retry_after=retry)
     normalised = normalise_public_id(public_id)
