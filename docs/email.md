@@ -105,17 +105,48 @@ Secrets live in `deploy/postal/.env` and `deploy/postal/config/`. Both are git-i
 | Outbound TCP 25 to `gmail-smtp-in.l.google.com` | Open: Google's MX answered `220 mx.google.com ESMTP` |
 | Reverse DNS (PTR) of the public IPv4 address | **None** |
 | Reverse DNS (PTR) of the IPv6 address Google saw | **None** |
+| Spamhaus ZEN / PBL for the public IPv4 address | **Listed** (`127.0.0.11`: the ISP's own policy listing for consumer ranges) |
+| Barracuda reputation list | **Listed** (`127.0.0.2`) |
 | A domain whose DNS we control | **None** (no paid domain; `trycloudflare.com` and `github.io` are not ours) |
+| Outbound 587 / 465 to `smtp.gmail.com`, 993 to `imap.gmail.com`, 587 to `mail.gmx.net` | Open |
 
-Gmail rejects mail from an IP without a PTR record (`550-5.7.25`). Since 2024 (Gmail) and 2025 (Outlook), both
-also require SPF or DKIM aligned with the sender's domain, and both refuse or junk residential IP ranges. The ISP
-controls the PTR, not us. So Postal can never deliver from this PC directly. That stays true even though port 25
-is open.
+- **Gmail** requires every sending IP to have a PTR record whose forward DNS points back to it. Without one, it
+  rejects mail with `550-5.7.25`.
+- **Microsoft (Outlook.com, Hotmail, Microsoft 365) and most other large receivers** refuse connections from
+  Spamhaus PBL ranges.
 
-**The free, working route is an authenticated relay.** Mail is submitted with a username and app password to a
-mailbox provider's own SMTP server, for example Gmail (`smtp.gmail.com:587`, free, about 500 recipients a day). The
-provider then sends it from its own servers, which have PTR, SPF, DKIM and DMARC alignment for its own domain.
-Port 587 to `smtp.gmail.com` is open from this PC.
+The PBL entry and the missing PTR belong to the ISP, not to us. No software running on this PC changes them, so
+Postal, Mailcow, Stalwart or any other mail server here would be rejected the same way, however well SPF, DKIM and
+DMARC are configured.
+
+### Every free route we evaluated
+
+| Approach | Free? | Real delivery to Gmail and Outlook from this PC? | What it needs | Verdict |
+|---|---|---|---|---|
+| Self-hosted MTA sending directly (Postal, already deployed; Mailcow, Stalwart, docker-mailserver) | Yes | **No.** The IP has no PTR and is on Spamhaus PBL | A static IP with PTR from the ISP, plus a domain | Kept as the sandbox and for a future static IP |
+| The same MTA, plus a free domain (eu.org, or a free subdomain with MX/TXT) for SPF, DKIM and DMARC | Yes | **No.** Authentication doesn't override a PBL listing or a missing PTR | Registration, which takes weeks for eu.org | Doesn't solve the IP problem |
+| Asking the ISP for a PTR and a PBL exclusion | Sometimes | Yes, once both are done | A business line or static-IP product. Consumer lines usually can't get one | Owner's call with the ISP |
+| Free VPS (Oracle Always Free) as an outbound relay | Yes | Possibly. Port 25 is blocked for new accounts until a request is approved | An account, card verification, and a VPS the owner said not to use | Excluded by the owner |
+| Cloudflare Email Routing and Email Service | Routing is free | **No** for sending to any address. Free routing only forwards inbound mail; arbitrary-recipient sending (public beta, April 2026) needs the Workers Paid plan | A domain on Cloudflare | Paid; excluded |
+| Outlook.com or Hotmail account over SMTP | Yes | **No.** Microsoft removed basic-auth SMTP for personal accounts in September 2024, and app passwords don't restore it. Only OAuth2 works | OAuth app registration | Not usable with a simple relay |
+| Free tiers of transactional services (Brevo, Mailjet, SMTP2GO, Resend) | Free tier | Yes | An account, usually a verified domain. These are the commercial providers the owner ruled out using without approval | Not used without approval |
+| **Authenticated relay through a free mailbox the owner controls (Gmail app password; GMX; Zoho where SMTP is included)** | **Yes** | **Yes.** The provider sends from its own reputable, authenticated servers. Bounces come back to that mailbox and are read over IMAP | One dedicated account and its app password, entered once by the owner | **Built and ready:** `academy.cmd email-relay -Public` |
+
+**What the relay does.** Mail is submitted with a username and app password to the mailbox provider's own SMTP
+server, for example Gmail (`smtp.gmail.com:587`, free, about 500 recipients a day). The provider then sends it from
+its own servers, which have PTR, SPF, DKIM and DMARC alignment for its own domain. It's the only free route that
+works from this connection without the ISP. Creating that account needs a person:
+- a CAPTCHA;
+- phone verification;
+- the owner's acceptance of the provider's terms.
+
+That's why it's the one remaining owner step.
+
+Sources:
+- [Google, email sender guidelines FAQ](https://support.google.com/mail/answer/14229414)
+- [Spamhaus, a survival guide for the small mail server](https://submit.spamhaus.org/resources/a-survival-guide-for-the-small-mail-server/)
+- [Microsoft, Outlook.com basic authentication](https://support.microsoft.com/en-us/office/f4202ebf-89c6-4a8a-bec3-3d60cf7deaef)
+- [Cloudflare, Email Sending public beta](https://developers.cloudflare.com/changelog/post/2026-04-16-email-sending-public-beta/)
 
 ## Delivery modes
 

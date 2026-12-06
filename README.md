@@ -28,8 +28,8 @@ English LTR, open to anyone. It is independent: it doesn't depend on any company
 | [docs/email.md](docs/email.md) | The outbox, statuses and what each proves, Postal, the sandbox, and what real delivery needs (SPF, DKIM, DMARC, PTR) |
 | [docs/security-model.md](docs/security-model.md) | Sign-in, sessions, authorisation, rate limits, data handling |
 | [docs/qa/acceptance-criteria.md](docs/qa/acceptance-criteria.md) | Acceptance criteria and the latest test results |
-| [docs/qa/visual-critique.md](docs/qa/visual-critique.md) | Two screenshot critique passes, 34 screens × 3 sizes × 2 languages |
-| [docs/design/design-direction.md](docs/design/design-direction.md) | The visual direction |
+| [docs/design/art-direction.md](docs/design/art-direction.md) | The art direction ("Margin notes"): why the old look was generic, typography, colour, composition, motion |
+| [docs/qa/visual-critique.md](docs/qa/visual-critique.md) | Three screenshot critique passes of the redesign, 34 screens × 3 sizes × 2 languages |
 | [docs/adr/](docs/adr) | Architecture decisions |
 
 **Public preview:** <https://mohammederror.github.io/EDit/preview/>. The live backend runs on the owner's PC through a
@@ -39,12 +39,22 @@ edition, protected, with its rollback point.
 
 ## Design
 
-- **Palette:** fog `#EEF1F0`, ink `#0F2F2E`, one accent: saffron `#F5B700` for the pause. Risk `#B42318` and safe
-  `#12715B` are used only for verdicts, always with an icon and text.
-- **Fonts:** Reem Kufi for display lines and Readex Pro for text, both OFL and self-hosted. The PDF uses IBM Plex.
-- **Motion:** one orchestrated moment, a saffron sweep when time stops. Under reduced motion it becomes a static
-  banner.
-- **What it avoids:** gradients, neon, hackers, padlocks, shields and glass effects.
+The art direction is **"Margin notes"** ([docs/design/art-direction.md](docs/design/art-direction.md)): the product is
+set like a printed long-read that the reader marks up with an editor's red pen.
+
+- **The rush is dark, the pause is light:** each situation arrives on a full-bleed ink band with a vermilion fuse
+  burning across its top. Pressing Pause turns it to paper. Warning signs get circled in pen, wrong answers are struck
+  through, and notes appear in the margin. Each pause ends with its habit set as a pull quote.
+- **Type:** Newsreader (Latin) and Markazi Text (Arabic) for display and reading, IBM Plex Sans Arabic for the
+  interface in both scripts, and IBM Plex Mono for evidence (addresses, codes, certificate numbers). Arabic is designed
+  on its own terms: larger, with more leading and Arabic-Indic chapter numerals, not a mirrored English page. All
+  fonts are OFL and self-hosted; the PDF certificate uses the same faces.
+- **Colour:** paper `#F3EFE7` and ink `#17150F` do almost all the work. The pen `#C2321A` marks signs, errors and the
+  fuse; green `#1F5F3E` appears only for a correct answer and a valid certificate.
+- **What it avoids:** gradients, glows, shadows, rounded cards, icon rows, badges, padlocks and shields. Radius is 0
+  everywhere except the SMS bubble.
+- **Motion:** screens rise in once; a paper wipe when time stops; pen marks drawn in. Under reduced motion all of it
+  is instant and a static note says time has stopped.
 
 ## Stack
 

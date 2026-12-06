@@ -26,7 +26,12 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 SRC = WEB / "src"
 FONTS = ROOT / "static" / "fonts"
-FONTS_USED = ("ReadexPro-Variable.woff2", "ReemKufi-Variable.woff2", "OFL-ReadexPro.txt", "OFL-ReemKufi.txt")
+FONTS_USED = (
+    "Newsreader-Roman.woff2", "Newsreader-Italic.woff2", "MarkaziText.woff2",
+    "IBMPlexSansArabic-Regular.woff2", "IBMPlexSansArabic-SemiBold.woff2", "IBMPlexSansArabic-Bold.woff2",
+    "IBMPlexMono-Regular.woff2", "IBMPlexMono-Medium.woff2",
+    "OFL-Newsreader.txt", "OFL-MarkaziText.txt", "OFL-IBM-Plex.txt", "OFL-IBM-Plex-Mono.txt",
+)
 RUNTIME_HOSTS = "https://*.trycloudflare.com"
 TITLES = {
     "index": "تمهّل | خمس وقفات · Pause | Five Pauses",
@@ -37,10 +42,10 @@ DESCRIPTIONS = {
              "Five everyday moments scammers rely on, in about four minutes, with a certificate anyone can verify.",
     "verify": "تحقّق من شهادة «خمس وقفات» الصادرة من تمهّل. Verify a Five Pauses certificate issued by Pause.",
 }
-# The ‖ mark: two saffron bars on ink, the brand's only symbol.
-ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" '
-        b'fill="#0F2F2E"/><rect x="10" y="8" width="4" height="16" rx="1" fill="#F5B700"/>'
-        b'<rect x="18" y="8" width="4" height="16" rx="1" fill="#F5B700"/></svg>')
+# The mark: two vermilion bars on paper, the brand's only symbol (docs/design/art-direction.md).
+ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" '
+        b'fill="#F3EFE7"/><rect x="9" y="7" width="5" height="18" fill="#C2321A"/>'
+        b'<rect x="18" y="7" width="5" height="18" fill="#C2321A"/></svg>')
 
 
 def setup_django():

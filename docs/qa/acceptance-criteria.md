@@ -71,15 +71,16 @@ practice, on:
 |---|---|
 | Unit and integration tests (PostgreSQL 17), including 14 for the relay mode | **338 passed** |
 | Browser E2E (18) and accessibility (5) against the dev stack | **23 passed** |
-| Visual critique | Pass 1 found 8 issues, all fixed. Pass 2 confirmed them and caught one regression (a class clash), also fixed ([visual-critique.md](visual-critique.md)) |
-| Public journey on <https://mohammederror.github.io/EDit/preview/> (Pages → Quick Tunnel → this PC) | Passed end to end: 34 screens at 3 sizes, including the failure states |
-| Public outbox after that run | `verify_code`, `welcome`, `certificate`, `certificate_link`: each `delivered`, `sandbox=True`, 1 attempt, Postal reference stored, `MessageSent` event |
+| Visual critique of the redesign ("Margin notes") | Three passes, 204 captures each (34 screens, 3 sizes, Arabic and English). Pass 1 found 11 issues and pass 2 another 11; all fixed. Pass 3 confirmed them ([visual-critique.md](visual-critique.md)) |
+| Public journey on <https://mohammederror.github.io/EDit/preview/> (Pages → Quick Tunnel → this PC) | The redesign is published (gh-pages `73c3bf5`; rollback `ff65db4`) and passed `public_check.py` end to end (below) |
+| Docker persistence and restart (public instance) | After the rebuild, `docker restart` of the database, Redis, API, admin, worker, beat and Caddy: the API was healthy again within seconds, the worker reconnected to Redis and answered `celery inspect ping`, and every record count was identical before and after (participations, attempts, certificates, events). Every service runs with `restart: unless-stopped`. The tunnel container was left running, so the public address did not change |
+| Public outbox after that run | `verify_code`, `welcome`, `certificate`, `signin_code`, `certificate_link`: each `delivered` with `sandbox=True`, 1 attempt, Postal reference stored |
 | Exposure through the tunnel | `/healthz` 200. `/api/v1/`, `/manage/`, `/admin/` and `/webhooks/postal/` return 404. CORS answers `https://mohammederror.github.io` only; another origin gets no CORS header |
 | `scripts/public_check.py` against the deployed site (Pages, then the tunnel, then this PC; real browser) | **Passed.** Registration with the emailed code, a wrong code refused first; the five pauses; the server scored 3/5 and then 5/5; both PDFs downloaded and their QR codes decoded to the verify address; that address showed `valid` with the holder's name in a fresh browser; an unknown number was reported not found; the certificate email carried the PDF; a second device signed in with a new code; a third device used the retrieval link. Console clean. Email was read from the sandbox, so this is not proof of external delivery |
 | Reachability from outside this PC | check-host.net, 8 locations in 7 countries: HTTP 200 from `/healthz` and from the public certificate endpoint. Cloudflare refuses AI-crawler user agents on `trycloudflare.com` (403); browsers and HTTP clients are served |
 | Honest email status | `/api/v1/config` reports `email_delivery: sandbox`; the live start and retrieve screens say that codes don't reach real inboxes yet |
 | Root site | <https://mohammederror.github.io/EDit/> unchanged (previous edition); the rollback commit is recorded by `publish_pages.py` |
-| Earlier rehearsal results that still hold | `check --deploy` clean; Cloudflare never caches API responses (`no-store`); a forged client IP is ignored; restore drill identical; automatic restart |
+| Earlier rehearsal results that still hold | `check --deploy` clean (re-run on the public instance after the rebuild); Cloudflare never caches API responses (`no-store`); a forged client IP is ignored; restore drill identical; automatic restart |
 
 ## Still to do
 

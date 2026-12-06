@@ -1,5 +1,8 @@
 # Design direction
 
+> **Superseded on 2026-12-06** by [art-direction.md](art-direction.md) ("Margin notes"). This page records the
+> earlier exploration and is kept for history; the product no longer uses this palette or these fonts.
+
 Two materially different directions were explored for the same three screens: Welcome, a scene, and the certificate. A side-by-side mockup is in [`mockups/directions.html`](mockups/directions.html), with a screenshot in `mockups/directions.png`.
 
 ## Direction A: "Editorial Ivory" (chosen)

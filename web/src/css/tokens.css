@@ -1,65 +1,100 @@
-/* Pause design tokens.
-   Concept: a quiet fog field where situations arrive; one saffron "pause" mark that stops time.
-   Colour is meaning: saffron = the pause (the person taking control), crimson = a risk, green = safe/verified.
-   Contrast (WCAG 2.2): ink on fog 13.6:1, muted on fog 5.9:1, risk on white 6.6:1, safe on white 5.9:1,
-   ink on saffron 9.4:1, control borders 3.6:1. */
+/* Pause design tokens: "Margin notes" (docs/design/art-direction.md).
+   Paper and ink do the work; the editor's pen marks what the reader finds and what goes wrong; green only confirms.
+   Contrast (WCAG 2.2): ink on paper 15.9:1, ink-2 7.0:1, ink-3 5.0:1, pen 4.9:1, go 6.6:1, control edges 3.3:1,
+   paper on ink 15.9:1, pen-night on ink 6.0:1. */
 
-@font-face {
-  font-family: "Readex Pro";
-  src: url("fonts/ReadexPro-Variable.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Reem Kufi";
-  src: url("fonts/ReemKufi-Variable.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Roman.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Italic.woff2") format("woff2");
+  font-weight: 300 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Markazi Text"; src: url("fonts/MarkaziText.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
+  font-weight: 300 450; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");
+  font-weight: 451 650; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");
+  font-weight: 651 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 300 450; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 451 700; font-style: normal; font-display: swap; }
 
 :root {
-  --fog: #EEF1F0;
-  --fog-deep: #E2E8E6;
-  --surface: #FFFFFF;
-  --ink: #0F2F2E;
-  --ink-soft: #1D4644;
-  --muted: #4F5E5C;
-  --line: #C9D1CE;
-  --control: #74817E;
-  --signal: #F5B700;
-  --signal-soft: #FDF1C7;
-  --risk: #B42318;
-  --risk-soft: #FBEAE8;
-  --safe: #12715B;
-  --safe-soft: #E1F0EA;
+  --paper: #F3EFE7;
+  --sheet: #FBF9F4;
+  --ink: #17150F;
+  --ink-lift: #24211A;
+  --ink-2: #55504A;
+  --ink-3: #6B655C;
+  --rule: #CDC7BB;
+  --control: #8A8377;
+  --pen: #C2321A;
+  --pen-night: #F06A4E;
+  --pen-wash: #F3D8CD;
+  --go: #1F5F3E;
+  --go-wash: #DCE8DD;
+  --night-2: #B9B2A5;   /* secondary text on the ink band: 8.9:1 */
 
-  --font-display: "Reem Kufi", "Readex Pro", "Segoe UI", Tahoma, sans-serif;
-  --font-text: "Readex Pro", "Segoe UI", Tahoma, "Geeza Pro", sans-serif;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --naskh: "Markazi Text", "Noto Naskh Arabic", "Geeza Pro", serif;
+  --ui: "Plex Sans Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mono: "Plex Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
-  --step--1: 0.875rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.25rem;
-  --step-2: 1.5rem;
-  --step-3: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
-  --step-4: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
-  --step-5: clamp(2.75rem, 1.8rem + 4.4vw, 5.25rem);
+  /* Latin settings; Arabic overrides below. */
+  --display: var(--serif);
+  --read: var(--serif);
+  --display-weight: 360;
+  --display-leading: 1.02;
+  --heading-weight: 420;
+  --heading-leading: 1.12;
+  --read-size: 1.1875rem;
+  --read-leading: 1.55;
+  --lead-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.55rem);
+  --ui-size: 0.9375rem;
+  --kicker-tracking: 0.09em;
+  --kicker-case: uppercase;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
+  --size-cover: clamp(3.25rem, 1.2rem + 7.4vw, 9.25rem);
+  --size-h1: clamp(2.5rem, 1.6rem + 3.2vw, 4.75rem);
+  --size-h2: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  --size-h3: 1.375rem;
+  --size-figure: clamp(5.5rem, 3rem + 9vw, 12rem);
+  --size-numeral: clamp(4.5rem, 2.5rem + 6vw, 9.5rem);
 
-  --radius: 12px;
-  --radius-device: 28px;
-  --measure: 36rem;
-  --page: 72rem;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+
+  --page: 86rem;
+  --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 4.5rem);
+  --gap: clamp(1rem, 0.5rem + 1.6vw, 2.25rem);
+  --measure: 38rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.15, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.8, 0.3);
+}
+
+html[lang="ar"] {
+  --display: var(--naskh);
+  --read: var(--naskh);
+  --display-weight: 600;
+  --display-leading: 1.28;
+  --heading-weight: 600;
+  --heading-leading: 1.35;
+  --read-size: 1.3125rem;
+  --read-leading: 1.75;
+  --lead-size: clamp(1.45rem, 1.3rem + 0.5vw, 1.75rem);
+  --ui-size: 1rem;
+  --kicker-tracking: 0;
+  --kicker-case: none;
+  --size-cover: clamp(3.4rem, 1.6rem + 6.6vw, 8.5rem);
+  --size-h1: clamp(2.6rem, 1.8rem + 3vw, 4.6rem);
+  --size-h2: clamp(1.9rem, 1.5rem + 1.3vw, 2.7rem);
+  --size-h3: 1.55rem;
 }

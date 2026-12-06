@@ -25,8 +25,17 @@ def findings():
               f"({len(violation['nodes'])} element(s): {violation['nodes'][0]['target']})")
 
 
+# Entrance animations fade blocks in; contrast must be measured on the final colours, so wait until every finite,
+# short animation has finished (the 28 s fuse and the blinking dot keep running and are ignored).
+SETTLED = """() => document.getAnimations().every((a) => {
+  const timing = a.effect ? a.effect.getComputedTiming() : null;
+  return a.playState !== "running" || !timing || timing.iterations === Infinity || timing.duration > 2000;
+})"""
+
+
 def scan(page, label, findings):
-    page.wait_for_timeout(300)  # let entrance transitions settle (contrast is measured on the final colours)
+    page.wait_for_function(SETTLED, timeout=5000)
+    page.wait_for_timeout(100)
     result = AXE.run(page, options=OPTIONS)
     findings.extend((label, v) for v in result.response["violations"])
     blocking = [v for v in result.response["violations"] if v["impact"] in BLOCKING]

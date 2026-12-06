@@ -228,9 +228,8 @@ def test_reem_registers_fails_then_passes_in_arabic_on_a_phone(browser, people, 
     cert_id = certificate_on_screen(page)
     no_sideways_scroll(page)
     shot(page, "mobile-ar-certificate")
-    actions = page.locator(".cert-actions .btn")
-    download_pdf(page, actions.nth(0), f"certificate-{cert_id}-ar.pdf")
-    download_pdf(page, actions.nth(1), f"certificate-{cert_id}-en.pdf")
+    download_pdf(page, page.locator(".cert-actions .btn[data-lang=ar]"), f"certificate-{cert_id}-ar.pdf")
+    download_pdf(page, page.locator(".cert-actions .btn[data-lang=en]"), f"certificate-{cert_id}-en.pdf")
     expect(page.locator(".copy-row code")).to_contain_text(f"verify/?id={cert_id}")
     shared["reem_cert"] = cert_id
     shared["reem_page"] = page
@@ -291,7 +290,7 @@ def test_reem_signs_in_again_on_another_device(browser, people, mailpit, shared)
     expect(page.locator("main h1")).to_contain_text(reem["name"])  # welcome back, no name asked
     page.locator("main .actions a.btn").click()
     assert certificate_on_screen(page) == shared["reem_cert"]
-    download_pdf(page, page.locator(".cert-actions .btn").nth(1), f"certificate-{shared['reem_cert']}-en.pdf")
+    download_pdf(page, page.locator(".cert-actions .btn[data-lang=en]"), f"certificate-{shared['reem_cert']}-en.pdf")
     assert len(mailpit.of_kind(reem["email"], "welcome")) == 1  # welcomed once, on the first confirmation
     shot(page, "desktop-en-certificate-second-device")
 
@@ -310,7 +309,7 @@ def test_the_holder_retrieves_the_certificate_by_email_link(browser, people, mai
     page.goto(link)
     at(page, "download")  # the token leaves the address bar
     assert certificate_on_screen(page, route="download") == shared["reem_cert"]
-    download_pdf(page, page.locator(".cert-actions .btn").nth(0), f"certificate-{shared['reem_cert']}-ar.pdf")
+    download_pdf(page, page.locator(".cert-actions .btn[data-lang=ar]"), f"certificate-{shared['reem_cert']}-ar.pdf")
     shot(page, "mobile-en-download-by-link")
 
     page.goto(link[:-4] + "AAAA")

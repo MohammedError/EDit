@@ -83,8 +83,7 @@ function resultNode(result) {
     const { certificate: cert, replaced_by: replaced, revoked_on: revokedOn } = result.data;
     const valid = result.kind === "valid";
     return h("div", { class: `verdict ${valid ? "valid" : "invalid"}` },
-      h("div", { class: "verdict-head" }, valid ? icons.check() : icons.cross(),
-        h("h2", { tabindex: "-1" }, tr(valid ? "verifyValid" : "verifyRevoked"))),
+      h("div", { class: "verdict-head" }, h("h2", { tabindex: "-1" }, tr(valid ? "verifyValid" : "verifyRevoked"))),
       h("p", {}, valid ? tr("verifyValidLead") : tr("verifyRevokedLead", { date: revokedOn ? formatDate(revokedOn, view.lang) : "—" })),
       replaced ? h("p", {}, ...withId(tr("verifyReplaced"), replaced)) : null,
       facts(cert),
@@ -92,7 +91,7 @@ function resultNode(result) {
   }
   if (result.kind === "missing") {
     return h("div", { class: "verdict invalid" },
-      h("div", { class: "verdict-head" }, icons.cross(), h("h2", { tabindex: "-1" }, tr("verifyNotFound"))),
+      h("div", { class: "verdict-head" }, h("h2", { tabindex: "-1" }, tr("verifyNotFound"))),
       h("p", {}, tr("verifyNotFoundLead")));
   }
   if (result.kind === "limited") {
@@ -142,7 +141,8 @@ function render({ focusResult = false, keepFocus = false } = {}) {
     document.getElementById("certificate-id").focus();
   } }, tr("verifyAnother"))) : null;
 
-  document.getElementById("main").replaceChildren(h("section", { class: "screen" }, h("div", { class: "column" },
+  document.getElementById("main").replaceChildren(h("section", { class: "screen screen--verify" },
+    h("p", { class: "folio" }, h("span", {}, tr("experience")), h("span", {}, tr("verifyFolio"))), h("div", { class: "column" },
     h("h1", { tabindex: "-1" }, tr("verifyTitle")),
     h("p", { class: "lead" }, tr("verifyLead")),
     form, slot, another,
@@ -166,7 +166,7 @@ function drawFrame() {
       type: "button", class: "quiet-button lang-switch", lang: tr("otherLanguageCode"), onclick: switchLanguage,
     }, tr("otherLanguage"))));
   document.getElementById("footer").replaceChildren(
-    h("p", {}, tr("footerIndependent")),
+    h("div", { class: "footer-text" }, h("p", {}, tr("footerIndependent"))),
     h("div", { class: "footer-links" },
       h("a", { href: "../" }, tr("landingStart")),
       h("a", { href: "../#/retrieve" }, tr("footerRetrieve"))));

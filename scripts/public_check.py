@@ -305,9 +305,8 @@ def journey(args, run, mailbox, address, verify_base):
         cert_id = CERT_ID.search(page.locator("main .lead").first.inner_text()).group(0)
         expect(page.locator(".cert-preview img")).to_be_visible(timeout=30_000)
         page.screenshot(path=str(run.out / "certificate.png"), full_page=True)
-        buttons = page.locator(".cert-actions .btn")
-        for index, lang in enumerate(("ar", "en")):
-            data = download(page, buttons.nth(index), run.out / f"certificate-{cert_id}-{lang}.pdf")
+        for lang in ("ar", "en"):
+            data = download(page, page.locator(f".cert-actions .btn[data-lang={lang}]"), run.out / f"certificate-{cert_id}-{lang}.pdf")
             url = check_pdf(data, cert_id, verify_base)
             run.step(f"certificate PDF ({lang}) downloaded; its QR code decodes to the verify address",
                      bytes=len(data), qr=url)
@@ -344,7 +343,7 @@ def journey(args, run, mailbox, address, verify_base):
         page.locator("main a.btn").click()
         at(page, "certificate")
         expect(page.locator("main .lead").first).to_contain_text(cert_id, timeout=30_000)
-        data = download(page, page.locator(".cert-actions .btn").nth(1), run.out / "second-device-en.pdf")
+        data = download(page, page.locator(".cert-actions .btn[data-lang=en]"), run.out / "second-device-en.pdf")
         check_pdf(data, cert_id, verify_base)
         run.step("second device: signed in with the new code, same certificate, PDF downloaded")
         second.close()
@@ -364,7 +363,7 @@ def journey(args, run, mailbox, address, verify_base):
         page.goto(link)
         at(page, "download")
         expect(page.locator("main .lead").first).to_contain_text(cert_id, timeout=30_000)
-        data = download(page, page.locator(".cert-actions .btn").nth(0), run.out / "retrieved-ar.pdf")
+        data = download(page, page.locator(".cert-actions .btn[data-lang=ar]"), run.out / "retrieved-ar.pdf")
         check_pdf(data, cert_id, verify_base)
         run.step("third device: the emailed link opened the certificate and the PDF downloaded")
         third.close()
