@@ -17,23 +17,26 @@ function piece(part, spot) {
 
 function smsView(situation, lang, spot) {
   const from = situation.from || {};
-  return h("div", { class: "device", role: "group", "aria-label": situation.label },
+  return h("div", { class: "device art-sms", role: "group", "aria-label": situation.label },
     h("div", { class: "device-top" },
       h("span", { class: "device-from", dir: "ltr" }, from.item && spot ? spot.mark(from.item, from.text) : from.text),
       h("span", { dir: "ltr" }, situation.time)),
     h("p", { class: "bubble" }, (situation.parts || []).map((part) => piece(part, spot))));
 }
 
-function callView(situation) {
-  return h("div", { class: "device call-screen", role: "group", "aria-label": situation.label },
-    h("div", { class: "device-top", "aria-hidden": "true" }, h("span", {}, "●"), h("span", { dir: "ltr" }, "00:47")),
+// A transcript: the speaker in the margin, each line as a quotation.
+function callView(situation, lang) {
+  return h("div", { class: "device call-screen art-call", role: "group", "aria-label": situation.label },
+    h("div", { class: "device-top", "aria-hidden": "true" }, h("span", { class: "live" }, "●"), h("span", { dir: "ltr" }, "00:47")),
     h("p", { class: "caller" }, situation.caller),
     h("p", { class: "call-number", dir: "ltr" }, situation.number),
-    h("div", { class: "call-lines" }, (situation.lines || []).map((line) => h("p", {}, bidiText(line.text)))));
+    h("div", { class: "call-lines" }, (situation.lines || []).map((line, i, lines) => h("div", { class: "line" },
+      h("span", { class: "who" }, i && lines[i - 1].who === line.who ? "" : t(lang, line.who === "you" ? "callYou" : "callCaller")),
+      h("p", {}, bidiText(line.text))))));
 }
 
 function noticeView(situation) {
-  return h("div", { class: "device notice-mail", role: "group", "aria-label": situation.label },
+  return h("div", { class: "device notice-mail art-notice", role: "group", "aria-label": situation.label },
     h("div", { class: "device-top" }, h("span", { class: "device-from" }, situation.sender)),
     h("p", { class: "notice-headline" }, situation.headline),
     h("p", {}, bidiText(situation.text)),
@@ -41,12 +44,12 @@ function noticeView(situation) {
 }
 
 function linksView(situation) {
-  return h("div", { class: "device", role: "group", "aria-label": situation.label },
+  return h("div", { class: "device art-links", role: "group", "aria-label": situation.label },
     h("p", { class: "links-context" }, bidiText(situation.context)));
 }
 
 function signinView(situation) {
-  return h("div", { class: "device", role: "group", "aria-label": situation.label },
+  return h("div", { class: "device art-signin", role: "group", "aria-label": situation.label },
     h("div", { class: "browser-bar", dir: "ltr" }, h("span", { "aria-hidden": "true" }, "⌂"), h("span", {}, address(situation.address))),
     h("p", { class: "browser-status" }, situation.status),
     situation.note ? h("p", { class: "muted" }, situation.note) : null);
@@ -64,6 +67,9 @@ export function situationView(situation, lang, spot) {
 function address(text) {
   return text.split(/(?<=[./])/).flatMap((part, i) => (i ? [h("wbr"), part] : [part]));
 }
+
+const LETTERS = { en: ["A", "B", "C", "D", "E", "F"], ar: ["أ", "ب", "ج", "د", "هـ", "و"] };
+const letter = (lang, i) => h("span", { class: "letter", "aria-hidden": "true" }, LETTERS[lang === "ar" ? "ar" : "en"][i] || String(i + 1));
 
 const stateTag = (good, lang) => [good ? icons.check() : icons.cross(), good ? t(lang, "chooseRight") : t(lang, "chooseWrong")];
 
@@ -88,7 +94,7 @@ export function createSpot(interaction, lang, memo, { inline, onDone, say }) {
 
   function listButton(item) {
     const button = h("button", { type: "button", class: "choice link-choice", "aria-pressed": "false", disabled: true,
-      dataset: { key: item.key }, onclick: () => tap(item.key) }, h("span", { dir: "ltr" }, address(item.label)), h("span", { class: "state" }));
+      dataset: { key: item.key }, onclick: () => tap(item.key) }, h("span", { class: "text", dir: "ltr" }, address(item.label)), h("span", { class: "state" }));
     marks[item.key] = button;
     return button;
   }
@@ -139,8 +145,8 @@ export function createSpot(interaction, lang, memo, { inline, onDone, say }) {
     finds.replaceChildren(...shown.map((item) => h("li", {
       class: `${item.risk ? "risk" : "safe"}${memo.revealed && item.risk && !memo.found.includes(item.key) ? " missed" : ""}`,
     }, item.risk ? icons.alert() : icons.check(), h("div", {},
-      h("strong", {}, inline ? item.label : h("bdi", { dir: "ltr" }, address(item.label))),
-      h("span", { class: "tag" }, item.risk ? t(lang, "spotRisk") : t(lang, "spotNotRisk")),
+      h("strong", {}, inline ? item.label : h("bdi", { dir: "ltr", class: "address" }, address(item.label))),
+      h("span", { class: "tag", "data-missed": t(lang, "spotMissed") }, item.risk ? t(lang, "spotRisk") : t(lang, "spotNotRisk")),
       h("p", {}, bidiText(item.note))))));
     showRest.hidden = memo.complete || memo.found.length === 0;
   }
@@ -174,9 +180,9 @@ export function createChoose(interaction, lang, memo, { onDone, say }) {
   memo.tried = memo.tried || [];
   const feedback = h("div", { class: "feedback", hidden: true, "aria-live": "polite" });
   let active = false;
-  const buttons = interaction.options.map((option) => h("button", {
+  const buttons = interaction.options.map((option, i) => h("button", {
     type: "button", class: "choice", disabled: true, dataset: { key: option.key }, onclick: () => pick(option),
-  }, h("span", {}, bidiText(option.label)), h("span", { class: "state" })));
+  }, letter(lang, i), h("span", { class: "text" }, bidiText(option.label)), h("span", { class: "state" })));
 
   function pick(option) {
     if (!active || memo.complete || memo.tried.includes(option.key)) return;

@@ -86,12 +86,24 @@ export function focusHeading(root) {
 // correctly inside Arabic text.
 const LTR_TOKEN = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[^\s،,]*)?|[PE]A-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}|\+?\d[\d ,.]*\d)/g;
 
+// Short evidence (a phone number, a certificate ID, an e-mail or web address) must not break at its hyphens:
+// "PA-K0SF-K3FN-" on one line and "DP3A" on the next is unreadable. Longer tokens may still wrap on phones.
+export function unbroken(token) {
+  const length = String(token).length;
+  return length <= 20 ? "nobr" : length <= 40 ? "nobr nobr--long" : null;
+}
+
+// Keep hyphenated words whole in headings ("look-alike" never splits across two lines).
+export function wholeWords(text) {
+  return String(text).split(/(\S+-\S+)/).filter(Boolean).map((part) => (/\S-\S/.test(part) ? h("span", { class: "nobr" }, part) : part));
+}
+
 export function bidiText(text) {
   const parts = [];
   let last = 0;
   for (const match of String(text).matchAll(LTR_TOKEN)) {
     if (match.index > last) parts.push(text.slice(last, match.index));
-    parts.push(h("bdi", { dir: "ltr" }, match[0]));
+    parts.push(h("bdi", { dir: "ltr", class: unbroken(match[0]) }, match[0]));
     last = match.index + match[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));

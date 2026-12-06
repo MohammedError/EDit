@@ -7,7 +7,7 @@
 
 import { ApiError, createApi } from "./api.js";
 import { CONTENT } from "./content.js";
-import { announce, bidiText, busy, fill, focusHeading, h, icons } from "./dom.js";
+import { announce, bidiText, busy, fill, focusHeading, h, icons, unbroken, wholeWords } from "./dom.js";
 import { createChoose, createOrder, createSpot, situationView } from "./scenes.js";
 import { clock, formatDate, t } from "./strings.js";
 
@@ -60,7 +60,7 @@ function trNodes(key, vars) {
   let last = 0;
   for (const match of text.matchAll(/\{(\w+)\}/g)) {
     if (match.index > last) nodes.push(text.slice(last, match.index));
-    nodes.push(match[1] in vars ? h("bdi", {}, String(vars[match[1]])) : match[0]);
+    nodes.push(match[1] in vars ? h("bdi", { class: unbroken(vars[match[1]]) }, String(vars[match[1]])) : match[0]);
     last = match.index + match[0].length;
   }
   if (last < text.length) nodes.push(text.slice(last));
@@ -111,6 +111,19 @@ function shuffled(items, salt) {
   }
   return out;
 }
+
+// Chapter numbers are typographic: Arabic-Indic digits in Arabic, two-figure numbers in English. Codes, scores and
+// certificate numbers stay in Western digits (they are typed and compared).
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function numeral(n, { pad = false } = {}) {
+  const text = pad && app.lang === "en" ? String(n).padStart(2, "0") : String(n);
+  return app.lang === "ar" ? text.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]) : text;
+}
+const LETTERS = { en: ["A", "B", "C", "D", "E", "F"], ar: ["أ", "ب", "ج", "د", "هـ", "و"] };
+const letter = (i) => h("span", { class: "letter", "aria-hidden": "true" }, LETTERS[app.lang][i] || String(i + 1));
+
+// A margin label beside the reading column on wide screens, a kicker above it on small ones.
+const folio = (...lines) => h("p", { class: "folio" }, lines.filter(Boolean).map((line) => h("span", {}, line)));
 
 const scenes = () => CONTENT.scenes;
 const sceneIndex = (key) => scenes().findIndex((scene) => scene.key === key);
@@ -258,8 +271,7 @@ function drawHeader() {
 
 function drawFooter() {
   document.getElementById("footer").replaceChildren(
-    h("p", {}, tr("footerIndependent")),
-    h("p", {}, tr("footerPrivacy")),
+    h("div", { class: "footer-text" }, h("p", {}, tr("footerIndependent")), h("p", {}, tr("footerPrivacy"))),
     h("div", { class: "footer-links" },
       h("a", { href: `verify/?lang=${app.lang}` }, tr("footerVerify")),
       h("a", { href: "#/retrieve" }, tr("footerRetrieve"))));
@@ -303,6 +315,8 @@ function setError(line, input, text) {
 function progress(index) {
   const total = scenes().length;
   return h("div", { class: "progress" },
+    h("p", { class: "running-head", "aria-hidden": "true" },
+      h("span", {}, tr("experience")), h("span", {}, `${numeral(index + 1)} / ${numeral(total)}`)),
     h("ol", { "aria-hidden": "true" }, scenes().map((scene, i) => h("li", {
       class: app.state.scenes_seen.includes(scene.key) && i !== index ? "done" : i === index ? "current" : "",
     }))),
@@ -353,23 +367,26 @@ function stateScreen(kind) {
 
 async function landing() {
   const resume = app.api.hasSession();
-  show(tr("brand"), screen(h("div", { class: "landing" },
-    h("div", {},
-      h("h1", {}, tr("landingTitle")),
-      h("p", { class: "lead" }, tr("landingLead")),
-      h("p", { class: "landing-facts" }, tr("landingFacts")),
-      h("div", { class: "actions" },
-        h("a", { class: "btn", href: resume ? `#/${nextRoute(await ensureState().catch(() => null))}` : "#/start" },
-          resume ? tr("continue") : tr("landingStart"))),
-      h("p", { class: "muted small" }, tr("landingReturning")),
-      h("div", { class: "landing-links" },
-        h("a", { href: "#/retrieve" }, tr("landingRetrieve")),
-        h("a", { href: `verify/?lang=${app.lang}` }, tr("landingVerify")))),
-    h("div", { class: "landing-aside" },
-      h("h2", { class: "visually-hidden" }, tr("landingListLabel")),
-      h("ol", { class: "pause-list" }, scenes().map((scene) => h("li", {},
-        h("span", { class: "bars", "aria-hidden": "true" }), h("span", {}, scene[app.lang].title)))),
-      h("p", { class: "landing-how" }, tr("landingHow"))))));
+  const title = tr("landingTitle");
+  const cut = title.trimEnd().lastIndexOf(" ");
+  show(tr("brand"), h("section", { class: "screen screen--cover" }, h("div", { class: "landing" },
+    h("p", { class: "kicker" }, tr("landingKicker")),
+    h("h1", {}, cut > 0 ? [title.slice(0, cut + 1), h("em", {}, title.slice(cut + 1))] : title),
+    h("div", { class: "cover-grid" },
+      h("div", { class: "cover-lead" },
+        h("p", { class: "lead" }, tr("landingLead")),
+        h("p", { class: "landing-facts" }, tr("landingFacts"))),
+      h("div", { class: "cover-contents" },
+        h("h2", {}, tr("landingListLabel")),
+        h("ol", { class: "pause-list" }, scenes().map((scene, i) => h("li", {},
+          h("span", { class: "num", "aria-hidden": "true" }, numeral(i + 1, { pad: true })), h("span", {}, scene[app.lang].title)))),
+        h("p", { class: "landing-how" }, tr("landingHow"))),
+      h("div", { class: "cover-start" },
+        h("div", { class: "actions" },
+          h("a", { class: "btn", href: resume ? `#/${nextRoute(await ensureState().catch(() => null))}` : "#/start" },
+            resume ? tr("continue") : tr("landingStart"))),
+        h("p", { class: "small" }, tr("landingReturning")),
+        h("div", { class: "landing-links" }, h("a", { href: "#/retrieve" }, tr("landingRetrieve"))))))));
 }
 
 // ---- Sign-in -----------------------------------------------------------------------------------------------------
@@ -408,7 +425,7 @@ async function startScreen() {
     input, error),
   h("div", { class: "actions" }, submit));
   const notice = await emailNotice();
-  show(tr("startTitle"), screen(h("div", { class: "column" },
+  show(tr("startTitle"), screen(folio(tr("signinStep", { n: 1 }), tr("signinStepEmail")), h("div", { class: "column" },
     h("h1", {}, tr("startTitle")),
     h("p", { class: "lead" }, tr("startLead")),
     notice,
@@ -424,7 +441,7 @@ async function emailNotice() {
     deliveryMode = await app.api.config().then((c) => c.email_delivery || "live").catch(() => "live");
   }
   return deliveryMode === "live" ? null
-    : h("div", { class: "notice notice--warn", role: "note" }, icons.alert(), h("p", {}, tr("emailNotLive")));
+    : h("div", { class: "notice notice--warn", role: "note" }, h("p", { "data-label": tr("noteLabel") }, tr("emailNotLive")));
 }
 
 async function sendCode(email) {
@@ -520,11 +537,11 @@ async function codeScreen() {
     resend.textContent = wait > 0 ? tr("resendIn", { time: clock(wait) }) : tr("resend");
   });
 
-  show(tr("codeTitle"), screen(h("div", { class: "column" },
+  show(tr("codeTitle"), screen(folio(tr("signinStep", { n: 2 }), tr("signinStepCode")), h("div", { class: "column" },
     h("h1", {}, tr("codeTitle")),
     h("p", { class: "lead" }, trNodes("codeLead", { email: signin.email })),
     notice, form,
-    h("p", {}, h("a", { href: "#/start", onclick: () => { app.ui.notice = null; } }, tr("changeEmail"))))));
+    h("p", { class: "aside" }, h("a", { href: "#/start", onclick: () => { app.ui.notice = null; } }, tr("changeEmail"))))));
   input.focus();
 }
 
@@ -533,7 +550,7 @@ async function codeScreen() {
 async function welcomeScreen() {
   const state = app.state;
   if (!state.participant.name_needed) {
-    show(tr("welcomeBack", { name: state.participant.name }), screen(h("div", { class: "column" },
+    show(tr("welcomeBack", { name: state.participant.name }), screen(folio(tr("experience")), h("div", { class: "column" },
       h("h1", {}, trNodes("welcomeBack", { name: state.participant.name })),
       h("p", { class: "lead" }, tr("welcomeBackLead")),
       h("div", { class: "actions" }, h("a", { class: "btn", href: `#/${nextRoute()}` }, tr("continue"))))));
@@ -567,7 +584,7 @@ async function welcomeScreen() {
     h("p", { class: "hint", id: "name-hint" }, tr("nameHint")),
     input, error),
   h("div", { class: "actions" }, submit));
-  show(tr("welcomeTitle"), screen(h("div", { class: "column" },
+  show(tr("welcomeTitle"), screen(folio(tr("signinStep", { n: 3 }), tr("signinStepName")), h("div", { class: "column" },
     h("h1", {}, tr("welcomeTitle")),
     h("p", { class: "lead" }, tr("welcomeNameLead")),
     form)));
@@ -578,14 +595,15 @@ async function welcomeScreen() {
 async function introScreen() {
   const unseen = firstUnseen();
   const label = unseen > 0 ? tr("introResume", { n: unseen + 1 }) : tr("introBegin");
-  show(tr("introTitle"), screen(h("div", { class: "column" },
+  show(tr("introTitle"), h("section", { class: "screen screen--intro" },
+    folio(tr("experience"), tr("introFolio")),
     h("h1", {}, tr("introTitle")),
     h("p", { class: "lead" }, tr("introLead")),
-    h("ol", { class: "pause-list" },
-      ["introStep1", "introStep2", "introStep3"].map((key) => h("li", {},
-        h("span", { class: "bars", "aria-hidden": "true" }), h("span", {}, tr(key))))),
+    h("ol", { class: "triptych" },
+      ["introStep1", "introStep2", "introStep3"].map((key, i) => h("li", {},
+        h("span", { class: "num", "aria-hidden": "true" }, numeral(i + 1)), h("span", {}, tr(key))))),
     h("div", { class: "actions" },
-      h("a", { class: "btn", href: `#/pause/${Math.max(unseen, 0) + 1}` }, label)))));
+      h("a", { class: "btn", href: `#/pause/${Math.max(unseen, 0) + 1}` }, label))));
 }
 
 // ---- A pause (scene) ---------------------------------------------------------------------------------------------
@@ -619,13 +637,13 @@ async function sceneScreen(rawNumber) {
   const pauseButton = h("button", { type: "button", class: "pause-btn", "aria-describedby": "pause-hint",
     "aria-label": tr("pauseButton"), onclick: () => pause() });
   const stage = h("div", { class: `stage${memo.paused ? " is-paused" : ""}` },
+    h("div", { class: "pressure-track", "aria-hidden": "true" }, h("div", { class: "pressure-fill" })),
     h("p", { class: "stage-label" }, block.situation.label),
     device,
     h("div", { class: "pause-control" }, pauseButton,
       h("span", { class: "pause-label", "aria-hidden": "true" }, memo.paused ? tr("pausedLabel") : tr("pauseButton")),
       h("span", { class: "pause-hint", id: "pause-hint", hidden: memo.paused }, tr("pauseHint"))),
-    h("div", { class: "pressure" }, h("div", { class: "pressure-track", "aria-hidden": "true" }, h("div", { class: "pressure-fill" })),
-      pressureText));
+    h("div", { class: "pressure" }, pressureText));
   const banner = h("p", { class: "paused-banner", hidden: !memo.paused },
     h("span", { class: "mark", "aria-hidden": "true" }), tr("pausedBanner"));
   const taskHeading = h("h2", { id: `task-${scene.key}` }, interaction.prompt);
@@ -644,7 +662,7 @@ async function sceneScreen(rawNumber) {
       h("h2", { id: `keep-${scene.key}` }, block.headline),
       block.body.map((paragraph) => h("p", {}, bidiText(paragraph))),
       h("p", { class: "habit" }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, bidiText(block.action))),
-      h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: async (event) => {
+      h("div", { class: "actions" }, h("button", { type: "button", class: "btn btn--next", onclick: async (event) => {
         await busy(event.currentTarget, tr("loading"), async () => {
           try {
             app.state = await app.api.markScene(scene.key);
@@ -681,9 +699,11 @@ async function sceneScreen(rawNumber) {
     sweep.addEventListener("animationend", () => sweep.remove(), { once: true });
   }
 
-  show(block.title, screen(
+  show(block.title, h("section", { class: "screen screen--scene", dataset: { scene: scene.key, situation: block.situation.type } },
     progress(index),
-    h("div", { class: "scene-head" }, h("h1", {}, block.title)),
+    h("div", { class: "scene-head" },
+      h("span", { class: "chapter-num", "aria-hidden": "true" }, numeral(index + 1)),
+      h("div", {}, h("h1", {}, wholeWords(block.title)))),
     body));
   if (memo.paused) {
     pauseButton.disabled = true;
@@ -697,7 +717,7 @@ async function sceneScreen(rawNumber) {
 async function questionsIntro() {
   if (app.state.stage === "scenes") { go(nextRoute(), { replace: true }); return; }
   if (app.state.stage === "passed") { go("certificate", { replace: true }); return; }
-  show(tr("questionsTitle"), screen(h("div", { class: "column" },
+  show(tr("questionsTitle"), screen(folio(tr("experience"), tr("questionsFolio")), h("div", { class: "column" },
     h("h1", {}, tr("questionsTitle")),
     h("p", { class: "lead" }, tr("questionsLead", { pass: app.state.pass_mark })),
     h("div", { class: "actions" }, h("a", { class: "btn", href: "#/question/1" }, tr("questionsBegin"))))));
@@ -718,10 +738,11 @@ async function questionScreen(rawNumber) {
   const error = errorLine(`q-error-${item.key}`);
   const ltrOptions = Object.values(item.en.options).every((label) => /^[a-z0-9.-]+\.[a-z]+\//i.test(label));
 
-  const buttons = order.map((key) => h("button", {
+  const buttons = order.map((key, i) => h("button", {
     type: "button", class: `choice${ltrOptions ? " link-choice" : ""}`, dataset: { option: key },
     onclick: (event) => choose(key, event.currentTarget),
-  }, h("span", { dir: ltrOptions ? "ltr" : null }, bidiText(block.options[key])), h("span", { class: "state" })));
+  }, ltrOptions ? null : letter(i), h("span", { class: "text", dir: ltrOptions ? "ltr" : null }, bidiText(block.options[key])),
+  h("span", { class: "state" })));
 
   function reveal(result) {
     app.ui.questions[item.key] = result;
@@ -745,7 +766,7 @@ async function questionScreen(rawNumber) {
       h("p", {}, bidiText(result.explain[app.lang])));
     next.hidden = false;
     next.replaceChildren(last
-      ? h("button", { type: "button", class: "btn", onclick: (event) => submit(event.currentTarget) }, tr("seeResult"))
+      ? h("button", { type: "button", class: "btn btn--next", onclick: (event) => submit(event.currentTarget) }, tr("seeResult"))
       : h("a", { class: "btn", href: `#/question/${index + 2}` }, tr("nextQuestion")));
   }
 
@@ -787,6 +808,7 @@ async function questionScreen(rawNumber) {
   }
 
   show(`${tr("questionLabel", { n: index + 1, total })}`, screen(h("div", { class: "question" },
+    h("span", { class: "q-num", "aria-hidden": "true" }, numeral(index + 1)),
     h("p", { class: "meta-line" }, tr("questionLabel", { n: index + 1, total })),
     h("h1", {}, bidiText(block.prompt)),
     h("div", { class: "choices", role: "group", "aria-label": block.prompt }, buttons),
@@ -815,14 +837,14 @@ async function resultScreen() {
   if (!result) { go(nextRoute(), { replace: true }); return; }
   const vars = { correct: result.correct, total: result.total, pass: result.pass_mark || app.state.pass_mark };
   if (result.passed) {
-    show(tr("passTitle", vars), screen(h("div", { class: "column" },
+    show(tr("passTitle", vars), screen(folio(tr("experience"), tr("resultFolio")), h("div", { class: "column result-pass" },
       h("h1", { class: "result-figure" }, figure(tr("passTitle", vars))),
       h("p", { class: "lead" }, tr("passLead")),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/certificate" }, tr("certTitle"))))));
     return;
   }
   const review = (result.review || []).map((key) => sceneIndex(key)).filter((i) => i >= 0);
-  show(tr("failTitle", vars), screen(h("div", { class: "column" },
+  show(tr("failTitle", vars), screen(folio(tr("experience"), tr("resultFolio")), h("div", { class: "column result-fail" },
     h("h1", { class: "result-figure" }, figure(tr("failTitle", vars))),
     h("p", { class: "lead" }, tr("failLead")),
     review.length ? h("h2", { class: "review-title" }, tr("failReview")) : null,
@@ -866,8 +888,10 @@ function certificateBody(cert, { pdf, image }) {
   return h("div", { class: "cert-layout" },
     preview,
     h("div", { class: "cert-actions" },
-      h("button", { type: "button", class: "btn", onclick: (e) => saveFile(e.currentTarget, () => pdf("ar"), `certificate-${cert.id}-ar.pdf`) }, tr("certDownloadAr")),
-      h("button", { type: "button", class: "btn btn--ghost", onclick: (e) => saveFile(e.currentTarget, () => pdf("en"), `certificate-${cert.id}-en.pdf`) }, tr("certDownloadEn")),
+      (app.lang === "ar" ? ["ar", "en"] : ["en", "ar"]).map((lang) => h("button", {
+        type: "button", class: `btn btn--download${lang === app.lang ? "" : " btn--ghost"}`, dataset: { lang },
+        onclick: (e) => saveFile(e.currentTarget, () => pdf(lang), `certificate-${cert.id}-${lang}.pdf`),
+      }, tr(lang === "ar" ? "certDownloadAr" : "certDownloadEn"))),
       h("h2", { class: "small" }, tr("certVerifyTitle")),
       h("p", { class: "muted" }, tr("certVerifyLead")),
       h("div", { class: "copy-row" }, h("code", { translate: "no" }, cert.verify_url), copyButton)));
@@ -876,7 +900,8 @@ function certificateBody(cert, { pdf, image }) {
 async function certificateScreen() {
   if (app.state.stage !== "passed" || !app.state.certificate) { go(nextRoute(), { replace: true }); return; }
   const cert = app.state.certificate;
-  show(tr("certTitle"), screen(
+  show(tr("certTitle"), h("section", { class: "screen screen--cert" },
+    folio(tr("experience"), tr("certFolio")),
     h("h1", {}, tr("certTitle")),
     h("p", { class: "lead" }, trNodes("certLead", { name: cert.holder_name, id: cert.id })),
     certificateBody(cert, { pdf: app.api.certificatePdf, image: app.api.certificateImage }),
@@ -914,11 +939,11 @@ async function retrieveScreen() {
   h("div", { class: "field" }, h("label", { for: "retrieve-email" }, tr("emailLabel")), input, error),
   h("div", { class: "actions" }, submit));
   const notice = await emailNotice();
-  show(tr("retrieveTitle"), screen(h("div", { class: "column" },
+  show(tr("retrieveTitle"), screen(folio(tr("experience"), tr("retrieveFolio")), h("div", { class: "column" },
     h("h1", {}, tr("retrieveTitle")),
     h("p", { class: "lead" }, tr("retrieveLead", { hours })),
     notice, form, done,
-    h("p", {}, h("a", { href: "#/start" }, tr("retrieveOr"))))));
+    h("p", { class: "aside" }, h("a", { href: "#/start" }, tr("retrieveOr"))))));
 }
 
 async function downloadScreen(token = "") {
@@ -944,7 +969,7 @@ async function downloadScreen(token = "") {
     throw err;
   }
   history.replaceState(null, "", "#/download"); // keep the token out of the address bar and history
-  show(tr("downloadTitle"), screen(
+  show(tr("downloadTitle"), h("section", { class: "screen screen--cert" },
     h("h1", {}, tr("downloadTitle")),
     h("p", { class: "lead" }, trNodes("certLead", { name: cert.holder_name, id: cert.id })),
     certificateBody(cert, { pdf: (lang) => app.api.certificateByLinkPdf(token, lang), image: null })));
