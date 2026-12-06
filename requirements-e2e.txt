@@ -1,0 +1,4 @@
+# Browser end-to-end tests (run on a workstation, not in the server image). Uses the installed Edge or Chrome:
+# no browser download needed (E2E_CHANNEL=msedge by default, or chrome).
+pytest>=8,<9
+playwright>=1.49,<2

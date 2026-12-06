@@ -60,7 +60,7 @@
       {% csrf_token %}
       <h3>{% translate "Reissue with a corrected name" %}</h3>
       <p class="small muted">{% translate "Issues a new certificate with a new ID. This one is revoked and the verification page points to the new one." %}</p>
-      <div class="field"><label for="rn-{{ cert.pk }}">{% translate "Name on the new certificate" %}</label><input id="rn-{{ cert.pk }}" name="holder_name" maxlength="80" required value="{{ reissue_form.initial.holder_name }}"></div>
+      <div class="field"><label for="rn-{{ cert.pk }}">{% translate "Name on the new certificate" %}</label><input type="text" id="rn-{{ cert.pk }}" name="holder_name" maxlength="80" required dir="auto" autocomplete="off" value="{{ reissue_form.initial.holder_name }}"></div>
       <div class="field"><label for="rr-{{ cert.pk }}">{% translate "Reason" %}</label><textarea id="rr-{{ cert.pk }}" name="reason" rows="2" maxlength="300" required></textarea></div>
       <button class="btn btn--secondary" type="submit" data-confirm="{% translate 'Issue a new certificate and revoke this one?' %}">{% translate "Reissue certificate" %}</button>
     </form>
