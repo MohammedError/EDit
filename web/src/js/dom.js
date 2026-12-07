@@ -98,6 +98,15 @@ export function wholeWords(text) {
   return String(text).split(/(\S+-\S+)/).filter(Boolean).map((part) => (/\S-\S/.test(part) ? h("span", { class: "nobr" }, part) : part));
 }
 
+// The creator credit in the footer of both pages. The organisation's name stays in Latin script, reads left to
+// right inside Arabic and is never translated.
+export const ORGANISATION = "EVE'S ARTS";
+
+export function credit(text) {
+  const [before, after = ""] = String(text).split("{org}");
+  return [before, h("bdi", { dir: "ltr", class: "nobr", translate: "no" }, ORGANISATION), after];
+}
+
 export function bidiText(text) {
   const parts = [];
   let last = 0;

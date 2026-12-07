@@ -17,5 +17,7 @@
 {% endif %}{% for paragraph in closing %}{{ paragraph }}
 
 {% endfor %}--
+{{ credit.text }}
+
 {% for paragraph in footer %}{{ paragraph }}
 {% endfor %}{% endautoescape %}

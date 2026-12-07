@@ -7,7 +7,7 @@
 
 import { ApiError, createApi } from "./api.js";
 import { CONTENT } from "./content.js";
-import { announce, bidiText, busy, fill, focusHeading, h, icons, unbroken, wholeWords } from "./dom.js";
+import { announce, bidiText, busy, credit, fill, focusHeading, h, icons, unbroken, wholeWords } from "./dom.js";
 import { createChoose, createOrder, createSpot, situationView } from "./scenes.js";
 import { clock, formatDate, t } from "./strings.js";
 
@@ -271,7 +271,7 @@ function drawHeader() {
 
 function drawFooter() {
   document.getElementById("footer").replaceChildren(
-    h("div", { class: "footer-text" }, h("p", {}, tr("footerIndependent")), h("p", {}, tr("footerPrivacy"))),
+    h("div", { class: "footer-text" }, h("p", {}, tr("footerPrivacy")), h("p", {}, credit(tr("footerCredit")))),
     h("div", { class: "footer-links" },
       h("a", { href: `verify/?lang=${app.lang}` }, tr("footerVerify")),
       h("a", { href: "#/retrieve" }, tr("footerRetrieve"))));
@@ -825,11 +825,12 @@ async function questionScreen(rawNumber) {
 
 // ---- Result ------------------------------------------------------------------------------------------------------
 
-// "3 of 5. You need 4." -> the score as the big figure, the verdict on its own line under it (read as one sentence).
-function figure(text) {
-  const at = text.indexOf(". ");
-  if (at < 0) return text;
-  return [h("span", { class: "result-score" }, text.slice(0, at + 1)), " ", h("span", { class: "result-verdict" }, text.slice(at + 2))];
+// The score as the big figure and the verdict on its own line under it, with no full stop between them. Screen
+// readers read the heading as one line, so a hidden comma keeps the two phrases apart.
+function figure(vars, verdictKey) {
+  return [h("span", { class: "result-score" }, tr("resultScore", vars)),
+    h("span", { class: "visually-hidden" }, app.lang === "ar" ? "، " : ", "),
+    h("span", { class: "result-verdict" }, tr(verdictKey, vars))];
 }
 
 async function resultScreen() {
@@ -838,14 +839,14 @@ async function resultScreen() {
   const vars = { correct: result.correct, total: result.total, pass: result.pass_mark || app.state.pass_mark };
   if (result.passed) {
     show(tr("passTitle", vars), screen(folio(tr("experience"), tr("resultFolio")), h("div", { class: "column result-pass" },
-      h("h1", { class: "result-figure" }, figure(tr("passTitle", vars))),
+      h("h1", { class: "result-figure" }, figure(vars, "passVerdict")),
       h("p", { class: "lead" }, tr("passLead")),
       h("div", { class: "actions" }, h("a", { class: "btn", href: "#/certificate" }, tr("certTitle"))))));
     return;
   }
   const review = (result.review || []).map((key) => sceneIndex(key)).filter((i) => i >= 0);
   show(tr("failTitle", vars), screen(folio(tr("experience"), tr("resultFolio")), h("div", { class: "column result-fail" },
-    h("h1", { class: "result-figure" }, figure(tr("failTitle", vars))),
+    h("h1", { class: "result-figure" }, figure(vars, "failVerdict")),
     h("p", { class: "lead" }, tr("failLead")),
     review.length ? h("h2", { class: "review-title" }, tr("failReview")) : null,
     review.length ? h("ul", { class: "review-list" }, review.map((i) => h("li", {},

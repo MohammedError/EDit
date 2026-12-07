@@ -3,7 +3,7 @@
 
 import { ApiError, createApi } from "./api.js";
 import { CONTENT } from "./content.js";
-import { announce, busy, h, icons } from "./dom.js";
+import { announce, busy, credit, h, icons } from "./dom.js";
 import { clock, formatDate, t } from "./strings.js";
 
 const LANG_KEY = "pause.lang";
@@ -166,7 +166,7 @@ function drawFrame() {
       type: "button", class: "quiet-button lang-switch", lang: tr("otherLanguageCode"), onclick: switchLanguage,
     }, tr("otherLanguage"))));
   document.getElementById("footer").replaceChildren(
-    h("div", { class: "footer-text" }, h("p", {}, tr("footerIndependent"))),
+    h("div", { class: "footer-text" }, h("p", {}, credit(tr("footerCredit")))),
     h("div", { class: "footer-links" },
       h("a", { href: "../" }, tr("landingStart")),
       h("a", { href: "../#/retrieve" }, tr("footerRetrieve"))));

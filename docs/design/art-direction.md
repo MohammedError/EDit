@@ -128,3 +128,48 @@ Rules:
 - No icons beside list items. No rounded cards, nested panels or drop shadows.
 - No headline followed automatically by a paragraph and a button: each screen is composed for its job.
 - No sentence ends in an exclamation mark, and the copy has no marketing adjectives.
+
+## 9. Voice and punctuation
+
+The copy should read as if an editor wrote it. Each language is written on its own, not translated line by line.
+These rules apply to the interface strings (`web/src/js/strings.js`), the scenes and questions
+(`content/awareness/experience.json`) and the certificate.
+
+- **No full stop at the end of display text and controls.** That covers:
+  - headings, scene titles and headlines;
+  - pull lines (the habit under each pause and on the certificate);
+  - kickers, labels, buttons and links;
+  - one-sentence hints, status lines and inline errors;
+  - answer options and the order steps.
+
+  A headline made of two real sentences keeps its inner full stop ("Mistakes happen. Speed matters more than
+  embarrassment"), but no final one.
+- **Body text keeps normal sentences.** Leads, notes, feedback and explanations end with a full stop. Two sentences
+  in one message both take one.
+- **No semicolons.** In English, use "and", "so", "because", or two sentences. In Arabic, connect clauses with و, فـ,
+  بل, ثم or لأن, as written Arabic does, instead of ؛ or a run of short clipped sentences.
+- **Colons only to introduce something:** a list ("four warning signs: …") or the right answer after a question. A
+  colon is not used as a dramatic hinge between two clauses.
+- **Commas only where reading needs them.** English follows British style (no serial comma: "NCSC, NIST and CISA").
+  In Arabic, items joined by و take no comma unless they are long phrases.
+- **No fragments for effect.** Write "You're close. Look back at these pauses…", not "Close. Revisit…". Feedback
+  doesn't repeat the verdict above it ("Right" is already the label, so the text doesn't start with "Right.").
+- **Situations are in-world.** The text messages, calls and emails inside a pause are written like the real thing
+  and keep their own punctuation.
+- **Ellipsis only for work in progress** ("Sending…").
+- **Numbers and evidence:** Western digits in both languages for scores, codes and dates. In Arabic, counts that
+  change avoid number agreement problems ("تبقّى لك {n} من المحاولات").
+
+## 10. Creator credit
+
+Pause was created by the EVE'S ARTS team. The credit is discreet on the site and distinct in email, and it never
+replaces the Pause mark (the two bars and the name), which stays the only logo.
+
+- **Site footer, both pages:** "Created by the EVE'S ARTS team" / "من تطوير فريق EVE'S ARTS", set in the footer's
+  own text style. The name sits in a left-to-right isolate and is never translated.
+- **Sharing a link:** `og:site_name` and `author` are "EVE'S ARTS". The shared description ends with the credit in
+  both languages (`scripts/build_web.py`).
+- **Every email:** a dark band (the email's own teal, `#0F2F2E`) under the message, with the label in saffron ("Created
+  by" / "من تطوير") and the name set in a serif: "EVE'S ARTS *Team*" / "فريق EVE'S ARTS". The plain-text version
+  has the same credit after the signature line. The instructions, codes, links and attachments are unchanged
+  (`templates/emails/outbox/message.html`, `apps/outbox/copy.py`).

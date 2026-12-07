@@ -88,6 +88,18 @@
           </td>
         </tr>
         <tr>
+          <td style="padding:16px 0 0 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}">
+              <tr>
+                <td bgcolor="#0F2F2E" align="center" dir="{{ dir }}" style="background:#0F2F2E;border-radius:14px;padding:20px 24px 22px 24px;text-align:center;">
+                  <div style="font-family:{% if lang == 'ar' %}'Segoe UI',Tahoma,'Geeza Pro','Noto Sans Arabic',Arial,sans-serif{% else %}-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif{% endif %};font-size:{% if lang == 'ar' %}13px{% else %}11px{% endif %};line-height:18px;font-weight:700;letter-spacing:{% if lang == 'ar' %}0{% else %}2.5px{% endif %};text-transform:uppercase;color:#F5B700;">{{ credit.label }}</div>
+                  <div style="margin-top:6px;font-size:22px;line-height:30px;color:#FFFFFF;">{% if credit.before %}<span style="font-family:'Segoe UI',Tahoma,'Geeza Pro','Noto Sans Arabic',Arial,sans-serif;font-size:19px;font-weight:400;color:#FFFFFF;">{{ credit.before }}</span> {% endif %}<span dir="ltr" translate="no" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:3px;color:#FFFFFF;">{{ organisation }}</span>{% if credit.after %} <span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:#FFFFFF;">{{ credit.after }}</span>{% endif %}</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
           <td class="pad" style="padding:20px 8px 0 8px;font-family:{% if lang == 'ar' %}'Segoe UI',Tahoma,'Geeza Pro',Arial,sans-serif{% else %}-apple-system,'Segoe UI',Helvetica,Arial,sans-serif{% endif %};font-size:12px;line-height:19px;color:#4F5E5C;text-align:{{ align }};" dir="{{ dir }}">
             {% for paragraph in footer %}<p style="margin:0 0 8px 0;">{{ paragraph }}</p>{% endfor %}
           </td>

@@ -100,6 +100,60 @@ Representative captures from this pass are in [`screenshots/redesign/`](screensh
 - **Public check:** `public_check.py` on the published redesign checked both PDFs and their QR codes, verification, a
   second device and the retrieval link. The email in that run went to the sandbox.
 
+## Copy pass: punctuation and voice (2026-12-06)
+
+The visible copy was edited in both languages so it reads like an edited product rather than generated text. The
+rules are now part of the [art direction, section 9](../design/art-direction.md#9-voice-and-punctuation). It covered:
+- every interface string in `web/src/js/strings.js`;
+- the five scenes and five questions in `content/awareness/experience.json`, now content version `2026.12.4`;
+- the certificate PDF;
+- the page descriptions.
+
+| Finding | Fix |
+|---|---|
+| Headings, scene headlines, habit lines, hints, status lines and answer options ended with full stops ("Before you tap, pause.", "You can paste it straight in.", "Hang up, then call the number on my card.") | None of these take a final full stop. Body text keeps normal sentences |
+| Semicolons and colon hinges throughout ("It can take a minute to arrive; check…", "Read it out: they know…", and the Arabic ؛ in leads, notes and options) | Semicolons are gone. Colons remain only to introduce a list or the right answer. Arabic clauses are joined with و, فـ, بل and ثم |
+| Fragments used for effect ("Close. Revisit these pauses…", "Don't, yet.", "No passwords, no ads, no newsletters.", "قريب.") | Rewritten as whole sentences ("You're close. Look back at these pauses…") |
+| Feedback repeated the verdict shown above it ("Right. Email first…" under a "Right" label; "أحسنت." under "صحيح") | The repeated word is removed |
+| The result heading was built by splitting "3 of 5. You need 4." at the full stop | The score and the verdict are separate strings, with no full stop. A visually hidden comma keeps them apart for screen readers |
+| Arabic sentences ending on a Latin token (an e-mail address, a certificate number, "QR"). On a phone the address wrapped and the full stop sat beside the start of the second line | Reworded so the token sits mid-sentence: "أرسلنا إلى {email} رمزًا…", "صادرة برقم {id} باسم {name}." |
+| Arabic counts with number agreement ("تبقّت 2 محاولات") | "تبقّى لك {n} من المحاولات", which is correct for any count |
+| Serial commas mixed with British spelling | British style throughout, without the serial comma |
+
+The text messages, calls and emails inside each pause are written as in-world examples and keep their own
+punctuation.
+
+**Checks after the edit:**
+- **Content:** validated (version `2026.12.4`).
+- **Backend:** 338 tests passed.
+- **Browser E2E and axe:** 23 passed.
+- **Screens:** two full capture runs (`build/critique/copy-1`, `copy-2`), 34 screens × 3 sizes × 2 languages each.
+  Each run walks the whole journey. The second run confirmed the Arabic reorderings, and the curated screenshots were
+  refreshed from the final build.
+- **Certificate:** sample PDFs rendered in both languages. The longer summary line still fits on one line.
+
+## Creator credit (2026-12-06)
+
+The rules are in the [art direction, section 10](../design/art-direction.md#10-creator-credit).
+- **Site:** the footer line "Pause is an independent digital-safety experience…" / "تمهّل تجربة مستقلة…" was removed
+  from both pages. In its place is "Created by the EVE'S ARTS team" / "من تطوير فريق EVE'S ARTS", in the existing
+  footer style. Nothing else on the page moved.
+- **Sharing:** both pages now carry `og:site_name` and `author` set to EVE'S ARTS, plus a shared description that
+  ends with the credit.
+- **Email:** every kind has a dark credit band under the message. The opening "independent experience" sentence of
+  the email footer was removed. The instructions, codes, links and attachments are unchanged.
+  - All six kinds (verification code, welcome, certificate, reissued certificate, sign-in code, retrieval link) were
+    rendered in both languages at 640 and 390 px.
+  - Samples are in [`screenshots/email/`](screenshots/email).
+
+**Checks:**
+- **Tests:** 338 backend and 23 browser/axe tests passed.
+- **Screens:** a fourth full capture run (`build/critique/copy-4`), which the curated screenshots were refreshed from.
+- **Live preview:** published as gh-pages `ddb2d24`, which replaced `73c3bf5`.
+- **Public check:** `public_check.py --mailbox imap` passed with real email. The five messages Gmail delivered in
+  that run each carry the credit band in HTML and the credit line in plain text. The certificate email still carries
+  its PDF.
+
 ## Out of scope for these passes
 
 - **Admin console pages:** covered by the accessibility suite, but not redesigned.

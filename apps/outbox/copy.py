@@ -9,15 +9,21 @@ code and the certificate number the reader has to type or compare.
 PRODUCT = {"ar": "تمهّل", "en": "Pause"}
 EXPERIENCE = {"ar": "خمس وقفات", "en": "Five Pauses"}
 
+# The creator credit, set as its own band under the message. The organisation's name is never translated.
+ORGANISATION = "EVE'S ARTS"
+CREDIT = {
+    "ar": {"label": "من تطوير", "before": "فريق", "after": "", "text": "من تطوير فريق EVE'S ARTS"},
+    "en": {"label": "Created by", "before": "", "after": "Team", "text": "Created by the EVE'S ARTS team"},
+}
+
 FOOTER = {
     "ar": [
-        "تمهّل تجربة مستقلة للتوعية بالأمان الرقمي. وصلتك هذه الرسالة لأن عنوانك أُدخل في {site}. لا نراسلك إلا "
-        "بشأن الدخول وشهادتك، ولا نرسل نشرات بريدية.",
+        "وصلتك هذه الرسالة لأن عنوانك أُدخل في {site}. لا نراسلك إلا بشأن الدخول وشهادتك، ولا نرسل نشرات بريدية.",
         "لن تطلب منك تمهّل رمزًا أو كلمة مرور أو بيانات بنكية، لا بالبريد ولا بالهاتف.",
     ],
     "en": [
-        "Pause is an independent digital-safety awareness experience. You're receiving this because this address was "
-        "entered on {site}. We only email you about signing in and your certificate. No newsletters.",
+        "You're receiving this because this address was entered on {site}. We only email you about signing in and "
+        "your certificate. No newsletters.",
         "Pause will never ask you for a code, a password or bank details, by email or by phone.",
     ],
 }

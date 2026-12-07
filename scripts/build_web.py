@@ -37,10 +37,14 @@ TITLES = {
     "index": "تمهّل | خمس وقفات · Pause | Five Pauses",
     "verify": "التحقق من شهادة · Verify a certificate | تمهّل Pause",
 }
+# The organisation that created Pause: the footer credit, and the author and site name when a link is shared.
+ORGANISATION = "EVE'S ARTS"
 DESCRIPTIONS = {
-    "index": "خمس لحظات يومية يعتمد عليها المحتالون، في أربع دقائق، وشهادة يمكن لأي شخص التحقق منها. "
-             "Five everyday moments scammers rely on, in about four minutes, with a certificate anyone can verify.",
-    "verify": "تحقّق من شهادة «خمس وقفات» الصادرة من تمهّل. Verify a Five Pauses certificate issued by Pause.",
+    "index": "خمس لحظات يومية يراهن عليها المحتالون في تجربة تستغرق نحو أربع دقائق وتنتهي بشهادة يمكن لأي شخص التحقق منها، "
+             "من تطوير فريق EVE'S ARTS. Five everyday moments scammers count on, in a four-minute experience that ends "
+             "with a certificate anyone can verify. Created by the EVE'S ARTS team.",
+    "verify": "تحقّق من شهادة «خمس وقفات» الصادرة من تمهّل، من تطوير فريق EVE'S ARTS. Verify a Five Pauses certificate "
+              "issued by Pause, created by the EVE'S ARTS team.",
 }
 # The mark: two vermilion bars on paper, the brand's only symbol (docs/design/art-direction.md).
 ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" '
@@ -170,8 +174,9 @@ def build(env, api_base=None, out=None):
                 .replace("__HOME__", "./" if page == "index" else "../")
                 .replace("__ROBOTS__", robots if page == "index" else "noindex, nofollow")
                 .replace("__ENTRY__", entry)
-                .replace("__TITLE__", TITLES[page])
-                .replace("__DESCRIPTION__", escape(DESCRIPTIONS[page])))
+                .replace("__TITLE__", escape(TITLES[page]))
+                .replace("__DESCRIPTION__", escape(DESCRIPTIONS[page]))
+                .replace("__ORGANISATION__", escape(ORGANISATION)))
         html = html.replace("<!-- Template for both pages (the journey and /verify/). "
                             "scripts/build_web.py fills the __PLACEHOLDERS__. -->\n", "")
         write(target / ("index.html" if page == "index" else "verify/index.html"), html.encode("utf-8"))

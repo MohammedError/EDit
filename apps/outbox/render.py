@@ -152,6 +152,8 @@ def build(email: OutboundEmail) -> Message:
         "after": _fill(entry.get("after", []), values),
         "closing": _fill(entry.get("closing", []), values),
         "footer": _fill(copy.FOOTER[language], values),
+        "credit": copy.CREDIT[language],
+        "organisation": copy.ORGANISATION,
         "site_url": settings.AWARENESS_FRONTEND_URL,
     }
     html = render_to_string("emails/outbox/message.html", context)
