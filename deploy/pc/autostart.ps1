@@ -25,7 +25,10 @@ if (-not (Test-Engine)) {
 if (-not (Test-Engine)) { Write-Log 'the Docker engine did not start within 6 minutes'; exit 1 }
 Write-Log 'Docker engine ready'
 
+# Child output goes through Write-Log line by line: `*>>` would append UTF-16 to this UTF-8 log in Windows
+# PowerShell 5.1, and docker compose reports progress on stderr, which is not an error.
 # Containers stopped by hand are not restarted by Docker: bring Postal's services up (idempotent, no build).
-& (Join-Path $Root 'deploy\postal\postal.cmd') up *>> $Log
+& (Join-Path $Root 'deploy\postal\postal.cmd') up 2>&1 | ForEach-Object { Write-Log "postal: $_" }
 Write-Log 'watching the quick tunnel (tunnel-sync -Watch)'
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'academy.ps1') tunnel-sync -Public -Watch *>> $Log
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'academy.ps1') tunnel-sync -Public -Watch 2>&1 |
+    ForEach-Object { Write-Log "tunnel-sync: $_" }

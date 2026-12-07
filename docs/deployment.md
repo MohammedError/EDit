@@ -62,13 +62,26 @@ deploy\pc\academy.cmd tunnel-sync -Public
 
   `publish_pages.py --api-json` accepts only an `https://<name>.trycloudflare.com/api/v1` address.
 - **`academy.cmd tunnel-sync -Public -Watch`:** does the same every minute, and republishes only when the address
-  changes. It starts from what is already published, so restarting the watcher causes no extra commit. It is running
-  now in the background, logging to `build\logs\tunnel-sync.log`.
+  changes. It starts from what is already published, so restarting the watcher causes no extra commit. On this PC it
+  runs under the autostart task below, logging to `build\logs\autostart.log`.
 - **`academy.cmd autostart -Public`:** registers a per-user scheduled task, "Pause public instance". At each Windows
-  sign-in, the task starts Docker Desktop and runs the watcher ([`deploy/pc/autostart.ps1`](../deploy/pc/autostart.ps1),
-  log `build\logs\autostart.log`). Docker Desktop's own start-at-sign-in is off on this PC, so without this task a
-  reboot leaves the site offline until Docker is opened and `tunnel-sync` runs. Remove it with
-  `academy.cmd autostart off -Public`.
+  sign-in, the task runs [`deploy/pc/autostart.ps1`](../deploy/pc/autostart.ps1), which:
+  1. starts Docker Desktop if it isn't running, and waits up to 6 minutes for the engine. Docker Desktop's own
+     start-at-sign-in is off on this PC; the task does it instead;
+  2. lets Docker bring back every Pause container, including the API, worker, beat, database, Redis, Caddy and the
+     quick tunnel. They all have `restart: unless-stopped`, and their data is in named volumes;
+  3. brings Postal's services up. This is idempotent and doesn't rebuild anything;
+  4. runs `tunnel-sync -Public -Watch` for as long as you're signed in.
+
+  A restarted tunnel has a new address. The watcher waits until that address answers `/healthz`, then publishes it
+  as `preview/api.json`. The site follows within a minute or two. Until then, it shows its "can't be reached right
+  now" state and retries.
+
+  The task runs only after you sign in to Windows, not at boot before sign-in. Docker Desktop needs a signed-in
+  session.
+  - **Registered:** 2026-12-06, and run once by hand to check it. That run found the engine and Postal's four services
+    running, then started the watcher. Only one watcher runs; the task ignores a second start.
+  - **To remove:** `academy.cmd autostart off -Public`. `status -Public` reports the task under "This PC".
 - **`academy.cmd email-relay -Public`:** switches on real email through an authenticated relay, then proves delivery.
   **`academy.cmd email-verify -Public`** repeats the proof. See [docs/email.md](email.md#switching-on-real-email-one-command-one-credential).
 
@@ -98,10 +111,15 @@ Cloudflare's edge for `trycloudflare.com` refuses AI-crawler user agents (`Claud
 Browsers and ordinary HTTP clients get 200. On 2026-12-06, independent checks from 8 check-host.net locations in 7
 countries got HTTP 200 from `/healthz` and from the public certificate verification endpoint.
 
-**Email:** sandbox until `email-relay` is run with a sending account. Postal relays everything to the local
-Mailpit, so nobody outside this PC receives mail. The site says so on its start and retrieve screens (`email_delivery`
-in `/api/v1/config`). [docs/email.md](email.md) explains why direct sending is impossible here (no PTR, no domain)
-and how the relay gives real delivery for free.
+**Email: live since 2026-12-06.** It goes through the authenticated relay: the owner's dedicated Gmail account and
+its app password, kept only in the git-ignored `.env.public`.
+- `/api/v1/config` reports `email_delivery: live`, and the site no longer shows the "not live yet" notice.
+- `academy.cmd email-verify -Public` proves the relay at any time: it sends a code to the account's own mailbox and
+  reads it back over IMAP.
+- Before the relay, Postal relayed everything to the local Mailpit (sandbox).
+
+[docs/email.md](email.md) explains why direct sending is impossible here (no PTR, no domain) and why the relay is
+the free route.
 
 **Checking the deployed site:** `.venv\Scripts\python scripts\public_check.py --mailbox mailpit` (sandbox) or
 `--mailbox imap` (real email). It covers:

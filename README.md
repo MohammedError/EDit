@@ -170,18 +170,24 @@ Checking the deployed site end to end:
 .venv\Scripts\python scripts\public_check.py --mailbox mailpit
 ```
 
-This runs from this PC through GitHub Pages and the tunnel. Use `--mailbox imap` once real email is on. It covers
+This runs from this PC through GitHub Pages and the tunnel. With real email on, use `--mailbox imap`. It covers
 registration with the emailed code, the pauses, server-side scoring, both PDFs and their QR codes, public
 verification, the certificate email, a second-device sign-in and the retrieval link.
 
 Runbook: [docs/deployment.md](docs/deployment.md).
 
-## Before it is ready to share
+## Readiness
 
-Everything runs end to end for free, and the public journey passes from outside this PC. One thing needs the owner:
-**a sending account for email.** This PC has no reverse DNS and no domain, so Gmail and Outlook refuse mail sent from
-it directly (measured, see [docs/email.md](docs/email.md#why-this-pc-cannot-send-to-gmail-or-outlook-by-itself-measured-2026-12-06)).
-The free fix is already built in: an authenticated relay through a mailbox the owner controls, such as a dedicated Gmail
-account with an app password. `deploy\pc\academy.cmd email-relay -Public` asks for the address and the app password
-(hidden input, kept only in the git-ignored `.env.public`), then proves delivery before anything is sent for real.
-Until then, the site tells visitors that codes don't reach real inboxes yet.
+Everything runs end to end for free, and the public journey passes from outside this PC.
+
+- **Email is live** (2026-12-06). This PC has no reverse DNS and no domain, so Gmail and Outlook refuse mail sent from
+  it directly (measured, see [docs/email.md](docs/email.md#why-this-pc-cannot-send-to-gmail-or-outlook-by-itself-measured-2026-12-06)).
+  Codes and certificates therefore go through an authenticated relay: the owner's dedicated Gmail account with an app
+  password, kept only in the git-ignored `.env.public`. `deploy\pc\academy.cmd email-verify -Public` proves it with a
+  round-trip at any time.
+- **It starts at Windows sign-in.** The "Pause public instance" task does this (`autostart -Public`): it starts
+  Docker Desktop, the containers come back on their own, and the watcher republishes the tunnel's new address.
+- **Limits:**
+  - the site is up only while this PC is on and signed in;
+  - the Quick Tunnel has no uptime guarantee;
+  - Gmail allows about 500 recipients a day, and the outbox stops at 400.

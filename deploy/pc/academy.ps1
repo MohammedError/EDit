@@ -399,7 +399,11 @@ try {
                 Write-Info ""
                 Write-Info "== This PC"
                 $store = Join-Path $env:APPDATA 'Docker\settings-store.json'
-                if (Test-Path $store) {
+                $task = if ($Public) { Get-ScheduledTask -TaskName 'Pause public instance' -ErrorAction SilentlyContinue }
+                if ($task -and $task.State -ne 'Disabled') {
+                    $running = if ($task.State -eq 'Running') { ', running now' } else { '' }
+                    Write-Ok "At sign-in the 'Pause public instance' task starts Docker Desktop, Postal and the tunnel watcher$running (log: build\logs\autostart.log)"
+                } elseif (Test-Path $store) {
                     $autoStart = (Get-Content $store -Raw | ConvertFrom-Json).AutoStart
                     if ($autoStart) { Write-Ok 'Docker Desktop starts when you sign in' }
                     else { Write-Warn 'Docker Desktop does not start at sign-in: after a reboot nothing runs until it is opened' }

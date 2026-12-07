@@ -78,16 +78,14 @@ practice, on:
 | Exposure through the tunnel | `/healthz` 200. `/api/v1/`, `/manage/`, `/admin/` and `/webhooks/postal/` return 404. CORS answers `https://mohammederror.github.io` only; another origin gets no CORS header |
 | `scripts/public_check.py` against the deployed site (Pages, then the tunnel, then this PC; real browser) | **Passed.** Registration with the emailed code, a wrong code refused first; the five pauses; the server scored 3/5 and then 5/5; both PDFs downloaded and their QR codes decoded to the verify address; that address showed `valid` with the holder's name in a fresh browser; an unknown number was reported not found; the certificate email carried the PDF; a second device signed in with a new code; a third device used the retrieval link. Console clean. Email was read from the sandbox, so this is not proof of external delivery |
 | Reachability from outside this PC | check-host.net, 8 locations in 7 countries: HTTP 200 from `/healthz` and from the public certificate endpoint. Cloudflare refuses AI-crawler user agents on `trycloudflare.com` (403); browsers and HTTP clients are served |
-| Honest email status | `/api/v1/config` reports `email_delivery: sandbox`; the live start and retrieve screens say that codes don't reach real inboxes yet |
+| Honest email status (before the relay) | `/api/v1/config` reported `email_delivery: sandbox`; the live start and retrieve screens said that codes don't reach real inboxes yet |
+| Real email through the relay (2026-12-06, after the owner ran `email-relay -Public`) | `/api/v1/config` reports `email_delivery: live`, and the public start screen no longer shows the sandbox notice. The owner reports that `public_check.py --mailbox imap` passed. The public outbox records the matching sequence: `verify_code`, `welcome`, `certificate`, `signin_code`, `certificate_link`, then a code to a second external address. All six are `accepted` by `smtp.gmail.com` with `sandbox=False`; none failed or bounced. `email-verify -Public`, run afterwards, sent a code through the relay and read it back over IMAP in 5.3 s |
+| Start at sign-in (autostart task) | `academy.cmd autostart -Public` registered the per-user task "Pause public instance": a logon trigger for this user, interactive, limited rights, no time limit, 3 retries 5 minutes apart, and a second start ignored. It was run once by hand. Docker engine ready, Postal's four services running, the tunnel watcher started (one watcher only), and the log was clean. `status -Public` then showed every service healthy, no port beyond 127.0.0.1, `/healthz` 200 through the unchanged tunnel address, and email live. A real reboot wasn't done: it would change the tunnel address, which the watcher republishes |
 | Root site | <https://mohammederror.github.io/EDit/> unchanged (previous edition); the rollback commit is recorded by `publish_pages.py` |
 | Earlier rehearsal results that still hold | `check --deploy` clean (re-run on the public instance after the rebuild); Cloudflare never caches API responses (`no-store`); a forged client IP is ignored; restore drill identical; automatic restart |
 
 ## Still to do
 
-- **Real email delivery.** The code is ready: an authenticated relay with bounce tracking and a delivery round-trip.
-  It needs the owner's sending account, such as a dedicated Gmail account with an app password, entered with
-  `deploy\pc\academy.cmd email-relay -Public`. Then run `scripts/public_check.py --mailbox imap`.
-  [email.md](../email.md#switching-on-real-email-one-command-one-credential) explains it.
 - **Manual checks:**
   - a real iPhone (Safari) and Android phone;
   - a screen-reader pass (VoiceOver, TalkBack, NVDA).
