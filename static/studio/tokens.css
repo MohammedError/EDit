@@ -1,0 +1,357 @@
+/* The Academy's design tokens. Every value used by the Studio, the learner pages and sign-in comes from here, and
+   docs/design-rationale/ is generated from this file. Navy says what is there; red says what still needs attention. */
+
+@font-face {
+  font-family: "Rubik";
+  src: url("fonts/Rubik.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Colour: ink and surfaces. Neutrals are mixed from the logo navy, so greys and brand belong together. */
+  --ink: #10263d;
+  --ink-soft: #4a5d72;
+  --paper: #ffffff;
+  --wash: #edf2f6;
+  --wash-strong: #d5e3ef;
+  --line: #cbd6e0;
+  --line-control: #73879c;
+
+  /* Colour: the logo navy (measured #0D4170) is every action and every "done" state. */
+  --navy: #0d4170;
+  --navy-deep: #0a3259;
+  --on-navy: #ffffff;
+  --on-navy-soft: #c5d8e8;
+
+  /* Colour: red has one meaning, "needs attention". Darker than the logo red (#BE202F) so small text stays legible. */
+  --attention: #a81a28;
+  --attention-wash: #fbeaeb;
+
+  /* Type */
+  --font: "Rubik", "Segoe UI", Tahoma, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-read: 1.125rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --leading-tight: 1.3;
+  --leading-ui: 1.5;
+  --leading-read: 1.8;
+  --regular: 400;
+  --medium: 500;
+  --bold: 600;
+
+  /* Space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+
+  /* Measure */
+  --measure: 680px;
+  --outline-width: 328px;
+  --page: 1120px;
+
+  /* Edges. One small radius, one shadow, and the shadow only for things that float above the page. */
+  --radius: 3px;
+  --rule: 1px solid var(--line);
+  --edge: 1px solid var(--line-control);
+  --float: 0 6px 20px rgb(16 38 61 / 0.18);
+
+  /* Controls */
+  --control: 42px;
+  --quick: 120ms;
+}
+
+html[lang="en"],
+[lang="en"] {
+  --leading-read: 1.65;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 46px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-block: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--regular) var(--text-md) / var(--leading-ui) var(--font);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--navy);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--s4);
+  inset-block-start: -100px;
+  z-index: 50;
+  padding: var(--s2) var(--s4);
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.skip:focus {
+  inset-block-start: var(--s2);
+}
+
+/* Buttons: one filled action per view, outlined for the rest, plain text for the quiet ones. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--control);
+  padding: 0 var(--s5);
+  border: 1px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--on-navy);
+  font-weight: var(--medium);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+
+.button:hover {
+  background: var(--navy-deep);
+}
+
+.button--line {
+  background: var(--paper);
+  color: var(--navy);
+}
+
+.button--line:hover {
+  background: var(--wash);
+}
+
+.button[disabled] {
+  border-color: var(--line);
+  background: var(--wash);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.plain:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (pointer: coarse) {
+  .plain {
+    min-height: 44px;
+  }
+}
+
+/* Fields */
+.field {
+  display: grid;
+  gap: var(--s2);
+}
+
+.field > label,
+.field > legend,
+.label {
+  font-weight: var(--medium);
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s2) var(--s3);
+  border: var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+textarea.input {
+  min-height: 0;
+  line-height: 1.6;
+  resize: none;
+  overflow: hidden;
+}
+
+.input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  border-color: var(--navy);
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--attention);
+}
+
+.wrong {
+  color: var(--attention);
+  font-size: var(--text-sm);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding-block: var(--s2);
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--navy);
+}
+
+/* The lesson mark, from the logo's ring and half dome: an empty ring, a half-filled one, a full one. */
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+}
+
+.mark[data-state="empty"] {
+  border-color: var(--line-control);
+}
+
+.mark[data-state="partial"] {
+  background: linear-gradient(to bottom, var(--navy) 50%, transparent 50%);
+}
+
+.mark[data-state="ready"] {
+  background: var(--navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

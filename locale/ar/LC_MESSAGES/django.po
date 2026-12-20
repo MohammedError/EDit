@@ -3167,3 +3167,12 @@ msgstr[2] "لا يُرسَل بريد حقيقي إلا إلى عنوانين م
 msgstr[3] "لا يُرسَل بريد حقيقي إلا إلى %(counter)s عناوين مسموحة"
 msgstr[4] "لا يُرسَل بريد حقيقي إلا إلى %(counter)s عنوانًا مسموحًا"
 msgstr[5] "لا يُرسَل بريد حقيقي إلا إلى %(counter)s عنوان مسموح"
+
+msgid "Courses"
+msgstr "الدورات"
+
+msgid "Course studio"
+msgstr "مركز تأليف الدورات"
+
+msgid "Course author"
+msgstr "منشئ دورات"

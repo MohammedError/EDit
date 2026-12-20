@@ -18,6 +18,8 @@ from .models import AuditLog
 def home(request):
     if has_management_access(request.user):
         return redirect("manage:dashboard")
+    if request.user.has_perm("courses.author_course"):
+        return redirect("studio:index")
     from apps.learning.views import employee_home
 
     return employee_home(request)

@@ -1,0 +1,20 @@
+{% extends "courses/learner/base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block learner %}
+<header class="column">
+  <div class="course-line"><a href="{% url 'studio:preview' course_id %}{{ query }}">{{ course.title }}</a><span>{{ position }}</span></div>
+  <div class="track" aria-hidden="true">{% for module in modules %}{% for item in module.lessons %}<i{% if item.current %} class="is-here"{% elif item.number < lesson.number %} class="is-before"{% endif %}></i>{% endfor %}{% endfor %}</div>
+</header>
+<main class="column" id="main">
+  <div class="lesson-title">{% if lesson.module %}<p>{{ lesson.module }}</p>{% endif %}<h1>{{ lesson.title }}</h1></div>
+  <div class="flow">
+    {% for block in blocks %}{% if block.incomplete %}<p class="unfinished">{{ t.l_missing }}</p>{% else %}{% include block.template %}{% endif %}
+    {% endfor %}
+  </div>
+  <nav class="onward" aria-label="{{ t.l_contents }}">
+    {% if previous %}<a href="{% url 'studio:preview_lesson' course_id previous.id %}{{ query }}">{{ t.l_previous }}</a>{% endif %}
+    {% if next %}<a class="button" href="{% url 'studio:preview_lesson' course_id next.id %}{{ query }}">{{ t.l_next }}</a>{% else %}<div><p>{{ t.l_end }}</p><a href="{% url 'studio:preview' course_id %}{{ query }}">{{ t.l_to_cover }}</a></div>{% endif %}
+  </nav>
+  <details class="fold"><summary>{{ t.l_contents }}</summary><div class="contents">{% include "courses/learner/contents.html" %}</div></details>
+</main>
+{% endblock %}

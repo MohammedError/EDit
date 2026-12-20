@@ -1,0 +1,6 @@
+<form class="activity" data-activity="acknowledgment">
+  <p class="activity__prompt">{{ block.data.statement|linebreaksbr }}</p>
+  {% if not block.data.required %}<p class="activity__hint">{{ t.l_optional }}</p>{% endif %}
+  <button class="button">{{ t.l_confirm }}</button>
+  <div class="result" role="status" data-done="{{ t.l_confirmed }}"></div>
+</form>

@@ -109,7 +109,8 @@ class LegacyPortalMiddleware:
 
         path = request.path
         if path == "/":
-            return None if has_management_access(request.user) else settings.AWARENESS_FRONTEND_URL
+            staff = has_management_access(request.user) or request.user.has_perm("courses.author_course")
+            return None if staff else settings.AWARENESS_FRONTEND_URL
         if path.startswith("/verify/"):
             code = path[len("/verify/"):].strip("/")
             base = settings.CERTIFICATE_VERIFY_BASE_URL

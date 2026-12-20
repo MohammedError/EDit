@@ -1,0 +1,77 @@
+{% extends "courses/base.html" %}{% load static %}
+{% block title %}{{ t.courses }}{% endblock %}
+{% block body %}
+<header class="masthead">
+  <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.logo_alt }}">
+  <div class="masthead__links">
+    {% if management %}<a href="{% url 'manage:dashboard' %}">{{ t.administration }}</a>{% endif %}
+    {% include "courses/language.html" %}
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form>
+  </div>
+</header>
+<main class="list" id="main">
+  <h1>{{ t.courses }}</h1>
+  <form class="create" method="post" action="{% url 'studio:index' %}">{% csrf_token %}
+    <div class="field">
+      <label for="new-title">{{ t.new_title }}</label>
+      <input class="input" id="new-title" name="title" maxlength="200" required autocomplete="off"{% if create_error %} aria-invalid="true" aria-describedby="new-error" autofocus{% endif %}>
+    </div>
+    <div class="field">
+      <label for="new-language">{{ t.new_language }}</label>
+      <select class="input" id="new-language" name="language">
+        <option value="ar"{% if ui_language == "ar" %} selected{% endif %}>{{ t.language_ar }}</option>
+        <option value="en"{% if ui_language == "en" %} selected{% endif %}>{{ t.language_en }}</option>
+      </select>
+    </div>
+    <button class="button">{{ t.new_submit }}</button>
+    {% if create_error %}<p class="wrong" id="new-error" role="alert">{{ create_error }}</p>{% endif %}
+  </form>
+
+  {% if not total %}
+  <p class="blank">{{ t.none_yet }}</p>
+  {% else %}
+  <div class="tools">
+    <nav aria-label="{{ t.filter_label }}"><ul class="filters">
+      {% for f in filters %}{% if f.count or f.current or not f.value %}<li><a href="?stage={{ f.value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if f.current %} aria-current="page"{% endif %}>{{ f.label }} <span>{{ f.count }}</span></a></li>{% endif %}{% endfor %}
+    </ul></nav>
+    {% if searchable %}
+    <form class="search" role="search"><input type="hidden" name="stage" value="{{ stage }}">
+      <label class="sr-only" for="q">{{ t.search_label }}</label>
+      <input class="input" type="search" id="q" name="q" value="{{ query }}" placeholder="{{ t.search_label }}">
+      <button class="button button--line">{{ t.search_submit }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if rows %}
+  <ol class="ledger">
+    {% for row in rows %}
+    <li>
+      <div>
+        <h2 lang="{{ row.course.language }}"><a href="{% url 'studio:editor' row.course.pk %}"><bdi>{{ row.course.title }}</bdi></a></h2>
+        {% if row.owner %}<p>{{ row.owner }}</p>{% endif %}
+      </div>
+      <div>
+        {% if row.shape %}<div class="shape" aria-hidden="true">{% for group in row.shape %}<span>{% for lesson in group %}<i class="mark" data-state="{{ lesson.state }}"></i>{% endfor %}</span>{% endfor %}</div>{% endif %}
+        <p>{{ row.structure }}{% if row.ready_text %} <span aria-hidden="true">·</span> {{ row.ready_text }}{% endif %}</p>
+      </div>
+      <div>
+        <p class="ledger__status">{{ row.status }}</p>
+        {% if row.changed %}<p class="ledger__changed">{{ t.status_changed }}</p>{% endif %}
+        <p>{{ row.updated }}</p>
+      </div>
+      <form method="post" action="{% url 'studio:archive' row.course.pk %}">{% csrf_token %}
+        <button class="plain" name="archived" value="{% if row.course.archived_at %}0{% else %}1{% endif %}" aria-label="{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}: {{ row.course.title }}">{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if page.has_other_pages %}
+  <nav class="pages">
+    {% if page.has_previous %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">{{ t.page_previous }}</a>{% endif %}
+    {% if page.has_next %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{{ t.page_next }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p class="blank">{{ t.none_found }}</p>{% endif %}
+  {% endif %}
+</main>
+{% endblock %}

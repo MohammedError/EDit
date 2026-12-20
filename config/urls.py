@@ -27,6 +27,8 @@ urlpatterns = [
     path("manage/employees/", include("apps.people.urls")),
     path("manage/campaigns/", include("apps.campaigns.urls")),
     path("manage/awareness/", include("apps.awareness.manage_urls")),
+    # The Studio: where course authors write courses. Not routed on the public API instance.
+    path("studio/", include("apps.courses.urls")),
     # Employee awareness API (cross-site JSON for the GitHub Pages frontend).
     path("api/v1/", include("apps.awareness.api_urls")),
     # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).

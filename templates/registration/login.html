@@ -1,24 +1,27 @@
-{% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Sign in" %}{% endblock %}
-{% block content %}
-<div class="auth-card card">
-  <h1>{% translate "Welcome to EVE'S ARTS Academy" %}</h1>
-  <p class="muted">{% translate "Sign in with your work email." %}</p>
-  {% if form.non_field_errors %}
-    <div class="alert alert--error" role="alert">{% translate "The email or password is not correct. Please try again." %}</div>
-  {% endif %}
-  <form method="post" novalidate>
-    {% csrf_token %}
-    <div class="field">
-      <label for="id_username">{% translate "Work email" %}</label>
-      <input type="email" name="username" id="id_username" autocomplete="username" required dir="ltr" value="{{ form.username.value|default:'' }}" autofocus>
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{% studio_strings as s %}{{ s.signin_title }}{% endblock %}
+{% block body %}{% studio_strings as s %}
+<main class="signin" id="main">
+  <div class="signin__brand"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}"></div>
+  <div class="signin__form">
+    <div>
+      <p class="hint">{{ s.academy }}</p>
+      <h1>{{ s.signin_title }}</h1>
     </div>
-    <div class="field">
-      <label for="id_password">{% translate "Password" %}</label>
-      <input type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr">
-    </div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn btn--primary" type="submit">{% translate "Sign in" %}</button>
-  </form>
-</div>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors or form.errors %}<p class="wrong" role="alert" id="signin-error">{{ s.signin_error }}</p>{% endif %}
+      <div class="field">
+        <label for="id_username">{{ s.signin_email }}</label>
+        <input class="input" type="email" name="username" id="id_username" autocomplete="username" required dir="ltr" value="{{ form.username.value|default:'' }}"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %} autofocus>
+      </div>
+      <div class="field">
+        <label for="id_password">{{ s.signin_password }}</label>
+        <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %}>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button" type="submit">{{ s.signin_submit }}</button>
+    </form>
+    <div class="signin__language">{% include "courses/language.html" %}</div>
+  </div>
+</main>
 {% endblock %}

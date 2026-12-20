@@ -1,8 +1,11 @@
-{% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Too many attempts" %}{% endblock %}
-{% block content %}
-<div class="auth-card card">
-  <h1>{% translate "Too many sign-in attempts" %}</h1>
-  <p>{% translate "For your security, sign-in is paused for 15 minutes. Please try again later or contact the Academy team." %}</p>
-</div>
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{% studio_strings as s %}{{ s.locked_title }}{% endblock %}
+{% block body %}{% studio_strings as s %}
+<main class="signin" id="main">
+  <div class="signin__brand"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}"></div>
+  <div class="signin__form">
+    <h1>{{ s.locked_title }}</h1>
+    <p>{{ s.locked_body }}</p>
+  </div>
+</main>
 {% endblock %}

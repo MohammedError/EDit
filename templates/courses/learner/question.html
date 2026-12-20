@@ -1,0 +1,9 @@
+<form class="activity" data-activity="question" data-block="{{ block.id }}" data-attempts="{{ block.data.attempts|default:'' }}" novalidate>
+  {% if block.data.situation %}<p class="activity__situation">{{ block.data.situation }}</p>{% endif %}
+  <fieldset aria-describedby="h-{{ block.id }}"><legend>{{ block.data.prompt }}</legend>
+    <p class="activity__hint" id="h-{{ block.id }}"><span>{% if block.data.mode == "multiple" %}{{ t.l_choose_many }}{% else %}{{ t.l_choose_one }}{% endif %}</span>{% if block.attempts %}<span>{{ block.attempts }}</span>{% endif %}{% if not block.data.required %}<span>{{ t.l_optional }}</span>{% endif %}</p>
+    {% for option in block.data.options %}<label class="choice"><input type="{% if block.data.mode == 'multiple' %}checkbox{% else %}radio{% endif %}" name="answer" value="{{ option.key }}"><span>{{ option.text }}</span></label>{% endfor %}
+  </fieldset>
+  <div class="result" role="status"></div>
+  <button class="button" data-again="{{ t.l_again }}" data-right="{{ t.l_right }}" data-wrong="{{ t.l_wrong }}">{{ t.l_check }}</button>
+</form>

@@ -31,6 +31,8 @@ English LTR, open to anyone. It is independent: it doesn't depend on any company
 | [docs/design/art-direction.md](docs/design/art-direction.md) | The art direction ("Margin notes"): why the old look was generic, typography, colour, composition, motion |
 | [docs/qa/visual-critique.md](docs/qa/visual-critique.md) | Three screenshot critique passes of the redesign, 34 screens × 3 sizes × 2 languages |
 | [docs/adr/](docs/adr) | Architecture decisions |
+| [docs/academy/](docs/academy) | EVE'S ARTS Academy (course studio at `/studio/`): product study, architecture, change log |
+| [docs/design-rationale/](docs/design-rationale) | The Academy's design decisions, generated from its real tokens |
 
 **Public preview:** <https://mohammederror.github.io/EDit/preview/>. The live backend runs on the owner's PC through a
 Cloudflare Quick Tunnel. Emails currently land only in a local sandbox (see [docs/email.md](docs/email.md)), so the

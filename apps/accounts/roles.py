@@ -13,6 +13,7 @@ SYSTEM_ADMIN = "system_admin"
 CAMPAIGN_ADMIN = "campaign_admin"
 CONTENT_EDITOR = "content_editor"
 REPORTING_VIEWER = "reporting_viewer"
+COURSE_AUTHOR = "course_author"
 # Former names (renamed by accounts migration 0003); kept so existing code and scripts keep working.
 ACADEMY_ADMIN = CAMPAIGN_ADMIN
 VIEWER = REPORTING_VIEWER
@@ -23,6 +24,7 @@ ROLE_LABELS = {
     CAMPAIGN_ADMIN: _("Campaign administrator"),
     CONTENT_EDITOR: _("Content editor"),
     REPORTING_VIEWER: _("Reporting viewer"),
+    COURSE_AUTHOR: _("Course author"),
 }
 
 _PEOPLE_VIEW = ["people.view_employee", "people.view_department", "people.view_branch", "people.view_employeegroup"]
@@ -64,18 +66,25 @@ _AWARENESS_MANAGE = _AWARENESS_VIEW + [
     "awareness.reissue_awarenesscertificate",
 ]
 
+_COURSE_AUTHOR = ["courses.author_course", "courses.publish_course"]
+_COURSE_MANAGE = _COURSE_AUTHOR + ["courses.manage_all_courses"]
+
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + ["core.view_auditlog"],
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    + ["core.view_auditlog"],
     # Runs the programme day to day: roster, invitations and reminders, results, certificates.
-    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + ["core.view_auditlog"],
+    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    + ["core.view_auditlog"],
     # Editors write campaign drafts and preview/test them, but can never launch, publish or see people's results.
-    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW,
+    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW + ["courses.author_course"],
     # Reporting viewers read results on screen; exporting personal data is an admin action.
     REPORTING_VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _AWARENESS_VIEW + _CONTENT_VIEW + ["learning.view_reports"]
     + _CERT_VIEW,
+    # Writes and publishes their own courses in the Studio. Sees no employee data and no administration pages.
+    COURSE_AUTHOR: _COURSE_AUTHOR,
 }
 
-MANAGEMENT_ROLES = set(ROLE_PERMISSIONS)
+MANAGEMENT_ROLES = set(ROLE_PERMISSIONS) - {COURSE_AUTHOR}
 
 
 def sync_roles():

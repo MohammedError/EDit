@@ -1,0 +1,4 @@
+<form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if TEXT_DIR == "rtl" %}<button class="plain" name="language" value="en" lang="en">English</button>{% else %}<button class="plain" name="language" value="ar" lang="ar">العربية</button>{% endif %}
+</form>

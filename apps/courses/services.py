@@ -1,0 +1,550 @@
+"""Every change to a course goes through here, inside a transaction that holds the course row."""
+
+import copy
+import hashlib
+import io
+import json
+import uuid
+import zipfile
+
+from django.core.exceptions import ObjectDoesNotExist
+from django.db import transaction
+from django.db.models import Max
+from django.utils import timezone
+
+from apps.core import audit
+
+from . import blocks
+from .models import Asset, Block, Course, CourseVersion, Lesson, Module
+
+MAX_MODULES, MAX_LESSONS, MAX_BLOCKS = 60, 300, 120
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+IMAGE_MAX_SIDE = 2000
+
+
+class CourseError(Exception):
+    """A refusal the editor can explain. `code` is a key in strings.py (error_<code>)."""
+
+    def __init__(self, code, status=400, **extra):
+        super().__init__(code)
+        self.code, self.status, self.extra = code, status, extra
+
+
+# ---- Access -----------------------------------------------------------------------------------------------------
+
+def can_author(user):
+    return user.is_authenticated and user.is_active and user.has_perm("courses.author_course")
+
+
+def editable_courses(user):
+    if not can_author(user):
+        return Course.objects.none()
+    if user.has_perm("courses.manage_all_courses"):
+        return Course.objects.all()
+    return Course.objects.filter(owner=user)
+
+
+def locked(user, course_id):
+    course = editable_courses(user).select_for_update().filter(pk=course_id).first()
+    if course is None:
+        raise CourseError("not_found", 404)
+    return course
+
+
+def _writable(course):
+    if course.archived_at:
+        raise CourseError("archived", 409)
+
+
+# ---- Reading the draft ------------------------------------------------------------------------------------------
+
+def tree(course):
+    """The live draft in order: [(module, [(lesson, [block, ...]), ...]), ...] in three queries."""
+    lessons, rows = {}, {}
+    for block in Block.objects.filter(
+        lesson__module__course=course, deleted_at=None, lesson__deleted_at=None, lesson__module__deleted_at=None
+    ).order_by("position"):
+        rows.setdefault(block.lesson_id, []).append(block)
+    for lesson in Lesson.objects.filter(
+        module__course=course, deleted_at=None, module__deleted_at=None
+    ).order_by("position"):
+        lessons.setdefault(lesson.module_id, []).append((lesson, rows.get(lesson.pk, [])))
+    return [(m, lessons.get(m.pk, [])) for m in course.modules.filter(deleted_at=None).order_by("position")]
+
+
+def review(course, draft=None, assets=None):
+    """Everything that stops the course from being published, in reading order, each with where to fix it."""
+    draft = tree(course) if draft is None else draft
+    if assets is None:
+        assets = {str(pk): kind for pk, kind in course.assets.values_list("pk", "kind")}
+    issues = []
+
+    def add(code, kind, item=None, lesson=None):
+        issues.append({"code": code, "at": kind, "id": str(item.pk) if item else None,
+                       "lesson": str(lesson.pk) if lesson else None})
+
+    if not course.title.strip():
+        add("course_title", "course")
+    if not course.goal.strip():
+        add("course_goal", "course")
+    if any(b.kind == "question" for _, ls in draft for _, bs in ls for b in bs) and course.pass_mark is None:
+        add("pass_mark", "course")
+    if not any(lessons for _, lessons in draft):
+        add("no_lessons", "outline")
+    for module, lessons in draft:
+        if len(draft) > 1:
+            if not module.title.strip():
+                add("module_title", "module", module)
+            if not lessons and any(ls for _, ls in draft):
+                add("module_empty", "module", module)
+        for lesson, rows in lessons:
+            if not lesson.title.strip():
+                add("lesson_title", "lesson", lesson, lesson)
+            if not any(b.kind != "divider" for b in rows):
+                add("lesson_empty", "lesson", lesson, lesson)
+            for block in rows:
+                for code in blocks.problems(block.kind, block.data, assets):
+                    add(code, "block", block, lesson)
+    return issues
+
+
+def lesson_states(draft, issues):
+    """empty: nothing in it yet. partial: something is missing. ready: could be published as it is."""
+    flagged = {i["lesson"] for i in issues if i["lesson"]}
+    return {
+        str(lesson.pk): "empty" if not rows else "partial" if str(lesson.pk) in flagged else "ready"
+        for _, lessons in draft for lesson, rows in lessons
+    }
+
+
+def snapshot(course, draft=None):
+    draft = tree(course) if draft is None else draft
+    return {
+        "schema": 1,
+        "course": {
+            "id": str(course.pk), "title": course.title, "goal": course.goal, "audience": course.audience,
+            "language": course.language, "minutes": course.minutes, "pass_mark": course.pass_mark,
+        },
+        "modules": [
+            {"id": str(m.pk), "title": m.title, "lessons": [
+                {"id": str(x.pk), "title": x.title,
+                 "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data} for b in rows]}
+                for x, rows in lessons]}
+            for m, lessons in draft if lessons
+        ],
+    }
+
+
+def digest(snap):
+    return hashlib.sha256(json.dumps(snap, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def state(course, user):
+    """What the editor needs to draw itself."""
+    draft = tree(course)
+    assets = list(course.assets.defer("content"))
+    issues = review(course, draft, {str(a.pk): a.kind for a in assets})
+    states = lesson_states(draft, issues)
+    versions = list(course.versions.defer("snapshot").select_related("published_by"))
+    return {
+        "course": {
+            "id": str(course.pk), "title": course.title, "goal": course.goal, "audience": course.audience,
+            "language": course.language, "minutes": course.minutes, "pass_mark": course.pass_mark,
+            "details_revision": course.details_revision, "revision": course.revision,
+            "archived": course.archived_at is not None, "can_publish": user.has_perm("courses.publish_course"),
+        },
+        "modules": [
+            {"id": str(m.pk), "title": m.title, "revision": m.revision, "lessons": [
+                {"id": str(x.pk), "title": x.title, "revision": x.revision, "state": states[str(x.pk)],
+                 "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data, "revision": b.revision} for b in rows]}
+                for x, rows in lessons]}
+            for m, lessons in draft
+        ],
+        "assets": {str(a.pk): asset_info(a) for a in assets},
+        "issues": issues,
+        "versions": [
+            {"number": v.number, "at": v.published_at.isoformat(), "by": v.published_by.get_full_name(), "note": v.note}
+            for v in versions
+        ],
+        "changed": not versions or versions[0].digest != digest(snapshot(course, draft)),
+        "saved_at": course.updated_at.isoformat(),
+    }
+
+
+def asset_info(asset):
+    return {"id": str(asset.pk), "kind": asset.kind, "name": asset.name, "size": asset.size, "width": asset.width,
+            "height": asset.height}
+
+
+# ---- Changing the draft -----------------------------------------------------------------------------------------
+
+def _touch(course, user, *fields):
+    course.revision += 1
+    course.updated_at = timezone.now()
+    course.updated_by = user
+    course.save(update_fields=["revision", "updated_at", "updated_by", *fields])
+
+
+@transaction.atomic
+def create_course(user, title, language, request=None):
+    title = " ".join((title or "").split())[:200]
+    if not title:
+        raise CourseError("title_required")
+    if language not in Course.Language.values:
+        language = Course.Language.ARABIC
+    course = Course.objects.create(owner=user, title=title, language=language, updated_by=user)
+    Module.objects.create(course=course)  # unnamed: invisible to the author until there is a second one
+    audit.record("course.created", request=request, actor=user, target=course)
+    return course
+
+
+def _uuid(value):
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        raise CourseError("not_found", 404) from None
+
+
+def _find(course, kind, item_id, deleted=False):
+    qs = {
+        "module": Module.objects.filter(course=course),
+        "lesson": Lesson.objects.filter(module__course=course).select_related("module"),
+        "block": Block.objects.filter(lesson__module__course=course).select_related("lesson__module"),
+    }[kind]
+    if not deleted:
+        qs = qs.filter(deleted_at=None)
+        if kind == "lesson":
+            qs = qs.filter(module__deleted_at=None)
+        if kind == "block":
+            qs = qs.filter(lesson__deleted_at=None, lesson__module__deleted_at=None)
+    try:
+        return qs.get(pk=_uuid(item_id))
+    except ObjectDoesNotExist:
+        raise CourseError("not_found", 404) from None
+
+
+def _siblings(item):
+    qs = {Module: lambda: Module.objects.filter(course=item.course_id),
+          Lesson: lambda: Lesson.objects.filter(module=item.module_id),
+          Block: lambda: Block.objects.filter(lesson=item.lesson_id)}[type(item)]()
+    return qs.filter(deleted_at=None).order_by("position")
+
+
+def _place(item, index):
+    """Put a saved item at `index` among its siblings (None: last) and renumber them."""
+    rows = [x for x in _siblings(item) if x.pk != item.pk]
+    if not isinstance(index, int) or isinstance(index, bool):
+        index = len(rows)
+    rows.insert(max(0, min(index, len(rows))), item)
+    changed = []
+    for position, row in enumerate(rows):
+        if row.position != position:
+            row.position = position
+            changed.append(row)
+    type(item).objects.bulk_update(changed, ["position"])
+
+
+def _check_revision(item, payload, field="revision"):
+    if payload.get("revision") != getattr(item, field):
+        raise CourseError("conflict", 409)
+
+
+def _title(payload):
+    value = payload.get("title")
+    return " ".join(value.split())[:200] if isinstance(value, str) else ""
+
+
+def op_course_update(course, user, payload):
+    _check_revision(course, payload, "details_revision")
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    title = _title(data)
+    if not title:
+        raise CourseError("title_required")
+    course.title = title
+    course.goal = str(data.get("goal") or "").replace("\x00", "")[:1000]
+    course.audience = str(data.get("audience") or "").replace("\x00", "")[:300]
+    if data.get("language") in Course.Language.values:
+        course.language = data["language"]
+    for name, high in (("minutes", 6000), ("pass_mark", 100)):
+        value = data.get(name)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= high):
+            raise CourseError(f"{name}_range")
+        setattr(course, name, value)
+    course.details_revision += 1
+    _touch(course, user, "title", "goal", "audience", "language", "minutes", "pass_mark", "details_revision")
+    return {"revision": course.details_revision}
+
+
+def op_module_add(course, user, payload):
+    live = list(course.modules.filter(deleted_at=None).order_by("position"))
+    if len(live) >= MAX_MODULES:
+        raise CourseError("too_many")
+    # The unnamed first module with nothing in it simply becomes the module being added.
+    if len(live) == 1 and not live[0].title and not live[0].lessons.filter(deleted_at=None).exists():
+        module = live[0]
+        module.title = _title(payload)
+        module.revision += 1
+        module.save(update_fields=["title", "revision"])
+    else:
+        module = Module.objects.create(course=course, title=_title(payload), position=len(live))
+    _touch(course, user)
+    return {"focus": {"at": "module", "id": str(module.pk)}}
+
+
+def op_lesson_add(course, user, payload):
+    if Lesson.objects.filter(module__course=course, deleted_at=None).count() >= MAX_LESSONS:
+        raise CourseError("too_many")
+    if payload.get("module"):
+        module = _find(course, "module", payload["module"])
+    else:
+        module = course.modules.filter(deleted_at=None).order_by("-position").first() or Module.objects.create(course=course)
+    lesson = Lesson.objects.create(module=module, title=_title(payload))
+    _place(lesson, payload.get("index"))
+    _touch(course, user)
+    return {"focus": {"at": "lesson", "id": str(lesson.pk)}}
+
+
+def op_block_add(course, user, payload):
+    lesson = _find(course, "lesson", payload.get("lesson"))
+    kind = payload.get("kind")
+    if kind not in blocks.KINDS:
+        raise CourseError("not_found", 404)
+    if lesson.blocks.filter(deleted_at=None).count() >= MAX_BLOCKS:
+        raise CourseError("too_many")
+    block = Block.objects.create(lesson=lesson, kind=kind, data=blocks.default_data(kind, course.language))
+    _place(block, payload.get("index"))
+    _touch(course, user)
+    return {"focus": {"at": "block", "id": str(block.pk), "lesson": str(lesson.pk)}}
+
+
+def _rename(kind):
+    def op(course, user, payload):
+        item = _find(course, kind, payload.get("id"))
+        _check_revision(item, payload)
+        item.title = _title(payload)
+        item.revision += 1
+        item.save(update_fields=["title", "revision"])
+        _touch(course, user)
+        return {"revision": item.revision}
+    return op
+
+
+def op_block_update(course, user, payload):
+    block = _find(course, "block", payload.get("id"))
+    _check_revision(block, payload)
+    data = blocks.clean_data(block.kind, payload.get("data"))
+    if data.get("asset") and not course.assets.filter(pk=data["asset"]).exists():
+        data["asset"] = None
+    block.data = data
+    block.revision += 1
+    block.save(update_fields=["data", "revision"])
+    _touch(course, user)
+    return {"revision": block.revision, "data": data}
+
+
+def _move(kind):
+    def op(course, user, payload):
+        item = _find(course, kind, payload.get("id"))
+        source = None
+        if kind == "lesson" and payload.get("module"):
+            target = _find(course, "module", payload["module"])
+            if target.pk != item.module_id:
+                source, item.module = item.module, target
+        elif kind == "block" and payload.get("lesson"):
+            target = _find(course, "lesson", payload["lesson"])
+            if target.pk != item.lesson_id:
+                source, item.lesson = item.lesson, target
+        if source is not None:
+            item.save(update_fields=["module" if kind == "lesson" else "lesson"])
+        _place(item, payload.get("index"))
+        _touch(course, user)
+        return {"focus": {"at": kind, "id": str(item.pk), "lesson": str(item.lesson_id) if kind == "block" else None}}
+    return op
+
+
+def _delete(kind):
+    def op(course, user, payload):
+        item = _find(course, kind, payload.get("id"))
+        item.deleted_at = timezone.now()
+        item.save(update_fields=["deleted_at"])
+        if kind == "module" and not course.modules.filter(deleted_at=None).exists():
+            Module.objects.create(course=course)
+        _touch(course, user)
+        return {"deleted": {"at": kind, "id": str(item.pk)}}
+    return op
+
+
+def _restore(kind):
+    def op(course, user, payload):
+        item = _find(course, kind, payload.get("id"), deleted=True)
+        parent = {"module": None, "lesson": getattr(item, "module", None), "block": getattr(item, "lesson", None)}[kind]
+        if parent is not None and (parent.deleted_at or (kind == "block" and parent.module.deleted_at)):
+            raise CourseError("parent_deleted", 409)
+        if item.deleted_at:
+            index, item.deleted_at = item.position, None
+            item.save(update_fields=["deleted_at"])
+            if kind == "module":  # drop the empty placeholder created when the last module was deleted
+                course.modules.filter(deleted_at=None, title="", lessons=None).exclude(pk=item.pk).delete()
+            _place(item, index)
+            _touch(course, user)
+        return {"focus": {"at": kind, "id": str(item.pk), "lesson": str(item.lesson_id) if kind == "block" else None}}
+    return op
+
+
+def _copy_block(block, lesson, position):
+    return Block(lesson=lesson, kind=block.kind, data=copy.deepcopy(block.data), position=position)
+
+
+def op_lesson_duplicate(course, user, payload):
+    lesson = _find(course, "lesson", payload.get("id"))
+    if Lesson.objects.filter(module__course=course, deleted_at=None).count() >= MAX_LESSONS:
+        raise CourseError("too_many")
+    twin = Lesson.objects.create(module=lesson.module, title=lesson.title)
+    Block.objects.bulk_create(
+        _copy_block(b, twin, n) for n, b in enumerate(lesson.blocks.filter(deleted_at=None).order_by("position"))
+    )
+    _place(twin, lesson.position + 1)
+    _touch(course, user)
+    return {"focus": {"at": "lesson", "id": str(twin.pk)}}
+
+
+def op_block_duplicate(course, user, payload):
+    block = _find(course, "block", payload.get("id"))
+    if block.lesson.blocks.filter(deleted_at=None).count() >= MAX_BLOCKS:
+        raise CourseError("too_many")
+    twin = _copy_block(block, block.lesson, block.position)
+    twin.save()
+    _place(twin, block.position + 1)
+    _touch(course, user)
+    return {"focus": {"at": "block", "id": str(twin.pk), "lesson": str(block.lesson_id)}}
+
+
+OPS = {
+    "course.update": op_course_update,
+    "module.add": op_module_add, "module.update": _rename("module"), "module.move": _move("module"),
+    "module.delete": _delete("module"), "module.restore": _restore("module"),
+    "lesson.add": op_lesson_add, "lesson.update": _rename("lesson"), "lesson.move": _move("lesson"),
+    "lesson.delete": _delete("lesson"), "lesson.restore": _restore("lesson"), "lesson.duplicate": op_lesson_duplicate,
+    "block.add": op_block_add, "block.update": op_block_update, "block.move": _move("block"),
+    "block.delete": _delete("block"), "block.restore": _restore("block"), "block.duplicate": op_block_duplicate,
+}
+
+
+@transaction.atomic
+def apply(user, course_id, op, payload):
+    if op not in OPS:
+        raise CourseError("not_found", 404)
+    course = locked(user, course_id)
+    _writable(course)
+    result = OPS[op](course, user, payload)
+    return {**result, "state": state(course, user)}
+
+
+# ---- Publishing -------------------------------------------------------------------------------------------------
+
+@transaction.atomic
+def publish(user, course_id, revision, note="", request=None):
+    course = locked(user, course_id)
+    _writable(course)
+    if not user.has_perm("courses.publish_course"):
+        raise CourseError("publish_denied", 403)
+    if revision != course.revision:
+        raise CourseError("stale_review", 409)
+    draft = tree(course)
+    if review(course, draft):
+        raise CourseError("not_ready", 409)
+    snap = snapshot(course, draft)
+    fingerprint = digest(snap)
+    last = course.versions.first()
+    if last and last.digest == fingerprint:
+        raise CourseError("no_changes", 409)
+    number = (course.versions.aggregate(n=Max("number"))["n"] or 0) + 1
+    version = CourseVersion.objects.create(
+        course=course, number=number, snapshot=snap, digest=fingerprint, published_by=user,
+        note=" ".join(str(note or "").split())[:300],
+    )
+    audit.record("course.published", request=request, actor=user, target=course,
+                 details={"version": number, "digest": fingerprint})
+    return version, {"state": state(course, user)}
+
+
+@transaction.atomic
+def set_archived(user, course_id, archived, request=None):
+    course = locked(user, course_id)
+    if bool(course.archived_at) != archived:
+        course.archived_at = timezone.now() if archived else None
+        course.save(update_fields=["archived_at"])
+        audit.record("course.archived" if archived else "course.unarchived", request=request, actor=user, target=course)
+    return course
+
+
+# ---- Uploads ----------------------------------------------------------------------------------------------------
+
+DOCUMENTS = {
+    "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+_OFFICE_PART = {"docx": "word/", "xlsx": "xl/", "pptx": "ppt/"}
+
+
+def _read_image(raw):
+    """Re-encode the picture: proves it is one, drops its metadata (including location) and bounds its size."""
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    try:
+        with Image.open(io.BytesIO(raw)) as opened:
+            if opened.format not in {"PNG", "JPEG", "WEBP"} or opened.width * opened.height > 50_000_000:
+                raise CourseError("image_type")
+            lossless = opened.format == "PNG"
+            image = ImageOps.exif_transpose(opened)
+            image.load()
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
+        raise CourseError("image_type") from None
+    image.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE))
+    alpha = image.mode in {"RGBA", "LA", "PA"} or "transparency" in image.info
+    out = io.BytesIO()
+    if lossless or alpha:
+        image.convert("RGBA" if alpha else "RGB").save(out, "PNG", optimize=True)
+        content_type = "image/png"
+    else:
+        image.convert("RGB").save(out, "JPEG", quality=86, optimize=True)
+        content_type = "image/jpeg"
+    return out.getvalue(), content_type, image.width, image.height
+
+
+def _read_document(raw, extension):
+    if extension not in DOCUMENTS:
+        raise CourseError("file_type")
+    if extension == "pdf":
+        ok = raw[:1024].lstrip().startswith(b"%PDF-")
+    else:
+        try:
+            names = zipfile.ZipFile(io.BytesIO(raw)).namelist()
+        except zipfile.BadZipFile:
+            names = []
+        ok = any(n.startswith(_OFFICE_PART[extension]) for n in names) and not any("vbaproject" in n.lower() for n in names)
+    if not ok:
+        raise CourseError("file_type")
+    return DOCUMENTS[extension]
+
+
+@transaction.atomic
+def add_asset(user, course_id, kind, upload):
+    course = locked(user, course_id)
+    _writable(course)
+    if upload is None or kind not in Asset.Kind.values:
+        raise CourseError("file_type")
+    if upload.size > MAX_UPLOAD_BYTES:
+        raise CourseError("file_size")
+    raw = upload.read()
+    name = " ".join((upload.name or "").replace("\\", "/").rsplit("/", 1)[-1].split())[:200] or "file"
+    width = height = None
+    if kind == "image":
+        raw, content_type, width, height = _read_image(raw)
+    else:
+        content_type = _read_document(raw, name.rsplit(".", 1)[-1].lower())
+    asset = Asset.objects.create(course=course, kind=kind, name=name, content_type=content_type, size=len(raw),
+                                 width=width, height=height, content=raw, uploaded_by=user)
+    return asset_info(asset)

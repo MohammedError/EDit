@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     "apps.certificates",
     "apps.awareness",
     "apps.outbox",
+    "apps.courses",
     "apps.campaigns",  # keep last: roles are synced after this app migrates
 ]
 

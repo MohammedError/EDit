@@ -1,0 +1,27 @@
+{% extends "courses/base.html" %}{% load static %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'studio/studio.css' %}">
+  {{ config|json_script:"studio-config" }}
+  <script type="module" src="{% static 'studio/js/main.js' %}"></script>
+{% endblock %}
+{% block body %}{% csrf_token %}
+<header class="frame">
+  <div class="frame__course">
+    <a href="{% url 'studio:index' %}"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.academy }}"></a>
+    <div class="frame__name">
+      <a href="{% url 'studio:index' %}">{{ t.courses }}</a>
+      <h1 id="course-title"><bdi>{{ course.title }}</bdi></h1>
+    </div>
+  </div>
+  <nav class="modes" id="modes" aria-label="{{ t.views }}"></nav>
+  <div class="save" id="save"></div>
+</header>
+<main class="bench" id="main" data-pane="canvas">
+  <div class="bench__outline"><nav class="outline" id="outline" aria-label="{{ t.outline }}"></nav></div>
+  <div class="bench__canvas" id="canvas" tabindex="-1"><p class="loading">{{ t.loading }}</p></div>
+</main>
+<div id="toast"></div>
+<p class="sr-only" id="live" role="status"></p>
+<p class="sr-only" id="alert" role="alert"></p>
+{% endblock %}
