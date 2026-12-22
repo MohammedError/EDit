@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ subject }}</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+<style>
+  body { margin:0; padding:0; width:100% !important; background:#f2f5f8; }
+  table { border-collapse:collapse; }
+  a { color:#0d4170; }
+  @media (max-width:620px) {
+    .sheet { width:100% !important; }
+    .pad { padding-left:24px !important; padding-right:24px !important; }
+    .heading { font-size:26px !important; line-height:36px !important; }
+    .full, .full td, .full a { display:block !important; width:100% !important; text-align:center !important; box-sizing:border-box; }
+  }
+  /* Mail apps that honour a dark setting (Apple Mail, Outlook for Mac and phones): dark paper, light words, same brand. */
+  @media (prefers-color-scheme: dark) {
+    body, .dm-page { background:#0b1724 !important; }
+    .dm-sheet { background:#10263d !important; border-color:#1f3a56 !important; }
+    .dm-text, .dm-text p, .dm-text h1 { color:#eef3f7 !important; }
+    .dm-soft { color:#b8c7d6 !important; }
+    .dm-panel { background:#16314d !important; }
+    .dm-link { color:#9cc3ec !important; }
+    .dm-rule { border-color:#1f3a56 !important; }
+  }
+</style>
+</head>
+<body class="dm-page" style="margin:0;padding:0;background:#f2f5f8;" dir="{{ dir }}">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#f2f5f8;">{{ preheader }}</div>
+<table role="presentation" class="dm-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f5f8" style="background:#f2f5f8;">
+<tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" class="sheet dm-sheet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" dir="{{ dir }}" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dde5ec;border-top:6px solid #0d4170;">
+    <tr><td class="pad dm-rule" dir="{{ dir }}" align="{{ align }}" style="padding:22px 44px 18px 44px;text-align:{{ align }};border-bottom:1px solid #dde5ec;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}" align="{{ align }}"><tr>
+        <td valign="middle" style="padding:0;line-height:0;"><img src="{{ logo }}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border:0;"></td>
+        <td valign="middle" class="dm-text" dir="{{ dir }}" style="padding:0 14px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#0d4170;">{{ academy }}</td>
+      </tr></table>
+    </td></tr>
+    {% if art %}<tr><td style="padding:16px 0 0 0;line-height:0;font-size:0;"><img src="{{ art }}" width="{{ art_size.0 }}" height="{{ art_size.1 }}" alt="{{ art_alt }}" style="display:block;width:100%;max-width:{{ art_size.0 }}px;height:auto;border:0;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;background:#f2f5f8;"></td></tr>{% endif %}
+    <tr><td class="pad dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:28px 44px 4px 44px;font-family:{{ font }};text-align:{{ align }};">
+      {% if kicker %}<p class="dm-soft" style="margin:0 0 14px 0;font-size:14px;line-height:20px;font-weight:700;color:#0d4170;">{{ kicker }}</p>{% endif %}
+      {% if hello %}<p style="margin:0 0 10px 0;font-size:17px;line-height:28px;color:#10263d;">{{ hello|linebreaksbr }}</p>{% endif %}
+      <h1 class="heading" style="margin:0 0 16px 0;font-size:30px;line-height:40px;font-weight:800;color:#10263d;">{{ heading|linebreaksbr }}</h1>
+      {% if lead %}<p style="margin:0 0 10px 0;font-size:17px;line-height:29px;color:#10263d;">{{ lead|linebreaksbr }}</p>{% endif %}
+      {% for line in body %}<p style="margin:0 0 10px 0;font-size:17px;line-height:29px;color:#10263d;">{{ line|linebreaksbr }}</p>{% endfor %}
+      {% for line in note %}<p style="margin:{% if forloop.first %}16px{% else %}0{% endif %} 0 10px 0;font-size:17px;line-height:29px;color:#10263d;">{{ line|linebreaksbr }}</p>{% endfor %}
+    </td></tr>
+    {% if course %}
+    <tr><td class="pad" style="padding:14px 44px 0 44px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f5f8" style="background:#f2f5f8;"><tr>
+      <td dir="{{ course.dir }}" align="{% if course.dir == 'rtl' %}right{% else %}left{% endif %}" style="padding:18px 20px 6px 20px;font-family:{{ font }};text-align:{% if course.dir == 'rtl' %}right{% else %}left{% endif %};">
+      <p style="margin:0;font-size:19px;line-height:29px;font-weight:700;color:#0d4170;">{{ course.title }}</p>
+      {% if course.goal %}<p style="margin:4px 0 0 0;font-size:15px;line-height:25px;color:#4a5d72;">{{ course.goal|linebreaksbr }}</p>{% endif %}
+      </td></tr><tr><td dir="{{ dir }}" align="{{ align }}" style="padding:4px 20px 18px 20px;font-family:{{ font }};font-size:15px;line-height:25px;color:#10263d;text-align:{{ align }};">
+      {% for fact in course.facts %}{{ fact|linebreaksbr }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td></tr></table>
+    </td></tr>
+    {% endif %}
+    {% if facts %}
+    <tr><td class="pad" style="padding:14px 44px 0 44px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}">
+        {% for label, value, direction in facts %}<tr>
+          <td width="38%" align="{{ align }}" dir="{{ dir }}" style="padding:12px 0;border-bottom:1px solid #dde5ec;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;text-align:{{ align }};">{{ label }}</td>
+          <td align="{{ align }}" dir="{{ dir }}" style="padding:12px 0;border-bottom:1px solid #dde5ec;font-family:{{ font }};font-size:15px;line-height:22px;font-weight:700;color:#10263d;text-align:{{ align }};"><span{% if direction %} dir="{{ direction }}"{% endif %}>{{ value }}</span></td>
+        </tr>{% endfor %}
+      </table>
+    </td></tr>
+    {% endif %}
+    <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 6px 44px;text-align:{{ align }};">
+      <table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" align="{{ align }}" dir="{{ dir }}"><tr>
+        <td align="center" bgcolor="#0d4170" style="background:#0d4170;border-radius:6px;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ url }}" style="height:52px;v-text-anchor:middle;width:280px;" arcsize="12%" strokecolor="#0d4170" fillcolor="#0d4170"><center style="color:#ffffff;font-family:{{ font }};font-size:16px;font-weight:bold;">{{ button }}</center></v:roundrect><![endif]--><!--[if !mso]><!--><a href="{{ url }}" target="_blank" style="display:inline-block;padding:15px 36px;border:1px solid #0d4170;border-radius:6px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">{{ button }}</a><!--<![endif]--></td>
+      </tr></table>
+    </td></tr>
+    {% if expires %}<tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:12px 44px 0 44px;font-family:{{ font }};font-size:15px;line-height:25px;color:#10263d;text-align:{{ align }};">{{ expires|linebreaksbr }}</td></tr>{% endif %}
+    {% if after %}<tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:14px 44px 0 44px;font-family:{{ font }};font-size:15px;line-height:25px;color:#4a5d72;text-align:{{ align }};">{{ after|linebreaksbr }}</td></tr>{% endif %}
+    {% if safety %}<tr><td class="pad" style="padding:20px 44px 0 44px;">
+      <table role="presentation" class="dm-panel" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f5f8" style="background:#f2f5f8;"><tr>
+        <td class="dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:14px 18px;font-family:{{ font }};font-size:14px;line-height:23px;color:#10263d;text-align:{{ align }};">{{ safety|linebreaksbr }}</td>
+      </tr></table>
+    </td></tr>{% endif %}
+    <tr><td class="pad dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:28px 44px 32px 44px;font-family:{{ font }};text-align:{{ align }};">
+      <p style="margin:0;font-size:16px;line-height:26px;font-weight:700;color:#10263d;">{{ sign|linebreaksbr }}</p>
+      <p style="margin:4px 0 0 0;font-size:14px;line-height:23px;color:#4a5d72;">{{ contact|linebreaksbr }}</p>
+    </td></tr>
+  </table>
+  <table role="presentation" class="sheet" width="600" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}" style="width:600px;max-width:600px;">
+    <tr><td class="pad dm-soft" dir="{{ dir }}" align="{{ align }}" style="padding:20px 44px;font-family:{{ font }};font-size:13px;line-height:21px;color:#4a5d72;text-align:{{ align }};">
+      {{ why|linebreaksbr }}<br>{{ link_note|linebreaksbr }}<br><a href="{{ url }}" dir="ltr" style="color:#0d4170;">{{ link_text }}</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

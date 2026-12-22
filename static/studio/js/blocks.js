@@ -5,7 +5,7 @@ import { checkbox, config, field, h, iconButton, newKey, numberInput, t, textAre
 import { richText } from "./richtext.js";
 import { store, upload } from "./store.js";
 
-const language = () => store.state.course.language;
+const language = () => store.state.course.editing; // the language being written, not the Studio's
 const content = () => ({ lang: language(), dir: language() === "ar" ? "rtl" : "ltr" });
 const assetUrl = (id) => config.urls.asset.replace("00000000-0000-0000-0000-000000000000", id);
 
@@ -44,8 +44,8 @@ function rows({ list, name, mark, main, blank, addLabel, changed, minimum = 1, r
         h("div", { class: "row__mark" }, mark(item, index, draw)),
         h("div", { class: "row__main" }, main(item, label, { insert, remove })),
         h("div", { class: "row__tools" },
-          iconButton("up", `${t("move_up")}: ${label}`, () => move(-1), { disabled: index === 0 }),
-          iconButton("down", `${t("move_down")}: ${label}`, () => move(1), { disabled: index === list().length - 1 }),
+          iconButton("up", `${t("move_up")} ${label}`, () => move(-1), { disabled: index === 0 }),
+          iconButton("down", `${t("move_down")} ${label}`, () => move(1), { disabled: index === list().length - 1 }),
           iconButton("remove", t("remove_n", { name: label }), remove, { disabled: list().length <= minimum })));
       return row;
     }));
@@ -110,7 +110,7 @@ function uploader(kind, data, save, after) {
 const required = (data, save) => checkbox(t("required"), data.required, (v) => { data.required = v; save(data); });
 
 const editors = {
-  text: (data, save) => richText({ html: data.html, label: t("kind_text"), placeholder: t("text_placeholder"), language: language(), onvalue: (v) => { data.html = v; save(data); } }),
+  text: (data, save, tools) => richText({ html: data.html, label: t("kind_text"), placeholder: t("slash_hint"), language: language(), insert: tools.insert, onvalue: (v) => { data.html = v; save(data); } }),
 
   notice: (data, save) => h("div", { class: "boxed boxed--notice" },
     richText({ html: data.html, label: t("kind_notice"), placeholder: t("notice_placeholder"), language: language(), onvalue: (v) => { data.html = v; save(data); } })),
@@ -156,7 +156,7 @@ const editors = {
       blank: () => ({ text: "", correct: false, feedback: "" }),
       mark: (item, index) => h("input", {
         type: data.mode === "multiple" ? "checkbox" : "radio", name: group, checked: item.correct,
-        "aria-label": `${t("option_n", { n: index + 1 })}: ${t("option_correct")}`, title: t("option_correct"),
+        "aria-label": `${t("option_n", { n: index + 1 })} ${t("option_correct")}`, title: t("option_correct"),
         onchange: (e) => {
           if (data.mode !== "multiple") data.options.forEach((o) => { o.correct = false; });
           item.correct = e.target.checked;
@@ -165,7 +165,7 @@ const editors = {
       }),
       main: (item, label, act) => [
         line(item, "text", label, changed, act, { maxlength: 400, placeholder: label }),
-        textArea(item.feedback, (v) => { item.feedback = v; changed(); }, { class: "input row__note", "aria-label": `${label}: ${t("option_feedback")}`, placeholder: t("option_feedback"), maxlength: 600, ...content() }),
+        textArea(item.feedback, (v) => { item.feedback = v; changed(); }, { class: "input row__note", "aria-label": `${label} ${t("option_feedback")}`, placeholder: t("option_feedback"), maxlength: 600, ...content() }),
       ],
     });
     const fixed = () => answers.el.classList.toggle("is-fixed", data.mode === "truefalse");
@@ -215,4 +215,4 @@ const editors = {
     required(data, save)),
 };
 
-export const editorFor = (block, save) => editors[block.kind](structuredClone(block.data), save);
+export const editorFor = (block, save, tools = {}) => editors[block.kind](structuredClone(block.data), save, tools);

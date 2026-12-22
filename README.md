@@ -107,6 +107,8 @@ validates and loads it, and the production migrate step runs that command. `buil
 | `/EDit/preview/verify/?id=PA-…` | Anyone | Certificate verification (name, experience, date, issuer only) |
 | `/api/v1/` | The site | Registration and sign-in codes, progress, answers, certificate, verification (bearer token, CORS-restricted) |
 | `/manage/` | Admins, this PC only | Results, participants, certificates, email log, audit log |
+| `/studio/` | Course authors, admin instance only | Write, preview, publish and open courses |
+| `/learn/` | Employees, admin instance only | Their courses, lessons, progress and results; sign-in by email link at `/sign-in/` |
 | `/healthz` | Monitoring | App and database health |
 
 ## Tests
@@ -124,6 +126,7 @@ docker compose exec -T web python -m pytest -q -p no:cacheprovider tests
 ```
 
 - **Backend:** the first command runs it on PostgreSQL.
+- **Academy suites without Docker:** `e2e/test_studio.py` and `e2e/test_learner.py` start their own server and database.
 - **Browser E2E and accessibility:** the second command, against the running stack. It drives the installed Edge
   through:
   - the public journey: Arabic on a phone with mistakes and a retry; English with reduced motion; a second device;

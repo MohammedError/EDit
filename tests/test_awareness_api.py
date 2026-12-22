@@ -247,7 +247,7 @@ def test_code_email_is_individual_and_in_the_requested_language(client, employee
     assert current_code(employee) in message.body and "{" not in message.body
     html = message.alternatives[0][0]
     assert 'lang="en"' in html and current_code(employee) in html
-    assert "Your 6-digit code is inside" in html  # preheader
+    assert "Your 6 digit code is inside" in html  # preheader
     record.refresh_from_db()
     assert record.sent_at is not None
     email = OutboundEmail.objects.get()
@@ -260,7 +260,7 @@ def test_arabic_code_email(client, employee, mailoutbox):
     deliver_code_email(EmailCode.objects.get().pk)
     html = mailoutbox[0].alternatives[0][0]
     assert 'dir="rtl"' in html and 'lang="ar"' in html
-    assert mailoutbox[0].subject == "أكّد بريدك لتبدأ «خمس وقفات»"
+    assert mailoutbox[0].subject == "أكد بريدك لتبدأ خمس وقفات"
     assert current_code(employee) in mailoutbox[0].body
 
 

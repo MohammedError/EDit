@@ -23,3 +23,9 @@ venv
 build
 node_modules
 .claude
+
+# Server configuration, mail keys and scripts: mounted where needed, never part of an image.
+deploy
+tests
+e2e
+.git*

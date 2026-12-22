@@ -351,7 +351,7 @@ class TestProviderSafety:
         admin_client.post(reverse("campaigns:test", args=[campaign.pk]), {"language": "ar"})
         assert len(mail.outbox) == 1
         assert mail.outbox[0].to == [admin_user.email]
-        assert mail.outbox[0].subject.startswith("[TEST]")
+        assert mail.outbox[0].subject.startswith("TEST ")
         assert not Message.objects.exists()
 
 

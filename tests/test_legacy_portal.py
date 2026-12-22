@@ -15,7 +15,7 @@ def retired(settings):
     settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "login"
 
 
-@pytest.mark.parametrize("path", ["/", "/sign-in/", "/my-progress/", "/programs/basics/", "/certificates/"])
+@pytest.mark.parametrize("path", ["/", "/my-progress/", "/programs/basics/", "/certificates/"])
 def test_employee_pages_redirect_to_the_experience(client, path):
     response = client.get(path)
     assert response.status_code == 302
@@ -32,6 +32,13 @@ def test_management_api_and_health_are_unaffected(client):
     assert client.get("/api/v1/config").status_code == 200
     assert client.get("/accounts/login/").status_code == 200
     assert client.get("/manage/")["Location"].startswith("/accounts/login/")
+
+
+def test_employees_sign_in_and_land_on_their_courses(client):
+    """The Academy's own door: the email link page is served, and a signed-in employee goes to /learn/."""
+    assert client.get("/sign-in/").status_code == 200
+    client.force_login(make_user("staff@example.test"))
+    assert client.get("/")["Location"] == "/learn/"
 
 
 def test_managers_still_reach_the_dashboard_from_the_root(client):

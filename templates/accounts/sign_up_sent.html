@@ -1,0 +1,15 @@
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.su_sent_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<div>
+  <p class="hint">{{ s.academy }}</p>
+  <h1>{{ s.su_sent_title }}</h1>
+</div>
+<p>{{ s.su_sent_body }}{% if email %} <bdi dir="ltr">{{ email }}</bdi>{% endif %}</p>
+<p>{{ s.su_sent_expiry }}</p>
+<p class="hint">{{ s.su_sent_spam }}</p>
+{% if resent == "sent" or resent == "not_eligible" %}<p role="status">{{ s.su_resent }}</p>{% endif %}
+{% if limited %}<p class="wrong" role="alert">{{ s.su_wait }}</p>{% endif %}
+{% if email %}<form method="post">{% csrf_token %}<button class="button button--line" type="submit">{{ s.su_resend }}</button></form>{% endif %}
+<p><a href="{% url 'login' %}">{{ s.signin_submit }}</a></p>
+{% endblock %}

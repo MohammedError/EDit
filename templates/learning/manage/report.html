@@ -1,5 +1,5 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
-{% block title %}{% translate "Report" %} · {{ program.title }}{% endblock %}
+{% block title %}{% translate "Report" %} {{ program.title }}{% endblock %}
 {% block content %}
 <div class="breadcrumb"><a href="{% url 'learning_manage:programs' %}">{% translate "Programs" %}</a></div>
 <div class="page-head">
@@ -46,10 +46,10 @@
   <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Lessons" %}</th><th>{% translate "Quiz" %}</th><th>{% translate "Certificate" %}</th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td>{% if perms.people.view_employee %}<a href="{% url 'learning_manage:learner' program.slug r.employee.pk %}">{{ r.employee.full_name }}</a>{% else %}{{ r.employee.full_name }}{% endif %}<span class="cell-sub ltr">{{ r.employee.email }}</span></td>
-    <td>{{ r.employee.department.name|default:"—" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
-    <td>{{ r.lessons_done }} / {{ summary.total_lessons }}</td>
-    <td>{% if r.attempts %}{{ r.best_score|default:"—" }}%<span class="cell-sub">{% blocktranslate count n=r.attempts %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}—{% endif %}</td>
-    <td>{% if r.certificate_code %}<a class="mono ltr" href="{% url 'certificates_manage:detail' r.certificate_code %}">{{ r.certificate_code }}</a>{% elif not r.employee.user_id %}<span class="badge">{% translate "Not signed in yet" %}</span>{% else %}—{% endif %}</td>
+    <td>{{ r.employee.department.name|default:"" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
+    <td>{{ r.lessons_done }} {% translate "of" %} {{ summary.total_lessons }}</td>
+    <td>{% if r.attempts %}{{ r.best_score|default:"" }}%<span class="cell-sub">{% blocktranslate count n=r.attempts %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}{% endif %}</td>
+    <td>{% if r.certificate_code %}<a class="mono ltr" href="{% url 'certificates_manage:detail' r.certificate_code %}">{{ r.certificate_code }}</a>{% elif not r.employee.user_id %}<span class="badge">{% translate "Not signed in yet" %}</span>{% else %}{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% if truncated %}<p class="small muted mt-4">{% translate "Showing the first 500 employees. Export the report to see everyone." %}</p>{% endif %}

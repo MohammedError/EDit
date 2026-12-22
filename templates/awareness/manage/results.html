@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>{% translate "Awareness results" %}</h1>
-    <p>{% blocktranslate with title_ar=experience.title_ar title_en=experience.title_en version=experience.content_version %}{{ title_ar }} · {{ title_en }} — content version {{ version }}. Based on server records: a verified work email, scenes seen and answers submitted.{% endblocktranslate %}</p>
+    <p>{% blocktranslate with title_ar=experience.title_ar title_en=experience.title_en version=experience.content_version %}{{ title_ar }}, {{ title_en }} — content version {{ version }}. Based on server records: a verified work email, scenes seen and answers submitted.{% endblocktranslate %}</p>
   </div>
   <div class="actions">
     {% if perms.awareness.export_results %}<a class="btn btn--secondary" href="{% url 'awareness_manage:results_export' %}?{{ querystring }}">{% translate "Export CSV" %}</a>{% endif %}
@@ -53,11 +53,11 @@
       <span class="cell-sub ltr">{{ r.employee.email }}</span>
       {% if r.mismatch %}<span class="cell-sub"><span class="badge badge--warning">{% translate "Name differs" %}</span> {{ r.participation.display_name }}</span>{% endif %}
     </td>
-    <td>{{ r.employee.department.name|default:"—" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
+    <td>{{ r.employee.department.name|default:"" }}<span class="cell-sub">{{ r.employee.branch.name|default:"" }}</span></td>
     <td>{% for value, label in stages %}{% if value == r.stage %}{% if value == "passed" %}<span class="badge badge--success">{{ label }}</span>{% else %}{{ label }}{% endif %}{% endif %}{% endfor %}
       {% if r.participation and r.stage == "scenes" %}<span class="cell-sub">{% blocktranslate with n=r.participation.scenes_seen|length total=data.scenes|length %}{{ n }} of {{ total }} scenes{% endblocktranslate %}</span>{% endif %}</td>
-    <td>{% if r.participation.attempts_count %}{{ r.participation.best_correct }} / {{ data.questions|length }}<span class="cell-sub">{% blocktranslate count n=r.participation.attempts_count %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}—{% endif %}</td>
-    <td>{% if r.certificate %}<span class="mono ltr">{{ r.certificate.public_id }}</span><span class="cell-sub">{{ r.participation.completed_at|date:"Y-m-d" }}</span>{% else %}—{% endif %}</td>
+    <td>{% if r.participation.attempts_count %}{{ r.participation.best_correct }} {% translate "of" %} {{ data.questions|length }}<span class="cell-sub">{% blocktranslate count n=r.participation.attempts_count %}{{ n }} attempt{% plural %}{{ n }} attempts{% endblocktranslate %}</span>{% else %}{% endif %}</td>
+    <td>{% if r.certificate %}<span class="mono ltr">{{ r.certificate.public_id }}</span><span class="cell-sub">{{ r.participation.completed_at|date:"Y-m-d" }}</span>{% else %}{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% include "includes/pagination.html" %}

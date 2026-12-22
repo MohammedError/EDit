@@ -1,9 +1,9 @@
-# Run at Windows sign-in by the "Pause public instance" scheduled task (deploy\pc\academy.cmd autostart -Public).
+# Run at Windows sign-in by the scheduled task registered with deploy\pc\academy.cmd autostart.
 #
-# 1. Starts Docker Desktop if it is not running and waits for the engine. Every Pause and Postal container has
+# 1. Starts Docker Desktop if it is not running and waits for the engine. Every academy container has
 #    `restart: unless-stopped`, so they come back on their own once the engine is up.
-# 2. Keeps preview/api.json on GitHub Pages in step with the quick tunnel: a restarted tunnel gets a new
-#    https://<words>.trycloudflare.com address, and `tunnel-sync -Watch` republishes it within a minute.
+# 2. Refreshes the academy's address (deploy\academy\academy.ps1 address): with a named tunnel it is always the same;
+#    with the temporary quick tunnel it is new after a restart, and the email links and access file follow it.
 # Log: build\logs\autostart.log (git-ignored). Nothing here opens a port or changes Docker's data.
 
 $ErrorActionPreference = 'Continue'
@@ -27,8 +27,8 @@ Write-Log 'Docker engine ready'
 
 # Child output goes through Write-Log line by line: `*>>` would append UTF-16 to this UTF-8 log in Windows
 # PowerShell 5.1, and docker compose reports progress on stderr, which is not an error.
-# Containers stopped by hand are not restarted by Docker: bring Postal's services up (idempotent, no build).
-& (Join-Path $Root 'deploy\postal\postal.cmd') up 2>&1 | ForEach-Object { Write-Log "postal: $_" }
-Write-Log 'watching the quick tunnel (tunnel-sync -Watch)'
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'academy.ps1') tunnel-sync -Public -Watch 2>&1 |
-    ForEach-Object { Write-Log "tunnel-sync: $_" }
+# Docker brings the academy back by itself (restart policies). Give it a moment, then refresh the address.
+Start-Sleep -Seconds 45
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'deploy\academy\academy.ps1') address 2>&1 |
+    ForEach-Object { Write-Log "academy: $_" }
+Write-Log 'sign-in: done'

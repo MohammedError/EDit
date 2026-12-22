@@ -29,6 +29,14 @@ class OutboundEmail(models.Model):
         CERTIFICATE = "certificate", _("Certificate issued")
         CERTIFICATE_REISSUED = "certificate_reissued", _("Certificate reissued")
         CERTIFICATE_LINK = "certificate_link", _("Certificate download link")
+        COURSE_INVITE = "course_invite", _("Course invitation")
+        COURSE_REMINDER = "course_reminder", _("Course reminder")
+        COURSE_PASSED = "course_passed", _("Course passed, with certificate")
+        COURSE_ASSIGNED = "course_assigned", _("Course assigned")
+        COURSE_CONTINUE = "course_continue", _("Continue a course")
+        COURSE_RESULT = "course_result", _("Course result")
+        NOTICE = "notice", _("Announcement")
+        BROADCAST = "broadcast", _("Message to a list of addresses")
 
     class Status(models.TextChoices):
         QUEUED = "queued", _("Queued")

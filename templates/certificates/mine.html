@@ -7,7 +7,7 @@
   <div>
     <p class="eyebrow">{% translate "Certificate of completion" %}</p>
     <h2>{{ cert.program_title }}</h2>
-    <p class="small muted">{% blocktranslate with date=cert.completed_at|date:"j F Y" score=cert.score %}Completed on {{ date }} · score {{ score }}%{% endblocktranslate %}</p>
+    <p class="small muted">{% blocktranslate with date=cert.completed_at|date:"j F Y" score=cert.score %}Completed on {{ date }}, score {{ score }}%{% endblocktranslate %}</p>
     <p class="small muted">{% translate "Certificate ID" %}: <span class="mono ltr">{{ cert.code }}</span></p>
   </div>
   <div class="actions">

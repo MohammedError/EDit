@@ -1,0 +1,26 @@
+{
+	admin off
+	auto_https off
+}
+
+# HTTPS is the tunnel's job on this computer (Cloudflare terminates it). On a real server, Caddy takes the domain
+# here and gets its own certificate: see docs/hosting.md.
+:80 {
+	header X-Robots-Tag "noindex, nofollow"
+	header -Server
+
+	# Not part of the academy: the low-level admin, provider webhooks and the public awareness API.
+	@closed path /system-admin* /webhooks* /api/v1*
+	handle @closed {
+		respond 404
+	}
+
+	handle {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy web:8000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

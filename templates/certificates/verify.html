@@ -11,7 +11,7 @@
     <div class="alert alert--warning" role="alert"><div>{% translate "Too many checks from your connection. Please wait a few minutes and try again." %}</div></div>
   {% elif cert and cert.is_valid %}
     <section class="verify verify--valid" role="status">
-      <p class="verify__status"><span aria-hidden="true">✓</span> {% translate "Valid certificate" %}</p>
+      <p class="verify__status">{% translate "Valid certificate" %}</p>
       <dl class="dl">
         <dt>{% translate "Awarded to" %}</dt><dd><strong>{{ cert.holder_name }}</strong></dd>
         <dt>{% translate "Program" %}</dt><dd>{{ cert.program_title_ar }}<br><span class="ltr">{{ cert.program_title_en }}</span></dd>
@@ -21,7 +21,7 @@
     </section>
   {% elif cert %}
     <section class="verify verify--revoked" role="status">
-      <p class="verify__status"><span aria-hidden="true">✕</span> {% translate "This certificate has been revoked" %}</p>
+      <p class="verify__status">{% translate "This certificate has been revoked" %}</p>
       <dl class="dl">
         <dt>{% translate "Certificate ID" %}</dt><dd class="mono ltr">{{ cert.code }}</dd>
         <dt>{% translate "Revoked on" %}</dt><dd>{{ cert.revoked_at|date:"j F Y" }}</dd>

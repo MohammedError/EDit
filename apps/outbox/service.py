@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 from .models import OutboundEmail
 
 
-def enqueue(kind, *, to_email, language, idempotency_key, person=None, code=None, certificate=None, options=None):
+def enqueue(kind, *, to_email, language, idempotency_key, person=None, code=None, certificate=None, options=None, countdown=0):
     language = language if language in ("ar", "en") else "ar"
     try:
         with transaction.atomic():
@@ -24,7 +24,7 @@ def enqueue(kind, *, to_email, language, idempotency_key, person=None, code=None
     except IntegrityError:  # a concurrent request created it first
         return OutboundEmail.objects.get(idempotency_key=idempotency_key[:120]), False
     if created:
-        schedule(email.pk)
+        schedule(email.pk, countdown=countdown)
     return email, created
 
 

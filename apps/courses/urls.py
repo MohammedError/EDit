@@ -14,5 +14,8 @@ urlpatterns = [
     path("assets/<uuid:asset_id>/", views.asset, name="asset"),
     path("api/courses/<uuid:course_id>/", views.api_course, name="api_course"),
     path("api/courses/<uuid:course_id>/publish/", views.api_publish, name="api_publish"),
+    path("courses/<uuid:course_id>/certificate/", views.certificate_sample, name="certificate_sample"),
+    path("api/courses/<uuid:course_id>/history/", views.api_history, name="api_history"),
+    path("api/courses/<uuid:course_id>/intended/", views.api_intended, name="api_intended"),
     path("api/courses/<uuid:course_id>/assets/", views.api_assets, name="api_assets"),
 ]

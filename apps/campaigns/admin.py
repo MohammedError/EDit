@@ -15,3 +15,11 @@ class MessageAdmin(admin.ModelAdmin):
     list_filter = ("status", "language")
     search_fields = ("recipient_email", "provider_message_id")
     readonly_fields = [f.name for f in Message._meta.fields]
+
+
+# The earlier product is retired from the Academy: its records stay in the database but leave the admin site.
+from django.conf import settings as _settings  # noqa: E402
+
+if not _settings.LEGACY_EMPLOYEE_PORTAL:
+    for _model in (Campaign, Message):
+        admin.site.unregister(_model)

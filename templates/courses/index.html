@@ -4,31 +4,37 @@
 <header class="masthead">
   <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.logo_alt }}">
   <div class="masthead__links">
+    {% if perms.courses.view_course_results %}<a href="{% url 'course_results:index' %}">{{ t.results }}</a>{% endif %}
     {% if management %}<a href="{% url 'manage:dashboard' %}">{{ t.administration }}</a>{% endif %}
+    <a href="{% url 'account' %}">{{ t.account }}</a>
     {% include "courses/language.html" %}
     <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form>
   </div>
 </header>
-<main class="list" id="main">
-  <h1>{{ t.courses }}</h1>
-  <form class="create" method="post" action="{% url 'studio:index' %}">{% csrf_token %}
-    <div class="field">
-      <label for="new-title">{{ t.new_title }}</label>
-      <input class="input" id="new-title" name="title" maxlength="200" required autocomplete="off"{% if create_error %} aria-invalid="true" aria-describedby="new-error" autofocus{% endif %}>
-    </div>
-    <div class="field">
-      <label for="new-language">{{ t.new_language }}</label>
-      <select class="input" id="new-language" name="language">
-        <option value="ar"{% if ui_language == "ar" %} selected{% endif %}>{{ t.language_ar }}</option>
-        <option value="en"{% if ui_language == "en" %} selected{% endif %}>{{ t.language_en }}</option>
-      </select>
-    </div>
-    <button class="button">{{ t.new_submit }}</button>
-    {% if create_error %}<p class="wrong" id="new-error" role="alert">{{ create_error }}</p>{% endif %}
-  </form>
+<main class="list{% if not total %} list--first{% endif %}" id="main">
+  <div class="list__head">
+    <h1>{% if total %}{{ t.courses }}{% else %}{{ t.library_first }}{% endif %}</h1>
+    {% if not total %}<p>{{ t.library_first_body }}</p>{% endif %}
+    <form class="create" method="post" action="{% url 'studio:index' %}">{% csrf_token %}
+      <div class="field">
+        <label for="new-title">{{ t.new_title }}</label>
+        <input class="input" id="new-title" name="title" maxlength="200" required autocomplete="off"{% if create_error %} aria-invalid="true" aria-describedby="new-error" autofocus{% elif not total %} autofocus{% endif %}>
+      </div>
+      <button class="button">{{ t.new_submit }}</button>
+      <fieldset class="purposes">
+        <legend>{{ t.new_purpose }}</legend>
+        <p class="hint">{{ t.new_purpose_hint }}</p>
+        <div class="purposes__grid">
+          <label class="purpose"><input type="radio" name="purpose" value="" checked><span><strong>{{ t.purpose_none }}</strong><span>{{ t.purpose_none_about }}</span></span></label>
+          {% for p in purposes %}<label class="purpose"><input type="radio" name="purpose" value="{{ p.value }}"><span><strong>{{ p.label }}</strong><span>{{ p.about }}</span></span></label>{% endfor %}
+        </div>
+      </fieldset>
+      {% if create_error %}<p class="wrong" id="new-error" role="alert">{{ create_error }}</p>{% endif %}
+    </form>
+  </div>
 
   {% if not total %}
-  <p class="blank">{{ t.none_yet }}</p>
+  <div class="first-art art" aria-hidden="true">{{ first_art }}</div>
   {% else %}
   <div class="tools">
     <nav aria-label="{{ t.filter_label }}"><ul class="filters">
@@ -46,22 +52,21 @@
   <ol class="ledger">
     {% for row in rows %}
     <li>
-      <div>
+      <a class="ledger__art art" href="{% url 'studio:editor' row.course.pk %}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.course.pk }}" title="{{ row.progress }}">{{ row.svg }}</a>
+      <div class="ledger__what">
         <h2 lang="{{ row.course.language }}"><a href="{% url 'studio:editor' row.course.pk %}"><bdi>{{ row.course.title }}</bdi></a></h2>
-        {% if row.owner %}<p>{{ row.owner }}</p>{% endif %}
+        <p>{{ row.structure }}{% if row.owner %}<span class="sep"></span>{{ row.owner }}{% endif %}</p>
+        {% if row.following %}<p class="ledger__next"><a href="{% url 'studio:editor' row.course.pk %}#{{ row.step }}">{{ row.following }}</a></p>{% endif %}
       </div>
-      <div>
-        {% if row.shape %}<div class="shape" aria-hidden="true">{% for group in row.shape %}<span>{% for lesson in group %}<i class="mark" data-state="{{ lesson.state }}"></i>{% endfor %}</span>{% endfor %}</div>{% endif %}
-        <p>{{ row.structure }}{% if row.ready_text %} <span aria-hidden="true">·</span> {{ row.ready_text }}{% endif %}</p>
-      </div>
-      <div>
+      <div class="ledger__state">
         <p class="ledger__status">{{ row.status }}</p>
         {% if row.changed %}<p class="ledger__changed">{{ t.status_changed }}</p>{% endif %}
         <p>{{ row.updated }}</p>
+        <span class="sr-only">{{ row.progress }}</span>
+        <form method="post" action="{% url 'studio:archive' row.course.pk %}">{% csrf_token %}
+          <button class="plain" name="archived" value="{% if row.course.archived_at %}0{% else %}1{% endif %}" aria-label="{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %} {{ row.course.title }}">{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}</button>
+        </form>
       </div>
-      <form method="post" action="{% url 'studio:archive' row.course.pk %}">{% csrf_token %}
-        <button class="plain" name="archived" value="{% if row.course.archived_at %}0{% else %}1{% endif %}" aria-label="{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}: {{ row.course.title }}">{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}</button>
-      </form>
     </li>
     {% endfor %}
   </ol>

@@ -1,0 +1,13 @@
+{% extends "courses/base.html" %}{% load static %}{% load studio %}
+{% block title %}{{ frame.no_record_title }}{% endblock %}
+{% block body %}
+<main class="signin" id="main">
+  <div class="signin__form">
+    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ frame.logo_alt }}">
+    <h1>{{ frame.no_record_title }}</h1>
+    <p>{{ frame.no_record_body }}</p>
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="button button--line">{{ frame.sign_out }}</button></form>
+  </div>
+  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
+</main>
+{% endblock %}

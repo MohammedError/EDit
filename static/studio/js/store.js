@@ -45,10 +45,13 @@ async function request(url, options = {}, again = false) {
   throw new Refusal(response.status, json?.error ?? "generic", json?.message ?? t("error_generic"));
 }
 
-const post = (url, body, options) => request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), ...options });
+// Every request is made in the language being written: the server answers with the course seen through it.
+const languageKey = `studio:language:${config.urls.course}`;
+store.language = (() => { try { return localStorage.getItem(languageKey); } catch { return null; } })();
+const post = (url, body, options) => request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: store.language, ...body }), ...options });
 
 async function load() {
-  const fresh = await request(config.urls.course);
+  const fresh = await request(store.language ? `${config.urls.course}?language=${encodeURIComponent(store.language)}` : config.urls.course);
   csrf = fresh.csrf;
   return fresh.state;
 }
@@ -90,7 +93,7 @@ const storageKey = `studio:${config.user}:${config.urls.course}`;
 
 function remember() {
   try {
-    if (dirty.size) localStorage.setItem(storageKey, JSON.stringify([...dirty.values()].map(({ kind, id, revision, data }) => ({ kind, id, revision, data }))));
+    if (dirty.size) localStorage.setItem(storageKey, JSON.stringify([...dirty.values()].map(({ kind, id, revision, data, language }) => ({ kind, id, revision, data, language }))));
     else localStorage.removeItem(storageKey);
   } catch { /* storage full or disabled: the page still warns before it closes */ }
 }
@@ -98,11 +101,12 @@ function remember() {
 function recover(state) {
   let kept = [];
   try { kept = JSON.parse(localStorage.getItem(storageKey) ?? "[]"); } catch { /* unreadable: nothing to recover */ }
-  for (const { kind, id, revision, data } of Array.isArray(kept) ? kept : []) {
+  for (const { kind, id, revision, data, language } of Array.isArray(kept) ? kept : []) {
     const item = find(kind, id, state);
+    if ((language ?? state.course.language) !== state.course.editing) continue; // kept for another language: left for when it is open
     if (!item || same(kind, item, data)) continue;
     const behind = revision !== revisionOf(kind, item);
-    dirty.set(keyOf(kind, id), { kind, id, revision, data, stamp: (stamps += 1), blocked: behind ? "conflict" : null });
+    dirty.set(keyOf(kind, id), { kind, id, revision, data, language, stamp: (stamps += 1), blocked: behind ? "conflict" : null });
     store.recovered = true;
   }
   remember();
@@ -136,7 +140,7 @@ export function edit(kind, id, data) {
   const key = keyOf(kind, id);
   const item = find(kind, id);
   if (!item) return;
-  const entry = dirty.get(key) ?? { kind, id, revision: revisionOf(kind, item), blocked: null };
+  const entry = dirty.get(key) ?? { kind, id, revision: revisionOf(kind, item), blocked: null, language: store.state.course.editing };
   entry.data = structuredClone(data);
   entry.stamp = stamps += 1;
   if (entry.blocked !== "conflict") entry.blocked = null;
@@ -150,10 +154,12 @@ export function edit(kind, id, data) {
   timer = setTimeout(flush, PAUSE);
 }
 
+// An edit is saved in the language it was written in, even if the author has switched since.
 function body(entry) {
-  if (entry.kind === "course") return { op: "course.update", revision: entry.revision, data: entry.data };
-  if (entry.kind === "block") return { op: "block.update", id: entry.id, revision: entry.revision, data: entry.data };
-  return { op: `${entry.kind}.update`, id: entry.id, revision: entry.revision, title: entry.data.title };
+  const language = entry.language ?? store.state.course.editing;
+  if (entry.kind === "course") return { op: "course.update", revision: entry.revision, data: entry.data, language };
+  if (entry.kind === "block") return { op: "block.update", id: entry.id, revision: entry.revision, data: entry.data, language };
+  return { op: `${entry.kind}.update`, id: entry.id, revision: entry.revision, title: entry.data.title, language };
 }
 
 async function saveAll() {
@@ -266,6 +272,36 @@ export const publish = (note) => enqueue(async () => {
     return null;
   }
 });
+
+// Deleted parts and older versions. `restore` and `undo` replace the whole draft, so typing is sent first.
+export const trash = async () => (await request(config.urls.history)).trash;
+export const rewind = (action, number) => enqueue(async () => {
+  if (!(await saveAll())) { settle(); return false; }
+  try {
+    accept((await post(config.urls.history, { action, number })).state);
+    settle();
+    emit("structure", {});
+    return true;
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    emit("message", error.message);
+    return false;
+  }
+});
+
+// Switch the language being written. What was typed is saved first, in the language it was typed in.
+export const write = (code) => enqueue(async () => {
+  if (!(await saveAll())) { settle(); return false; }
+  store.language = code;
+  try { localStorage.setItem(languageKey, code); } catch { /* the choice lasts for this visit only */ }
+  accept(await load());
+  settle();
+  emit("structure", {});
+  return true;
+});
+
+// Head counts for an audience the author is describing. Numbers only; the server never sends names here.
+export const countAudience = async (rule) => (await post(config.urls.intended, { rule })).intended;
 
 export async function resolve(entry, mine) {
   const key = keyOf(entry.kind, entry.id);

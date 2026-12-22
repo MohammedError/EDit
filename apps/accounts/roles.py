@@ -27,7 +27,7 @@ ROLE_LABELS = {
     COURSE_AUTHOR: _("Course author"),
 }
 
-_PEOPLE_VIEW = ["people.view_employee", "people.view_department", "people.view_branch", "people.view_employeegroup"]
+_PEOPLE_VIEW = ["people.view_employee", "people.view_department", "people.view_branch", "people.view_employeegroup", "people.view_jobrole"]
 _PEOPLE_MANAGE = _PEOPLE_VIEW + [
     "people.add_employee",
     "people.change_employee",
@@ -39,6 +39,8 @@ _PEOPLE_MANAGE = _PEOPLE_VIEW + [
     "people.change_branch",
     "people.add_employeegroup",
     "people.change_employeegroup",
+    "people.add_jobrole",
+    "people.change_jobrole",
 ]
 _CAMPAIGN_VIEW = ["campaigns.view_campaign", "campaigns.view_message"]
 _CAMPAIGN_DRAFT = _CAMPAIGN_VIEW + ["campaigns.add_campaign", "campaigns.change_campaign", "campaigns.send_test_email"]
@@ -48,6 +50,9 @@ _CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
     "campaigns.verify_email_provider",
     "outbox.view_email_log",
 ]
+
+_MAILING_VIEW = ["mailings.view_mailing"]
+_MAILING_SEND = _MAILING_VIEW + ["mailings.send_mailing"]
 
 _CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs
 _REPORTS = ["learning.view_reports", "learning.export_reports"]
@@ -67,19 +72,21 @@ _AWARENESS_MANAGE = _AWARENESS_VIEW + [
 ]
 
 _COURSE_AUTHOR = ["courses.author_course", "courses.publish_course"]
-_COURSE_MANAGE = _COURSE_AUTHOR + ["courses.manage_all_courses"]
+_COURSE_RESULTS = ["courses.view_course_results"]
+# Assigning training to people is separate from writing it: an author publishes, whoever runs training assigns.
+_COURSE_MANAGE = _COURSE_AUTHOR + ["courses.manage_all_courses", "courses.manage_course_results", "courses.assign_course"] + _COURSE_RESULTS
 
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE + _MAILING_SEND
     + ["core.view_auditlog"],
     # Runs the programme day to day: roster, invitations and reminders, results, certificates.
-    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE + _MAILING_SEND
     + ["core.view_auditlog"],
     # Editors write campaign drafts and preview/test them, but can never launch, publish or see people's results.
     CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW + ["courses.author_course"],
     # Reporting viewers read results on screen; exporting personal data is an admin action.
     REPORTING_VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _AWARENESS_VIEW + _CONTENT_VIEW + ["learning.view_reports"]
-    + _CERT_VIEW,
+    + _CERT_VIEW + _COURSE_RESULTS + _MAILING_VIEW,
     # Writes and publishes their own courses in the Studio. Sees no employee data and no administration pages.
     COURSE_AUTHOR: _COURSE_AUTHOR,
 }

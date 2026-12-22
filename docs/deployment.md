@@ -1,9 +1,10 @@
 # Deployment: GitHub Pages + the production PC + Cloudflare Tunnel
 
-This runbook covers two instances that share one codebase and one image:
+This runbook covers the instances that share one codebase (the academy's own environment is the last section):
 
 - **The public Pause instance** (independent, free-only). Anyone can register with their own email. It runs on this
-  PC behind a Cloudflare **Quick Tunnel**, with mail through a self-hosted **Postal** server. See the next section.
+  PC behind a Cloudflare **Quick Tunnel**, with mail through an authenticated **Gmail** relay (the Postal sandbox was
+  retired on 2026-12-21). See the next section.
 - **The company instance** (named tunnel + Microsoft 365). Everything from [How it fits together](#how-it-fits-together)
   onward. It is ready but stopped, and waits on the owner's domain, M365 and approvals.
 
@@ -503,3 +504,47 @@ BRAND_LOGO_PATH=/app/static/brand/logo.png
 
 Rebuild with `deploy\pc\academy.cmd up`. Certificates then use the logo. Without it they show the typographic EVE'S
 ARTS wordmark. The app never generates or guesses a logo.
+
+## The academy (this computer, since 2026-12-21)
+
+> The architecture, the comparison with other options and the steps to a stable address are in
+> [architecture.md](architecture.md). On 2026-12-21 Docker was emptied completely (the public Pause instance and every
+> other project included, at the owner's instruction) and holds only this project.
+
+The academy's own environment, and the link the owner tries each phase on. It replaced the preview and the old
+development, rehearsal and production-rehearsal stacks, which were removed with the Postal sandbox (their databases
+were dumped first to `backups/docker-retired-20261221`, which is not committed). Moving it to a real server:
+[hosting.md](hosting.md).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\academy\academy.ps1 up
+```
+
+| Command | What it does |
+|---|---|
+| `up` / `up -SkipBuild` | Builds (or not) and starts everything; migrations run first and the web service starts only if they succeed |
+| `address` | After Docker restarts: reads the tunnel's new link, updates email links and `build\preview-access.txt` |
+| `status` | Each service's health and memory |
+| `backup` | A database backup now in `backups\academy` (a daily one is taken anyway, kept 14 days) |
+| `restore <file>` | Backs up the current database, then replaces it with the file |
+| `admin` | Creates the one Administrator, once; the sign-in details go to `build\admin-access.txt` only |
+| `down` | Removes the containers; the volumes `academy_db`, `academy_redis`, `academy_caddy` and the backups stay |
+| `logs [service]` | The last lines; Docker keeps 3 files of 10 MB per service |
+
+- **Real use, not a demo:** `ACADEMY_PREVIEW=false` in `.env.academy`, so no sample accounts or courses are created.
+  Employees on the employee list create their own accounts at `/sign-up/`.
+- **Tunnel:** a quick tunnel until `.env.academy` has `CLOUDFLARE_TUNNEL_TOKEN` and `ACADEMY_HOSTNAME`; then the named
+  tunnel (stable address). The scheduled task at sign-in is still called "Pause public instance"; it runs
+  `deploy\pc\autostart.ps1`, which now only starts Docker Desktop and refreshes the academy's address.
+- **Services:** db (PostgreSQL 17), redis, migrate (one-shot), web, worker (with the scheduler), caddy, tunnel, backup.
+  All have restart policies and health checks, and limits that add up to about 1.1 GB.
+- **Uploads:** images and files are stored in the database, so its volume and backups hold them.
+- **Email:** `init` copies the Gmail relay settings from `.env.public` into `.env.academy` (both git-ignored), and turns
+  real sending on, but only to the relay's own inbox and its "+" aliases. The sample accounts use those aliases, so
+  sign-in links, invitations, reminders and certificates really arrive, and only in the owner's inbox. Anyone else is
+  refused before Gmail is contacted (`EMAIL_PILOT_RECIPIENTS`). Gmail is shared with the public instance, so the daily
+  cap here is 60.
+- **Networks:** only the worker can reach the internet (to Gmail); the database, Redis and web cannot. No port is published.
+- **After a reboot:** Docker brings both instances back, and the sign-in task runs `academy.ps1 address` and the public
+  instance's `tunnel-sync`.
+- `deploy\preview\preview.ps1` still works and passes its command on.

@@ -92,7 +92,7 @@ def render(cert):
         c.drawCentredString(cx, top + 8, "E V E ' S   A R T S")
         c.setFillColor(MUTED)
         c.setFont("Plex", 10)
-        c.drawCentredString(cx, top - 10, "A C A D E M Y   ·   " + shape("الأكاديمية"))
+        c.drawCentredString(cx, top - 10, "A C A D E M Y      " + shape("الأكاديمية"))
 
     # Titles
     c.setFillColor(INK)
@@ -103,7 +103,7 @@ def render(cert):
     c.drawCentredString(cx, height - 192, "CERTIFICATE OF COMPLETION")
 
     c.setFont("Plex", 13)
-    c.drawCentredString(cx, height - 232, shape("تشهد أكاديمية EVE'S ARTS بأن") + "   ·   " + "This certifies that")
+    c.drawCentredString(cx, height - 232, shape("تشهد أكاديمية EVES ARTS بأن") + "      " + "This certifies that")
 
     # Holder name
     name = shape(cert.holder_name)
@@ -117,7 +117,7 @@ def render(cert):
 
     c.setFillColor(MUTED)
     c.setFont("Plex", 13)
-    c.drawCentredString(cx, height - 330, shape("أتمّ بنجاح برنامج") + "   ·   " + "has successfully completed")
+    c.drawCentredString(cx, height - 330, shape("أتمّ بنجاح برنامج") + "      " + "has successfully completed")
 
     c.setFillColor(INK)
     title_ar = shape(cert.program_title_ar)
@@ -162,7 +162,7 @@ def render(cert):
     c.drawImage(ImageReader(png), cx - q / 2, base - 10, q, q)
     c.setFillColor(MUTED)
     c.setFont("Plex", 8)
-    c.drawCentredString(cx, base - 22, shape("للتحقق امسح الرمز") + "  ·  " + "Scan to verify")
+    c.drawCentredString(cx, base - 22, shape("للتحقق امسح الرمز") + "      " + "Scan to verify")
     c.drawCentredString(cx, base - 34, url)
 
     c.showPage()

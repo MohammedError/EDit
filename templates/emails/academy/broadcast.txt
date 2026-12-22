@@ -1,0 +1,18 @@
+{% autoescape off %}{% for s in sections %}{{ s.academy }}
+{{ s.kicker }}
+
+{{ s.hello }}
+
+{{ s.heading }}
+
+{% for para in s.paragraphs %}{{ para }}
+
+{% endfor %}{% if s.button %}{{ s.button }}
+{{ url }}
+
+{% endif %}{{ s.sign }}
+{{ s.contact }}
+
+{{ s.why }}
+{% if not forloop.last %}
+{% endif %}{% endfor %}{% endautoescape %}

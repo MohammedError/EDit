@@ -137,7 +137,7 @@ def test_a_content_editor_writes_but_does_not_publish(client):
 
 
 def test_a_system_admin_can_open_every_course(client, course):
-    client.force_login(make_author("root@example.test", "system_admin"))
+    client.force_login(make_author("root@example.test", "campaign_admin"))
     assert client.get(reverse("studio:editor", args=[course.pk])).status_code == 200
 
 
@@ -151,7 +151,7 @@ def test_the_public_api_instance_does_not_route_the_studio(client, settings):
 def test_the_first_milestone_from_title_to_reopened_draft(api):
     response = api.post(reverse("studio:index"), {"title": "  New   course ", "language": "ar"})
     course = Course.objects.get()
-    assert response.url == reverse("studio:editor", args=[course.pk]) and course.title == "New course"
+    assert response.url == reverse("studio:editor", args=[course.pk]) + "#identity" and course.title == "New course"
     first = add_lesson(api, course, "First")
     second = add_lesson(api, course, "Second")
     top = add_block(api, course, first, "text", {"html": "<p>One</p>"})
@@ -326,7 +326,7 @@ def test_an_unfinished_course_lists_what_is_missing_and_where(api, course):
     block = add_block(api, course, lesson, "question")
     issues = send(api, course, "module.add", title="")["state"]["issues"]
     found = {(i["code"], i["id"]) for i in issues}
-    assert {("course_goal", None), ("pass_mark", None), ("lesson_title", lesson), ("question_prompt", block),
+    assert {("course_goal", None), ("scoring", None), ("lesson_title", lesson), ("question_prompt", block),
             ("question_options", block)} <= found
     assert publish(api, course, expect=409)["error"] == "not_ready"
 
@@ -335,7 +335,13 @@ def test_the_pass_mark_is_only_needed_with_questions(api, course):
     lesson = complete(api, course)
     assert publish(api, course)["number"] == 1
     add_block(api, course, lesson, "question", question())
-    assert [i["code"] for i in send(api, course, "lesson.update", id=lesson, revision=0, title="L")["state"]["issues"]] == ["pass_mark"]
+    state = send(api, course, "lesson.update", id=lesson, revision=0, title="L")["state"]
+    assert [i["code"] for i in state["issues"]] == ["scoring"]  # the author says whether questions are scored
+    data = {name: state["course"][name] for name in ("title", "summary", "goal", "audience", "minutes", "cover", "certificate")}
+    state = send(api, course, "course.update", revision=state["course"]["details_revision"], data={**data, "scored": True, "pass_mark": None})["state"]
+    assert [i["code"] for i in state["issues"]] == ["pass_mark"]
+    state = send(api, course, "course.update", revision=state["course"]["details_revision"], data={**data, "scored": False})["state"]
+    assert state["issues"] == []  # practice questions need no pass mark
 
 
 def test_publishing_freezes_a_version_and_edits_stay_in_the_draft(api, course, author):
@@ -444,7 +450,7 @@ def test_both_languages_have_the_same_keys_and_shapes():
 def test_arabic_counts():
     forms = AR["count_lessons"]
     assert [count(forms, n) for n in (1, 2, 3, 10, 11, 103)] == [
-        "درس واحد", "درسان", "3 دروس", "10 دروس", "11 درسًا", "103 دروس"]
+        "درس واحد", "درسان", "3 دروس", "10 دروس", "11 درسا", "103 دروس"]
 
 
 def test_the_design_rationale_matches_the_real_tokens():

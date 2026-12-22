@@ -7,3 +7,81 @@ from . import magic_link
 def request_sign_in_link(email, ip, next_url=""):
     # Runs in the background so the web response takes the same time for known and unknown addresses.
     magic_link.request_link(email, ip=ip, next_url=next_url)
+
+
+def _send(user, kind, url):
+    """One account message, written in the person's language, sent now through the configured mail server (Gmail).
+    The link may carry a secret token: it is never stored, so this goes out directly rather than through the outbox."""
+    from apps.campaigns import email_service
+    from apps.courses import mail
+
+    rendered, _ = mail.compose(kind, user.preferred_language, name=user.get_short_name() if user.full_name else "", url=url)
+    email, message_id = email_service.build_message(rendered, user.email)
+    email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
+    return email_service.send(email, message_id, requested=True)
+
+
+@shared_task(ignore_result=True)
+def send_verification(user_id, again=False):
+    from django.conf import settings
+    from django.urls import reverse
+
+    from apps.core import audit
+
+    from . import registration
+    from .models import User
+
+    user = User.objects.filter(pk=user_id, is_active=False).first()
+    if user is None:
+        return
+    token = registration.issue(user)
+    result = _send(user, "account_verify_again" if again else "account_verify",
+                   settings.SITE_URL + reverse("verify_email", args=[token]))
+    audit.record("auth.verification_sent", actor=user, details={"again": again, "sent": bool(result.ok), "error": result.error_code or ""})
+
+
+@shared_task(ignore_result=True)
+def send_account_exists(user_id):
+    from django.conf import settings
+    from django.urls import reverse
+
+    from .models import User
+
+    user = User.objects.filter(pk=user_id).first()
+    if user is not None:
+        _send(user, "account_exists", settings.SITE_URL + reverse("login"))
+
+
+@shared_task(ignore_result=True)
+def send_account_ready(user_id):
+    from django.conf import settings
+    from django.urls import reverse
+
+    from .models import User
+
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is not None:
+        _send(user, "account_ready", settings.SITE_URL + reverse("learn:home"))
+
+
+@shared_task(ignore_result=True)
+def send_password_reset(user_id):
+    from . import recovery
+    from .models import User
+
+    user = User.objects.filter(pk=user_id).first()
+    if recovery.may_reset(user):
+        _send(user, "password_reset", recovery.link_for(user))
+
+
+@shared_task(ignore_result=True)
+def send_password_changed(user_id):
+    """After a reset: tells the owner, so a change they did not make never goes unnoticed."""
+    from django.conf import settings
+    from django.urls import reverse
+
+    from .models import User
+
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is not None:
+        _send(user, "password_changed", settings.SITE_URL + reverse("login"))

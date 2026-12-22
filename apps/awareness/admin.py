@@ -52,3 +52,11 @@ class AwarenessCertificateAdmin(ReadOnlyAdmin):
 class CertificateEventAdmin(ReadOnlyAdmin):
     list_display = ("certificate", "action", "actor", "at")
     list_filter = ("action",)
+
+
+# The earlier product is retired from the Academy: its records stay in the database but leave the admin site.
+from django.conf import settings as _settings  # noqa: E402
+
+if not _settings.LEGACY_EMPLOYEE_PORTAL:
+    for _model in (Experience, Participation, AwarenessCertificate, CertificateEvent):
+        admin.site.unregister(_model)

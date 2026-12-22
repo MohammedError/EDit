@@ -13,11 +13,22 @@ class EmployeeForm(forms.ModelForm):
             "preferred_language",
             "department",
             "branch",
+            "job_role",
+            "hired_on",
             "groups",
             "employment_status",
             "account_status",
         ]
-        widgets = {"groups": forms.CheckboxSelectMultiple}
+        widgets = {"groups": forms.CheckboxSelectMultiple, "hired_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # An empty choice reads as nothing, not as a row of dashes.
+        for field in self.fields.values():
+            if getattr(field, "empty_label", None) == "---------":
+                field.empty_label = ""
+            elif isinstance(field, forms.ChoiceField) and not isinstance(field, forms.ModelChoiceField):
+                field.choices = [(value, "" if label == "---------" else label) for value, label in field.choices]
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -50,5 +61,5 @@ class ImportApplyForm(forms.Form):
 
 
 class UnitForm(forms.Form):
-    kind = forms.ChoiceField(choices=[("department", _("Department")), ("branch", _("Branch")), ("group", _("Group"))])
+    kind = forms.ChoiceField(choices=[("department", _("Department")), ("branch", _("Branch")), ("role", _("Job role")), ("group", _("Group"))])
     name = forms.CharField(max_length=150, label=_("Name"))

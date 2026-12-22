@@ -1,0 +1,74 @@
+{% extends "manage/base_manage.html" %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="muted"><a href="{% url 'mailings:broadcasts' %}">{{ t.bc_title }}</a></p><h1><bdi>{{ b.title }}</bdi></h1></div></div>
+
+<form class="broadcast" method="post">{% csrf_token %}
+  <section class="card">
+    <div class="field"><label for="b-title">{{ t.bc_name }}</label><input class="input" type="text" id="b-title" name="title" value="{{ b.title }}" maxlength="140"><p class="hint">{{ t.bc_name_hint }}</p></div>
+    <fieldset class="field"><legend>{{ t.bc_language }}</legend>
+      <label class="check"><input type="radio" name="language" value="both"{% if b.language == "both" %} checked{% endif %}> {{ t.bc_lang_both }}</label>
+      <label class="check"><input type="radio" name="language" value="ar"{% if b.language == "ar" %} checked{% endif %}> <span lang="ar">{{ t.bc_lang_ar }}</span></label>
+      <label class="check"><input type="radio" name="language" value="en"{% if b.language == "en" %} checked{% endif %}> <span lang="en">{{ t.bc_lang_en }}</span></label>
+    </fieldset>
+    <fieldset class="field"><legend>{{ t.bc_action }}</legend>
+      <label class="check"><input type="radio" name="action" value="signup"{% if b.action == "signup" %} checked{% endif %}> {{ t.bc_action_signup }}</label>
+      <label class="check"><input type="radio" name="action" value="academy"{% if b.action == "academy" %} checked{% endif %}> {{ t.bc_action_academy }}</label>
+      <label class="check"><input type="radio" name="action" value="library"{% if b.action == "library" %} checked{% endif %}> {{ t.bc_action_library }}</label>
+      <label class="check"><input type="radio" name="action" value="none"{% if b.action == "none" %} checked{% endif %}> {{ t.bc_action_none }}</label>
+    </fieldset>
+  </section>
+  <div class="broadcast__words">
+    <section class="card" lang="ar" dir="rtl"><h2>{{ t.bc_words_ar }}</h2>
+      <div class="field"><label for="s-ar">{{ t.bc_subject }}</label><input class="input" type="text" id="s-ar" name="subject_ar" value="{{ b.subject_ar }}" maxlength="140"></div>
+      <div class="field"><label for="p-ar">{{ t.bc_preheader }}</label><input class="input" type="text" id="p-ar" name="preheader_ar" value="{{ b.preheader_ar }}" maxlength="160"><p class="hint">{{ t.bc_preheader_hint }}</p></div>
+      <div class="field"><label for="h-ar">{{ t.bc_heading }}</label><input class="input" type="text" id="h-ar" name="heading_ar" value="{{ b.heading_ar }}" maxlength="140"></div>
+      <div class="field"><label for="w-ar">{{ t.bc_body }}</label><textarea class="input" id="w-ar" name="body_ar" rows="16" maxlength="4000">{{ b.body_ar }}</textarea><p class="hint">{{ t.bc_body_hint }}</p></div>
+      <div class="field"><label for="x-ar">{{ t.bc_button }}</label><input class="input" type="text" id="x-ar" name="button_ar" value="{{ b.button_ar }}" maxlength="60"></div>
+    </section>
+    <section class="card" lang="en" dir="ltr"><h2>{{ t.bc_words_en }}</h2>
+      <div class="field"><label for="s-en">{{ t.bc_subject }}</label><input class="input" type="text" id="s-en" name="subject_en" value="{{ b.subject_en }}" maxlength="140"></div>
+      <div class="field"><label for="p-en">{{ t.bc_preheader }}</label><input class="input" type="text" id="p-en" name="preheader_en" value="{{ b.preheader_en }}" maxlength="160"><p class="hint">{{ t.bc_preheader_hint }}</p></div>
+      <div class="field"><label for="h-en">{{ t.bc_heading }}</label><input class="input" type="text" id="h-en" name="heading_en" value="{{ b.heading_en }}" maxlength="140"></div>
+      <div class="field"><label for="w-en">{{ t.bc_body }}</label><textarea class="input" id="w-en" name="body_en" rows="16" maxlength="4000">{{ b.body_en }}</textarea><p class="hint">{{ t.bc_body_hint }}</p></div>
+      <div class="field"><label for="x-en">{{ t.bc_button }}</label><input class="input" type="text" id="x-en" name="button_en" value="{{ b.button_en }}" maxlength="60"></div>
+    </section>
+  </div>
+  <p><button class="btn btn--primary" type="submit">{{ t.bc_save }}</button></p>
+</form>
+
+<section class="card" id="preview"><h2>{{ t.bc_preview }}</h2>
+  <div class="broadcast__looks">
+    <figure><figcaption>{{ t.bc_desktop }}</figcaption><iframe class="look look--desktop" title="{{ t.bc_desktop }}" src="{% url 'mailings:broadcast_look' b.pk %}" sandbox></iframe></figure>
+    <figure><figcaption>{{ t.bc_phone }}</figcaption><iframe class="look look--phone" title="{{ t.bc_phone }}" src="{% url 'mailings:broadcast_look' b.pk %}" sandbox></iframe></figure>
+  </div>
+  <form method="post" action="{% url 'mailings:broadcast_test' b.pk %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">{{ t.bc_test }}</button></form>
+</section>
+
+<section class="card" id="people"><h2>{{ t.bc_people }}</h2>
+  <p class="lede">{{ t.bc_people_lead }}</p>
+  <form method="post" action="{% url 'mailings:broadcast_addresses' b.pk %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="field"><label for="a-text">{{ t.bc_paste }}</label><textarea class="input" id="a-text" name="text" rows="6" dir="ltr" spellcheck="false"></textarea></div>
+    <div class="field"><label for="a-file">{{ t.bc_file }}</label><input class="input" type="text" id="a-file" type="file" name="file" accept=".csv,text/csv"></div>
+    <button class="btn btn--secondary" type="submit">{{ t.bc_add }}</button>
+  </form>
+  {% if found %}<div class="alert alert--info" role="status"><div><p>{{ found.added }}{% if found.already %}<span class="sep"></span>{{ found.already }}{% endif %}{% if found.repeated %}<span class="sep"></span>{{ found.repeated }}{% endif %}</p>
+    {% if found.invalid %}<p>{{ t.bc_invalid }}</p><ul class="plain-list" dir="ltr">{% for x in found.invalid %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}</div></div>{% endif %}
+  <p class="broadcast__count"><strong>{{ total }}</strong></p>
+  {% if rows %}<form method="post" action="{% url 'mailings:broadcast_remove' b.pk %}">{% csrf_token %}
+    <div class="table-wrap"><table><thead><tr><th scope="col">{{ t.bc_select }}</th><th scope="col">{{ t.bc_address }}</th><th scope="col">{{ t.bc_person }}</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><td><input type="checkbox" name="row" value="{{ row.pk }}" aria-label="{{ t.bc_select }} {{ row.email }}"></td><td dir="ltr">{{ row.email }}</td><td>{{ row.name }}</td></tr>{% endfor %}</tbody></table></div>
+    <button class="btn btn--secondary btn--sm" type="submit">{{ t.bc_remove }}</button>
+  </form>{% else %}<p class="muted">{{ t.bc_list_empty }}</p>{% endif %}
+</section>
+
+<section class="card" id="send"><h2>{{ t.bc_send }}</h2>
+  <p class="lede">{{ quota }}</p>
+  {% if problems %}<div class="alert alert--warning" role="alert"><div>{% for p in problems %}<p>{{ p }}</p>{% endfor %}</div></div>
+  {% else %}<form method="post" action="{% url 'mailings:broadcast_confirm' b.pk %}">{% csrf_token %}
+    <div class="field"><label for="c-count">{{ t.bc_send_lead }}</label><input class="input" type="text" id="c-count" name="count" inputmode="numeric" autocomplete="off" required></div>
+    <button class="btn btn--primary" type="submit">{{ t.bc_confirm }}</button>
+  </form>{% endif %}
+  <form method="post" action="{% url 'mailings:broadcast_act' b.pk %}" class="mt-4">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="link-button" type="submit">{{ t.bc_delete }}</button></form>
+</section>
+{% endblock %}

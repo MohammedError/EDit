@@ -16,9 +16,16 @@ urlpatterns = [
         name="login",
     ),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("account/", account_views.account, name="account"),
     path("sign-in/", account_views.sign_in, name="sign_in"),
     path("sign-in/sent/", account_views.sign_in_sent, name="sign_in_sent"),
     path("sign-in/link/<str:token>/", account_views.magic_link_view, name="magic_link"),
+    path("sign-up/", account_views.sign_up, name="sign_up"),
+    path("sign-up/sent/", account_views.sign_up_sent, name="sign_up_sent"),
+    path("sign-up/verify/<str:token>/", account_views.verify_email, name="verify_email"),
+    path("password/", account_views.password_reset, name="password_reset"),
+    path("password/sent/", account_views.password_reset_sent, name="password_reset_sent"),
+    path("password/new/<str:uidb64>/<str:token>/", account_views.password_reset_confirm, name="password_reset_confirm"),
     path("", include("apps.learning.urls")),
     path("", include("apps.certificates.urls")),
     path("manage/", include("apps.core.manage_urls")),
@@ -29,6 +36,12 @@ urlpatterns = [
     path("manage/awareness/", include("apps.awareness.manage_urls")),
     # The Studio: where course authors write courses. Not routed on the public API instance.
     path("studio/", include("apps.courses.urls")),
+    # Where employees take published courses.
+    path("learn/", include("apps.courses.learn_urls")),
+    path("check/", include("apps.courses.check_urls")),
+    path("manage/courses/", include("apps.courses.results_urls")),
+    path("manage/training/", include("apps.courses.training_urls")),
+    path("manage/messages/", include("apps.mailings.urls")),
     # Employee awareness API (cross-site JSON for the GitHub Pages frontend).
     path("api/v1/", include("apps.awareness.api_urls")),
     # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).

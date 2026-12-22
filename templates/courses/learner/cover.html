@@ -1,13 +1,23 @@
-{% extends "courses/learner/base.html" %}{% load static %}
+{% extends "courses/learner/base.html" %}{% load static studio %}
 {% block learner %}
-<header class="column brandline"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.logo_alt }}"></header>
 <main id="main">
-  <div class="cover"><div class="column">
-    <h1>{{ course.title }}</h1>
-    {% if course.goal %}<p class="cover__goal">{{ course.goal }}</p>{% endif %}
-    {% if facts %}<dl class="facts">{% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endif %}
-    {% if first %}<a class="button" href="{% url 'studio:preview_lesson' course_id first.id %}{{ query }}">{{ t.l_start }}</a>{% endif %}
-  </div></div>
+  <div class="cover sheet art--{{ art }}">
+    <div class="cover__art art" id="artwork" data-art-of="{{ course.id }}"{% if enrollment %} role="img" aria-label="{{ art_text }}"{% else %} aria-hidden="true"{% endif %}>{% artwork art painted live=True %}</div>
+    <div class="cover__text">
+      <h1>{{ course.title }}</h1>
+      {% if course.summary %}<p class="cover__about">{{ course.summary }}</p>{% endif %}
+      {% if course.goal %}<p class="cover__goal"><span>{{ t.l_after }}</span> {{ course.goal }}</p>{% endif %}
+      {% if facts %}<dl class="facts">{% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endif %}
+      {% if enrollment.moved %}<p class="cover__note">{{ t.l_updated }}</p>{% endif %}
+      {% if reading and not preview %}<form class="reading" method="post" action="{% url 'learn:read_in' course.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <span id="reading-label">{{ t.l_read_in }}</span>{% for r in reading %}<button name="language" value="{{ r.code }}" lang="{{ r.code }}" aria-describedby="reading-label"{% if r.current %} aria-pressed="true" disabled{% else %} aria-pressed="false"{% endif %}>{{ r.label }}</button>{% endfor %}
+      </form>{% endif %}
+      {% if rule %}<p class="cover__rule">{{ rule }}</p>{% endif %}
+      {% if action %}<div class="cover__go"><a class="button button--big" href="{{ action.url }}">{{ action.label }}</a><p>{% if action.detail %}<bdi>{{ action.detail }}</bdi><br>{% endif %}{{ progress }}{% if left_line %}<br>{{ left_line }}{% endif %}{% if enrolled_on %}<br><span class="muted">{{ enrolled_on }}</span>{% endif %}</p></div>
+      {% elif enrol_url and not preview %}<form class="cover__go" method="post" action="{{ enrol_url }}">{% csrf_token %}<button class="button button--big" type="submit">{{ t.lib_enrol }}</button></form>
+      {% elif first %}<div class="cover__go"><a class="button button--big" href="{{ first.url }}">{{ t.l_start }}</a></div>{% endif %}
+    </div>
+  </div>
   <section class="column contents"><h2>{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
 </main>
 {% endblock %}

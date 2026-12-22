@@ -1,4 +1,4 @@
-<form class="activity" data-activity="acknowledgment">
+<form class="activity" id="a-{{ block.id }}" data-activity="acknowledgment"{% if block.data.required %} data-required{% endif %} data-block="{{ block.id }}"{% if block.state %} data-state="{{ block.state }}"{% endif %}>
   <p class="activity__prompt">{{ block.data.statement|linebreaksbr }}</p>
   {% if not block.data.required %}<p class="activity__hint">{{ t.l_optional }}</p>{% endif %}
   <button class="button">{{ t.l_confirm }}</button>

@@ -38,7 +38,7 @@ class CampaignForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["program"].label_from_instance = lambda p: p.title
-        self.fields["experience"].label_from_instance = lambda e: f"{e.title_ar} · {e.title_en}"
+        self.fields["experience"].label_from_instance = lambda e: f"{e.title_ar} ({e.title_en})"
         # Hand-picking individuals requires permission to see the employee list.
         if user is not None and not user.has_perm("people.view_employee"):
             self.fields.pop("employees")

@@ -2,10 +2,10 @@
 {% block title %}{{ lesson.title }}{% endblock %}
 {% block body_class %} simple__body--reading{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a> · {{ lesson.module.title }}</div>
+<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a><span class="sep"></span>{{ lesson.module.title }}</div>
 <article class="lesson">
   <header class="lesson__head">
-    <p class="eyebrow">{% blocktranslate %}Lesson {{ position }} of {{ total }}{% endblocktranslate %} · {% blocktranslate count m=lesson.minutes %}{{ m }} minute{% plural %}{{ m }} minutes{% endblocktranslate %}</p>
+    <p class="eyebrow">{% blocktranslate %}Lesson {{ position }} of {{ total }}{% endblocktranslate %}<span class="sep"></span>{% blocktranslate count m=lesson.minutes %}{{ m }} minute{% plural %}{{ m }} minutes{% endblocktranslate %}</p>
     <h1>{{ c.title }}</h1>
   </header>
 
@@ -80,7 +80,7 @@
   <details class="sources">
     <summary>{% translate "Sources" %}</summary>
     <p class="small muted">{% translate "Facts and recommendations in this lesson are based on these official sources. Examples and workplace situations are illustrative." %}</p>
-    <ul>{% for s in lesson.sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank" class="ltr">{{ s.publisher }} — {{ s.title }}</a></li>{% endfor %}</ul>
+    <ul>{% for s in lesson.sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank" class="ltr">{{ s.publisher }}  {{ s.title }}</a></li>{% endfor %}</ul>
   </details>
 
   <nav class="lesson__nav" aria-label="{% translate 'Lessons' %}">

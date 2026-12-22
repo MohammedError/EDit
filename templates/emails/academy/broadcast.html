@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ sections.0.lang }}" dir="{{ sections.0.dir }}" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ subject }}</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+<style>
+  body { margin:0; padding:0; width:100% !important; background:#eef2f6; }
+  table { border-collapse:collapse; }
+  a { color:#0d4170; }
+  @media (max-width:620px) {
+    .sheet { width:100% !important; }
+    .pad { padding-left:24px !important; padding-right:24px !important; }
+    .heading { font-size:27px !important; line-height:37px !important; }
+    .full, .full td, .full a { display:block !important; width:100% !important; text-align:center !important; box-sizing:border-box; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body, .dm-page { background:#0b1724 !important; }
+    .dm-sheet { background:#10263d !important; border-color:#1f3a56 !important; }
+    .dm-text, .dm-text p, .dm-text h1 { color:#eef3f7 !important; }
+    .dm-soft { color:#b8c7d6 !important; }
+    .dm-rule { border-color:#1f3a56 !important; }
+  }
+</style>
+</head>
+<body class="dm-page" style="margin:0;padding:0;background:#eef2f6;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#eef2f6;">{{ preheader }}</div>
+<table role="presentation" class="dm-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef2f6" style="background:#eef2f6;">
+<tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" class="sheet dm-sheet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dde5ec;border-top:6px solid #0d4170;">
+    <tr><td class="pad dm-rule" align="center" style="padding:24px 44px 20px 44px;border-bottom:1px solid #dde5ec;">
+      <img src="{{ logo }}" width="64" height="64" alt="" style="display:block;margin:0 auto;width:64px;height:64px;border:0;">
+      {% for s in sections %}<p class="dm-text" dir="{{ s.dir }}" lang="{{ s.lang }}" style="margin:{% if forloop.first %}10px{% else %}2px{% endif %} 0 0 0;font-family:{{ s.font }};font-size:15px;line-height:22px;font-weight:700;color:#0d4170;text-align:center;">{{ s.academy }}</p>{% endfor %}
+    </td></tr>
+    {% for s in sections %}
+    <tr><td class="pad dm-text{% if not forloop.first %} dm-rule{% endif %}" dir="{{ s.dir }}" align="{{ s.align }}" lang="{{ s.lang }}" style="padding:{% if forloop.first %}26px{% else %}34px{% endif %} 44px 6px 44px;font-family:{{ s.font }};text-align:{{ s.align }};{% if not forloop.first %}border-top:1px solid #dde5ec;{% endif %}">
+      <p class="dm-soft" style="margin:0 0 14px 0;font-size:14px;line-height:20px;font-weight:700;color:#0d4170;">{{ s.kicker }}</p>
+      <p style="margin:0 0 12px 0;font-size:17px;line-height:28px;color:#10263d;">{{ s.hello }}</p>
+      <h1 class="heading" style="margin:0 0 18px 0;font-size:31px;line-height:42px;font-weight:800;color:#10263d;">{{ s.heading }}</h1>
+      {% for para in s.paragraphs %}<p style="margin:0 0 14px 0;font-size:17px;line-height:30px;color:#10263d;">{{ para|linebreaksbr }}</p>{% endfor %}
+    </td></tr>
+    {% if s.button %}<tr><td class="pad" dir="{{ s.dir }}" align="{{ s.align }}" style="padding:18px 44px 6px 44px;text-align:{{ s.align }};">
+      <table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" align="{{ s.align }}" dir="{{ s.dir }}"><tr>
+        <td align="center" bgcolor="#0d4170" style="background:#0d4170;border-radius:6px;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ url }}" style="height:52px;v-text-anchor:middle;width:280px;" arcsize="12%" strokecolor="#0d4170" fillcolor="#0d4170"><center style="color:#ffffff;font-family:{{ s.font }};font-size:16px;font-weight:bold;">{{ s.button }}</center></v:roundrect><![endif]--><!--[if !mso]><!--><a href="{{ url }}" target="_blank" style="display:inline-block;padding:15px 38px;border:1px solid #0d4170;border-radius:6px;font-family:{{ s.font }};font-size:16px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">{{ s.button }}</a><!--<![endif]--></td>
+      </tr></table>
+    </td></tr>{% endif %}
+    <tr><td class="pad dm-text" dir="{{ s.dir }}" align="{{ s.align }}" style="padding:22px 44px {% if forloop.last %}34px{% else %}10px{% endif %} 44px;font-family:{{ s.font }};text-align:{{ s.align }};">
+      <p style="margin:0;font-size:16px;line-height:26px;font-weight:700;color:#10263d;">{{ s.sign }}</p>
+      <p class="dm-soft" style="margin:4px 0 0 0;font-size:14px;line-height:23px;color:#4a5d72;">{{ s.contact|linebreaksbr }}</p>
+    </td></tr>
+    {% endfor %}
+  </table>
+  <table role="presentation" class="sheet" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+    {% for s in sections %}<tr><td class="pad dm-soft" dir="{{ s.dir }}" align="{{ s.align }}" lang="{{ s.lang }}" style="padding:{% if forloop.first %}20px{% else %}6px{% endif %} 44px {% if forloop.last %}20px{% else %}6px{% endif %} 44px;font-family:{{ s.font }};font-size:13px;line-height:21px;color:#4a5d72;text-align:{{ s.align }};">{{ s.why|linebreaksbr }}</td></tr>{% endfor %}
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

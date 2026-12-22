@@ -41,7 +41,7 @@ def test_certificate_email_has_the_pdf_and_the_links(passed, mailoutbox, setting
     assert len(mailoutbox) == 1
     message = mailoutbox[0]
     assert message.to == ["sara@example.test"]
-    assert message.subject == f"Certificate {passed.public_id}: you completed Five Pauses"
+    assert message.subject == f"Certificate {passed.public_id} You completed Five Pauses"
     assert "https://example.test/EDit/#/download/" in message.body
     assert "example.test/EDit/verify" in message.body
     assert "{" not in message.body
@@ -67,7 +67,7 @@ def test_arabic_certificate_email(client, employee, mailoutbox, django_capture_o
     api(client, "submit", token=token)
     cert = AwarenessCertificate.objects.get(participation__employee=employee)
     deliver_certificate_email(cert.pk)
-    assert mailoutbox[0].subject == f"الشهادة {cert.public_id}: أتممت «خمس وقفات»"
+    assert mailoutbox[0].subject == f"الشهادة {cert.public_id} أتممت خمس وقفات"
     assert mailoutbox[0].attachments[0][0].endswith("-ar.pdf")
 
 

@@ -1,15 +1,13 @@
-{% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Sign in" %}{% endblock %}
-{% block content %}
-<div class="auth-card card">
-  {% if valid %}
-    <h1>{% translate "You're almost in" %}</h1>
-    <p>{% translate "Tap the button to sign in to EVE'S ARTS Academy." %}</p>
-    <form method="post">{% csrf_token %}<button class="btn btn--primary btn--block" type="submit">{% translate "Sign in" %}</button></form>
-  {% else %}
-    <h1>{% translate "This link can't be used" %}</h1>
-    <p>{% translate "Sign-in links work only once and expire after 15 minutes. Request a new one — it takes a few seconds." %}</p>
-    <a class="btn btn--primary btn--block" href="{% url 'sign_in' %}">{% translate "Get a new link" %}</a>
-  {% endif %}
-</div>
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.signin_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+{% if valid %}
+<h1>{{ s.signin_title }}</h1>
+<p>{{ s.link_ready }}</p>
+<form method="post">{% csrf_token %}<button class="button" type="submit">{{ s.signin_submit }}</button></form>
+{% else %}
+<h1>{{ s.link_dead_title }}</h1>
+<p>{{ s.link_dead_body }}</p>
+<p><a class="button" href="{% url 'sign_in' %}">{{ s.link_new }}</a></p>
+{% endif %}
 {% endblock %}

@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}EVE'S ARTS · {{ title }}
+{% load i18n %}{% autoescape off %}EVES ARTS {{ title }}
 
 {% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
 

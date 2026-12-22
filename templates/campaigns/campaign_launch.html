@@ -1,7 +1,7 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
 {% block title %}{% translate "Review and send" %}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a> / <a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a><span class="sep"></span><a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
 <div class="page-head"><h1>{% translate "Review and send" %}</h1></div>
 
 {% if not sending_allowed %}
@@ -24,7 +24,7 @@
       <dt>{% translate "Excluded" %}</dt><dd>{{ breakdown.excluded_inactive|add:breakdown.excluded_undeliverable }}</dd>
     </dl>
     <div class="stat mt-4"><div class="stat__value">{{ breakdown.eligible }}</div>
-      <div class="stat__label">{% blocktranslate with ar=breakdown.eligible_ar en=breakdown.eligible_en %}recipients · {{ ar }} in Arabic, {{ en }} in English{% endblocktranslate %}</div></div>
+      <div class="stat__label">{% blocktranslate with ar=breakdown.eligible_ar en=breakdown.eligible_en %}recipients, {{ ar }} in Arabic, {{ en }} in English{% endblocktranslate %}</div></div>
     <p class="small muted mt-4">{% translate "Each person receives a separate email addressed only to them. No one can see other recipients." %}</p>
   </section>
 

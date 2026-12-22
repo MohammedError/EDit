@@ -24,6 +24,16 @@ def backoff_seconds(attempts):
     return min(30 * 2 ** max(attempts - 1, 0), 3600)  # 30s, 1m, 2m, 4m ... capped at 1h
 
 
+def _settle_broadcast(email):
+    if email.kind == OutboundEmail.Kind.BROADCAST and not email.options.get("test"):
+        from apps.mailings import broadcasts
+        from apps.mailings.models import Broadcast
+
+        found = Broadcast.objects.filter(pk=email.options.get("broadcast")).first()
+        if found:
+            broadcasts.settle(found)
+
+
 def _finish(email, status, error="", detail="", **fields):
     now = timezone.now()
     values = {"status": status, "last_error": error[:40], "last_error_detail": detail[:300], "updated_at": now,
@@ -34,6 +44,8 @@ def _finish(email, status, error="", detail="", **fields):
     if status in (S.FAILED, S.BLOCKED):
         # Class of failure only: never the address, the code or the message.
         logger.warning("outbound email %s (%s) %s: %s", email.pk, email.kind, status, error)
+    if status in OutboundEmail.FINAL:
+        _settle_broadcast(email)
     return status
 
 
@@ -55,9 +67,29 @@ def _record_code_error(email, error):
 
 
 def daily_cap_reached():
+    """The everyday ceiling for course messages. Broadcasts have their own share (see _broadcast_hold)."""
     since = timezone.now() - timedelta(days=1)
-    used = OutboundEmail.objects.filter(accepted_at__gte=since).count()
+    used = OutboundEmail.objects.filter(accepted_at__gte=since).exclude(kind=OutboundEmail.Kind.BROADCAST).count()
     return used >= settings.OUTBOX_DAILY_LIMIT
+
+
+def _broadcast_hold(email):
+    """Seconds to wait before this broadcast email may go, or 0. Paused broadcasts wait for the Administrator (None)."""
+    from apps.mailings.models import Broadcast
+
+    if email.options.get("test"):
+        return 0
+    broadcast = Broadcast.objects.filter(pk=email.options.get("broadcast")).first()
+    if broadcast is None or broadcast.status == Broadcast.Status.CANCELLED:
+        return -1
+    if broadcast.paused_at:
+        return None
+    since = timezone.now() - timedelta(days=1)
+    accepted = OutboundEmail.objects.filter(kind=OutboundEmail.Kind.BROADCAST, accepted_at__gte=since).exclude(options__has_key="test")
+    if accepted.count() < settings.BROADCAST_DAILY_LIMIT:
+        return 0
+    oldest = accepted.order_by("accepted_at").values_list("accepted_at", flat=True).first()
+    return max(600, int((oldest + timedelta(days=1) - timezone.now()).total_seconds()) + 60)
 
 
 def deliver_now(email_id):
@@ -71,16 +103,29 @@ def deliver_now(email_id):
         return "skipped"
     email = (OutboundEmail.objects.select_related("person", "code", "certificate__participation")
              .get(pk=email_id))
+    if email.kind == OutboundEmail.Kind.BROADCAST:
+        wait = _broadcast_hold(email)
+        if wait == -1:
+            return _finish(email, S.CANCELLED, "broadcast_cancelled")
+        if wait is None or wait > 0:
+            # Back in the queue without using an attempt: paused (the Administrator resumes it) or the daily share is used
+            # up (it carries on by itself when the share frees up). Never sent twice: the row is the same.
+            OutboundEmail.objects.filter(pk=email.pk, status=S.SENDING).update(
+                status=S.QUEUED, attempts=F("attempts") - 1, last_error="paused" if wait is None else "quota", updated_at=timezone.now())
+            if wait:
+                deliver.apply_async((email.pk,), countdown=wait)
+            return S.QUEUED
 
     if not email_service.sending_allowed():
         _record_code_error(email, "sending_disabled")
         return _finish(email, S.BLOCKED, "sending_disabled", "Test mode is off and no verified mail server is set up")
-    if email_service.pilot_blocked(email.to_email):
+    # A test copy only ever goes to the signed in sender's own address (send_test, broadcasts.test): not a recipient list.
+    if not email.options.get("test") and email_service.pilot_blocked(email.to_email):
         _record_code_error(email, "pilot_blocked")
         return _finish(email, S.BLOCKED, "pilot_blocked", "Recipient is outside EMAIL_PILOT_RECIPIENTS")
     if email.person_id and not email.person.can_receive_email:
         return _finish(email, S.BLOCKED, "suppressed", "Address is suppressed after a bounce or complaint")
-    if daily_cap_reached():
+    if email.kind != OutboundEmail.Kind.BROADCAST and daily_cap_reached():
         _record_code_error(email, "daily_cap")
         return _finish(email, S.BLOCKED, "daily_cap", f"OUTBOX_DAILY_LIMIT ({settings.OUTBOX_DAILY_LIMIT}) reached")
 
@@ -96,7 +141,8 @@ def deliver_now(email_id):
         msg.reply_to = [settings.EMAIL_REPLY_TO]
     for filename, content, mimetype in message.attachments:
         msg.attach(filename, content, mimetype)
-    result = email_service.send(msg, message_id)
+    email_service.attach_inline(msg, message.inline)
+    result = email_service.send(msg, message_id, requested=bool(email.options.get("test")))  # a test copy goes to its sender only
     done = timezone.now()
     if result.ok:
         OutboundEmail.objects.filter(pk=email.pk, status=S.SENDING).update(
@@ -106,6 +152,7 @@ def deliver_now(email_id):
             sandbox=settings.EMAIL_TEST_MODE,
             last_error="", last_error_detail="")
         _side_effects(email, done)
+        _settle_broadcast(email)
         return S.ACCEPTED
     _record_code_error(email, result.error_code)
     if result.temporary and email.attempts < settings.OUTBOX_MAX_ATTEMPTS:

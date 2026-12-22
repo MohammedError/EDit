@@ -133,6 +133,17 @@ def problems(kind, data, assets):
     return found
 
 
+def excerpt(kind, data):
+    """A few words that help an author recognise a block in a list."""
+    import re
+    from html import unescape
+
+    rows = data.get("items") or [{}]
+    text = (data.get("html") or data.get("prompt") or data.get("statement") or data.get("alt") or data.get("label")
+            or rows[0].get("text") or rows[0].get("title") or "")
+    return unescape(re.sub(r"<[^>]+>", " ", text)).strip()[:80]
+
+
 def public_data(kind, data):
     """The learner's copy. Which option is right, and why, stays on the server until it has marked an answer."""
     if kind != "question":

@@ -1,0 +1,38 @@
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{{ t.check_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">{% endblock %}
+{% block body %}
+<header class="home-top">
+  <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.logo_alt }}">
+  <div>{% include "courses/language.html" %}</div>
+</header>
+<main class="checking" id="main">
+  {% if found %}
+  <h1>{% if valid %}{{ t.check_valid }}{% else %}{{ t.check_revoked }}{% endif %}</h1>
+  <div class="check__sheet {% if valid %}sheet art--{{ found.art }}{% else %}is-revoked{% endif %}">
+    <div class="check__art art" aria-hidden="true">{% if valid %}{% artwork found.art 1 %}{% else %}{% artwork found.art 0 %}{% endif %}</div>
+    <dl>
+      <div><dt>{{ t.check_holder }}</dt><dd><bdi>{{ found.holder_name }}</bdi></dd></div>
+      <div><dt>{{ t.check_course }}</dt><dd lang="{{ found.language }}"><bdi>{{ found.title }}</bdi></dd></div>
+      <div><dt>{{ t.check_date }}</dt><dd>{{ day }}</dd></div>
+      <div><dt>{{ t.check_issued }}</dt><dd>{{ issued }}</dd></div>
+      <div><dt>{{ t.check_issuer }}</dt><dd>{{ t.check_company }}</dd></div>
+      <div><dt>{{ t.check_label }}</dt><dd><bdi dir="ltr">{{ found.shown_id }}</bdi></dd></div>
+      {% if found.replaced_by %}<div><dt>{{ t.check_replaced }}</dt><dd><a href="{% url 'check:certificate' found.replaced_by.public_id %}"><bdi dir="ltr">{{ found.replaced_by.public_id }}</bdi></a></dd></div>{% endif %}
+    </dl>
+  </div>
+  <p><a href="{% url 'check:form' %}">{{ t.check_again }}</a></p>
+  {% else %}
+  <h1>{{ t.check_title }}</h1>
+  <form action="{% url 'check:form' %}" class="check__form">
+    <div class="field">
+      <label for="number">{{ t.check_label }}</label>
+      <input class="input" id="number" name="number" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" required value="{{ typed|default:'' }}" aria-describedby="number-hint{% if missing or limited %} number-wrong{% endif %}"{% if missing %} aria-invalid="true"{% endif %}>
+      <p class="hint" id="number-hint">{{ t.check_hint }}</p>
+    </div>
+    <button class="button">{{ t.check_submit }}</button>
+    {% if limited %}<p class="wrong" id="number-wrong" role="alert">{{ t.check_limited }}</p>{% elif missing %}<p class="wrong" id="number-wrong" role="alert">{{ missing_line }}<br>{{ t.check_missing_hint }}</p>{% endif %}
+  </form>
+  {% endif %}
+</main>
+{% endblock %}

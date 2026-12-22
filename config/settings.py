@@ -1,4 +1,4 @@
-"""EVE'S ARTS Academy settings. All secrets and environment-specific values come from env vars."""
+"""EVES ARTS Academy settings. All secrets and environment-specific values come from env vars."""
 
 import json
 import os
@@ -8,6 +8,8 @@ from urllib.parse import unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
+
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -59,7 +61,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 ALLOWED_HOSTS += env_list("DJANGO_EXTRA_ALLOWED_HOSTS", "")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
-COMPANY_NAME = env("COMPANY_NAME", "EVE'S ARTS")
+COMPANY_NAME = env("COMPANY_NAME", "EVES ARTS")
 # Official logo (PNG/JPG) for certificates. Empty = typographic wordmark. Never generated or guessed.
 BRAND_LOGO_PATH = env("BRAND_LOGO_PATH", "")
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (Caddy in production = 1).
@@ -86,6 +88,7 @@ INSTALLED_APPS = [
     "apps.awareness",
     "apps.outbox",
     "apps.courses",
+    "apps.mailings",
     "apps.campaigns",  # keep last: roles are synced after this app migrates
 ]
 
@@ -147,6 +150,7 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
+PASSWORD_RESET_TIMEOUT = 30 * 60  # a password reset link works for 30 minutes and once
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
@@ -258,6 +262,7 @@ IMPORT_MAX_ROWS = 20000
 LANGUAGE_CODE = "ar"
 LANGUAGES = [("ar", _("Arabic")), ("en", _("English"))]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = ["config.formats"]  # dates and times without commas colons or dots
 LANGUAGE_COOKIE_NAME = "academy_language"
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 LANGUAGE_COOKIE_SAMESITE = "Lax"
@@ -297,6 +302,9 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.campaigns.tasks.dispatch_due_campaigns",
         "schedule": 60.0,
     },
+    "mailings-due": {"task": "apps.mailings.tasks.dispatch_due", "schedule": 60.0},
+    "course-reminders": {"task": "apps.courses.tasks.send_reminders", "schedule": crontab(hour=8, minute=0)},
+    "course-newcomers": {"task": "apps.courses.tasks.add_newcomers", "schedule": crontab(hour=7, minute=30)},
     "outbox-release-stale": {"task": "apps.outbox.tasks.release_stale", "schedule": 300.0},
     "outbox-retention": {"task": "apps.outbox.tasks.apply_retention", "schedule": 6 * 3600.0},
     "outbox-relay-bounces": {"task": "apps.outbox.tasks.poll_relay_bounces", "schedule": 300.0},
@@ -315,13 +323,17 @@ GRAPH_TENANT_ID = env("GRAPH_TENANT_ID", "")
 GRAPH_CLIENT_ID = env("GRAPH_CLIENT_ID", "")
 GRAPH_CLIENT_SECRET = env("GRAPH_CLIENT_SECRET", "")
 GRAPH_SENDER = env("GRAPH_SENDER", "")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVE'S ARTS Academy <academy@example.com>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVES ARTS Academy <academy@example.com>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # Optional Reply-To on transactional email (empty: none; replies then go to DEFAULT_FROM_EMAIL).
 EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")
 # Transactional outbox: at most this many messages per day (0 = no cap), kept this many days, retried this often.
 OUTBOX_DAILY_LIMIT = int(env("OUTBOX_DAILY_LIMIT", "2000"))
+# Gmail allows a personal account about 500 messages a day (support.google.com/mail/answer/22839). Broadcasts get their
+# own share of it, sent a few seconds apart, so activation, sign in, password and certificate emails always have room.
+BROADCAST_DAILY_LIMIT = int(env("BROADCAST_DAILY_LIMIT", "300"))
+BROADCAST_PACE_SECONDS = int(env("BROADCAST_PACE_SECONDS", "8"))
 OUTBOX_RETENTION_DAYS = int(env("OUTBOX_RETENTION_DAYS", "90"))
 OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
 # Postal delivery webhooks: the server's public signing key (base64 DER, from Postal), checked on every call.

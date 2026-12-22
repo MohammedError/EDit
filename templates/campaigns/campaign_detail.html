@@ -5,8 +5,7 @@
 <div class="page-head">
   <div>
     <h1>{{ campaign.name }}</h1>
-    <p>{{ campaign.get_kind_display }} · {% include "campaigns/_status.html" with status=campaign.status label=campaign.get_status_display %}
-      {% if campaign.status != "draft" and campaign.test_mode %}<span class="badge badge--warning">{% translate "Sent in test mode" %}</span>{% endif %}</p>
+    <p>{{ campaign.get_kind_display }}<span class="sep"></span>{% include "campaigns/_status.html" with status=campaign.status label=campaign.get_status_display %} {% if campaign.status != "draft" and campaign.test_mode %}<span class="badge badge--warning">{% translate "Sent in test mode" %}</span>{% endif %}</p>
   </div>
   <div class="actions">
     {% if campaign.is_editable and perms.campaigns.change_campaign %}<a class="btn btn--secondary" href="{% url 'campaigns:edit' campaign.pk %}">{% translate "Edit" %}</a>{% endif %}
@@ -21,7 +20,7 @@
 {% if campaign.status != "draft" %}
 <section class="card">
   <div class="card__title"><h2>{% translate "Delivery" %}</h2>
-    <span class="small muted">{% translate "Started" %}: {{ campaign.started_at|date:"j M Y H:i"|default:"—" }} · {% translate "Finished" %}: {{ campaign.finished_at|date:"j M Y H:i"|default:"—" }}</span></div>
+    <span class="small muted">{% translate "Started" %}: {{ campaign.started_at|date:"j M Y H:i"|default:"" }}<span class="sep"></span>{% translate "Finished" %}: {{ campaign.finished_at|date:"j M Y H:i"|default:"" }}</span></div>
   <div class="grid grid--4">
     <div class="stat"><div class="stat__value">{{ stats.total }}</div><div class="stat__label">{% translate "Targeted messages" %}</div></div>
     <div class="stat"><div class="stat__value">{{ stats.pending|add:stats.queued }}</div><div class="stat__label">{% translate "Waiting in queue" %}</div></div>
@@ -50,7 +49,7 @@
   <h2>{% translate "Recipients" %}</h2>
   <dl class="dl">
     <dt>{% translate "Audience" %}</dt><dd>{{ campaign.get_audience_display }}</dd>
-    <dt>{% translate "Will receive the email" %}</dt><dd><strong>{{ breakdown.eligible }}</strong> ({% translate "Arabic" %}: {{ breakdown.eligible_ar }} · {% translate "English" %}: {{ breakdown.eligible_en }})</dd>
+    <dt>{% translate "Will receive the email" %}</dt><dd><strong>{{ breakdown.eligible }}</strong> ({% translate "Arabic" %}: {{ breakdown.eligible_ar }}<span class="sep"></span>{% translate "English" %}: {{ breakdown.eligible_en }})</dd>
     <dt>{% translate "Excluded: inactive" %}</dt><dd>{{ breakdown.excluded_inactive }}</dd>
     <dt>{% translate "Excluded: address cannot receive email" %}</dt><dd>{{ breakdown.excluded_undeliverable }}</dd>
   </dl>

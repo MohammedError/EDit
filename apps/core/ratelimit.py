@@ -43,6 +43,11 @@ def hit(key, limit):
     return 0
 
 
+def blocked(key, limit):
+    """Whether the window is already full, without counting anything (for checks that count only failures)."""
+    return (cache.get(key) or 0) >= limit.count
+
+
 def remaining_cooldown(key, seconds):
     """A one-shot cooldown: returns 0 and starts it if it isn't running, else the seconds left."""
     now = int(time.time())

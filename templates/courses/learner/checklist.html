@@ -1,5 +1,6 @@
-<fieldset class="activity" data-activity="checklist" data-progress="{{ t.l_checked }}">
+<fieldset class="activity" id="a-{{ block.id }}" data-activity="checklist"{% if block.data.required %} data-required{% endif %} data-block="{{ block.id }}"{% if block.state %} data-state="{{ block.state }}"{% endif %} data-progress="{{ t.l_checked }}">
   <legend{% if not block.data.prompt %} class="sr-only"{% endif %}>{{ block.data.prompt|default:t.l_checklist }}</legend>
   <p class="activity__hint"><span role="status"></span>{% if not block.data.required %}<span>{{ t.l_optional }}</span>{% endif %}</p>
   {% for item in block.data.items %}<label class="choice"><input type="checkbox" value="{{ item.key }}"><span>{{ item.text }}</span></label>{% endfor %}
+  <p class="wrong" role="alert"></p>
 </fieldset>

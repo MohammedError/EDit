@@ -1,0 +1,8 @@
+{% load studio %}<li>
+  <a class="shelf__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
+  <div><h3 lang="{{ row.language }}"><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
+    {% if row.why %}<p class="shelf__why">{{ row.why }}</p>{% endif %}
+    {% if not row.started and row.goal %}<p lang="{{ row.language }}"><bdi>{{ row.goal }}</bdi></p>{% endif %}</div>
+  <div>{% if row.started %}<p>{{ row.progress }}</p>{% else %}{% for fact in row.facts %}<p>{{ fact }}</p>{% endfor %}{% endif %}
+    {% if row.due %}<p{% if row.late %} class="is-late"{% endif %}>{{ row.due }}</p>{% endif %}</div>
+</li>

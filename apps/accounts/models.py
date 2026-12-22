@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -48,6 +49,10 @@ class User(AbstractUser):
 
     def save(self, *args, **kwargs):
         self.email = (self.email or "").strip().lower()
+        # There is exactly one Administrator. No path (a form, the admin site, a script, a crafted request) can make a
+        # second one: the rule sits here, under all of them. It is created once with `manage.py create_administrator`.
+        if self.is_superuser and type(self).objects.filter(is_superuser=True).exclude(pk=self.pk).exists():
+            raise ValidationError("There is already an Administrator; there can only be one.")
         super().save(*args, **kwargs)
 
     def get_full_name(self):
@@ -69,6 +74,21 @@ class LoginToken(models.Model):
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
     next_url = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "created_at"])]
+
+
+class EmailVerification(models.Model):
+    """A link that proves someone controls the address they signed up with. Only its SHA-256 hash is stored; it lasts
+    30 minutes, works once, and a newer one makes the older ones stop working."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_verifications")
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         indexes = [models.Index(fields=["user", "created_at"])]

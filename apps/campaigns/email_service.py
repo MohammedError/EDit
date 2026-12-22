@@ -82,14 +82,27 @@ class SendResult:
     error: str = ""
 
 
+SENDER_NAMES = {"ar": "أكاديمية فنون حواء", "en": "EVES ARTS Academy"}
+
+
+def sender(language):
+    """The configured address under a display name in the reader's language. The address itself never changes."""
+    from email.utils import formataddr, parseaddr
+
+    name, address = parseaddr(settings.DEFAULT_FROM_EMAIL)
+    if not address or language not in SENDER_NAMES:
+        return settings.DEFAULT_FROM_EMAIL
+    return formataddr((SENDER_NAMES[language], address))
+
+
 def build_message(rendered, to_address, *, headers=None):
     """Exactly one recipient per message: no To/Cc/Bcc lists, so addresses are never exposed to each other."""
     domain = settings.DEFAULT_FROM_EMAIL.rsplit("@", 1)[-1].strip("> ") or "academy.local"
     message_id = make_msgid(domain=domain)
     msg = EmailMultiAlternatives(
-        subject=rendered.subject,
+        subject=" ".join(rendered.subject.split()),  # one line: copy written as short lines never breaks a header
         body=rendered.text,
-        from_email=settings.DEFAULT_FROM_EMAIL,
+        from_email=sender(getattr(rendered, "language", "")),
         to=[to_address],
         headers={"Message-ID": message_id, "Auto-Submitted": "auto-generated", **(headers or {})},
     )
@@ -97,12 +110,29 @@ def build_message(rendered, to_address, *, headers=None):
     return msg, message_id
 
 
-def send(msg, message_id, connection=None):
+def attach_inline(msg, images):
+    """Pictures the HTML shows with cid: links. With nothing else attached they travel as multipart/related, so mail
+    programs treat them as part of the message and not as files to download."""
+    from email.mime.image import MIMEImage
+
+    if images and not msg.attachments:
+        msg.mixed_subtype = "related"
+    for cid, content in images:
+        part = MIMEImage(content, "png")
+        part.add_header("Content-ID", f"<{cid}>")
+        part.add_header("Content-Disposition", "inline", filename=f"{cid}.png")
+        msg.attach(part)
+
+
+def send(msg, message_id, connection=None, requested=False):
+    """`requested`: a message the person asked for themselves on the site (activating their account, a sign in link, a
+    password reset), sent only to the address they typed. Those reach any address; the pilot list keeps guarding
+    everything the Academy sends on its own (course invitations, reminders, notices)."""
     from anymail.exceptions import AnymailAPIError, AnymailError, AnymailInvalidAddress, AnymailRecipientsRefused
 
     from apps.core.mail_graph import GraphError
 
-    if any(pilot_blocked(address) for address in msg.recipients()):
+    if not requested and any(pilot_blocked(address) for address in msg.recipients()):
         return SendResult(False, temporary=False, error_code="pilot_blocked",
                           error="Recipient is not on EMAIL_PILOT_RECIPIENTS (pilot mode); nothing was sent")
     try:

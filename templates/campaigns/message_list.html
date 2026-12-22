@@ -1,7 +1,7 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
 {% block title %}{% translate "Message log" %}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a> / <a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
+<div class="breadcrumb"><a href="{% url 'campaigns:list' %}">{% translate "Email Campaign Manager" %}</a><span class="sep"></span><a href="{% url 'campaigns:detail' campaign.pk %}">{{ campaign.name }}</a></div>
 <div class="page-head"><div><h1>{% translate "Message log" %}</h1><p>{% blocktranslate with total=stats.total accepted=stats.accepted %}{{ accepted }} of {{ total }} accepted by the mail server{% endblocktranslate %}</p></div></div>
 <form method="get" class="filters" role="search">
   <div class="field"><label for="f-q">{% translate "Search email" %}</label><input type="search" id="f-q" name="q" value="{{ filters.q|default:'' }}" dir="ltr"></div>

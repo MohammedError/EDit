@@ -1,5 +1,8 @@
 # Product brief: EVE'S ARTS | Employee Awareness
 
+> This brief describes the public awareness experience (`apps/awareness`, `web/`), which stays as it is. The company
+> academy (`apps/courses`) is a separate product, defined in `docs/academy/05-company-academy.md`.
+
 ## The product in one sentence
 
 A short, guided experience of 3–5 minutes in which an administrative employee sees five everyday digital risks, answers five practical questions, and receives a verifiable certificate in their name.

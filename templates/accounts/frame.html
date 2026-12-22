@@ -1,0 +1,10 @@
+{% extends "courses/base.html" %}{% load static studio %}
+{% block head %}{{ block.super }}<script type="module" src="{% static 'studio/js/signin.js' %}"></script>{% endblock %}
+{% block body %}{% studio_strings as s %}
+<main class="signin" id="main" data-show-password="{{ s.pw_show }}" data-hide-password="{{ s.pw_hide }}">
+  <div class="signin__form">
+    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
+{% block form %}{% endblock %}<div class="signin__language">{% include "courses/language.html" %}</div></div>
+  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
+</main>
+{% endblock %}

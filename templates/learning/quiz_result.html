@@ -1,8 +1,8 @@
 {% extends "simple_base.html" %}{% load i18n learning %}
-{% block title %}{% translate "Quiz result" %} · {{ program.title }}{% endblock %}
+{% block title %}{% translate "Quiz result" %} {{ program.title }}{% endblock %}
 {% block body_class %} simple__body--reading{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a> · {% translate "Final quiz" %}</div>
+<div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a><span class="sep"></span>{% translate "Final quiz" %}</div>
 
 <section class="result {% if attempt.passed %}result--pass{% else %}result--retry{% endif %}" role="status">
   <p class="eyebrow">{% blocktranslate with n=attempt.number %}Attempt {{ n }}{% endblocktranslate %}</p>

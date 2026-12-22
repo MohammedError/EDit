@@ -1,19 +1,19 @@
-{% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Sign in" %}{% endblock %}
-{% block content %}
-<div class="auth-card card">
-  <h1>{% translate "Welcome to EVE'S ARTS Academy" %}</h1>
-  <p>{% translate "Enter your work email. We will send you a sign-in link — no password needed." %}</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ next }}">
-    <div class="field{% if form.email.errors %} field--invalid{% endif %}">
-      <label for="id_email">{% translate "Work email" %}</label>
-      <input type="email" name="email" id="id_email" autocomplete="email" inputmode="email" required dir="ltr" value="{{ form.email.value|default:'' }}" autofocus>
-      {% for error in form.email.errors %}<div class="field__error">{% translate "Please enter a valid email address." %}</div>{% endfor %}
-    </div>
-    <button class="btn btn--primary btn--block" type="submit">{% translate "Email me a sign-in link" %}</button>
-  </form>
-  <p class="small muted mt-4">{% translate "Academy administrator?" %} <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Sign in with password" %}</a></p>
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.signin_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<div>
+  <p class="hint">{{ s.academy }}</p>
+  <h1>{{ s.signin_title }}</h1>
 </div>
+<p>{{ s.link_body }}</p>
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="id_email">{{ s.signin_email }}</label>
+    <input class="input" type="email" name="email" id="id_email" autocomplete="email" inputmode="email" required dir="ltr" value="{{ form.email.value|default:'' }}"{% if form.email.errors %} aria-invalid="true" aria-describedby="email-error"{% endif %} autofocus>
+    {% if form.email.errors %}<p class="wrong" id="email-error" role="alert">{{ s.link_invalid_email }}</p>{% endif %}
+  </div>
+  <button class="button" type="submit">{{ s.link_submit }}</button>
+</form>
+<p><a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{{ s.link_password }}</a></p>
 {% endblock %}

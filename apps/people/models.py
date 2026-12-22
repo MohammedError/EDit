@@ -34,6 +34,15 @@ class EmployeeGroup(_NamedUnit):
         verbose_name_plural = _("groups")
 
 
+class JobRole(_NamedUnit):
+    """What someone does (an accountant, a designer, a team lead), independent of where they sit. The company names
+    its own roles, by hand or through the import file; none are built in."""
+
+    class Meta(_NamedUnit.Meta):
+        verbose_name = _("job role")
+        verbose_name_plural = _("job roles")
+
+
 class Employee(models.Model):
     """Roster entry. Deliberately minimal: only what the Academy needs (data minimisation)."""
 
@@ -67,6 +76,9 @@ class Employee(models.Model):
     )
     branch = models.ForeignKey(Branch, verbose_name=_("branch"), null=True, blank=True, on_delete=models.SET_NULL)
     groups = models.ManyToManyField(EmployeeGroup, verbose_name=_("groups"), blank=True)
+    job_role = models.ForeignKey(JobRole, verbose_name=_("job role"), null=True, blank=True, on_delete=models.SET_NULL)
+    # Lets training reach people who joined recently. Empty when the company has not provided it.
+    hired_on = models.DateField(_("start date"), null=True, blank=True)
     employment_status = models.CharField(
         _("employee status"), max_length=10, choices=EmploymentStatus.choices, default=EmploymentStatus.ACTIVE
     )
@@ -79,9 +91,12 @@ class Employee(models.Model):
     email_status_reason = models.CharField(max_length=255, blank=True)
     class Source(models.TextChoices):
         ROSTER = "roster", _("Added by an administrator")
-        SELF = "self", _("Registered themselves")
+        SELF = "self", _("Registered themselves")  # the earlier awareness experience, not the Academy
+        ACADEMY = "academy", _("Registered in the Academy")
 
     source = models.CharField(_("source"), max_length=10, choices=Source.choices, default=Source.ROSTER, db_index=True)
+    # Everyone who is an employee of the Academy: added by an administrator, or registered and verified their address.
+    ACADEMY_SOURCES = (Source.ROSTER, Source.ACADEMY)
     # Last time this person proved they control the address (6-digit code in the awareness experience).
     email_verified_at = models.DateTimeField(_("email verified"), null=True, blank=True)
     user = models.OneToOneField(
@@ -107,7 +122,10 @@ class Employee(models.Model):
 
     @property
     def first_name(self):
-        return self.full_name.split()[0] if self.full_name else ""
+        """The name to greet someone by. "عبد الله" and "أبو بكر" are one name in two words."""
+        words = self.full_name.split()
+        pair = len(words) > 1 and words[0].lower() in {"عبد", "أبو", "ابو", "أم", "ام", "نور", "abd", "abu", "umm"}
+        return " ".join(words[:2 if pair else 1])
 
     @property
     def can_receive_email(self):

@@ -1,13 +1,90 @@
-// Activities on the learner's page. Answers are marked by the server; the page never knows the right one beforehand.
+// Activities on the learner's page. The server marks and stores every answer; the page never knows the right one
+// beforehand, and only shows something as done after the server has said so. The preview uses the same code against an
+// address that marks with the same rules and stores nothing.
+
+import { paint } from "./artwork.js";
+import { calm, play } from "./motion.js";
 
 const learner = document.querySelector(".learner");
 const csrf = learner.querySelector("[name=csrfmiddlewaretoken]").value;
+const preview = "preview" in learner.dataset;
 
 const line = (text, tag = "p") => {
   const el = document.createElement(tag);
   el.textContent = text;
   return el;
 };
+
+const wrong = (text) => {
+  const el = line(text);
+  el.className = "wrong";
+  return el;
+};
+
+const stored = (el) => (el.dataset.state ? JSON.parse(el.dataset.state) : null);
+
+async function send(block, answer) {
+  let response;
+  try {
+    response = await fetch(learner.dataset.answer, {
+      method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      body: JSON.stringify({ block, answer }),
+    });
+  } catch {
+    throw new Error(learner.dataset.failed);
+  }
+  const reply = await response.json().catch(() => null);
+  if (!response.ok || !reply) throw new Error(reply?.message ?? learner.dataset.failed);
+  return reply;
+}
+
+// ---- What this lesson still asks for, and the course's artwork, both from what the server has stored ----
+const here = document.getElementById("here");
+const settled = new Set();
+const paintings = [...learner.querySelectorAll("[data-painting]")].map((el) => ({ svg: el.querySelector("svg"), from: el.dataset.from }));
+paintings.forEach(({ svg, from }) => { if (from !== undefined) paint(svg, Number(svg.dataset.progress), { from: Number(from) }); });
+
+function drawHere() {
+  if (!here) return;
+  const open = [...learner.querySelectorAll("[data-activity][data-required]")].filter((el) => !settled.has(el.id));
+  const { n, total } = here.dataset;
+  const parts = [];
+  if (open.length) {
+    parts.push(line(here.dataset.left, "span"), ...open.map((el) => {
+      const a = line(here.dataset[el.dataset.activity], "a");
+      a.href = `#${el.id}`;
+      return a;
+    }));
+  } else if (n !== undefined && "complete" in here.dataset) {
+    parts.push(line(here.dataset.all, "span"));
+    const on = learner.querySelector(".onward__next");
+    if (on.getAttribute("href") === here.dataset.summary) on.querySelector(".button").textContent = here.dataset.result;
+    else {
+      const a = line(here.dataset.result, "a");
+      a.href = here.dataset.summary;
+      parts.push(a);
+    }
+  } else if (n !== undefined) parts.push(line(here.dataset.done.replace("{n}", n).replace("{total}", total), "span"));
+  here.replaceChildren(...parts);
+  // The same state in the lists of lessons, which the server drew when the page opened.
+  if (n !== undefined) learner.querySelectorAll('a[aria-current="page"] .mark').forEach((el) => { el.dataset.state = open.length ? "partial" : "ready"; });
+}
+
+function settleBack(reply) { // an item was unticked: the lesson is open again
+  here.dataset.n = reply.done;
+  paintings.forEach(({ svg }) => paint(svg, reply.done / reply.total));
+  drawHere();
+}
+
+function settle(el, reply) {
+  settled.add(el.id);
+  if (reply?.total) {
+    here.dataset.n = reply.done;
+    if (reply.complete) here.dataset.complete = "";
+    paintings.forEach(({ svg }) => { if (Number(svg.dataset.progress) !== reply.done / reply.total) paint(svg, reply.done / reply.total); });
+  }
+  drawHere();
+}
 
 for (const form of document.querySelectorAll("[data-activity=question]")) {
   const button = form.querySelector("button");
@@ -17,12 +94,41 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
   const ask = button.textContent;
   let used = 0;
   let marked = false;
+  let before = stored(form); // what was answered on an earlier visit
+
+  const show = (reply) => {
+    marked = true;
+    inputs.forEach((i) => { i.disabled = true; });
+    result.dataset.passed = String(reply.passed);
+    const verdict = line("");
+    verdict.append(line(reply.passed ? button.dataset.right : button.dataset.wrong, "strong"));
+    // What was said about an answer stands inside that answer; a screen reader hears it with the verdict.
+    inputs.filter((i) => i.checked).forEach((i) => {
+      const choice = i.closest(".choice");
+      choice.dataset.mark = reply.passed ? "right" : inputs[0].type === "radio" ? "wrong" : "";
+      const said = reply.feedback.find((f) => f.key === i.value);
+      if (!said) return;
+      const why = line(said.text, "span");
+      why.className = "choice__why";
+      why.setAttribute("aria-hidden", "true");
+      choice.append(why);
+      if (!before) play(why, [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }]);
+    });
+    const heard = line(reply.feedback.map((f) => f.text).join(" "));
+    heard.className = "sr-only";
+    result.replaceChildren(verdict, heard, ...(reply.explanation ? [line(reply.explanation)] : []),
+      ...(reply.left_text ? [line(reply.left_text)] : []));
+    const out = preview ? used >= limit : reply.left === 0;
+    button.hidden = reply.passed || out;
+    button.textContent = button.dataset.again;
+  };
 
   const reset = () => {
     marked = false;
     result.replaceChildren();
     delete result.dataset.passed;
-    inputs.forEach((i) => { i.disabled = false; i.checked = false; });
+    inputs.forEach((i) => { i.disabled = false; i.checked = false; delete i.closest(".choice").dataset.mark; });
+    form.querySelectorAll(".choice__why").forEach((el) => el.remove());
     button.textContent = ask;
     inputs[0].focus();
   };
@@ -32,63 +138,138 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
     if (marked) return reset();
     if (button.getAttribute("aria-busy") === "true") return null;
     button.setAttribute("aria-busy", "true");
-    let reply = null;
     try {
-      const response = await fetch(learner.dataset.answer, {
-        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
-        body: JSON.stringify({ block: form.dataset.block, answer: inputs.filter((i) => i.checked).map((i) => i.value) }),
-      });
-      reply = await response.json();
-      if (!response.ok) throw new Error(reply.message);
+      const reply = await send(form.dataset.block, inputs.filter((i) => i.checked).map((i) => i.value));
+      used += 1;
+      show(reply);
+      settle(form, reply);
     } catch (error) {
-      const wrong = line(error.message);
-      wrong.className = "wrong";
-      result.replaceChildren(wrong);
-      return null;
+      result.replaceChildren(wrong(error.message));
     } finally {
       button.removeAttribute("aria-busy");
     }
-    used += 1;
-    marked = true;
-    inputs.forEach((i) => { i.disabled = true; });
-    result.dataset.passed = String(reply.passed);
-    const verdict = line("");
-    verdict.append(line(reply.passed ? button.dataset.right : button.dataset.wrong, "strong"));
-    result.replaceChildren(verdict, ...reply.feedback.map((f) => line(f.text)), ...(reply.explanation ? [line(reply.explanation)] : []));
-    if (reply.passed || used >= limit) button.hidden = true;
-    else button.textContent = button.dataset.again;
     return null;
   });
+
+  if (before) {
+    inputs.forEach((i) => { i.checked = before.answer.includes(i.value); });
+    show(before);
+    before = null;
+    settled.add(form.id);
+  }
 }
 
 for (const list of document.querySelectorAll("[data-activity=checklist]")) {
   const boxes = [...list.querySelectorAll("input")];
   const status = list.querySelector("[role=status]");
-  const count = () => {
-    status.textContent = list.dataset.progress.replace("{n}", boxes.filter((b) => b.checked).length).replace("{total}", boxes.length);
+  const trouble = list.querySelector("[role=alert]");
+  let saved = stored(list)?.ticked ?? [];
+  let queue = Promise.resolve();
+  const ticked = () => boxes.filter((b) => b.checked).map((b) => b.value);
+  const show = (keys) => {
+    boxes.forEach((b) => { b.checked = keys.includes(b.value); });
+    status.textContent = list.dataset.progress.replace("{n}", keys.length).replace("{total}", boxes.length);
   };
-  list.addEventListener("change", count);
-  count();
+  list.addEventListener("change", () => {
+    const wanted = ticked();
+    show(wanted);
+    if (preview) { if (wanted.length === boxes.length) settle(list); return; }
+    // One at a time and in order, so the last tick is the one that stays. A failure goes back to what is stored.
+    queue = queue.then(async () => {
+      try {
+        const reply = await send(list.dataset.block, wanted);
+        saved = wanted;
+        if (wanted.length === boxes.length) settle(list, reply);
+        else if (!("complete" in here.dataset)) { settled.delete(list.id); settleBack(reply); }
+        trouble.textContent = "";
+      } catch (error) {
+        show(saved);
+        trouble.textContent = error.message;
+      }
+    });
+  });
+  show(saved);
+  if (saved.length === boxes.length) settled.add(list.id);
 }
 
 for (const form of document.querySelectorAll("[data-activity=acknowledgment]")) {
-  form.addEventListener("submit", (event) => {
+  const button = form.querySelector("button");
+  const result = form.querySelector(".result");
+  const confirmed = () => {
+    button.hidden = true;
+    result.replaceChildren(line(result.dataset.done));
+  };
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    form.querySelector("button").hidden = true;
-    const result = form.querySelector(".result");
-    result.append(line(result.dataset.done));
+    if (preview) { settle(form); return confirmed(); }
+    if (button.getAttribute("aria-busy") === "true") return null;
+    button.setAttribute("aria-busy", "true");
+    try {
+      const reply = await send(form.dataset.block, true);
+      confirmed();
+      settle(form, reply);
+    } catch (error) {
+      result.replaceChildren(wrong(error.message));
+    } finally {
+      button.removeAttribute("aria-busy");
+    }
+    return null;
   });
+  if (stored(form)?.done) { confirmed(); settled.add(form.id); }
+}
+drawHere();
+
+// ---- Coming back to a long lesson: an offer to go on from the same paragraph, never a jump ----
+const flow = document.getElementById("flow");
+if (flow && !preview) {
+  const key = `learn:at:${window.location.pathname}`;
+  const pieces = [...flow.querySelectorAll(":scope > *, .prose > *")];
+  let place = 0;
+  try { place = Number(localStorage.getItem(key)) || 0; } catch { /* storage disabled */ }
+  const resume = document.getElementById("resume");
+  if (!window.location.hash && place > 1 && place < pieces.length - 1 && pieces[place].getBoundingClientRect().top > window.innerHeight) {
+    resume.hidden = false;
+    resume.addEventListener("click", () => {
+      pieces[place].scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+      pieces[place].tabIndex = -1;
+      pieces[place].focus({ preventScroll: true });
+      resume.hidden = true;
+    });
+  }
+  let waiting = 0;
+  window.addEventListener("scroll", () => {
+    clearTimeout(waiting);
+    waiting = setTimeout(() => {
+      const at = pieces.findIndex((el) => el.getBoundingClientRect().bottom > 0);
+      try { if (window.scrollY > 200) localStorage.setItem(key, at); } catch { /* not remembered */ }
+    }, 300);
+  }, { passive: true });
+}
+
+// ---- Passing: the artwork is painted from the first line once, the first time the result is seen ----
+const finale = learner.querySelector("[data-finale]");
+if (finale) {
+  const key = `learn:seen:${finale.dataset.finale}`;
+  let seen = true;
+  try { seen = localStorage.getItem(key) === "1"; localStorage.setItem(key, "1"); } catch { /* storage disabled: no scene */ }
+  if (!seen) {
+    paint(finale.querySelector("svg"), 1, { from: 0 });
+    const sheet = learner.querySelector(".award__sheet");
+    if (sheet && !calm()) play(sheet, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900, fill: "backwards" });
+  }
 }
 
 // Preview width, remembered while moving between lessons.
-const stage = document.getElementById("stage");
-const widths = document.getElementById("width");
-const apply = (value) => {
-  stage.dataset.width = value;
-  widths.querySelector(`[value=${value}]`).checked = true;
-};
-widths.addEventListener("change", (event) => {
-  apply(event.target.value);
-  sessionStorage.setItem("studio:width", event.target.value);
-});
-apply(sessionStorage.getItem("studio:width") === "phone" ? "phone" : "wide");
+if (document.getElementById("width")) {
+  const stage = document.getElementById("stage");
+  const widths = document.getElementById("width");
+  const apply = (value) => {
+    stage.dataset.width = value;
+    widths.querySelector(`[value=${value}]`).checked = true;
+  };
+  widths.addEventListener("change", (event) => {
+    apply(event.target.value);
+    sessionStorage.setItem("studio:width", event.target.value);
+  });
+  apply(sessionStorage.getItem("studio:width") === "phone" ? "phone" : "wide");
+}

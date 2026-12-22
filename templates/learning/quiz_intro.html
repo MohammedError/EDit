@@ -1,5 +1,5 @@
 {% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Final quiz" %} · {{ program.title }}{% endblock %}
+{% block title %}{% translate "Final quiz" %} {{ program.title }}{% endblock %}
 {% block content %}
 <div class="breadcrumb"><a href="{% url 'learning:program' program.slug %}">{{ program.title }}</a></div>
 <header class="page-head"><div><p class="eyebrow">{% translate "Final quiz" %}</p><h1>{{ program.title }}</h1></div></header>

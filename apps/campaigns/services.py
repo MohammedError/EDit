@@ -267,7 +267,7 @@ def retry_failed(campaign, user, *, include_unknown=False, request=None):
 
 def send_test(campaign, user, *, language, request=None):
     rendered = render_campaign_email(campaign, first_name=user.get_short_name(), language=language)
-    rendered.subject = f"[TEST] {rendered.subject}"
+    rendered.subject = f"TEST {rendered.subject}"
     email, message_id = email_service.build_message(rendered, user.email)
     result = email_service.send(email, message_id)
     audit.record(
@@ -288,11 +288,11 @@ def start_provider_verification(user, request=None):
     with translation.override(user.preferred_language):
         from django.utils.translation import gettext as _
 
-        subject = _("EVE'S ARTS Academy: email provider verification code")
+        subject = _("EVES ARTS Academy: email provider verification code")
         text = _("Your verification code is: %(code)s\n\nEnter it on the email provider page to enable real sending.") % {"code": code}
     rendered = RenderedEmail(subject=subject, text=text, html=linebreaks(escape(text)), language=user.preferred_language)
     email, message_id = email_service.build_message(rendered, user.email)
-    result = email_service.send(email, message_id)
+    result = email_service.send(email, message_id, requested=True)  # to the signed in operator's own address only
     if result.ok:
         ProviderVerification.objects.create(
             fingerprint=email_service.provider_fingerprint(), sent_to=user.email,

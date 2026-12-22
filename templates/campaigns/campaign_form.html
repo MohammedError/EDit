@@ -22,8 +22,7 @@
 
   <section class="card">
     <h2>{% translate "2. Message" %}</h2>
-    <p class="small muted">{% translate "Write each language on its own; do not translate word for word. Available variables:" %}
-      {% for v in variables %}<code class="ltr">{% templatetag openvariable %}{{ v }}{% templatetag closevariable %}</code>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <p class="small muted">{% translate "Write each language on its own; do not translate word for word. Available variables:" %} {% for v in variables %}<code class="ltr">{% templatetag openvariable %}{{ v }}{% templatetag closevariable %}</code>{% if not forloop.last %}<span class="sep"></span>{% endif %}{% endfor %}</p>
     <div class="grid grid--2">
       <div lang="ar" dir="rtl">
         <h3>العربية</h3>

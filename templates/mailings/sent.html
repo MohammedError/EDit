@@ -1,0 +1,25 @@
+{% extends "manage/base_manage.html" %}{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'mailings:index' %}">{{ t.back }}</a></p>
+<div class="page-head"><div><h1><bdi>{{ title }}</bdi></h1><p>{{ kind }}</p></div></div>
+{% if mode %}<p class="note-line">{{ mode }}</p>{% endif %}
+{% if reason %}<p class="needs">{{ reason }}</p>{% endif %}
+<dl class="result-facts">
+  <div><dt>{{ t.col_state }}</dt><dd>{{ state }}</dd></div><div><dt>{{ t.col_when }}</dt><dd>{{ when }}</dd></div>
+  {% if mailing.confirmed_by %}<div><dt>{{ t.col_by }}</dt><dd><bdi>{{ mailing.confirmed_by.get_full_name|default:mailing.confirmed_by.email }}</bdi></dd></div>{% endif %}
+  <div><dt>{{ t.col_people }}</dt><dd>{% if mailing.status == "sent" %}{{ page.paginator.count }}{% else %}{{ mailing.confirmed_count|default:0 }}{% endif %}</dd></div>
+  {% for label, n in tally %}<div><dt>{{ label }}</dt><dd>{{ n }}</dd></div>{% endfor %}
+</dl>
+{% if mailing.status == "scheduled" and may_send %}<form method="post" action="{% url 'mailings:unschedule' mailing.pk %}">{% csrf_token %}<button class="btn btn--secondary">{{ t.unschedule }}</button></form>{% endif %}
+{% if rows %}
+<p class="muted">{{ t.status_hint }}</p>
+{% if retry_label and may_send %}<form method="post" action="{% url 'mailings:retry' mailing.pk %}" class="retry">{% csrf_token %}<button class="btn btn--secondary">{{ retry_label }}</button> <span class="muted">{{ t.retry_hint }}</span></form>{% endif %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">{{ t.col_name }}</th><th scope="col">{{ t.col_language }}</th><th scope="col">{{ t.col_state }}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><th scope="row"><bdi>{{ r.name }}</bdi>{% if r.unit %}<span class="cell-sub">{{ r.unit }}</span>{% endif %}</th><td>{{ r.language }}</td><td>{% if r.bad %}<span class="needs">{{ r.status }}</span>{% else %}{{ r.status }}{% endif %}{% if r.error %}<span class="cell-sub ltr">{{ r.error }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% endif %}
+<section class="band"><h2>{{ t.look }}</h2><iframe class="look-frame" title="{{ t.look }}" src="{% url 'mailings:look' mailing.pk ui_language %}"></iframe></section>
+{% endblock %}

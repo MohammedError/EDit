@@ -1,13 +1,15 @@
 {% extends "courses/base.html" %}{% load static studio %}
 {% block title %}{% studio_strings as s %}{{ s.signin_title }}{% endblock %}
+{% block head %}{{ block.super }}<script type="module" src="{% static 'studio/js/signin.js' %}"></script>{% endblock %}
 {% block body %}{% studio_strings as s %}
-<main class="signin" id="main">
-  <div class="signin__brand"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}"></div>
+<main class="signin" id="main" data-show-password="{{ s.pw_show }}" data-hide-password="{{ s.pw_hide }}">
   <div class="signin__form">
+    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
     <div>
       <p class="hint">{{ s.academy }}</p>
       <h1>{{ s.signin_title }}</h1>
     </div>
+    {% if request.GET.reset %}<p class="hint" role="status">{{ s.pw_done }}</p>{% endif %}
     <form method="post" novalidate>{% csrf_token %}
       {% if form.non_field_errors or form.errors %}<p class="wrong" role="alert" id="signin-error">{{ s.signin_error }}</p>{% endif %}
       <div class="field">
@@ -21,7 +23,11 @@
       <input type="hidden" name="next" value="{{ next }}">
       <button class="button" type="submit">{{ s.signin_submit }}</button>
     </form>
+    <p><a href="{% url 'password_reset' %}">{{ s.pw_forgot }}</a></p>
+    <p>{{ s.su_none }} <a href="{% url 'sign_up' %}">{{ s.su_title }}</a></p>
+    <p><a href="{% url 'sign_in' %}">{{ s.su_link_instead }}</a></p>
     <div class="signin__language">{% include "courses/language.html" %}</div>
   </div>
+  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
 </main>
 {% endblock %}

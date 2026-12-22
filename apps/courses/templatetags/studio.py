@@ -1,4 +1,5 @@
 from django import template
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 
 from ..strings import strings
@@ -10,3 +11,11 @@ register = template.Library()
 def studio_strings():
     """The Studio's copy in the visitor's language, for pages whose view belongs to another app (sign-in)."""
     return strings(get_language())
+
+
+@register.simple_tag
+def artwork(name, progress=1, live=False):
+    """An artwork painted to `progress`, inline so that it can go on being painted."""
+    from apps.courses import covers
+
+    return mark_safe(covers.svg(covers.known(name) or covers.NAMES[0], float(progress), live))

@@ -80,6 +80,13 @@ def directions():
     return '<div class="dirs">' + "".join(sample.format(key=k, name=n) for k, n in names.items()) + "</div>"
 
 
+def cover_table():
+    sys.path.insert(0, str(ROOT))
+    from apps.courses import covers
+
+    return '<ul class="covers">' + "".join(f"<li>{covers.svg(name).strip()}<span>{covers.LABELS['ar'][name]}</span></li>" for name in covers.NAMES) + "</ul>"
+
+
 def inline(text):
     text = html.escape(text, quote=False)
     text = re.sub(r"`([^`]+)`", r'<code dir="ltr">\1</code>', text)
@@ -127,6 +134,7 @@ th{font-weight:600;border-color:var(--ink)}ul[class]{list-style:none;padding:0}
 .swatches i{height:40px;border:1px solid var(--line)}.pair{display:inline-block;padding:4px 12px;border:1px solid var(--line)}
 .sizes li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:baseline;padding-block:8px;border-bottom:1px solid var(--line)}.sizes code{font-size:.875rem}
 .spaces{columns:3 220px}.spaces li{display:flex;justify-content:space-between;padding-block:4px}
+.wide{display:block;width:100%}.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}.covers svg{display:block;width:100%;border:1px solid var(--line)}
 .dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:24px}figure{margin:0}figcaption{font-weight:500;padding-block:8px}
 .dir>div{display:grid;grid-template-columns:150px 1fr;border:1px solid var(--line);min-height:230px;background:var(--p);color:var(--k)}
 .dir nav{display:grid;align-content:start;gap:8px;padding:16px;background:var(--w)}.dir nav span{display:flex;align-items:center;gap:8px}.dir nav i{width:13px;height:13px;border:2px solid var(--a);border-radius:50%;background:var(--a)}.dir .miss i{background:linear-gradient(var(--a) 50%,transparent 50%)}
@@ -139,7 +147,9 @@ th{font-weight:600;border-color:var(--ink)}ul[class]{list-style:none;padding:0}
 def build():
     tokens = read_tokens()
     blocks = {"tokens:colour": colour_table(tokens), "contrast": contrast_table(tokens), "tokens:type": type_table(tokens),
-              "tokens:space": space_table(tokens), "directions": directions()}
+              "tokens:space": space_table(tokens), "directions": directions(), "covers": cover_table(),
+              "certificates": '<img class="wide" alt="ثلاثة اتجاهات لتصميم الشهادة" src="data:image/png;base64,'
+              + base64.b64encode((FOLDER / "certificate-directions.png").read_bytes()).decode() + '">'}
     body, contents = markdown((FOLDER / "source.md").read_text(encoding="utf-8"), blocks)
 
     def embed(path, kind):

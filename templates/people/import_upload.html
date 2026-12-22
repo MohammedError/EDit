@@ -16,13 +16,13 @@
     <div class="table-wrap"><table>
       <thead><tr><th>{% translate "Column" %}</th><th>{% translate "Accepted titles" %}</th><th>{% translate "Required" %}</th></tr></thead>
       <tbody>
-        <tr><td>{% translate "Name" %}</td><td>name · الاسم</td><td>{% translate "Yes" %}</td></tr>
-        <tr><td>{% translate "Work email" %}</td><td>email · البريد الإلكتروني</td><td>{% translate "Yes" %}</td></tr>
-        <tr><td>{% translate "Language" %}</td><td>language · اللغة <span class="cell-sub">ar / en · عربي / إنجليزي</span></td><td>{% translate "No (Arabic if empty)" %}</td></tr>
-        <tr><td>{% translate "Department" %}</td><td>department · الإدارة</td><td>{% translate "No" %}</td></tr>
-        <tr><td>{% translate "Branch" %}</td><td>branch · الفرع</td><td>{% translate "No" %}</td></tr>
-        <tr><td>{% translate "Groups" %}</td><td>groups · المجموعات <span class="cell-sub">{% translate "separate with ;" %}</span></td><td>{% translate "No" %}</td></tr>
-        <tr><td>{% translate "Status" %}</td><td>status · الحالة <span class="cell-sub">active / inactive · نشط / غير نشط</span></td><td>{% translate "No (active if empty)" %}</td></tr>
+        <tr><td>{% translate "Name" %}</td><td>name<span class="sep"></span>الاسم</td><td>{% translate "Yes" %}</td></tr>
+        <tr><td>{% translate "Work email" %}</td><td>email<span class="sep"></span>البريد الإلكتروني</td><td>{% translate "Yes" %}</td></tr>
+        <tr><td>{% translate "Language" %}</td><td>language<span class="sep"></span>اللغة <span class="cell-sub">ar<span class="sep"></span>en<span class="sep"></span>عربي<span class="sep"></span>إنجليزي</span></td><td>{% translate "No (Arabic if empty)" %}</td></tr>
+        <tr><td>{% translate "Department" %}</td><td>department<span class="sep"></span>الإدارة</td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Branch" %}</td><td>branch<span class="sep"></span>الفرع</td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Groups" %}</td><td>groups<span class="sep"></span>المجموعات <span class="cell-sub">{% translate "separate with ;" %}</span></td><td>{% translate "No" %}</td></tr>
+        <tr><td>{% translate "Status" %}</td><td>status<span class="sep"></span>الحالة <span class="cell-sub">active<span class="sep"></span>inactive<span class="sep"></span>نشط<span class="sep"></span>غير نشط</span></td><td>{% translate "No (active if empty)" %}</td></tr>
       </tbody>
     </table></div>
     <p class="mt-4"><a href="{% static 'samples/employees-template.csv' %}" download>{% translate "Download a blank template (CSV)" %}</a></p>

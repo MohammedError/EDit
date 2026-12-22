@@ -13,6 +13,7 @@
 <div class="grid grid--3 mt-4">
   <div class="card"><h2>{% translate "Departments" %}</h2>{% for d in departments %}<div>{{ d.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
   <div class="card"><h2>{% translate "Branches" %}</h2>{% for b in branches %}<div>{{ b.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
+  <div class="card"><h2>{% translate "Job roles" %}</h2>{% for r in roles %}<div>{{ r.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
   <div class="card"><h2>{% translate "Groups" %}</h2>{% for g in groups %}<div>{{ g.name }}</div>{% empty %}<p class="muted">{% translate "None yet" %}</p>{% endfor %}</div>
 </div>
 {% endblock %}

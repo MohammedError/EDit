@@ -176,3 +176,17 @@ class TestImportViews:
         Employee.objects.create(full_name="=HYPERLINK(\"http://evil\")", email="formula@example.com")
         body = admin_client.get(reverse("people:export")).content.decode("utf-8-sig")
         assert "'=HYPERLINK" in body
+
+
+@pytest.mark.django_db
+def test_job_roles_and_start_dates_come_from_the_file_and_absent_columns_clear_nothing(admin_user):
+    from apps.people.models import JobRole
+
+    csv = "name,email,department,الدور الوظيفي,تاريخ الانضمام\nNew Person,new@example.com,Unit A,Role A,01/03/2026\n".encode()
+    importer.apply_batch(importer.create_batch(upload("s.csv", csv), admin_user))
+    person = Employee.objects.get(email="new@example.com")
+    assert person.job_role == JobRole.objects.get(name="Role A") and str(person.hired_on) == "2026-03-01"
+    # A file without those columns leaves what is recorded alone.
+    importer.apply_batch(importer.create_batch(upload("s.csv", b"name,email,department\nNew Person,new@example.com,Unit B\n"), admin_user))
+    person.refresh_from_db()
+    assert person.job_role.name == "Role A" and str(person.hired_on) == "2026-03-01" and person.department.name == "Unit B"

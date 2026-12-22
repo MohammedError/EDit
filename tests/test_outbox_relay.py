@@ -168,7 +168,7 @@ def test_roundtrip_verifies_the_relay_only_when_the_code_comes_back(relay_settin
 
 
 def test_roundtrip_does_not_verify_when_nothing_arrives(relay_settings, monkeypatch):
-    monkeypatch.setattr(email_service, "send", lambda msg, mid, connection=None: SendResult(True, provider_message_id=mid))
+    monkeypatch.setattr(email_service, "send", lambda msg, mid, connection=None, **kw: SendResult(True, provider_message_id=mid))
     imap = FakeImap({}, folders=("INBOX",))
     imap.search = lambda charset, query: ("OK", [b""])
     monkeypatch.setattr(relay, "connect", lambda: imap)
@@ -184,7 +184,7 @@ def test_roundtrip_refuses_in_test_mode(settings):
 
 
 def test_verify_command_reports_failure_without_secrets(relay_settings, monkeypatch, capsys):
-    monkeypatch.setattr(email_service, "send", lambda msg, mid, connection=None: SendResult(
+    monkeypatch.setattr(email_service, "send", lambda msg, mid, connection=None, **kw: SendResult(
         False, error_code="smtp_535", error="535 5.7.8 Username and Password not accepted"))
     with pytest.raises(CommandError) as exc:
         call_command("verify_mail_relay", timeout=1)

@@ -1,0 +1,31 @@
+{% extends "manage/base_manage.html" %}{% load studio %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t.title }}</h1><p>{{ t.lead }}</p></div>
+  {% if may_send %}<form method="post" action="{% url 'mailings:create' %}">{% csrf_token %}<button class="btn btn--primary btn--lg">{{ t.new }}</button></form>{% endif %}</div>
+{% if mode %}<p class="note-line">{{ mode }}</p>{% endif %}
+<section class="band"><h2>{{ t.now_title }}</h2>
+  {% if now %}<ul class="worth">{% for item in now %}<li>
+    <span class="worth__art art" aria-hidden="true">{% artwork item.art 1 %}</span>
+    <div><h3><bdi>{{ item.course.title }}</bdi></h3><p>{{ item.label }}</p></div>
+    {% if may_send %}<form method="post" action="{% url 'mailings:create' %}">{% csrf_token %}<input type="hidden" name="kind" value="{{ item.kind }}"><input type="hidden" name="course" value="{{ item.course.pk }}"><button class="btn btn--secondary" aria-label="{{ t.now_write }} {{ item.course.title }}">{{ t.now_write }}</button></form>{% endif %}
+  </li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.now_none }}</p>{% endif %}
+</section>
+{% if waiting %}<section class="band"><h2>{{ t.waiting }}</h2>
+  <ul class="plainlist">{% for row in waiting %}<li><a href="{% url 'mailings:page' row.mailing.pk %}"><bdi>{{ row.title }}</bdi></a><span>{{ row.kind }}</span><span>{{ row.state }}</span><span>{{ row.when }}</span></li>{% endfor %}</ul>
+</section>{% endif %}
+<section class="band"><h2>{{ t.sent }}</h2>
+  {% if rows %}<div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">{{ t.col_message }}</th><th scope="col">{{ t.col_people }}</th><th scope="col">{{ t.col_when }}</th><th scope="col">{{ t.col_by }}</th></tr></thead>
+    <tbody>{% for row in rows %}<tr>
+      <th scope="row"><a href="{% url 'mailings:page' row.mailing.pk %}"><bdi>{{ row.title }}</bdi></a><span class="cell-sub">{{ row.kind }}</span></th>
+      <td>{{ row.mailing.total }}{% if row.mailing.trouble %} <span class="needs">{{ t.st_failed }} {{ row.mailing.trouble }}</span>{% endif %}</td>
+      <td>{{ row.when }}</td><td><bdi>{{ row.mailing.confirmed_by.get_full_name|default:row.mailing.confirmed_by.email }}</bdi></td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% include "includes/pagination.html" %}{% else %}<p class="muted">{{ t.sent_none }}</p>{% endif %}
+</section>
+<section class="band"><h2>{{ t.auto }}</h2>
+  <ul class="plainlist">{% for label, n in automatic %}<li><span class="plainlist__main">{{ label }}</span><span>{{ n }}</span></li>{% endfor %}</ul>
+  <p class="links">{% if perms.outbox.view_email_log %}<a href="{% url 'email_log' %}">{{ t.log }}</a>{% endif %}{% if perms.campaigns.view_campaign %}<a href="{% url 'campaigns:list' %}">{{ t.awareness }}</a>{% endif %}{% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}">{{ t.provider }}</a>{% endif %}</p>
+</section>
+{% endblock %}

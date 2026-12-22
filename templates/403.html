@@ -1,3 +1,13 @@
-{% extends "simple_base.html" %}{% load i18n %}
-{% block title %}{% translate "Access denied" %}{% endblock %}
-{% block content %}<div class="card"><div class="empty"><div class="empty__title">{% translate "You don't have access to this page" %}</div><p>{% translate "If you think this is a mistake, contact the Academy team." %}</p><a class="btn btn--secondary" href="/">{% translate "Go to home" %}</a></div></div>{% endblock %}
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{% studio_strings as s %}{{ s.denied_title }}{% endblock %}
+{% block body %}{% studio_strings as s %}
+<main class="signin" id="main">
+  <div class="signin__form">
+    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
+    <h1>{{ s.denied_title }}</h1>
+    <p>{{ s.denied_body }}</p>
+    <p><a class="button" href="/">{{ s.account_home }}</a></p>
+  </div>
+  <div class="signin__art art" aria-hidden="true">{% artwork "gate" 0.55 %}</div>
+</main>
+{% endblock %}

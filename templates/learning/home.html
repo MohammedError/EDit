@@ -10,14 +10,14 @@
 <section class="card next-step">
   <p class="eyebrow">{% translate "Final step" %}</p>
   <h2>{% translate "You finished every lesson — now the final quiz" %}</h2>
-  <p class="muted">{{ focus.program.title }} · {% blocktranslate with mark=focus.program.pass_mark %}Score {{ mark }}% or more to earn your certificate.{% endblocktranslate %}</p>
+  <p class="muted">{{ focus.program.title }}<span class="sep"></span>{% blocktranslate with mark=focus.program.pass_mark %}Score {{ mark }}% or more to earn your certificate.{% endblocktranslate %}</p>
   <a class="btn btn--primary btn--lg" href="{% url 'learning:quiz' focus.program.slug %}">{% if focus.quiz.open_attempt %}{% translate "Continue the quiz" %}{% else %}{% translate "Go to the final quiz" %}{% endif %}</a>
 </section>
 {% elif focus and focus.next_lesson %}
 <section class="card next-step">
   <p class="eyebrow">{% if focus.started %}{% translate "Continue where you left off" %}{% else %}{% translate "Start here" %}{% endif %}</p>
   <h2>{{ focus.next_lesson.title }}</h2>
-  <p class="muted">{{ focus.program.title }} · {{ focus.next_lesson.module.title }} · {% blocktranslate count m=focus.next_lesson.minutes %}{{ m }} minute{% plural %}{{ m }} minutes{% endblocktranslate %}</p>
+  <p class="muted">{{ focus.program.title }}<span class="sep"></span>{{ focus.next_lesson.module.title }}<span class="sep"></span>{% blocktranslate count m=focus.next_lesson.minutes %}{{ m }} minute{% plural %}{{ m }} minutes{% endblocktranslate %}</p>
   <a class="btn btn--primary btn--lg" href="{% url 'learning:lesson' focus.program.slug focus.next_lesson.slug %}">{% if focus.started %}{% translate "Continue" %}{% else %}{% translate "Start the first lesson" %}{% endif %}</a>
 </section>
 {% endif %}

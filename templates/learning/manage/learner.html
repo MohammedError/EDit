@@ -12,9 +12,9 @@
     <h2>{% translate "Lessons" %}</h2>
     <ol class="lesson-list lesson-list--compact">
       {% for lesson, p in lessons %}
-      <li><span class="lesson-list__mark{% if p.completed_at %} is-done{% endif %}" aria-hidden="true">{% if p.completed_at %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
-        <span class="lesson-list__title">{{ lesson.title }}{% if p.completed_at %}<span class="visually-hidden"> — {% translate "completed" %}</span>{% endif %}</span>
-        <span class="small muted">{% if p.completed_at %}{{ p.completed_at|date:"Y-m-d" }}{% elif p %}{% translate "opened" %}{% else %}—{% endif %}</span></li>
+      <li><span class="lesson-list__mark{% if p.completed_at %} is-done{% endif %}" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="lesson-list__title">{{ lesson.title }}{% if p.completed_at %}<span class="visually-hidden">  {% translate "completed" %}</span>{% endif %}</span>
+        <span class="small muted">{% if p.completed_at %}{{ p.completed_at|date:"Y-m-d" }}{% elif p %}{% translate "opened" %}{% else %}{% endif %}</span></li>
       {% endfor %}
     </ol>
   </section>
@@ -23,10 +23,10 @@
     <h2>{% translate "Final quiz" %}</h2>
     {% if attempts %}
     <div class="table-wrap"><table>
-      <thead><tr><th>#</th><th>{% translate "Started" %}</th><th>{% translate "Score" %}</th><th>{% translate "Result" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Attempt" %}</th><th>{% translate "Started" %}</th><th>{% translate "Score" %}</th><th>{% translate "Result" %}</th></tr></thead>
       <tbody>{% for a in attempts %}<tr>
         <td>{{ a.number }}</td><td>{{ a.started_at|date:"Y-m-d H:i" }}</td>
-        <td>{% if a.score is not None %}{{ a.score }}%{% else %}—{% endif %}</td>
+        <td>{% if a.score is not None %}{{ a.score }}%{% else %}{% endif %}</td>
         <td>{% if a.is_open %}<span class="badge badge--info">{% translate "In progress" %}</span>{% elif a.passed %}<span class="badge badge--success">{% translate "Passed" %}</span>{% else %}<span class="badge badge--warning">{% translate "Not passed" %}</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table></div>

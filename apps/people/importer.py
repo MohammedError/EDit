@@ -10,7 +10,7 @@ from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch
+from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch, JobRole
 
 # Accepted header spellings (lower-cased, stripped) -> canonical field.
 HEADER_ALIASES = {
@@ -21,6 +21,8 @@ HEADER_ALIASES = {
     "branch": {"branch", "location", "الفرع"},
     "groups": {"group", "groups", "المجموعة", "المجموعات"},
     "status": {"status", "employee status", "الحالة", "حالة الموظف"},
+    "job_role": {"job role", "role", "job title", "title", "position", "الدور", "الدور الوظيفي", "المسمى", "المسمى الوظيفي", "الوظيفة"},
+    "hired_on": {"start date", "hire date", "hired on", "joined", "تاريخ الانضمام", "تاريخ التعيين", "تاريخ المباشرة"},
 }
 LANGUAGE_VALUES = {
     "ar": {"ar", "arabic", "عربي", "عربية", "العربية"},
@@ -124,6 +126,21 @@ def map_headers(header_row):
     return mapping
 
 
+def _date(value):
+    """A start date as written in a sheet: ISO (2026-03-01), day/month/year, or an Excel date. Unreadable: empty."""
+    import datetime
+
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return (value.date() if isinstance(value, datetime.datetime) else value).isoformat()
+    text = str(value or "").strip().split(" ")[0]
+    for pattern in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d"):
+        try:
+            return datetime.datetime.strptime(text, pattern).date().isoformat()
+        except ValueError:
+            continue
+    return ""
+
+
 def validate_rows(table):
     """Validate every row and decide its action. Pure function apart from reading existing employees."""
     rows = [row for row in table if any(cell for cell in row)]
@@ -151,6 +168,9 @@ def validate_rows(table):
             "branch": cell(row, "branch"),
             "groups": [g.strip() for g in cell(row, "groups").replace("؛", ";").split(";") if g.strip()],
             "status": _lookup(raw_status, STATUS_VALUES) if raw_status else "active",
+            # Optional columns: absent means "leave what is recorded as it is", never "clear it".
+            "job_role": cell(row, "job_role").strip()[:150] if "job_role" in mapping else None,
+            "hired_on": _date(cell(row, "hired_on")) if "hired_on" in mapping else None,
             "errors": [],
             "warnings": [],
             "action": None,
@@ -203,6 +223,8 @@ def _same(employee, entry):
         and (employee.branch.name if employee.branch else "") == entry["branch"]
         and employee.employment_status == entry["status"]
         and sorted(g.name for g in employee.groups.all()) == sorted(entry["groups"])
+        and (entry.get("job_role") is None or (employee.job_role.name if employee.job_role else "") == entry["job_role"])
+        and (entry.get("hired_on") is None or (employee.hired_on.isoformat() if employee.hired_on else "") == entry["hired_on"])
     )
 
 
@@ -221,7 +243,7 @@ def apply_batch(batch, *, update_existing=True):
     if batch.status != ImportBatch.Status.PREVIEW:
         raise ImportFileError("already_processed")
 
-    cache = {Department: {}, Branch: {}, EmployeeGroup: {}}
+    cache = {Department: {}, Branch: {}, EmployeeGroup: {}, JobRole: {}}
 
     def unit(model, name):
         if not name:
@@ -249,6 +271,10 @@ def apply_batch(batch, *, update_existing=True):
         employee.department = unit(Department, entry["department"])
         employee.branch = unit(Branch, entry["branch"])
         employee.employment_status = entry["status"]
+        if entry.get("job_role") is not None:
+            employee.job_role = unit(JobRole, entry["job_role"])
+        if entry.get("hired_on") is not None:
+            employee.hired_on = entry["hired_on"] or None
         employee.save()
         employee.groups.set([unit(EmployeeGroup, name) for name in entry["groups"]])
 

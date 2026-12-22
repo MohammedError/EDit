@@ -78,7 +78,7 @@ def test_a_new_code_cancels_the_queued_email_for_the_old_one(client, person, mai
     assert statuses == [(S.CANCELLED, {"resend": False}), (S.QUEUED, {"resend": True})]
     deliver_all()
     assert len(mailoutbox) == 1
-    assert mailoutbox[0].subject.startswith("New code: ")
+    assert mailoutbox[0].subject.startswith("New code ")
     assert "replaces the one we sent" in mailoutbox[0].body
 
 
@@ -99,7 +99,7 @@ def _queued(person, kind="welcome", key="k1"):
 def test_temporary_failures_retry_with_backoff_then_fail(person, monkeypatch, queued_emails, settings):
     settings.OUTBOX_MAX_ATTEMPTS = 3
     monkeypatch.setattr("apps.campaigns.email_service.send",
-                        lambda msg, mid, connection=None: SendResult(False, temporary=True, error_code="connection",
+                        lambda msg, mid, connection=None, **kw: SendResult(False, temporary=True, error_code="connection",
                                                                      error="refused"))
     countdowns = []
     monkeypatch.setattr(tasks.deliver, "apply_async",
@@ -115,7 +115,7 @@ def test_temporary_failures_retry_with_backoff_then_fail(person, monkeypatch, qu
 
 def test_permanent_failures_are_not_retried(person, monkeypatch):
     monkeypatch.setattr("apps.campaigns.email_service.send",
-                        lambda msg, mid, connection=None: SendResult(False, temporary=False,
+                        lambda msg, mid, connection=None, **kw: SendResult(False, temporary=False,
                                                                      error_code="recipient_refused"))
     email = _queued(person)
     assert tasks.deliver_now(email.pk) == S.FAILED
@@ -342,7 +342,7 @@ def test_link_email_opens_the_certificate(client, person, certificate, mailoutbo
     api(client, "certificate_link", {"email": person.email, "language": "en"})
     deliver_all()
     message = mailoutbox[-1]
-    assert message.subject == "Your Five Pauses certificate: download link inside"
+    assert message.subject == "Your Five Pauses certificate Download link inside"
     assert not message.attachments
     token = message.body.split("#/download/")[1].split()[0]
     info = api(client, "certificate_by_link", {"token": token})

@@ -1,0 +1,28 @@
+{% extends "manage/base_manage.html" %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="muted"><a href="{% url 'mailings:broadcasts' %}">{{ t.bc_title }}</a></p><h1><bdi>{{ b.title }}</bdi></h1><p>{{ state }}{% if when %}<span class="sep"></span>{{ when }}{% endif %}</p></div>
+  <div class="actions-row">
+    {% if b.status == "sending" and not b.paused_at %}<form method="post" action="{% url 'mailings:broadcast_act' b.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pause"><button class="btn btn--secondary" type="submit">{{ t.bc_pause }}</button></form>{% endif %}
+    {% if b.paused_at %}<form method="post" action="{% url 'mailings:broadcast_act' b.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resume"><button class="btn btn--primary" type="submit">{{ t.bc_resume }}</button></form>{% endif %}
+    {% if mendable %}<form method="post" action="{% url 'mailings:broadcast_act' b.pk %}">{% csrf_token %}<input type="hidden" name="action" value="retry"><button class="btn btn--secondary" type="submit">{{ t.bc_retry }}</button></form>{% endif %}
+  </div>
+</div>
+<section class="card"><h2>{{ t.bc_state }}</h2>
+  <div class="send">
+  <figure class="send-ring" role="img" aria-label="{{ ring.label }}">
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle class="send-ring__track" cx="60" cy="60" r="52" pathLength="100"/>
+      <circle class="send-ring__done" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{ ring.done }} 100"/>
+      {% if ring.bad %}<circle class="send-ring__bad" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{ ring.bad }} 100" stroke-dashoffset="-{{ ring.done }}"/>{% endif %}
+    </svg>
+    <figcaption aria-hidden="true"><strong>{{ ring.count }}</strong><span>{{ ring.of }}</span></figcaption>
+  </figure>
+  <dl class="tally">{% for label, n, key in shown %}<div class="tally__item is-{{ key }}"><dt>{{ label }}</dt><dd>{{ n }}</dd></div>{% endfor %}</dl>
+  </div>
+  <p class="muted">{{ t.bc_accepted_note }}</p>
+  {% if b.paused_at %}<p class="muted">{{ t.bc_paused_note }}</p>{% endif %}
+</section>
+<section class="card"><div class="table-wrap"><table><thead><tr><th scope="col">{{ t.bc_address }}</th><th scope="col">{{ t.bc_person }}</th><th scope="col">{{ t.bc_state }}</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td dir="ltr">{{ row.email }}</td><td>{{ row.name }}</td><td class="is-{{ row.key }}">{{ row.state }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

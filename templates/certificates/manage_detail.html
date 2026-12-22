@@ -22,7 +22,7 @@
       <dt>{% translate "Completed" %}</dt><dd>{{ cert.completed_at|date:"Y-m-d H:i" }}</dd>
       <dt>{% translate "Issued" %}</dt><dd>{{ cert.issued_at|date:"Y-m-d H:i" }}</dd>
       {% if not cert.is_valid %}
-      <dt>{% translate "Revoked" %}</dt><dd>{{ cert.revoked_at|date:"Y-m-d H:i" }} · <span class="ltr">{{ cert.revoked_by.email }}</span></dd>
+      <dt>{% translate "Revoked" %}</dt><dd>{{ cert.revoked_at|date:"Y-m-d H:i" }}<span class="sep"></span><span class="ltr">{{ cert.revoked_by.email }}</span></dd>
       <dt>{% translate "Reason" %}</dt><dd>{{ cert.revoke_reason }}</dd>
       {% endif %}
       {% if cert.replaced_by %}<dt>{% translate "Replaced by" %}</dt><dd><a class="mono ltr" href="{% url 'certificates_manage:detail' cert.replaced_by.code %}">{{ cert.replaced_by.code }}</a></dd>{% endif %}
@@ -34,7 +34,7 @@
     <h2>{% translate "History" %}</h2>
     <ol class="timeline">
       {% for e in events %}
-      <li><strong>{{ e.get_action_display }}</strong> · {{ e.at|date:"Y-m-d H:i" }}{% if e.actor %} · <span class="ltr">{{ e.actor.email }}</span>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}</li>
+      <li><strong>{{ e.get_action_display }}</strong><span class="sep"></span>{{ e.at|date:"Y-m-d H:i" }}{% if e.actor %}<span class="sep"></span><span class="ltr">{{ e.actor.email }}</span>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}</li>
       {% endfor %}
     </ol>
   </section>

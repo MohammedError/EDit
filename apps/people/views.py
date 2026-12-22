@@ -14,7 +14,7 @@ from apps.core import audit
 
 from . import importer
 from .forms import EmployeeForm, ImportApplyForm, ImportUploadForm, UnitForm
-from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch
+from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch, JobRole
 
 IMPORT_ERROR_MESSAGES = {
     "too_large": lambda p: _("The file is larger than 5 MB."),
@@ -197,6 +197,7 @@ def organisation(request):
             "form": form,
             "departments": Department.objects.all(),
             "branches": Branch.objects.all(),
+            "roles": JobRole.objects.all(),
             "groups": EmployeeGroup.objects.all(),
         },
     )
@@ -207,7 +208,7 @@ def organisation(request):
 def organisation_add(request):
     form = UnitForm(request.POST)
     if form.is_valid():
-        model = {"department": Department, "branch": Branch, "group": EmployeeGroup}[form.cleaned_data["kind"]]
+        model = {"department": Department, "branch": Branch, "role": JobRole, "group": EmployeeGroup}[form.cleaned_data["kind"]]
         unit, created = model.objects.get_or_create(name=form.cleaned_data["name"].strip())
         if created:
             audit.record("organisation.add", request=request, target=unit)

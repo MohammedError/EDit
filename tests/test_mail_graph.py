@@ -37,7 +37,7 @@ def graph(settings, monkeypatch):
 
 
 def message():
-    msg = EmailMultiAlternatives("Subject", "plain", "EVE'S ARTS <awareness@example.test>", ["Sara <sara@example.test>"],
+    msg = EmailMultiAlternatives("Subject", "plain", "EVES ARTS <awareness@example.test>", ["Sara <sara@example.test>"],
                                  headers={"Message-ID": "<x@example.test>", "X-Campaign": "7"})
     msg.attach_alternative("<p>html</p>", "text/html")
     msg.attach("certificate.pdf", b"%PDF-1.7", "application/pdf")

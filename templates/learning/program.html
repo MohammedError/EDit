@@ -41,14 +41,14 @@
 
 {% for m in modules %}
 <section class="card module">
-  <div class="card__title"><h2><span class="module__num">{{ forloop.counter }}</span> {{ m.module.title }}</h2><span class="small muted">{{ m.done }}/{{ m.lessons|length }}</span></div>
+  <div class="card__title"><h2><span class="module__num">{{ forloop.counter }}</span> {{ m.module.title }}</h2><span class="small muted">{{ m.done }} {% translate "of" %} {{ m.lessons|length }}</span></div>
   <p class="muted">{{ m.module.summary }}</p>
   <ol class="lesson-list">
     {% for lesson in m.lessons %}
     <li>
       <a href="{% url 'learning:lesson' program.slug lesson.slug %}">
-        <span class="lesson-list__mark{% if lesson.pk in done_ids %} is-done{% endif %}" aria-hidden="true">{% if lesson.pk in done_ids %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
-        <span class="lesson-list__title">{{ lesson.title }}{% if lesson.pk in done_ids %}<span class="visually-hidden"> — {% translate "completed" %}</span>{% endif %}</span>
+        <span class="lesson-list__mark{% if lesson.pk in done_ids %} is-done{% endif %}" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="lesson-list__title">{{ lesson.title }}{% if lesson.pk in done_ids %}<span class="visually-hidden">  {% translate "completed" %}</span>{% endif %}</span>
         <span class="small muted">{% blocktranslate count m=lesson.minutes %}{{ m }} min{% plural %}{{ m }} min{% endblocktranslate %}</span>
       </a>
     </li>

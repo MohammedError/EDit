@@ -30,6 +30,19 @@ PIXEL = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
 PASSWORD = secrets.token_urlsafe(18)
 
 
+_ENV = {}  # server address -> the environment its management commands need
+
+
+def manage_shell(server, code):
+    """Run Python in the test server's Django shell. Returns what it printed after E2E:, if anything.
+    With -c, because `shell` does not read a script from stdin on Windows."""
+    done = subprocess.run([sys.executable, "manage.py", "shell", "-c", code], text=True, encoding="utf-8", capture_output=True,
+                          env=_ENV[server], cwd=ROOT, timeout=120)
+    assert done.returncode == 0, done.stderr[-2000:]
+    found = [line[4:] for line in done.stdout.splitlines() if line.startswith("E2E:")]
+    return found[-1] if found else None
+
+
 @pytest.fixture(scope="session")
 def server(tmp_path_factory):
     folder = tmp_path_factory.mktemp("studio")
@@ -38,7 +51,7 @@ def server(tmp_path_factory):
         port = probe.getsockname()[1]
     env = {**os.environ, "DJANGO_DEBUG": "true", "DJANGO_SECRET_KEY": "e2e-local-only", "LOCAL_NO_REDIS": "true",
            "DATABASE_URL": f"sqlite:///{(folder / 'studio.sqlite3').as_posix()}", "EMAIL_TEST_MODE": "true",
-           "EMAIL_TEST_BACKEND": "django.core.mail.backends.locmem.EmailBackend", "STUDIO_E2E_PASSWORD": PASSWORD}
+           "EMAIL_TEST_BACKEND": "django.core.mail.backends.locmem.EmailBackend", "STUDIO_E2E_PASSWORD": PASSWORD, "PYTHONIOENCODING": "utf-8"}
     manage = [sys.executable, "manage.py"]
     subprocess.run([*manage, "migrate", "-v", "0"], env=env, cwd=ROOT, check=True, capture_output=True)
     subprocess.run([*manage, "shell", "-c", """
@@ -48,10 +61,13 @@ from apps.accounts.models import User
 for name in ("milestone", "safety", "gallery"):
     user = User.objects.create_user(email=f"{name}@example.test", password=os.environ["STUDIO_E2E_PASSWORD"], full_name="Test Author")
     user.groups.add(Group.objects.get(name="course_author"))
+trainer = User.objects.create_user(email="trainer@example.test", password=os.environ["STUDIO_E2E_PASSWORD"], full_name="Test Trainer")
+trainer.groups.add(Group.objects.get(name="campaign_admin"))  # runs training: assigns courses (the full role is the Administrator alone)
 """], env=env, cwd=ROOT, check=True, capture_output=True)
     log = open(folder / "server.log", "w", encoding="utf-8")
     process = subprocess.Popen([*manage, "runserver", f"127.0.0.1:{port}", "--noreload"], env=env, cwd=ROOT, stdout=log, stderr=log)
     url = f"http://127.0.0.1:{port}"
+    _ENV[url] = env
     for _ in range(80):
         try:
             urllib.request.urlopen(f"{url}/healthz", timeout=2)
@@ -95,15 +111,20 @@ class Author:
     def create(self, title):
         self.page.locator("#new-title").fill(title)
         self.page.locator(".create .button").click()
-        expect(self.page.locator(".start")).to_be_visible()
+        expect(self.page.locator(".identity")).to_be_visible()  # a new course opens at its first step
         return self
 
     def saved(self, page=None):
         expect((page or self.page).locator("#save")).to_have_attribute("data-state", "saved", timeout=10000)
 
+    def step(self, name):
+        self.page.locator(f'#journey a[href="#{name}"]').click()
+        expect(self.page.locator("#journey [aria-current=step]")).to_have_attribute("href", f"#{name}")
+
     def first_lesson(self, title):
-        self.page.locator(".start .adder input").fill(title)
-        self.page.keyboard.press("Enter")
+        self.step("content")
+        self.page.locator(".start__box").fill(title)
+        self.page.locator(".start__go .button").click()
         expect(self.page.locator(".title-input")).to_have_value(title)
 
     def add(self, kind_label):
@@ -120,7 +141,7 @@ class Author:
 def scan(page, label):
     violations = Axe().run(page, options=AXE_TAGS).response["violations"]
     assert not violations, f"{label}: " + "; ".join(
-        f"{v['id']} ({v['impact']}) {v['help']}: {[n['target'] for n in v['nodes']][:3]}" for v in violations)
+        f"{v['id']} ({v['impact']}) {v['help']}: {[(n['target'], n.get('failureSummary', '')[:300]) for n in v['nodes']][:3]}" for v in violations)
 
 
 def no_sideways_scroll(page, label):
@@ -129,109 +150,115 @@ def no_sideways_scroll(page, label):
     assert wide is None, f"{label} scrolls sideways: {wide}"
 
 
-# ---- The first milestone, step by step ---------------------------------------------------------------------------
+# ---- The first milestone, through the five steps ------------------------------------------------------------------
 
 def test_the_first_milestone(browser, server):
     author = Author(browser, server, "milestone").sign_in()
     page = author.page
-    expect(page.locator(".blank")).to_be_visible()
+    expect(page.locator(".list--first")).to_be_visible()  # the first course has a page of its own
     page.locator(".create .button").click()  # the title is required
     expect(page).to_have_url(re.compile(r"/studio/$"))
     author.create("دورة تجريبية")
-    author.first_lesson("الدرس الأول")
 
-    # Course details
-    page.locator(".outline__details").click()
-    page.get_by_label("ما الذي سيستطيع الموظف فعله بعد الدورة؟").fill("هدف تجريبي")
+    # 1 The idea: three questions beside what the employee will see, and nothing else asked yet
+    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#identity")
+    expect(page.locator(".identity__form :is(input, textarea, select):visible")).to_have_count(3)
+    page.get_by_label("ما الذي سيستطيع الموظف فعله بعد الدورة").fill("هدف تجريبي")
+    page.get_by_label("نبذة اختيارية عن الدورة").fill("نبذة تجريبية")
+    expect(page.locator(".poster__text p")).to_have_text("نبذة تجريبية")
     author.saved()
+    expect(page.locator('#journey [data-step="identity"]')).to_have_attribute("data-state", "done")
+    page.locator("#onward .button").click()
 
-    # A module, and lessons typed one after another
-    page.get_by_role("button", name="أضف وحدة").click()
-    page.keyboard.type("الوحدة الثانية")
-    page.keyboard.press("Enter")
+    # 2 The lessons: the outline is typed as it comes to mind, and what it becomes is shown before anything is added
+    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#content")
+    expect(page.locator('#journey [data-step="content"]')).to_have_attribute("data-state", "later")  # not begun is not an error
+    page.locator(".start__box").fill("الوحدة الأولى:\n  1. الدرس الأول\n  2. الدرس الثاني\nالوحدة الثانية:\n  - الدرس الثالث")
+    expect(page.locator(".start__result")).to_have_text("وحدتان و3 دروس")
+    page.locator(".start__go .button").click()
+    expect(page.locator(".title-input")).to_have_value("الدرس الأول")  # straight into writing the first one
+
+    # the same lessons as a board, for arranging
+    page.locator('#outline a[href="#structure"]').click()
+    expect(page.locator(".lesson")).to_have_count(3)
     expect(page.locator(".module__title")).to_have_count(2)
-    page.keyboard.press("Escape")
-    page.locator(".module__title").first.fill("الوحدة الأولى")
-    page.get_by_role("button", name="أضف درسًا").last.click()
-    for title in ("الدرس الثاني", "الدرس الثالث"):
-        page.keyboard.type(title)
-        page.keyboard.press("Enter")
-        expect(page.locator(".lesson", has_text=title)).to_be_visible()
-        expect(page.locator("#outline .adder input")).to_be_focused()
-        expect(page.locator("#outline .adder input")).to_have_value("")
-
-    # Empty, editable elements in the first lesson, then text
-    page.locator(".lesson a").first.click()
-    text = author.add("نص")
-    expect(text.locator(".rich__text")).to_be_focused()
-    page.keyboard.type("نص تجريبي أول")
-    steps = author.add("خطوات")
-    expect(steps.locator("textarea").first).to_be_focused()
-    page.keyboard.type("خطوة")
-    page.keyboard.press("Enter")
-    page.keyboard.type("خطوة تالية")
+    page.locator(".lesson__title").nth(2).fill("الدرس الثالث المعدل")
     author.saved()
 
-    # Reorder: keyboard for the element, dragging for a lesson
-    expect(page.locator(".block").nth(1)).to_have_attribute("data-kind", "steps")
-    page.keyboard.press("Alt+ArrowUp")
-    expect(page.locator(".block").nth(0)).to_have_attribute("data-kind", "steps")
-    expect(page.locator("#live")).to_contain_text("الموضع 1")
-    third = page.locator(".lesson", has_text="الدرس الثالث")
-    third.hover()
-    start, target = third.locator(".handle").bounding_box(), page.locator(".lesson", has_text="الدرس الأول").bounding_box()
+    # dragging a lesson within its module
+    second, first = page.locator(".lesson").nth(1), page.locator(".lesson").nth(0)
+    second.hover()
+    start, target = second.locator(".handle").bounding_box(), first.bounding_box()
     page.mouse.move(start["x"] + 8, start["y"] + 12)
     page.mouse.down()
     page.mouse.move(target["x"] + 60, target["y"] + 20, steps=8)
     page.mouse.move(target["x"] + 60, target["y"] + 2, steps=3)
     page.mouse.up()
-    expect(page.locator(".lesson").first).to_contain_text("الدرس الثالث")
+    expect(page.locator(".lesson__title").first).to_have_value("الدرس الثاني")
     author.saved()
 
-    page.locator(".rich__text").click()
+    # back to writing; the lessons stand beside the one being written and "next" walks through them
+    page.locator("#onward .button").click()
+    page.locator("#outline a", has_text="الدرس الثاني").first.click()
+    expect(page.locator(".title-input")).to_have_value("الدرس الثاني")
+    text = author.add("نص")
+    expect(text.locator(".rich__text")).to_be_focused()
+    page.keyboard.type("نص تجريبي أول")
+    author.add("خطوات")
+    page.keyboard.type("خطوة")
+    page.keyboard.press("Enter")
+    page.keyboard.type("خطوة تالية")
+    author.saved()
+    page.keyboard.press("Alt+ArrowUp")
+    expect(page.locator(".block").nth(0)).to_have_attribute("data-kind", "steps")
+    expect(page.locator("#spoken")).to_contain_text("الموضع 1")
     shot(page, "milestone-editor")
-    page.locator(".lesson").nth(1).hover()
-    page.locator(".lesson").nth(1).locator(".menu .icon").click()
-    shot(page, "milestone-menu")
-    page.keyboard.press("Escape")
+    for title in ("الدرس الأول", "الدرس الثالث المعدل"):
+        page.locator("#onward .button").click()
+        expect(page.locator(".title-input")).to_have_value(title)
+        author.add("نص")
+        page.keyboard.type("محتوى")
+        author.saved()
+    expect(page.locator('#journey [data-step="content"]')).to_have_attribute("data-state", "done")
 
-    # Close the page, come back, find everything
+    # Ctrl+K finds a lesson by a few letters (inside the text Ctrl+K makes a link, so from outside it)
+    page.locator(".stage-head h2").focus()
+    page.keyboard.press("Control+k")
+    page.keyboard.type("الثاني")
+    page.keyboard.press("Enter")
+    expect(page.locator(".title-input")).to_have_value("الدرس الثاني")
+
+    # The preview beside the work, then over it
+    page.locator("#look").click()
+    expect(page.frame_locator("#live iframe").locator(".learner h1")).to_have_text("الدرس الثاني")
+    page.locator('#live [data-size="full"]').click()
+    page.keyboard.press("Escape")
+    expect(page.locator("#live")).to_be_hidden()
+
+    # Close the page, come back, find everything where it was
     address = page.url
     page.close()
     page = author.page = author.open()
     page.goto(f"{server}/studio/")
     expect(page.locator(".ledger li")).to_have_count(1)
-    expect(page.locator(".ledger .mark")).to_have_count(3)
+    expect(page.locator(".ledger__next a")).to_contain_text("النشر")  # the first step not done yet
     shot(page, "milestone-list")
-    page.locator(".ledger h2 a").click()
-    expect(page.locator(".module__title").first).to_have_value("الوحدة الأولى")
-    expect(page.locator(".lesson")).to_have_count(3)
-    page.goto(address)
+    page.goto(address.split("#")[0])
+    expect(page.locator(".title-input")).to_have_value("الدرس الثاني")  # the last place, not the first step
     expect(page.locator(".block").nth(0).locator("textarea").nth(1)).to_have_value("خطوة تالية")
-    expect(page.locator(".block").nth(1).locator(".rich__text")).to_have_text("نص تجريبي أول")
 
-    # Preview, as the employee will read it
-    page.locator("#modes a", has_text="المعاينة").click()
-    expect(page.locator(".learner h1")).to_have_text("الدرس الأول")
-    expect(page.locator(".steps li")).to_have_count(2)
-    page.locator(".preview-bar a").click()
-
-    # Publishing review: each gap opens the place to fix it
-    page.locator("#modes a", has_text="النشر").click()
-    expect(page.locator(".todo a")).to_have_count(2)
-    shot(page, "milestone-publish-review")
-    page.locator(".todo a").first.click()
-    expect(page.locator(".title-input")).to_have_value("الدرس الثالث")
-    for title in ("الدرس الثالث", "الدرس الثاني"):
-        page.locator(".lesson a", has_text=title).click()
-        expect(page.locator(".title-input")).to_have_value(title)
-        author.add("نص")
-        page.keyboard.type("محتوى")
-        author.saved()
-    page.locator("#modes a", has_text="النشر").click()
+    # 3 The review: every part of the course on one page, each with "Change", then one decision
+    author.step("publish")
+    expect(page.locator(".facet")).to_have_count(6)
+    expect(page.locator("#check-completion .facet__value")).to_have_text("بفتح كل الدروس")
+    page.locator("#check-cover summary").click()
+    page.locator("#check-cover .covers__item").nth(4).click()
+    author.saved()
     page.get_by_role("button", name="انشر الإصدار 1").click()
+    expect(page.locator(".sealed")).to_be_visible()
     expect(page.locator(".versions li")).to_have_count(1)
-    expect(page.get_by_role("button", name=re.compile("انشر"))).to_have_count(0)
+    expect(page.locator('#journey [data-step="publish"]')).to_have_attribute("data-state", "done")
+    shot(page, "milestone-published")
     author.done()
 
 
@@ -362,7 +389,7 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
     scan(page, "empty list")
     shot(page, f"{language}-list-empty")
     author.create(words["course"])
-    page.locator("#new-title, .start .adder input").first.wait_for()
+    page.locator(".identity").wait_for()
     scan(page, "new course")
     shot(page, f"{language}-start")
     author.first_lesson(words["lesson"])
@@ -397,21 +424,26 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
         author.saved()
     assert [t for t in page.locator(".block__issues").all_text_contents() if t] == []
     expect(page.locator(".lesson .mark")).to_have_attribute("data-state", "ready")
-    page.locator(".outline__details").click()
-    page.locator(".panel textarea").fill(words["goal"])
-    page.locator(".panel input[type=number]").last.fill("101")
+    author.step("identity")
+    page.locator(".identity textarea").nth(1).fill(words["goal"])
+    author.saved()
+    page.evaluate("location.hash = '#assess'")  # an old link still opens the right place: the completion row of the review
+    expect(page.locator("#check-completion")).to_have_attribute("open", "")
+    # Not every training is scored: the author says so before a pass mark is asked for.
+    page.locator(".assess .purpose", has_text=("تحسب درجة" if language == "ar" else "Scored")).click()
+    page.locator(".assess input[type=number]").last.fill("101")
     expect(page.locator("#details-wrong")).not_to_be_empty()
-    scan(page, "details with an error")
-    page.locator(".panel input[type=number]").last.fill("70")
+    scan(page, "assessment with an error")
+    page.locator(".assess input[type=number]").last.fill("70")
     author.saved()
     expect(page.locator("#details-wrong")).to_be_empty()
-    lesson = page.locator(".lesson a").get_attribute("href")
+    lesson = "#" + page.locator(".ask a").first.get_attribute("href").split("#")[1].rsplit("/", 1)[0]
     course = page.url.split("#")[0]
 
     def look(name, address, extra=None):
         page.goto("about:blank")
         page.goto(address)
-        page.locator(".lesson a, .learner h1, .ledger li").first.wait_for(state="attached")
+        page.locator(".lesson, .learner h1, .ledger li, .identity, .assess, .panel").first.wait_for(state="attached")
         if extra:
             extra()
         scan(page, f"{language} {name}")
@@ -424,9 +456,10 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
         page.set_viewport_size(dict(zip(("width", "height"), SIZES["desktop"], strict=True)))
 
     look("list", f"{server}/studio/")
-    look("editor", course + lesson)
-    look("outline", course + "#outline")
-    look("details", course + "#details")
+    look("identity", course + "#identity")
+    look("structure", course + "#structure")
+    look("content", course + lesson)
+    look("assess", course + "#assess")
     look("publish", course + "#publish")
     look("cover", course + "preview/")
     look("learn", course + "preview/" + lesson.split("/")[1] + "/")

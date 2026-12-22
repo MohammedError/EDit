@@ -7,9 +7,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import timezone
 
 from .models import LoginToken, User
 from .roles import has_management_access
@@ -39,7 +38,7 @@ def _rate_limited(key, limit):
 def eligible_employee(email):
     from apps.people.models import Employee
 
-    employee = Employee.objects.filter(email__iexact=(email or "").strip()).select_related("user").first()
+    employee = Employee.objects.filter(email__iexact=(email or "").strip(), source__in=Employee.ACADEMY_SOURCES).select_related("user").first()
     if employee is None or not employee.can_receive_email:
         return None
     if employee.account_status == Employee.AccountStatus.DISABLED:
@@ -93,25 +92,15 @@ def request_link(email, *, ip, next_url=""):
 
 def send_link_email(user, token):
     from apps.campaigns import email_service
-    from apps.campaigns.rendering import RenderedEmail
+    from apps.courses import mail
 
     url = settings.SITE_URL + reverse("magic_link", args=[token])
     language = user.preferred_language
-    with translation.override(language):
-        context = {
-            "lang": language,
-            "dir": "rtl" if language == "ar" else "ltr",
-            "align": "right" if language == "ar" else "left",
-            "name": user.get_short_name(),
-            "url": url,
-            "minutes": int(TOKEN_TTL.total_seconds() // 60),
-            "company_name": settings.COMPANY_NAME,
-        }
-        subject = translation.gettext("Your sign-in link for EVE'S ARTS Academy")
-        html = render_to_string("emails/sign_in.html", {**context, "subject": subject})
-        text = render_to_string("emails/sign_in.txt", context)
-    email, message_id = email_service.build_message(RenderedEmail(subject, text, html, language), user.email)
-    return email_service.send(email, message_id)
+    rendered, _ = mail.compose("sign_in", language, name=user.get_short_name() if user.full_name else "", url=url,
+                               values={"minutes": int(TOKEN_TTL.total_seconds() // 60)})
+    email, message_id = email_service.build_message(rendered, user.email)
+    email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
+    return email_service.send(email, message_id, requested=True)
 
 
 @transaction.atomic

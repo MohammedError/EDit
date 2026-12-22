@@ -30,6 +30,29 @@ release on 2026-12-06. Tests that prove each point are named in brackets.
   `X-Forwarded-For` is trusted for exactly one proxy. Forged headers were tested through a real tunnel.
   `[test_trusted_proxy]`
 
+## Academy courses (`/learn/`)
+
+- Sign-in is the one-time email link (ADR 0002): 15 minutes, single use, only its hash is stored, the same answer for
+  unknown addresses, rate limited per address and per IP. `[test_sign_in]`
+- Every page finds the person from the session and the course from what is open to them; an address with someone else's
+  course, lesson or file answers 404. Self-registered members of the public are never counted as staff, and a former or
+  disabled employee is shut out mid-course. `[test_course_learning: who gets in]`
+- The right answer, comments and explanation are never in the page before an answer is marked. Attempts are append-only
+  and limited per question under a row lock; answers are rate limited per account.
+- Authors get totals (started, completed, passed), never names. Opening, closing and moving learners are audited.
+- Not routed on the public API instance.
+
+## Course certificates and the preview
+
+- Certificate numbers (`AC-XXXX-XXXX-XXXX`) carry 60 random bits. The public page `/check/` shows only what is printed on the
+  certificate, is rate limited per IP, and never shows an email, a score or the reason for a withdrawal.
+  `[test_course_refinement]`
+- The live preview beside the editor is the only page that may be framed, and only by our own pages.
+- The public preview (`deploy/preview`) has its own database, keys and made-up accounts. Its app, worker and mail catcher sit on
+  a network with no route out. Caddy answers 404 for the low-level admin, webhooks and the other product's API.
+- `.dockerignore` excludes `deploy/`. Before 2026-12-20 it did not, so images built earlier on this PC contain the generated
+  Postal keys (`deploy/postal/config`). Those images were never pushed. Rebuild them, and rotate the keys if one is ever shared.
+
 ## Employee sessions and authorisation
 
 - Session token: 256 random bits, sent as `Authorization: Bearer`, stored only as a SHA-256 hash, valid **2 hours**,

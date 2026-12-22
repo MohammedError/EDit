@@ -37,6 +37,7 @@ class Message:
     rendered: RenderedEmail
     preheader: str
     attachments: list = field(default_factory=list)  # (filename, bytes, mimetype)
+    inline: list = field(default_factory=list)  # (content id, PNG bytes) shown inside the message
 
 
 def format_date(value, language):
@@ -83,7 +84,15 @@ def _certificate(email):
     return cert
 
 
+ACADEMY_KINDS = {OutboundEmail.Kind(k) for k in (
+    "course_invite", "course_assigned", "course_reminder", "course_continue", "course_result", "course_passed", "notice", "broadcast")}
+
+
 def build(email: OutboundEmail) -> Message:
+    if email.kind in ACADEMY_KINDS:
+        from apps.courses import mail
+
+        return mail.build(email)
     language = email.language
     entry = copy.COPY[email.kind][language]
     values = {"site": site_label(), "verify_page": verify_label()}
@@ -130,7 +139,7 @@ def build(email: OutboundEmail) -> Message:
     if "{first_name}" in heading and not values.get("first_name"):
         heading = entry.get("heading_anon") or heading.replace(" يا {first_name}", "").replace(
             ", {first_name}", "").replace(" {first_name}", "")
-    subject = _fill(entry["subject"], values)
+    subject = " ".join(_fill(entry["subject"], values).split())
     lead = _fill(entry.get("lead", []), values)
     if email.options.get("resend") and email.kind in (OutboundEmail.Kind.VERIFY_CODE, OutboundEmail.Kind.SIGNIN_CODE):
         subject = copy.RESEND_PREFIX[language] + subject

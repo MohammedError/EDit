@@ -203,7 +203,8 @@ try {
             foreach ($name in @('db', 'redis', 'caddy')) {
                 & docker volume create "academy-$instance-$name" | Out-Null
             }
-            if ($Public -and -not (& docker network ls --filter name=^pause-mail$ --format '{{.Name}}')) {
+            # Only an instance whose email goes through the (retired) Postal sandbox needs its network.
+            if ($Public -and $envValues['EMAIL_HOST'] -eq 'postal-smtp' -and -not (& docker network ls --filter name=^pause-mail$ --format '{{.Name}}')) {
                 Write-Bad 'The pause-mail network does not exist: start Postal first (deploy\postal\postal.cmd up).'
                 exit 1
             }

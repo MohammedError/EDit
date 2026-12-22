@@ -8,6 +8,9 @@ export function t(key, values = {}) {
   return text;
 }
 
+// Lists read as words: "A and B and C", never with commas.
+export const listJoin = () => (config.language === "ar" ? " و" : " and ");
+
 // The same four forms as strings.count() on the server: one, two, three to ten, eleven and more.
 export function plural(key, n) {
   const forms = config.strings[key];
@@ -26,13 +29,19 @@ export function h(tag, props = {}, ...children) {
     else if (name === "value") el.value = value;
     else if (value !== false) el.setAttribute(name, value);
   }
-  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false).flatMap(lines));
   return el;
 }
 
+// Interface text carries no punctuation: separate sentences are separate lines, shown as line breaks.
+function lines(child) {
+  if (typeof child !== "string" || !child.includes("\n")) return [child];
+  return child.split("\n").flatMap((part, i) => (i ? [document.createElement("br"), part] : [part]));
+}
+
 const PATHS = {
-  handle: "M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01",
-  more: "M3.5 8h.01M8 8h.01M12.5 8h.01",
+  handle: "M3 5.5h10M3 10.5h10",
+  more: "M3 4h10M3 8h10M3 12h6",
   turn: "M3.5 6 8 10.5 12.5 6",
   up: "M8 13V3M4 7l4-4 4 4",
   down: "M8 3v10M4 9l4 4 4-4",
@@ -44,8 +53,7 @@ export function icon(name) {
   const svg = document.createElementNS(ns, "svg");
   const path = document.createElementNS(ns, "path");
   for (const [k, v] of Object.entries({ viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true" })) svg.setAttribute(k, v);
-  const dots = name === "handle" || name === "more";
-  for (const [k, v] of Object.entries({ d: PATHS[name], fill: "none", stroke: "currentColor", "stroke-width": dots ? 2.4 : 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ d: PATHS[name], fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
   svg.append(path);
   return svg;
 }
@@ -60,7 +68,7 @@ let counter = 0;
 export const uid = () => `f${(counter += 1)}`;
 
 export function announce(text) {
-  const live = document.getElementById("live");
+  const live = document.getElementById("spoken");
   live.textContent = "";
   setTimeout(() => { live.textContent = text; }, 60);
 }

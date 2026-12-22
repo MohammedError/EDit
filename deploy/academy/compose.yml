@@ -1,0 +1,183 @@
+# EVE'S ARTS Academy on this computer: the whole application, with a link that works from outside.
+#
+#   Browser --> Cloudflare quick tunnel --> tunnel --> caddy --> web --> db, redis
+#                                                         worker --> Gmail (smtp.gmail.com:587, imap.gmail.com:993)
+#
+# Start, stop, back up and restore it only with deploy\academy\academy.ps1 (docs/deployment.md, "The academy").
+#
+# What stays when the containers go: the database, Redis's queue and Caddy's state live in named volumes, and daily
+# backups are written to ./backups/academy on this computer. Uploaded images and files are stored in the database, so
+# the database volume and its backups hold them too. Secrets live in .env.academy (git-ignored), never in the image.
+#
+# Networks: everything sits on "inside", which has no route out. Only the worker also joins "mail_out", because it
+# is the one service that sends email; the tunnel and caddy share "edge". Nothing publishes a port on this computer.
+#
+# Memory: limits add up to about 1.1 GB, so this computer (8 GB) can run it beside the published site.
+name: academy
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-app: &app
+  <<: *logs
+  image: academy-app:${ACADEMY_TAG:-current}
+  env_file: ../../.env.academy
+  networks: [inside]
+  restart: unless-stopped
+
+services:
+  db:
+    <<: *logs
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: academy
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: ${ACADEMY_DB_PASSWORD:?run academy.ps1 init first}
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 192m
+    shm_size: 64m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy -d academy"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    <<: *logs
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 32mb --maxmemory-policy noeviction
+    volumes: [redis:/data]
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 48m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  # Runs once at every start, before the web service: migrations (additive only, see docs/academy) and the sample
+  # accounts and courses. A failed migration stops the start here, and the web service never runs on a wrong schema.
+  migrate:
+    <<: *app
+    build:
+      context: ../..
+      args: {REQUIREMENTS: requirements.txt}
+    # Sample accounts and courses only when ACADEMY_PREVIEW=true (a test copy); the real academy starts empty.
+    command: sh -c 'python manage.py migrate --noinput && if [ "$$ACADEMY_PREVIEW" = "true" ]; then python manage.py seed_preview; fi'
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+
+  web:
+    <<: *app
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    mem_limit: 320m
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/healthz', headers={'Host': 'localhost', 'X-Forwarded-Proto': 'https'}), timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 12
+      start_period: 20s
+
+  # Background work: the outbox (every email), reminders, scheduled messages. One process with the scheduler inside.
+  worker:
+    <<: *app
+    command: celery -A config worker -B -s /tmp/beat --concurrency 1 --loglevel warning
+    networks: [inside, mail_out]
+    mem_limit: 320m
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping --timeout 8 -d celery@$$HOSTNAME | grep -q pong"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  caddy:
+    <<: *logs
+    image: caddy:2-alpine
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddy:/data]
+    networks: [inside, edge]
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--header", "Host: localhost", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # The public address, through an outbound connection only (no port is opened on this computer or the router).
+  # Stable: a named Cloudflare Tunnel on a domain in Cloudflare (profile "named", CLOUDFLARE_TUNNEL_TOKEN in .env.academy).
+  # Until a domain exists: a quick tunnel (profile "quick"), whose address changes when it restarts; Cloudflare offers
+  # it for testing only. academy.ps1 picks the profile from .env.academy.
+  tunnel:
+    <<: *logs
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["quick"]
+    command: tunnel --no-autoupdate --protocol http2 --url http://caddy:80
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      caddy: {condition: service_healthy}
+
+  tunnel-named:
+    <<: *logs
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["named"]
+    command: tunnel --no-autoupdate --protocol http2 run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      caddy: {condition: service_healthy}
+
+  # A database backup every day, kept 14 days, on this computer (./backups/academy). academy.ps1 backup takes one now
+  # and academy.ps1 restore <file> puts one back.
+  backup:
+    <<: *logs
+    image: postgres:17-alpine
+    environment:
+      PGHOST: db
+      PGUSER: academy
+      PGDATABASE: academy
+      PGPASSWORD: ${ACADEMY_DB_PASSWORD:?}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          name=/backups/academy-$$(date +%Y%m%d-%H%M%S).dump
+          pg_dump -Fc -f "$$name.part" && mv "$$name.part" "$$name" && echo "backup: $$name"
+          find /backups -name 'academy-*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    volumes: [../../backups/academy:/backups]
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      db: {condition: service_healthy}
+
+networks:
+  inside:
+    internal: true
+  mail_out:
+  edge:
+
+volumes:
+  db:
+  redis:
+  caddy:

@@ -68,3 +68,25 @@
     }
   });
 })();
+
+// Tables wider than the screen scroll sideways: make those, and only those, reachable from the keyboard.
+(function () {
+  function update() {
+    document.querySelectorAll(".table-wrap").forEach(function (box) {
+      var wide = box.scrollWidth > box.clientWidth;
+      var heading = document.querySelector("h1");
+      if (wide) {
+        box.tabIndex = 0;
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", heading ? heading.textContent.trim() : document.title);
+      } else {
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    });
+  }
+  window.addEventListener("resize", update);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update);
+  else update();
+})();

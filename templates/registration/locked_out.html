@@ -2,10 +2,11 @@
 {% block title %}{% studio_strings as s %}{{ s.locked_title }}{% endblock %}
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main">
-  <div class="signin__brand"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}"></div>
   <div class="signin__form">
+    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
     <h1>{{ s.locked_title }}</h1>
     <p>{{ s.locked_body }}</p>
   </div>
+  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
 </main>
 {% endblock %}

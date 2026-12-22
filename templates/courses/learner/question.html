@@ -1,4 +1,4 @@
-<form class="activity" data-activity="question" data-block="{{ block.id }}" data-attempts="{{ block.data.attempts|default:'' }}" novalidate>
+<form class="activity" id="a-{{ block.id }}" data-activity="question"{% if block.data.required %} data-required{% endif %}{% if block.state %} data-state="{{ block.state }}"{% endif %} data-block="{{ block.id }}" data-attempts="{{ block.data.attempts|default:'' }}" novalidate>
   {% if block.data.situation %}<p class="activity__situation">{{ block.data.situation }}</p>{% endif %}
   <fieldset aria-describedby="h-{{ block.id }}"><legend>{{ block.data.prompt }}</legend>
     <p class="activity__hint" id="h-{{ block.id }}"><span>{% if block.data.mode == "multiple" %}{{ t.l_choose_many }}{% else %}{{ t.l_choose_one }}{% endif %}</span>{% if block.attempts %}<span>{{ block.attempts }}</span>{% endif %}{% if not block.data.required %}<span>{{ t.l_optional }}</span>{% endif %}</p>
