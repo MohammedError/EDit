@@ -15,6 +15,7 @@ import math
 NAVY, DEEP, RED, WINE = "#0d4170", "#082c4d", "#be202f", "#8c1722"
 MIST, PALE, SKY, BLUSH, WHITE = "#d5e3ef", "#edf2f6", "#8fb4d3", "#f3d9db", "#ffffff"
 WIDTH, HEIGHT = 400, 300
+GHOST = 0.16  # how strongly a piece not painted yet is tinted
 
 
 # ---- Shapes as closed outlines: M(ove), L(ine), A(rc: centre, radius, from angle, to angle), Z ----------------------
@@ -178,6 +179,9 @@ def svg(name, progress=1, live=False):
     if live or progress < 1:
         # One group, so a drawing motion can sweep across the whole picture at once (tokens.css, Sketch).
         out.append('<g class="art-lines">')
+        # A light tint of every piece under its outline, so a picture not painted yet is still a whole composition and
+        # never reads as an empty box (docs/academy/product-experience-audit.md A2).
+        out += [f'<path class="art-ghost" fill="{line}" fill-opacity="{GHOST}" fill-rule="evenodd" d="{_d(shape)}"/>' for _, shape in pieces]
         out += [f'<path class="art-line" fill="none" stroke="{line}" stroke-width="1.5" vector-effect="non-scaling-stroke" d="{_d(shape)}"/>' for _, shape in pieces]
         out.append("</g>")
     for (fill, shape), amount in zip(pieces, amounts, strict=True):
@@ -239,6 +243,13 @@ def draw(canvas, name, left, bottom, width, height, progress=1, mirror=False):
     canvas.rect(-400, -HEIGHT - 400, WIDTH + 800, HEIGHT + 800, stroke=0, fill=1)
     for (fill, shape), amount in zip(pieces, filled(known(name) or NAMES[0], progress), strict=True):
         if amount < 1:
+            canvas.saveState()
+            ghost = canvas.beginPath()
+            _trace(ghost, shape)
+            canvas.setFillColor(HexColor(line))
+            canvas.setFillAlpha(GHOST)
+            canvas.drawPath(ghost, stroke=0, fill=1, fillMode=0)
+            canvas.restoreState()
             path = canvas.beginPath()
             _trace(path, shape)
             canvas.setStrokeColor(HexColor(line))

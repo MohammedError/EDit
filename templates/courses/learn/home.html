@@ -2,11 +2,11 @@
 {% block title %}{{ frame.my_courses }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">{% endblock %}
 {% block body %}
-<header class="home-top">
-  {% include "includes/lockup.html" %}
-  <div>{% include "courses/learn/who.html" %}</div>
+<header class="app-bar">
+  <a class="app-bar__home" href="{% url 'learn:home' %}" aria-current="page">{% include "includes/lockup.html" %}<span class="sr-only">{{ frame.my_courses }}</span></a>
+  <div class="app-bar__end">{% include "courses/learn/who.html" %}</div>
 </header>
-<main id="main">
+<main id="main" class="home">
   <div class="home-title"><h1>{{ greeting }}</h1>
     {% if owed %}<p>{{ owed }}</p>{% endif %}</div>
   {% if focus %}
@@ -17,33 +17,35 @@
       <h2 id="focus" lang="{{ focus.language }}"><a href="{{ focus.url }}"><bdi>{{ focus.title }}</bdi></a></h2>
       <p class="focus__lesson" lang="{{ focus.language }}"><bdi>{{ focus.resume }}</bdi></p>
       {% if focus.note %}<blockquote class="focus__note"><bdi>{{ focus.note }}</bdi></blockquote>{% endif %}
-      <a class="button button--big" href="{{ focus.resume_url }}">{{ focus.go }}</a>
-      <p class="focus__state"><span>{{ focus.progress }}</span>{% if focus.due %}<span{% if focus.late %} class="is-due"{% endif %}>{{ focus.due }}</span>{% endif %}</p>
+      <div class="focus__go"><a class="button button--big" href="{{ focus.resume_url }}">{{ focus.go }}</a>
+        <p class="focus__state"><span>{{ focus.progress }}</span>{% if focus.due %}<span{% if focus.late %} class="is-due"{% endif %}>{{ focus.due }}</span>{% endif %}</p></div>
     </div>
   </section>
   {% endif %}
-  <div class="home">
-    {% if required %}<section><h2>{{ frame.home_required }}</h2><ul class="shelf">{% for row in required %}{% include "courses/learn/row.html" %}{% endfor %}</ul></section>{% endif %}
-    {% if optional %}<section><h2>{{ frame.home_optional }}</h2><p class="muted">{{ frame.home_optional_hint }}</p><ul class="shelf">{% for row in optional %}{% include "courses/learn/row.html" %}{% endfor %}</ul></section>{% endif %}
-    <section class="library" id="library" aria-labelledby="library-title">
-      <div class="library__head"><h2 id="library-title">{{ frame.lib_title }}</h2><p>{{ frame.lib_lead }}</p></div>
-      {% if library %}<ol class="library__list">{% for row in library %}<li class="volume art--{{ row.art }} is-{{ row.state }}">
-        <a class="volume__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
-        <div class="volume__text" lang="{{ row.language }}">
-          <p class="volume__state">{{ row.state_text }}{% if row.state == "going" %}<span class="sep"></span>{{ row.progress }}{% endif %}</p>
-          <h3><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
-          {% if row.summary %}<p class="volume__about">{{ row.summary }}</p>{% endif %}
-          <p class="volume__facts">{% for f in row.facts %}<span>{{ f }}</span>{% endfor %}<span>{% for l in row.languages %}{{ l }}{% if not forloop.last %} {% endif %}{% endfor %}</span></p>
-          <a class="button{% if row.state != 'new' %} button--line{% endif %}" href="{% if row.state == 'going' and row.resume_url %}{{ row.resume_url }}{% else %}{{ row.url }}{% endif %}">{% if row.state == "going" %}{{ frame.home_continue }}{% else %}{{ frame.lib_open }}{% endif %}</a>
-        </div>
-      </li>{% endfor %}</ol>{% else %}<p class="muted">{{ frame.lib_empty }}</p>{% endif %}
-    </section>
-    {% if done %}<section><h2>{{ frame.home_done }}</h2><ul class="gallery">{% for row in done %}<li>
-      <a class="gallery__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
-      <h3 lang="{{ row.language }}"><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
-      <p class="{% if row.passed %}is-passed{% else %}is-late{% endif %}">{{ row.result }}</p><p>{{ row.when }}</p>
-      {% if row.certificate %}<p><a href="{{ row.certificate }}">{{ frame.home_certificate }}</a></p>{% endif %}
-    </li>{% endfor %}</ul></section>{% endif %}
-  </div>
+  {% if required %}<section class="home-part"><h2>{{ frame.home_required }}</h2><ul class="shelf">{% for row in required %}{% include "courses/learn/row.html" %}{% endfor %}</ul></section>{% endif %}
+  {% if optional %}<section class="home-part"><h2>{{ frame.home_optional }}</h2><ul class="shelf">{% for row in optional %}{% include "courses/learn/row.html" %}{% endfor %}</ul></section>{% endif %}
+  {% if library %}
+  <section class="home-part library" id="library" aria-labelledby="library-title">
+    <h2 id="library-title">{{ frame.lib_title }}</h2>
+    <ol class="library__list">{% for row in library %}<li class="volume art--{{ row.art }} is-{{ row.state }}">
+      <a class="volume__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
+      <div class="volume__text" lang="{{ row.language }}">
+        <p class="volume__state">{{ row.state_text }}{% if row.state == "going" %}<span class="sep"></span>{{ row.progress }}{% endif %}</p>
+        <h3><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
+        {% if row.summary %}<p class="volume__about">{{ row.summary }}</p>{% endif %}
+        <p class="volume__facts">{% for f in row.facts %}<span>{{ f }}</span>{% endfor %}<span>{% for l in row.languages %}{{ l }}{% if not forloop.last %} {% endif %}{% endfor %}</span></p>
+        <a class="button{% if row.state != 'new' %} button--line{% endif %}" href="{% if row.state == 'going' and row.resume_url %}{{ row.resume_url }}{% else %}{{ row.url }}{% endif %}">{% if row.state == "going" %}{{ frame.home_continue }}{% else %}{{ frame.lib_open }}{% endif %}</a>
+      </div>
+    </li>{% endfor %}</ol>
+  </section>
+  {% elif not library_any and not focus and not done %}
+  <section class="home-part empty"><h2>{{ frame.lib_title }}</h2><p>{{ frame.lib_empty }}</p></section>
+  {% endif %}
+  {% if done %}<section class="home-part"><h2>{{ frame.home_done }}</h2><ul class="gallery">{% for row in done %}<li>
+    <a class="gallery__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
+    <h3 lang="{{ row.language }}"><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
+    <p class="{% if row.passed %}is-passed{% else %}is-late{% endif %}">{{ row.result }}</p><p>{{ row.when }}</p>
+    {% if row.certificate %}<p><a href="{{ row.certificate }}">{{ frame.home_certificate }}</a></p>{% endif %}
+  </li>{% endfor %}</ul></section>{% endif %}
 </main>
 {% endblock %}

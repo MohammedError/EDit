@@ -321,3 +321,33 @@
     justify-content: flex-start;
   }
 }
+
+/* On a phone the bar keeps to the screen: the symbol alone, the other language one tap away, the two sections below */
+@media (max-width: 560px) {
+  .console {
+    padding-inline: var(--s4);
+  }
+  .console .lockup__words {
+    display: none;
+  }
+  .console__me {
+    gap: var(--s3);
+  }
+  .console .lang {
+    border: 0;
+    padding: 0;
+  }
+  .console .lang__now {
+    display: none;
+  }
+  .console .lang__go {
+    min-height: 44px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .console__me .plain {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}

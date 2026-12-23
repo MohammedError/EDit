@@ -22,7 +22,7 @@ AR = {
     "center_stage_of": "المرحلة {n} من 8",
     # Courses
     "courses_title": "الدورات",
-    "courses_lead": "كل دورة وحالتها\nالدورة المنشورة لا يراها الموظفون حتى تتيحها لهم",
+    "courses_lead": "الدورة المنشورة لا يراها الموظفون حتى تتيحها لهم",
     "courses_none": "لا توجد دورات بعد",
     "courses_none_start": "إنشاء دورة",
     "course_open_studio": "متابعة",
@@ -192,7 +192,7 @@ EN = {
     "center_all": "All courses",
     "center_stage_of": "Stage {n} of 8",
     "courses_title": "Courses",
-    "courses_lead": "Every course and where it stands\nA published course reaches employees only once you open it to them",
+    "courses_lead": "A published course reaches employees only once you open it to them",
     "courses_none": "No courses yet",
     "courses_none_start": "Create a course",
     "course_open_studio": "Continue",

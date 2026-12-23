@@ -156,11 +156,9 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
 PASSWORD_RESET_TIMEOUT = 30 * 60  # a password reset link works for 30 minutes and once
+# One set of password rules for every account, written in apps/accounts/passwords.py and shown on the pages from there.
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "apps.accounts.passwords.AcademyPasswordValidator"},
 ]
 # The earlier employee learning portal (lessons, quizzes) is retired: its pages redirect to the awareness experience.
 LEGACY_EMPLOYEE_PORTAL = env_bool("LEGACY_EMPLOYEE_PORTAL", False)

@@ -1005,11 +1005,26 @@
   }
 }
 
-/* ---- Sign-in: the form beside an artwork that fills as the form does ---- */
+/* ---- Account pages: the form on white beside the Academy's painted artwork (docs/academy/design-direction.md) ---- */
 .signin {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.signin__side {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s6);
+  padding: var(--s5) clamp(var(--s4), 5vw, var(--s7));
+}
+
+.signin__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
 }
 
 .signin__form {
@@ -1017,72 +1032,122 @@
   align-content: center;
   gap: var(--s5);
   width: 100%;
-  max-width: 480px;
+  max-width: 400px;
   margin-inline: auto;
-  padding: var(--s6);
-}
-
-.signin__form > img {
-  width: 132px;
-  margin-inline-start: -8px;
 }
 
 .signin__form h1 {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--heavy);
-  line-height: 1.2;
+  line-height: var(--leading-tight);
 }
 
 .signin__form form {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
-.signin__form .input {
-  min-height: 54px;
-  font-size: var(--text-read);
+.signin__form .field {
+  gap: var(--s2);
+}
+
+.signin__form .input,
+.signin__form form > .button {
+  min-height: 48px;
+  font-size: var(--text-md);
 }
 
 .signin__form form > .button {
-  min-height: 54px;
-  font-size: var(--text-read);
+  margin-block-start: var(--s2);
+  width: 100%;
 }
 
-.signin__language {
-  justify-self: start;
+/* A link that belongs to a field, such as "forgot your password": after the field, so the keyboard reaches the
+   password straight from the email address */
+.field__after {
+  justify-self: end;
+  font-size: var(--text-sm);
+}
+
+.signin__switch {
+  padding-block-start: var(--s4);
+  border-block-start: var(--rule);
+  color: var(--ink-soft);
+}
+
+.signin__purpose {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.said {
+  padding: var(--s3) var(--s4);
+  border-inline-start: 3px solid var(--navy);
+  background: var(--wash);
 }
 
 .signin__art {
   position: sticky;
   inset-block-start: 0;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  background: var(--wash-strong);
+  background: var(--sheet, var(--wash-strong));
+}
+
+/* The password rules: four short lines with the same ring as a lesson's state, filled when the rule is met. Quiet until
+   the field is used, so the form starts with labels only. */
+.rules {
+  display: grid;
+  gap: var(--s1);
+  list-style: none;
+  margin: var(--s1) 0 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.rules .mark {
+  inline-size: 0.85em;
+  block-size: 0.85em;
+}
+
+.rules li[data-met] {
+  color: var(--ink);
+}
+
+.rules li[data-miss] {
+  color: var(--attention);
+  font-weight: var(--medium);
+}
+
+.rules--quiet {
+  display: none;
 }
 
 @media (max-width: 820px) {
   .signin {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
   }
 
   .signin__art {
-    position: static;
-    order: -1;
-    height: 190px;
+    display: none;
+  }
+
+  .signin__side {
+    gap: var(--s5);
+    padding: var(--s4);
   }
 
   .signin__form {
     align-content: start;
-    padding: var(--s5) var(--s4) var(--s6);
-  }
-
-  .signin__form > img {
-    width: 96px;
-  }
-
-  .signin__form h1 {
-    font-size: var(--text-xl);
+    padding-block-start: var(--s4);
   }
 }
 
@@ -1366,7 +1431,7 @@
 .create .purpose > span { display: grid; gap: var(--s1); block-size: 100%; padding: var(--s3); padding-inline-start: calc(var(--s3) * 2 + 1rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .create .purpose > span > span { color: var(--ink-soft); font-size: var(--text-sm); }
 .create .purpose:has(input:checked) > span { border-color: var(--navy); background: var(--wash); box-shadow: inset 0 0 0 1px var(--navy); }
-.create .purpose:has(input:focus-visible) > span { outline: var(--outline-width) solid var(--navy); outline-offset: 2px; }
+.create .purpose:has(input:focus-visible) > span { outline: var(--focus-ring) solid var(--navy); outline-offset: 2px; }
 .create .purposes { width: 100%; }
 
 /* Interface text carries no punctuation: separate sentences are written as separate lines, so a line break in the
@@ -1398,9 +1463,12 @@ summary::after {
 }
 details[open] > summary::after { transform: rotate(-135deg); vertical-align: -0.05em; }
 ul:not([class]) { list-style: none; }
-ol:not([class]) { list-style: none; counter-reset: item; }
-ol:not([class]) > li { counter-increment: item; }
-ol:not([class]) > li::before { content: counter(item); display: inline-block; min-width: 1.8em; font-weight: 700; }
+/* Only lists written inside lesson text get a plain number: a navigation list such as the course contents keeps its own
+   numbers and must not gain a second one (product-experience-audit.md A1). */
+:is(.prose, .ProseMirror) ol { list-style: none; counter-reset: item; padding-inline-start: 0; }
+:is(.prose, .ProseMirror) ol > li { counter-increment: item; }
+:is(.prose, .ProseMirror) ol > li::before { content: counter(item); display: inline-block; min-width: 1.8em; font-weight: 700; }
+ol:not([class]) { list-style: none; }
 
 /* The language switch: both languages in their own script, the current one marked, the other one press away. */
 .lang { display: inline-flex; align-items: stretch; border: 1px solid var(--line, #cbd6e0); border-radius: 999px; padding: 2px; gap: 2px; font-size: 0.9rem; line-height: 1; }
@@ -1410,27 +1478,21 @@ ol:not([class]) > li::before { content: counter(item); display: inline-block; mi
 .lang__go:hover { background: var(--wash, #edf2f6); }
 .lang__go:focus-visible { outline: 2px solid var(--navy, #0d4170); outline-offset: 2px; }
 
-/* On a phone the artwork is a band, not a wall: the form starts within the first screen. */
-@media (max-width: 520px) {
-  .signin__art { height: 104px; }
-  .signin__form { gap: var(--s4); padding-block-start: var(--s4); }
-  .signin__form > img { width: 80px; }
-}
-
-
-/* A password field with its own show and hide button, inside the field's edge so it reads as one control. */
+/* A password field with its own show button: a separate control at the field's end, set apart by a line so it never
+   reads as something typed (product-experience-audit.md C1). The field is written left to right in both languages. */
 .secret { position: relative; }
-.secret .input { padding-right: 5.5em; }
-/* The field itself is written left to right, so its padding follows the page side the button sits on. */
-[dir="rtl"] .secret .input { padding-right: var(--s3); padding-left: 5.5em; }
+.secret .input { padding-inline-end: 6em; }
+[dir="rtl"] .secret .input { padding-right: var(--s3); padding-left: 6em; }
+[dir="ltr"] .secret .input { padding-left: var(--s3); padding-right: 6em; }
 .reveal {
-  position: absolute; inset-block: 0; inset-inline-end: 0;
-  min-width: 44px; padding: 0 var(--s3);
-  border: 0; background: none; color: var(--navy, #0d4170);
-  font: inherit; font-size: var(--text-sm); font-weight: var(--medium); cursor: pointer;
+  position: absolute; inset-block: 6px; inset-inline-end: 6px;
+  min-width: 64px; padding: 0 var(--s3);
+  border: 0; border-inline-start: 1px solid var(--line); border-radius: 0;
+  background: var(--paper); color: var(--navy);
+  font: inherit; font-size: var(--text-sm); font-weight: var(--bold); cursor: pointer;
 }
-.reveal:hover { text-decoration: underline; }
-.reveal:focus-visible { outline: 2px solid var(--navy, #0d4170); outline-offset: -4px; border-radius: var(--radius); }
+.reveal:hover { background: var(--wash); }
+.reveal:focus-visible { outline: 2px solid var(--navy); outline-offset: 0; border-radius: var(--radius); }
 
-/* The language switch is a form too, but not a stacked one: keep it a single pill on the sign-in pages. */
-.signin__form form.lang { display: inline-flex; gap: 2px; justify-self: start; }
+/* The language switch is a form too, but not a stacked one: keep it a single pill on the account pages. */
+.signin form.lang { display: inline-flex; gap: 2px; }

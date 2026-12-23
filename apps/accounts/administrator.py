@@ -119,13 +119,13 @@ def complete(token, *, username, password, password_again, ip):
             errors.append("username_format")
         elif User.objects.filter(admin_username=username).exclude(pk=user.pk).exists() or username == user.email.split("@")[0]:
             errors.append("username_taken")
-    if password != password_again:
+    if password_again and password != password_again:
         errors.append("password_mismatch")
     else:
         try:
             validate_password(password, user)
-        except ValidationError:
-            errors.append("password_weak")
+        except ValidationError as exc:
+            errors += list(exc.messages) or ["password_weak"]  # the codes of the rules it misses
     if errors:
         return None, errors
     with transaction.atomic():

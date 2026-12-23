@@ -13,7 +13,7 @@ from apps.accounts import administrator, tasks
 from apps.accounts.models import AdminLink, User
 
 pytestmark = pytest.mark.django_db
-STRONG = "a calm harbour at dusk 4719"
+STRONG = "A calm harbour at dusk 4719!"  # meets the password rules: capital, small, symbol, 12 or more
 ADMIN_EMAIL = "office.admin@example.org"
 
 
@@ -88,7 +88,7 @@ def test_a_newer_link_cancels_the_older_one_and_links_expire(client, the_admin):
 @pytest.mark.parametrize("username,password,again,error", [
     ("ab", STRONG, STRONG, "username_format"),
     ("has space", STRONG, STRONG, "username_format"),
-    ("eves.admin", "short", "short", "password_weak"),
+    ("eves.admin", "short", "short", "length"),  # each rule it misses is named
     ("eves.admin", STRONG, STRONG + "!", "password_mismatch"),
 ])
 def test_bad_choices_are_refused_and_keep_the_link(client, the_admin, username, password, again, error):

@@ -14,6 +14,14 @@ def studio_strings():
 
 
 @register.simple_tag
+def password_rules():
+    """The password rules the server checks (apps/accounts/passwords.py), for the page to tick off as they are met."""
+    from apps.accounts import passwords
+
+    return passwords.for_page()
+
+
+@register.simple_tag
 def artwork(name, progress=1, live=False):
     """An artwork painted to `progress`, inline so that it can go on being painted."""
     from apps.courses import covers

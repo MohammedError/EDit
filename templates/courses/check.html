@@ -2,9 +2,9 @@
 {% block title %}{{ t.check_title }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">{% endblock %}
 {% block body %}
-<header class="home-top">
-  {% include "includes/lockup.html" %}
-  <div>{% include "courses/language.html" %}</div>
+<header class="app-bar">
+  <span class="app-bar__home">{% include "includes/lockup.html" %}</span>
+  <div class="app-bar__end">{% include "courses/language.html" %}</div>
 </header>
 <main class="checking" id="main">
   {% if found %}

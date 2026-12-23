@@ -100,7 +100,8 @@ class SignUpForm(forms.Form):
     full_name = forms.CharField(max_length=200)
     email = forms.EmailField(max_length=254)
     password = forms.CharField(max_length=128, strip=False)
-    password_again = forms.CharField(max_length=128, strip=False)
+    # The page has one password field with a show button; a second field is checked only when a client still sends one
+    password_again = forms.CharField(max_length=128, strip=False, required=False)
     language = forms.ChoiceField(choices=[("ar", "ar"), ("en", "en")], required=False)
 
 
@@ -115,7 +116,7 @@ def sign_up(request):
     problems = []
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
-        if data["password"] != data["password_again"]:
+        if data["password_again"] and data["password"] != data["password_again"]:
             problems = ["mismatch"]
         else:
             outcome, password_problems = registration.register(
@@ -188,7 +189,7 @@ def password_reset_confirm(request, uidb64, token):
         return render(request, "accounts/password_reset_confirm.html", {"valid": False}, status=400)
     problems = []
     if request.method == "POST":
-        problems = recovery.set_password(user, request.POST.get("password", ""), request.POST.get("password_again", ""))
+        problems = recovery.set_password(user, request.POST.get("password", ""), request.POST.get("password_again"))
         if not problems:
             send_password_changed.delay(user.pk)
             return redirect(f"{reverse('login')}?reset=1")

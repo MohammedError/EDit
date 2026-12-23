@@ -34,6 +34,8 @@ def learner_page(view):
         request.employee = learning.employee_for(request.user)
         if request.employee is None:
             return render(request, "courses/learn/no_record.html", frame(request), status=403)
+        # A course not begun yet is shown in the interface language in use now, so one screen has one language
+        request.employee.reading_now = page_language()
         try:
             return view(request, *args, **kwargs)
         except CourseError as exc:
@@ -46,7 +48,11 @@ def frame(request, **extra):
     return {"frame": strings(language), "ui_language": language, "learning": True, **extra}
 
 
-def _day(value):
+def _day(value, code=None):
+    """A date in the language of the sentence it sits in (the interface unless a course language is given)."""
+    if code:
+        with translation.override(code):
+            return date_format(value, "j F Y")
     return date_format(value, "j F Y")
 
 
@@ -103,7 +109,7 @@ def home(request):
         (required if row["required"] else optional).append(row)
     for version in waiting:
         members = mine.get(version.course_id, [])
-        code = language.reading_language(version.snapshot, members[0].language if members else request.employee.preferred_language)
+        code = language.reading_language(version.snapshot, members[0].language if members else learning.wanted(request.employee))
         row = about(_home_row(version.snapshot, learning.Standing(version.snapshot), t, code), version.course_id)
         row.update(started=False, go=t["l_start"], resume=row["goal"], resume_url=row["url"])
         (required if row["required"] else optional).append(row)
@@ -116,7 +122,10 @@ def home(request):
         (required if focus in required else optional).remove(focus)
         if not focus["started"]:
             focus["progress"] = (" و" if ctx["ui_language"] == "ar" else " and ").join(focus["facts"])
-    ctx["library"] = _library(request, begun, t)
+    # The library lists what is not already shown above it, so no course appears twice on the page
+    above = {r["id"] for r in required + optional + ([focus] if focus else [])}
+    ctx["library"] = [r for r in _library(request, begun, t) if r["id"] not in above]
+    ctx["library_any"] = learning.library().exists()
     greeting = t["greet_morning" if timezone.localtime().hour < 12 else "greet_evening"]
     owed = sum(1 for r in ([focus] if focus and focus["required"] else []) + required)
     ctx.update(focus=focus, required=required, optional=optional, done=done, owed=count(t["home_owed"], owed) if owed else "",
@@ -133,7 +142,7 @@ def _library(request, begun, t):
         version = enrollment.version if enrollment else course.versions.first()
         raw = version.snapshot
         code = (enrollment.language if enrollment and enrollment.language else
-                language.reading_language(raw, request.employee.preferred_language))
+                language.reading_language(raw, learning.wanted(request.employee)))
         row = _home_row(raw, learning.Standing(raw, enrollment), t, code)
         about = language.snapshot_in(raw, code)["course"]
         row["summary"] = about.get("summary", "")
@@ -221,7 +230,7 @@ def course(request, course_id):
             ctx["action"] = {"url": ctx["links"]["lesson"](standing.resume["id"]), "label": t["l_resume"], "detail": ctx["seen"][standing.resume["id"]]["title"]}
         else:
             ctx["action"] = {"url": ctx["links"]["summary"], "label": t["l_summary"], "detail": ""}
-        ctx["enrolled_on"] = t["lib_enrolled_on"].replace("{date}", _day(timezone.localtime(enrollment.started_at)))
+        ctx["enrolled_on"] = t["lib_enrolled_on"].replace("{date}", _day(timezone.localtime(enrollment.started_at), ctx["course"]["language"]))
     else:
         ctx["enrol_url"] = reverse("learn:enrol", args=[course_id])
     snap = version.snapshot
@@ -233,8 +242,9 @@ def course(request, course_id):
     if snap["course"].get("pass_mark"):
         rule = rule + "\n" + t["lib_rule_mark"].replace("{mark}", str(snap["course"]["pass_mark"]))
     ctx["rule"] = rule
-    if snap["course"].get("certificate", True):
-        ctx["facts"].append((t["lib_certificate"], t["lib_certificate_mark"] if snap["course"].get("pass_mark") else t["lib_certificate_yes"]))
+    # With a pass mark the rule above already says when the certificate is issued: it is not repeated as a fact
+    if snap["course"].get("certificate", True) and not snap["course"].get("pass_mark"):
+        ctx["facts"].append((t["lib_certificate"], t["lib_certificate_yes"]))
     return render(request, "courses/learner/cover.html", ctx)
 
 

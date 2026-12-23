@@ -2,9 +2,9 @@
 {% block title %}{{ t.account }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}"><script type="module" src="{% static 'studio/js/account.js' %}"></script>{% endblock %}
 {% block body %}
-<header class="home-top">
-  <a href="/">{% include "includes/lockup.html" %}</a>
-  <div><a href="/">{{ t.account_home }}</a><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form></div>
+<header class="app-bar">
+  <a class="app-bar__home" href="/">{% include "includes/lockup.html" %}<span class="app-bar__label">{{ t.account_home }}</span></a>
+  <div class="app-bar__end"><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form></div>
 </header>
 <main class="account" id="main">
   <h1><bdi>{{ request.user.get_full_name }}</bdi></h1>

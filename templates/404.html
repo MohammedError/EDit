@@ -2,12 +2,14 @@
 {% block title %}{% studio_strings as s %}{{ s.lost_title }}{% endblock %}
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main">
-  <div class="signin__form">
-    {% include "includes/lockup.html" %}
+  <div class="signin__side">
+    <header class="signin__top">{% include "includes/lockup.html" %}</header>
+    <div class="signin__form">
     <h1>{{ s.lost_title }}</h1>
     <p>{{ s.lost_body }}</p>
     <p><a class="button" href="/">{{ s.account_home }}</a></p>
+    </div>
   </div>
-  <div class="signin__art art" aria-hidden="true">{% artwork "bridge" 0.4 %}</div>
+  <div class="signin__art art art--bridge" aria-hidden="true">{% artwork "bridge" 1 %}</div>
 </main>
 {% endblock %}

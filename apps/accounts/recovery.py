@@ -78,9 +78,10 @@ def user_for(uidb64, token, *, ip):
     return None
 
 
-def set_password(user, password, again):
-    """Returns a list of problems; empty when the new password is saved (and every older link stops working)."""
-    if password != again:
+def set_password(user, password, again=None):
+    """Returns a list of problems; empty when the new password is saved (and every older link stops working). A second
+    copy is compared only when one was sent: the page itself has one field with a show button."""
+    if again is not None and password != again:
         return ["mismatch"]
     try:
         validate_password(password, user)

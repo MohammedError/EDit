@@ -1,31 +1,21 @@
-{% extends "courses/base.html" %}{% load static studio %}
+{% extends "accounts/frame.html" %}{% load studio %}
 {% block title %}{% studio_strings as s %}{{ s.signin_title }}{% endblock %}
-{% block head %}{{ block.super }}<script type="module" src="{% static 'studio/js/signin.js' %}"></script>{% endblock %}
-{% block body %}{% studio_strings as s %}
-<main class="signin" id="main" data-show-password="{{ s.pw_show }}" data-hide-password="{{ s.pw_hide }}">
-  <div class="signin__form">
-    {% include "includes/lockup.html" %}
-    <div>
-      <h1>{{ s.signin_title }}</h1>
-    </div>
-    {% if request.GET.reset %}<p class="hint" role="status">{{ s.pw_done }}</p>{% endif %}
-    <form method="post" novalidate>{% csrf_token %}
-      {% if form.non_field_errors or form.errors %}<p class="wrong" role="alert" id="signin-error">{{ s.signin_error }}</p>{% endif %}
-      <div class="field">
-        <label for="id_username">{{ s.signin_email }}</label>
-        <input class="input" type="email" name="username" id="id_username" autocomplete="username" required dir="ltr" value="{{ form.username.value|default:'' }}"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %} autofocus>
-      </div>
-      <div class="field">
-        <label for="id_password">{{ s.signin_password }}</label>
-        <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %}>
-      </div>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="button" type="submit">{{ s.signin_submit }}</button>
-    </form>
-    <p><a href="{% url 'password_reset' %}">{{ s.pw_forgot }}</a></p>
-    <p>{{ s.su_none }} <a href="{% url 'sign_up' %}">{{ s.su_title }}</a></p>
-    <div class="signin__language">{% include "courses/language.html" %}</div>
+{% block form %}{% studio_strings as s %}
+<h1>{{ s.signin_title }}</h1>
+{% if request.GET.reset %}<p class="said" role="status">{{ s.pw_done }}</p>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors or form.errors %}<p class="wrong" role="alert" id="signin-error">{{ s.signin_error }}</p>{% endif %}
+  <div class="field">
+    <label for="id_username">{{ s.signin_email }}</label>
+    <input class="input" type="email" name="username" id="id_username" autocomplete="username" required dir="ltr" value="{{ form.username.value|default:'' }}"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %} autofocus>
   </div>
-  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
-</main>
+  <div class="field">
+    <label for="id_password">{{ s.signin_password }}</label>
+    <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr"{% if form.errors %} aria-invalid="true" aria-describedby="signin-error"{% endif %}>
+    <p class="field__after"><a href="{% url 'password_reset' %}">{{ s.pw_forgot }}</a></p>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="button" type="submit">{{ s.signin_submit }}</button>
+</form>
+<p class="signin__switch">{{ s.su_none }} <a href="{% url 'sign_up' %}">{{ s.su_title }}</a></p>
 {% endblock %}

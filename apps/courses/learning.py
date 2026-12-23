@@ -242,6 +242,12 @@ def find(employee, course_id):
     return CourseVersion.objects.select_related("course").filter(course_id=course_id).first(), None
 
 
+def wanted(employee):
+    """The language someone wants to read a course they have not begun in: the interface they are using now when the
+    page set it (learn_views.learner_page), else the one saved on their record. Never saved from here."""
+    return getattr(employee, "reading_now", None) or employee.preferred_language
+
+
 def reading(employee, version, enrollment):
     """The language this person reads this version in: the one on their enrolment, else what their assignment gave
     them, else their own when it is ready, else the course's first."""
@@ -249,7 +255,7 @@ def reading(employee, version, enrollment):
     if enrollment and enrollment.language:
         return language.reading_language(snap, enrollment.language)
     member = memberships(employee).filter(assignment__version=version).first()
-    return language.reading_language(snap, member.language if member else employee.preferred_language)
+    return language.reading_language(snap, member.language if member else wanted(employee))
 
 
 def seen(employee, version, enrollment):
@@ -279,7 +285,7 @@ def open_lesson(employee, course_id, lesson_id):
         member = memberships(employee).filter(assignment__course_id=course_id).first()
         enrollment, created = Enrollment.objects.get_or_create(employee=employee, course_id=course_id, defaults={
             "version": version, "assignment": member.assignment if member else None,
-            "language": language.reading_language(version.snapshot, member.language if member else employee.preferred_language)})
+            "language": language.reading_language(version.snapshot, member.language if member else wanted(employee))})
         if created:
             audit.record("course.started", actor=employee.user, target=version.course, details={"version": version.number})
     enrollment = _hold(enrollment.pk)
@@ -307,7 +313,7 @@ def enrol(employee, course_id):
     member = memberships(employee).filter(assignment__course_id=course_id).first()
     enrollment, created = Enrollment.objects.get_or_create(employee=employee, course_id=course_id, defaults={
         "version": version, "assignment": member.assignment if member else None,
-        "language": language.reading_language(version.snapshot, member.language if member else employee.preferred_language)})
+        "language": language.reading_language(version.snapshot, member.language if member else wanted(employee))})
     if created:
         audit.record("course.enrolled", actor=employee.user, target=version.course, details={"version": version.number, "self": member is None})
     return enrollment, created

@@ -1,11 +1,8 @@
 {% extends "accounts/frame.html" %}{% load studio %}
 {% block title %}{% studio_strings as s %}{{ s.su_verify_title }}{% endblock %}
 {% block form %}{% studio_strings as s %}
-<div>
-  <h1>{% if state == "valid" %}{{ s.su_verify_title }}{% else %}{{ s.su_verify_not_title }}{% endif %}</h1>
-</div>
+<h1>{% if state == "valid" %}{{ s.su_verify_title }}{% else %}{{ s.su_verify_not_title }}{% endif %}</h1>
 {% if state == "valid" %}
-<p>{{ s.su_verify_body }}</p>
 <form method="post">{% csrf_token %}<button class="button" type="submit">{{ s.su_verify_submit }}</button></form>
 {% else %}
 <p role="alert">{% if state == "expired" %}{{ s.su_expired }}{% elif state == "used" %}{{ s.su_used }}{% elif state == "replaced" %}{{ s.su_replaced }}{% elif state == "limited" %}{{ s.su_limited }}{% else %}{{ s.su_unknown }}{% endif %}</p>

@@ -1,31 +1,10 @@
-// The first thing anyone meets: an unpainted artwork that fills as the form does. It shows the idea of the whole
-// Academy before a word of it is explained, and doubles as a quiet sign that a field looks right.
+// The account pages: a show button for password fields, and the password rules ticked off while they are typed. The
+// rules come from the page (apps/accounts/passwords.py through includes/password_field.html), so they are the ones the
+// server checks; this only shows them sooner.
 
-import { paint } from "./artwork.js";
-
-const art = document.querySelector("#signin-art svg");
-const fields = [...document.querySelectorAll(".signin__form input:not([type=hidden])")];
-const steps = fields.length + 1;
-const good = (el) => el.value !== "" && el.validity.valid;
-let shown = 0;
-
-function follow() {
-  const now = fields.filter(good).length / steps;
-  if (now === shown) return;
-  shown = now;
-  paint(art, now);
-}
-
-if (art) {
-  fields.forEach((el) => { el.addEventListener("input", follow); el.addEventListener("change", follow); });
-  follow(); // a password manager may have filled the form already
-  document.querySelector(".signin__form form[method=post]")?.addEventListener("submit", () => paint(art, 1));
-  if (!fields.length) paint(art, 1);
-}
-
-// Show or hide what was typed in a password field. The words come from the page, so they follow its language.
 const words = document.querySelector(".signin")?.dataset || {};
-document.querySelectorAll('.signin__form input[type="password"]').forEach((input) => {
+
+document.querySelectorAll('.signin input[type="password"]').forEach((input) => {
   if (!words.showPassword) return;
   const button = document.createElement("button");
   button.type = "button";
@@ -44,4 +23,45 @@ document.querySelectorAll('.signin__form input[type="password"]').forEach((input
   wrap.className = "secret";
   input.replaceWith(wrap);
   wrap.append(input, button);
+});
+
+document.querySelectorAll(".field.password").forEach((field) => {
+  const input = field.querySelector("input");
+  const list = field.querySelector(".rules");
+  if (!input || !list) return;
+  const min = Number(field.dataset.min || 8);
+  const symbols = field.dataset.symbols || "";
+  const holds = {
+    length: (p) => p.length >= min,
+    upper: (p) => /[A-Z]/.test(p),
+    lower: (p) => /[a-z]/.test(p),
+    symbol: (p) => [...p].some((c) => symbols.includes(c)),
+  };
+  const items = [...list.querySelectorAll("[data-rule]")];
+  // Shown when they matter: while the field is in use, once something is typed, or when the server sent it back.
+  const sentBack = items.some((li) => li.hasAttribute("data-miss"));
+  const show = () => list.classList.remove("rules--quiet");
+  if (!sentBack && !input.value) list.classList.add("rules--quiet");
+  const check = () => {
+    const value = input.value;
+    items.forEach((li) => {
+      const met = holds[li.dataset.rule]?.(value) ?? false;
+      li.toggleAttribute("data-met", met);
+      li.querySelector(".mark")?.setAttribute("data-state", met ? "ready" : "");
+      if (met) li.removeAttribute("data-miss");
+    });
+  };
+  input.addEventListener("focus", show);
+  input.addEventListener("input", () => { show(); check(); });
+  input.form?.addEventListener("submit", (event) => {
+    check();
+    const missing = items.filter((li) => !li.hasAttribute("data-met"));
+    if (!missing.length) return;
+    event.preventDefault(); // the server would refuse it for the same reasons: say so here, without a round trip
+    show();
+    missing.forEach((li) => li.setAttribute("data-miss", ""));
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+  });
+  if (input.value) check();
 });
