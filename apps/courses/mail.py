@@ -25,7 +25,7 @@ from . import covers
 # Pictures are linked from the site at fixed addresses (scripts/build_email_assets.py): Outlook on phones showed the
 # picture carried inside the message as a broken box (owner report, 23 December 2026).
 EMAIL_ASSETS = "/static/studio/brand/email/"
-LOGO_ALT = {"ar": "فنون حواء EVE'S ARTS", "en": "EVE'S ARTS فنون حواء"}
+LOGO_ALT = {"ar": "فنون حواء EVES ARTS", "en": "EVES ARTS فنون حواء"}  # visible text writes the brand without the apostrophe
 
 # Every message, in each language written on its own (never translated word for word). Fields:
 #   subject, heading; lead: why this message came; body: what it is about; button; expires: how long the link works;

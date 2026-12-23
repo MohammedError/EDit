@@ -319,7 +319,7 @@ def test_email_pictures_are_linked_over_https_from_the_site(settings):
     settings.SITE_URL_FILE = ""
     rendered, _ = academy_mail.compose("account_ready", "ar", name="Nadia", url="https://academy.example.test/learn/")
     assert 'src="https://academy.example.test/static/studio/brand/email/logo.png"' in rendered.html
-    assert 'alt="فنون حواء EVE\'S ARTS"' in rendered.html.replace("&#x27;", "'")
+    assert 'alt="فنون حواء EVES ARTS"' in rendered.html
     assert "cid:" not in rendered.html and "null" not in rendered.text and "فن الإتقان" in rendered.text
     from pathlib import Path
     assets = Path(__file__).resolve().parent.parent / "static" / "studio" / "brand" / "email"

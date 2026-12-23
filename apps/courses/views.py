@@ -492,7 +492,6 @@ def api_share(request, course_id):
 def share_preview(request, course_id):
     """The email to one employee exactly as it would be sent, shown in a frame beside the form. Its own narrow policy:
     inline styles (mail apps need them), our own images, framed by our own pages only, nothing else."""
-    from django.templatetags.static import static as static_url
 
     from . import sharing
 
@@ -501,8 +500,7 @@ def share_preview(request, course_id):
         found = sharing.preview(request.user, course.pk, request.GET.dict())
     except services.CourseError as exc:
         raise Http404 from exc
-    html = found["html"].replace("cid:academy-logo", static_url("studio/brand/email-mark.png"))
-    response = HttpResponse(html)
+    response = HttpResponse(found["html"])  # its pictures are on this site (mail.asset_url), allowed by img-src 'self'
     response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'self'"
     response["X-Frame-Options"] = "SAMEORIGIN"
     response["Referrer-Policy"] = "no-referrer"
