@@ -36,10 +36,10 @@ def _hash(value):
 
 
 def link_for(user):
-    from django.conf import settings
+    from apps.core.site import site_url
 
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    return settings.SITE_URL + reverse("password_reset_confirm", args=[uid, default_token_generator.make_token(user)])
+    return site_url() + reverse("password_reset_confirm", args=[uid, default_token_generator.make_token(user)])
 
 
 def may_reset(user):

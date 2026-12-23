@@ -61,6 +61,10 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 ALLOWED_HOSTS += env_list("DJANGO_EXTRA_ALLOWED_HOSTS", "")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
+# The current address when it can change while the services run (written by deploy/academy/academy.ps1 watch), and the
+# stable entry page that links meant to last go through meanwhile (apps/core/site.py). Both empty: SITE_URL is used.
+SITE_URL_FILE = env("SITE_URL_FILE", "")
+STABLE_ENTRY_URL = env("STABLE_ENTRY_URL", "")
 COMPANY_NAME = env("COMPANY_NAME", "EVES ARTS")
 # Official logo (PNG/JPG) for certificates. Empty = typographic wordmark. Never generated or guessed.
 BRAND_LOGO_PATH = env("BRAND_LOGO_PATH", "")
@@ -297,6 +301,7 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "course-newcomers": {"task": "apps.courses.tasks.add_newcomers", "schedule": crontab(hour=7, minute=30)},
+    "offsite-backup": {"task": "apps.core.tasks.offsite_backup", "schedule": crontab(minute=20)},
     "outbox-release-stale": {"task": "apps.outbox.tasks.release_stale", "schedule": 300.0},
     "outbox-retention": {"task": "apps.outbox.tasks.apply_retention", "schedule": 6 * 3600.0},
     "outbox-relay-bounces": {"task": "apps.outbox.tasks.poll_relay_bounces", "schedule": 300.0},
@@ -335,6 +340,8 @@ POSTAL_RELAY_IS_SANDBOX = env_bool("POSTAL_RELAY_IS_SANDBOX", False)
 # (apps/outbox/relay.py, `manage.py verify_mail_relay`). Empty: no IMAP access.
 EMAIL_RELAY_IMAP_HOST = env("EMAIL_RELAY_IMAP_HOST", "")
 EMAIL_RELAY_IMAP_PORT = int(env("EMAIL_RELAY_IMAP_PORT", "993"))
+# Encrypted copies of the daily backup in that mailbox (apps/core/offsite.py). 32 random bytes, base64url. Empty: off.
+OFFSITE_BACKUP_KEY = env("OFFSITE_BACKUP_KEY", "")
 
 EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
 EMAIL_TEST_BACKEND = env("EMAIL_TEST_BACKEND", "django.core.mail.backends.locmem.EmailBackend")

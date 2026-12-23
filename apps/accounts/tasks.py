@@ -23,7 +23,6 @@ def _send(user, kind, url):
 
 @shared_task(ignore_result=True)
 def send_verification(user_id, again=False):
-    from django.conf import settings
     from django.urls import reverse
 
     from apps.core import audit
@@ -35,33 +34,36 @@ def send_verification(user_id, again=False):
     if user is None:
         return
     token = registration.issue(user)
-    result = _send(user, "account_verify_again" if again else "account_verify",
-                   settings.SITE_URL + reverse("verify_email", args=[token]))
+    from apps.core.site import site_url
+
+    result = _send(user, "account_verify_again" if again else "account_verify", site_url() + reverse("verify_email", args=[token]))
     audit.record("auth.verification_sent", actor=user, details={"again": again, "sent": bool(result.ok), "error": result.error_code or ""})
 
 
 @shared_task(ignore_result=True)
 def send_account_exists(user_id):
-    from django.conf import settings
     from django.urls import reverse
 
     from .models import User
 
     user = User.objects.filter(pk=user_id).first()
     if user is not None:
-        _send(user, "account_exists", settings.SITE_URL + reverse("login"))
+        from apps.core.site import public_url
+
+        _send(user, "account_exists", public_url(reverse("login")))
 
 
 @shared_task(ignore_result=True)
 def send_account_ready(user_id):
-    from django.conf import settings
     from django.urls import reverse
 
     from .models import User
 
     user = User.objects.filter(pk=user_id, is_active=True).first()
     if user is not None:
-        _send(user, "account_ready", settings.SITE_URL + reverse("learn:home"))
+        from apps.core.site import public_url
+
+        _send(user, "account_ready", public_url(reverse("learn:home")))
 
 
 @shared_task(ignore_result=True)
@@ -77,11 +79,12 @@ def send_password_reset(user_id):
 @shared_task(ignore_result=True)
 def send_password_changed(user_id):
     """After a reset: tells the owner, so a change they did not make never goes unnoticed."""
-    from django.conf import settings
     from django.urls import reverse
 
     from .models import User
 
     user = User.objects.filter(pk=user_id, is_active=True).first()
     if user is not None:
-        _send(user, "password_changed", settings.SITE_URL + reverse("login"))
+        from apps.core.site import public_url
+
+        _send(user, "password_changed", public_url(reverse("login")))

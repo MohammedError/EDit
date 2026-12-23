@@ -4,7 +4,6 @@ import hashlib
 import secrets
 from datetime import timedelta
 
-from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 from django.urls import reverse
@@ -94,7 +93,9 @@ def send_link_email(user, token):
     from apps.outbox import email_service
     from apps.courses import mail
 
-    url = settings.SITE_URL + reverse("magic_link", args=[token])
+    from apps.core.site import site_url
+
+    url = site_url() + reverse("magic_link", args=[token])
     language = user.preferred_language
     rendered, _ = mail.compose("sign_in", language, name=user.get_short_name() if user.full_name else "", url=url,
                                values={"minutes": int(TOKEN_TTL.total_seconds() // 60)})

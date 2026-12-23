@@ -45,7 +45,9 @@ def shape(text):
 
 
 def verify_url(cert):
-    return settings.SITE_URL.rstrip("/") + reverse("certificates:verify", args=[cert.code])
+    from apps.core.site import public_url
+
+    return public_url(reverse("certificates:verify", args=[cert.code]))
 
 
 def _fit(c, text, font, size, max_width, min_size=14):

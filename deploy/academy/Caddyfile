@@ -15,6 +15,11 @@
 		respond 404
 	}
 
+	# The stable entry page (GitHub Pages) asks each tunnel whether it answers before opening it.
+	@health path /healthz
+	header @health Access-Control-Allow-Origin "https://mohammederror.github.io"
+	header @health Cache-Control "no-store"
+
 	handle {
 		request_body {
 			max_size 12MB

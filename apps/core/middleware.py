@@ -9,7 +9,6 @@ CSP = (
     "object-src 'none'"
 )
 # Email previews contain inline styles by design (email clients require them) and are framed by our own page.
-EMAIL_PREVIEW_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'"
 
 
 class TrustedProxyMiddleware:
@@ -70,10 +69,7 @@ class SecurityHeadersMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if getattr(response, "email_preview", False):
-            response["Content-Security-Policy"] = EMAIL_PREVIEW_CSP
-        else:
-            response.setdefault("Content-Security-Policy", CSP)
+        response.setdefault("Content-Security-Policy", CSP)
         response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if request.user.is_authenticated if hasattr(request, "user") else False:
             response.setdefault("Cache-Control", "no-store")

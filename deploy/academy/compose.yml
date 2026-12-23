@@ -26,6 +26,8 @@ x-app: &app
   env_file: ../../.env.academy
   networks: [inside]
   restart: unless-stopped
+  # The current public address, written by "academy.ps1 watch" (apps/core/site.py reads it; no restart needed).
+  volumes: [../../build/run:/run/academy:ro]
 
 services:
   db:
@@ -92,6 +94,8 @@ services:
     <<: *app
     command: celery -A config worker -B -s /tmp/beat --concurrency 1 --loglevel warning
     networks: [inside, mail_out]
+    # Read-only: the worker stores an encrypted copy of each new backup in the Academy mailbox (apps/core/offsite.py).
+    volumes: [../../build/run:/run/academy:ro, ../../backups/academy:/backups:ro]
     mem_limit: 320m
     depends_on:
       web: {condition: service_healthy}
@@ -122,6 +126,19 @@ services:
   # Until a domain exists: a quick tunnel (profile "quick"), whose address changes when it restarts; Cloudflare offers
   # it for testing only. academy.ps1 picks the profile from .env.academy.
   tunnel:
+    <<: *logs
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["quick"]
+    command: tunnel --no-autoupdate --protocol http2 --url http://caddy:80
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      caddy: {condition: service_healthy}
+
+  # A second, independent quick tunnel: if one tunnel restarts or drops, the entry page opens the academy through the
+  # other while the watcher publishes the first one's new address. About 20 MB of memory.
+  tunnel-b:
     <<: *logs
     image: cloudflare/cloudflared:2026.12.0
     profiles: ["quick"]

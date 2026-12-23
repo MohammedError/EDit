@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import translation
 from django.utils.formats import date_format
 
+from apps.core.site import public_url
 from apps.outbox.email_service import RenderedEmail
 
 from . import covers
@@ -200,7 +201,7 @@ def build(email):
             raise Cancel("certificate_not_valid")
         common = COMMON[language]
         rendered, preheader = compose(
-            email.kind, language, name=name, url=settings.SITE_URL + reverse("learn:summary", args=[certificate.enrollment.course_id]),
+            email.kind, language, name=name, url=public_url(reverse("learn:summary", args=[certificate.enrollment.course_id])),
             values={"title": certificate.title}, art=common["art_full"],
             facts=[(common["course"], certificate.title, ""), (common["holder"], certificate.holder_name, ""), (common["completed"], _day(certificate.completed_at, language), ""),
                    (common["number"], certificates.shown(certificate.public_id), "ltr")])

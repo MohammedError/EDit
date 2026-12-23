@@ -71,7 +71,9 @@ def shown(number):
 
 
 def check_url(number):
-    return settings.SITE_URL + reverse("check:certificate", args=[number])
+    from apps.core.site import public_url
+
+    return public_url(reverse("check:certificate", args=[number]))
 
 
 # ---- Issuing ---------------------------------------------------------------------------------------------------------

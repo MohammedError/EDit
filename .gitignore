@@ -20,3 +20,6 @@ venv/
 /build/
 # Postal secrets and generated config (signing key, database password, SMTP credential)
 /deploy/postal/config/
+
+# Internal network and infrastructure notes: kept on this computer only, never in the public repository.
+docs/private/

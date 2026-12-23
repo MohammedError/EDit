@@ -1,12 +1,14 @@
 # 17. Public launch: how the Academy reaches the internet, and the simpler email
 
+> **Updated by [18-post-launch-review.md](18-post-launch-review.md):** two tunnels instead of one, an entry page that checks before it opens, links that follow the address without restarts, encrypted off-machine backups, and the audit of this design.
+
 Date: 2026-12-22. Starting point: commit `9900ee5` on `redesign/employee-awareness-experience` (clean tree, verified).
 
 ## 1. In plain language
 
 The Academy runs on the company computer, in Docker. That computer cannot be reached from the internet directly:
 the STC 5G line sits behind the carrier's shared address (CGNAT), and the router blocks incoming IPv6 with no setting
-to open it (measured in docs 08 to 10). So the Academy works the other way round. It **calls out** to Cloudflare and
+to open it (measured on the router and network; the detailed notes are in docs/private, which stays on the company computer and out of the public repository). So the Academy works the other way round. It **calls out** to Cloudflare and
 keeps that connection open, and Cloudflare passes visitors' requests back along it. No port is opened on the
 computer or the router.
 
@@ -40,7 +42,7 @@ Company computer, Docker project "academy"
 
 | Question | Decision | Reason (evidence) |
 |---|---|---|
-| Can visitors reach the computer directly? | No | The WAN address is private (CGNAT). Inbound IPv6 is blocked. UPnP and DMZ do not help behind CGNAT. Measured, docs 08 and 10. |
+| Can visitors reach the computer directly? | No | The WAN address is private (CGNAT). Inbound IPv6 is blocked. UPnP and DMZ do not help behind CGNAT. Measured (docs/private). |
 | Self-hosted relay or VPS | Rejected | It needs a server with a public address. The free tiers (Oracle, Google) need a bank card. The owner refused paid hosting. |
 | Tailscale Funnel | Rejected | Its Personal plan is for non-commercial use. |
 | ngrok, zrok, Pinggy, localhost.run free tiers | Rejected | Small quotas, a warning page in front of browser visits, or random names. |

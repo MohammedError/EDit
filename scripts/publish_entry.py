@@ -5,8 +5,11 @@ The Academy runs on the company's own computer behind a Cloudflare quick tunnel 
 restarts. This page never moves: it reads academy/address.json and opens the Academy at the current address.
 deploy\\academy\\academy.ps1 watch calls this whenever the address changes.
 
-    python scripts/publish_entry.py https://<words>.trycloudflare.com          # dry run: shows the change
-    python scripts/publish_entry.py https://<words>.trycloudflare.com --push   # publish
+    python scripts/publish_entry.py https://<a>.trycloudflare.com https://<b>.trycloudflare.com          # dry run
+    python scripts/publish_entry.py https://<a>.trycloudflare.com https://<b>.trycloudflare.com --push   # publish
+
+The first address is the main one (the one email links use); the page tries them in order and opens the first whose
+health check answers.
 
 Only files under academy/ on the gh-pages branch change, in one commit, pushed as a normal fast-forward. The page holds
 no secret: only the public address.
@@ -37,45 +40,56 @@ def check(address):
     return f"https://{host}"
 
 
-def build(work, address):
+def render(item, addresses):
+    """The page with the addresses filled in. Its script and style are named with a fingerprint of their content, so a
+    browser that cached an older version (GitHub Pages allows 10 minutes) fetches the new one."""
+    import hashlib
+
+    text = item.read_text(encoding="utf-8")
+    for asset in ("entry.js", "entry.css"):
+        stamp = hashlib.sha256((SOURCE / asset).read_bytes()).hexdigest()[:10]
+        text = text.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
+    return text.replace("__ADDRESSES__", " ".join(addresses)).replace("__ADDRESS__", addresses[0])
+
+
+def build(work, addresses):
     dest = work / TARGET
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir()
     for item in SOURCE.iterdir():
         if item.suffix == ".html":
-            (dest / item.name).write_text(item.read_text(encoding="utf-8").replace("__ADDRESS__", address), encoding="utf-8")
+            (dest / item.name).write_text(render(item, addresses), encoding="utf-8")
         else:
             shutil.copy2(item, dest / item.name)
     stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    (dest / "address.json").write_text(json.dumps({"address": address, "updated": stamp}) + "\n", encoding="utf-8")
+    payload = {"address": addresses[0], "addresses": addresses, "updated": stamp}
+    (dest / "address.json").write_text(json.dumps(payload) + "\n", encoding="utf-8")
     (work / ".nojekyll").touch()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("address", help="the Academy's current public address, https://<host>")
+    parser.add_argument("addresses", nargs="+", help="the Academy's current public addresses, https://<host>, main first")
     parser.add_argument("--push", action="store_true", help="push to GitHub (without it, nothing leaves this machine)")
     args = parser.parse_args()
-    address = check(args.address)
+    addresses = list(dict.fromkeys(check(a) for a in args.addresses))
     work = worktree()
     try:
         before = git("rev-parse", "HEAD", cwd=work, capture=True)
         previous = work / TARGET / "address.json"
-        if previous.is_file() and json.loads(previous.read_text(encoding="utf-8")).get("address") == address:
-            same = all((work / TARGET / f.name).is_file() for f in SOURCE.iterdir())
-            if same and all(
-                    (work / TARGET / f.name).read_bytes() == (f.read_text(encoding="utf-8").replace("__ADDRESS__", address).encode()
-                                                          if f.suffix == ".html" else f.read_bytes()) for f in SOURCE.iterdir()):
-                print(f"Nothing to publish: the entry page already opens {address}")
-                return
-        build(work, address)
+        if previous.is_file() and json.loads(previous.read_text(encoding="utf-8")).get("addresses") == addresses and all(
+                (work / TARGET / f.name).is_file() and (work / TARGET / f.name).read_bytes() == (
+                    render(f, addresses).encode() if f.suffix == ".html" else f.read_bytes()) for f in SOURCE.iterdir()):
+            print("Nothing to publish: the entry page already lists " + " ".join(addresses))
+            return
+        build(work, addresses)
         git("add", "-A", TARGET, ".nojekyll", cwd=work)
         changes = git("status", "--short", cwd=work, capture=True)
         outside = [line for line in changes.splitlines() if f" {TARGET}/" not in line and not line.endswith(".nojekyll")]
         if outside:
             sys.exit(f"Refusing: the entry page would change files outside {TARGET}/:\n{outside[:5]}")
-        git("commit", "--quiet", "-m", f"Academy entry page opens {urlparse(address).hostname}", cwd=work)
+        git("commit", "--quiet", "-m", "Academy entry page lists " + " ".join(urlparse(a).hostname for a in addresses), cwd=work)
         after = git("rev-parse", "HEAD", cwd=work, capture=True)
         if args.push:
             git("push", "--quiet", "origin", f"HEAD:{BRANCH}", cwd=work)

@@ -26,7 +26,7 @@ The owner was away. This lists what was done and tested, what was found but not 
 | Sources | 30 course sources checked. 6 journal DOIs match Crossref (title, year, journal). FTC, Dell, CISA and HP open in a real browser (they block scripts). One citation now carries its full official title in the program source. | Crossref API and browser |
 | Tests | Backend **543 passed**. Browser suites (studio, refinement, learner) **all passed** after the fixes. | Commands in the session |
 | Research | Design research from Satr, OpenLearn, GOV.UK, the DGA and NELC, applied to the library, the course page and sign-up | [12-design-research.md](12-design-research.md) |
-| Hosting | Full inventory and recommendation | [11-hosting-decision.md](11-hosting-decision.md) |
+| Hosting | Full inventory and recommendation | docs/private/11-hosting-decision.md (on the company computer only) |
 
 ## Found, not fixed
 
@@ -43,7 +43,7 @@ The owner was away. This lists what was done and tested, what was found but not 
 
 1. **Hosting:** approve architecture 1 (evesarts.com on Cloudflare free plus a named tunnel) or 2 (EU.org). Sign in to GoDaddy so the zone, renewal and auto-renew can be read. **The domain expires on 2027-01-04.**
 2. **Railway:** sign in so its plan and usage can be read.
-3. **MServer:** run [mserver-readonly-check.ps1](mserver-readonly-check.ps1) and send the output.
+3. **MServer:** run the read-only check script kept in docs/private (not in the repository) and send the output.
 4. **Laptop:** automatic Windows sign-in or a startup task, so the academy returns after a power cut.
 5. **Welcome message:** read the new draft in Broadcasts, send yourself a test copy, then approve or edit it.
 6. **Launch:** lift the trial list (`EMAIL_ALLOW_ALL_RECIPIENTS`) and the real recipient list, only after 1 and 5.
@@ -52,4 +52,4 @@ The owner was away. This lists what was done and tested, what was found but not 
 
 ## Not checked
 
-GoDaddy and Railway accounts (the sign-in tabs closed). MServer hardware. The VMware host behind `192.168.8.20`. Devices `192.168.7.176` and `192.168.7.149`. Outlook rendering of the new templates. A screen-reader walk-through beyond the automated axe scans.
+GoDaddy and Railway accounts (the sign-in tabs closed). MServer hardware. The VMware host and two unidentified devices on the office network (details in docs/private). Outlook rendering of the new templates. A screen-reader walk-through beyond the automated axe scans.
