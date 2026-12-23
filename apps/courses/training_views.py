@@ -45,12 +45,13 @@ def why(reason, t):
     for kind, label in reason or []:
         if kind == "everyone":
             parts.append(t["why_everyone"])
-        elif kind == "named":
+        elif kind in ("named", "people"):  # "people" was written for courses sent to one employee before 23 December 2026
             parts.append(t["why_named"])
         elif kind == "joined":
             parts.append(t["why_joined"])
-        else:
+        elif f"why_{kind}" in t:
             parts.append(t[f"why_{kind}"].replace("{name}", label))
+        # a reason this version does not know is left out: the home page must never fail over a sentence
     return t["why_join"].join(dict.fromkeys(parts))
 
 

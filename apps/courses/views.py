@@ -124,6 +124,30 @@ def courses(request):
     return render(request, "courses/courses.html", ctx)
 
 
+@author_page
+def individual_section(request):
+    """Training for one employee: name them first, then write it with the usual stages (apps/courses/individual.py)."""
+    from . import individual
+
+    ctx = _context(request, section="individual", name="", email="")
+    t = ctx["t"]
+    if request.method == "POST":
+        ctx.update(name=request.POST.get("name", ""), email=request.POST.get("email", ""))
+        try:
+            course = individual.start(request.user, ctx["name"], ctx["email"], ctx["ui_language"], request=request)
+            return redirect(reverse("studio:editor", args=[course.pk]) + "#about")
+        except services.CourseError as exc:
+            ctx["problem"] = t.get(f"error_{exc.code}", t["error_generic"])
+    rows = []
+    for course in individual.trainings().filter(pk__in=services.editable_courses(request.user).values("pk")):
+        sent = course.assignments.filter(ended_at=None, personal=True).exists()
+        published = course.versions.exists()
+        rows.append({"course": course, "step": "share" if published else "about",
+                     "state": t["individual_sent" if sent else "individual_ready" if published else "individual_draft"]})
+    ctx["trainings"] = rows
+    return render(request, "courses/individual.html", ctx, status=400 if "problem" in ctx else 200)
+
+
 def _row(course, t, user):
     draft = services.tree(course)
     issues = services.review(course, draft)
@@ -154,7 +178,7 @@ def _row(course, t, user):
         "following": t["continue_at"].replace("{name}", t[f"step_{following}"]) if following and not course.archived_at else "", "step": following,
         "steps": [{"name": name, "label": t[f"step_{name}"], "done": steps[name]} for name in services.STEPS],
         "published": bool(course.latest), "library": bool(course.library_since),
-        "personal": course.assignments.filter(ended_at=None, personal=True).exists(),
+        "personal": bool(course.recipient_email) or course.assignments.filter(ended_at=None, personal=True).exists(),
         "updated": t["updated"].replace("{when}", _moment(course.updated_at)),
         "owner": t["by"].replace("{name}", course.owner.get_full_name()) if course.owner_id != user.pk else "",
     }

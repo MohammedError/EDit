@@ -1373,11 +1373,6 @@ fieldset.activity > legend + * {
   margin-block-start: 0.7em;
 }
 
-/* A gap where older pages had a separating sign. */
-.sep {
-  display: inline-block;
-  width: 1.25em;
-}
 
 /* What an assignment says on the employee's home: required or available, and why it reached them. */
 .focus__kind { margin: 0 0 var(--s2); color: var(--on); font-size: var(--text-sm); font-weight: var(--medium); }
@@ -1963,4 +1958,11 @@ ol:not([class]) { list-style: none; }
   .course-about {
     order: -1;
   }
+}
+
+/* The way back from a preview is a 44px target, not a 23px line of text (docs/academy/mobile-audit.md M6) */
+.preview-bar > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

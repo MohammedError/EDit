@@ -223,10 +223,10 @@ KICKER = {
 PERSONAL = {
     "ar": {"required": "هذه الدورة مطلوبة منك", "optional": "هذه الدورة متاحة لك وإكمالها اختياري",
            "status": "الحالة", "required_word": "مطلوبة", "optional_word": "اختيارية", "due": "الموعد النهائي", "note": "ملاحظة",
-           "course": "الدورة"},
+           "course": "الدورة", "join": "لم تنشئ حسابك بعد\nافتح الرابط وأنشئ حسابك بهذا البريد لتجد الدورة في صفحتك"},
     "en": {"required": "You are asked to complete this course", "optional": "This course is open to you and completing it is optional",
            "status": "Status", "required_word": "Required", "optional_word": "Optional", "due": "Due by", "note": "Note",
-           "course": "Course"},
+           "course": "Course", "join": "You do not have an account yet\nOpen the link and create your account with this email address to find the course there"},
 }
 
 
@@ -287,7 +287,8 @@ def personal_course(course, employee, language, *, required, due, note):
         facts.append((words["note"], note, ""))
     rendered, _ = compose("personal_course", language, name=employee.first_name if hasattr(employee, "first_name") else "",
                           url=public_url(reverse("learn:summary", args=[course.pk])),
-                          values={"title": title, "state": words["required"] if required else words["optional"]}, facts=facts)
+                          values={"title": title, "state": (words["required"] if required else words["optional"])
+                                  + ("" if getattr(employee, "user_id", None) else "\n" + words["join"])}, facts=facts)
     return rendered
 
 

@@ -18,6 +18,12 @@ export function plural(key, n) {
   return (n === 1 ? forms[0] : n === 2 ? forms[1] : last >= 3 && last <= 10 ? forms[2] : forms[3]).replace("{n}", n);
 }
 
+// replaceChildren with what is there: the DOM would write an absent child (null) as the word "null" on the page.
+export function fill(el, ...children) {
+  el.replaceChildren(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [name, value] of Object.entries(props)) {

@@ -2,7 +2,7 @@
 
 import { editorFor } from "./blocks.js";
 import { load, paint } from "./artwork.js";
-import { announce, checkbox, config, field, grow, h, icon, listJoin, menu, numberInput, plural, sortable, t, textArea, textInput, uid } from "./dom.js";
+import { fill, announce, checkbox, config, field, grow, h, icon, listJoin, menu, numberInput, plural, sortable, t, textArea, textInput, uid } from "./dom.js";
 import { setActions } from "./finder.js";
 import { drawJourney, drawStage, firstOpen, progress, stationOf, stepLink, STEPS, whatIsLeft, where } from "./journey.js";
 import { calm, play, rearrange, SCENE, scene } from "./motion.js";
@@ -343,7 +343,7 @@ function durationLine() {
       box.replaceChildren(field(t("field_minutes"), input), h("button", { type: "button", class: "plain", onclick: () => { saveDetails({ minutes: null }); store.state.course.minutes = null; draw(); } }, t("estimate_auto")));
       return;
     }
-    box.replaceChildren(
+    fill(box,
       h("p", { class: "duration__line" }, estimate ? t("estimate_line", { time: plural("count_minutes", estimate) }) : t("estimate_none")),
       estimate ? h("p", { class: "hint" }, t("estimate_from")) : null,
       h("button", { type: "button", class: "plain", onclick: () => { const v = estimate ?? 10; saveDetails({ minutes: v }); store.state.course.minutes = v; draw(); box.querySelector("input")?.focus(); } }, t("estimate_set")));
@@ -583,6 +583,11 @@ function shareView() {
           h("p", { class: "hint" }, [a.required ? t("share_required") : t("share_optional"), a.due_on ? `${t("share_due")} ${a.due_on}` : "", a.personal ? t("share_private") : ""].filter(Boolean).join(" و")),
           a.sent ? h("p", { class: "hint" }, `${t("share_email_status")} ${t(a.sent.status === "accepted" || a.sent.status === "delivered" ? "share_sent" : a.sent.status === "failed" ? "share_failed" : "share_waiting")}`) : null),
         h("button", { type: "button", class: "plain", onclick: () => act({ action: "end", assignment: a.id }) }, t("share_end")))));
+    // A training for one employee: no choice of who, only its review and one send (docs/academy/individual-training.md)
+    if (share.recipient) {
+      box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now, share.personal ? null : personalForm(share)].filter(Boolean));
+      return;
+    }
     const pick = (value, key) => h("label", { class: "purpose" }, h("input", { type: "radio", name: "share-kind", checked: mode === value, onchange: () => { mode = value; draw(share); } }),
       h("span", {}, h("strong", {}, t(`share_${key}`)), h("span", {}, t(`share_${key}_about`))));
     box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now,
@@ -627,15 +632,23 @@ function shareView() {
   }
 
   function personalForm(share) {
-    if (!share.employees.length) return h("p", { class: "hint" }, t("share_none_employees"));
+    const fixed = share.recipient;
+    if (fixed?.refused) return h("p", { class: "wrong", role: "alert" }, t("share_recipient_refused"));
+    if (!fixed && !share.employees.length) return h("p", { class: "hint" }, t("share_none_employees"));
     const key = crypto.randomUUID();
     const select = h("select", { class: "input", name: "person" }, h("option", { value: "" }, t("share_employee_pick")), share.employees.map((p) => h("option", { value: p.id }, p.name)));
     const email = h("input", { class: "input", type: "email", name: "email", dir: "ltr", autocomplete: "off" });
     const note = h("div", {});
     const shown = h("div", { class: "stack" });
     const result = h("div", { role: "status" });
-    const send = h("button", { type: "button", class: "button button--big", hidden: true }, t("share_send"));
-    const who = () => ({ person: select.value || null, email: select.value ? "" : email.value });
+    const send = h("button", { type: "button", class: "button button--big", hidden: true }, t(fixed ? "share_recipient_send" : "share_send"));
+    const who = () => (fixed ? {} : { person: select.value || null, email: select.value ? "" : email.value });
+    const review = () => h("section", { class: "stack recipient" }, h("h3", {}, t("share_recipient_title")),
+      h("dl", { class: "recipient__facts" },
+        h("div", {}, h("dt", {}, t("share_recipient_who")), h("dd", {}, h("bdi", {}, fixed.name), h("bdi", { dir: "ltr", class: "recipient__email" }, fixed.email))),
+        h("div", {}, h("dt", {}, t("share_recipient_course")), h("dd", {}, h("bdi", {}, store.state.course.title)))),
+      h("p", { class: "hint" }, t(fixed.account ? "share_recipient_has" : "share_recipient_new")),
+      stepLink("preview", "share_recipient_check", "plain"));
     select.addEventListener("change", () => {
       const p = share.employees.find((x) => String(x.id) === select.value);
       note.replaceChildren(...[p && !share.ready.includes(p.language) ? h("p", { class: "banner banner--calm" }, t("share_lang_note_one")) : null].filter(Boolean));
@@ -651,7 +664,7 @@ function shareView() {
         send.hidden = false;
       } catch (error) { shown.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message)); }
     } },
-      field(t("share_employee"), select), field(t("share_or_email"), email), note,
+      ...(fixed ? [review()] : [field(t("share_employee"), select), field(t("share_or_email"), email)]), note,
       h("fieldset", { class: "purposes" }, h("legend", { class: "label" }, t("share_status")), h("div", { class: "purposes__grid purposes__grid--two" }, status("required", "share_required_about"), status("optional", "share_optional_about"))),
       ...extras(), h("div", {}, h("button", { class: "button button--line" }, t("share_preview"))), shown, h("div", {}, send), result);
     send.addEventListener("click", async () => {
@@ -665,7 +678,7 @@ function shareView() {
           state = (await (await fetch(`${config.urls.share}?email=${answer.email.id}`, { credentials: "same-origin", headers: { Accept: "application/json" } })).json()).status;
         }
         const ok = state === "accepted" || state === "delivered";
-        result.replaceChildren(h("p", { class: ok ? "links__ok" : "wrong" }, t(ok ? "share_sent" : state === "failed" || state === "bounced" ? "share_failed" : "share_waiting")), ok ? h("p", { class: "hint" }, t("share_sent_hint")) : null);
+        fill(result, h("p", { class: ok ? "links__ok" : "wrong" }, t(ok ? "share_sent" : state === "failed" || state === "bounced" ? "share_failed" : "share_waiting")), ok ? h("p", { class: "hint" }, t("share_sent_hint")) : null);
         last = (await call()).share;
         const done = result.cloneNode(true);
         draw(last);

@@ -414,3 +414,66 @@ body {
   border-radius: 6px;
   background: #f2f5f8;
 }
+
+/* ---- The header on a phone (docs/academy/mobile-audit.md M1 and M2) ----
+   One row could not hold the course, the save state, both languages and the preview: the tools column took what it
+   needed and left the course name about 30px, so the words ran into each other and at 320px the page grew wider
+   than the screen. On a phone the header is two rows: the course and the preview, then the save state and the
+   languages. It scrolls away with the page so the stages and the work keep the screen. */
+@media (max-width: 720px) {
+  :root {
+    --frame: 0px;
+  }
+  .frame {
+    position: static;
+    /* three columns so the preview button and the languages do not share a width: the course takes everything but
+       the button, and the languages take what they need on the row below */
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "course course look" "save langs langs";
+    gap: var(--s2) var(--s3);
+    padding-block: var(--s2);
+    padding-inline: var(--s4);
+  }
+  .frame__course { grid-area: course; }
+  .frame__tools { display: contents; }
+  .frame__tools .save { grid-area: save; justify-self: start; align-self: center; max-width: none; padding: 0; text-align: start; white-space: nowrap; }
+  .frame__tools .writing { grid-area: langs; justify-self: end; }
+  .frame__tools .tool--look { grid-area: look; align-self: start; justify-self: end; }
+  .frame__home { display: none; }
+  .frame__name a { display: inline-block; white-space: nowrap; }
+  /* the whole name, on up to two lines, never cut with a sign */
+  .frame__name h1 { white-space: normal; overflow-wrap: anywhere; max-height: 2.7em; line-height: 1.35; }
+  .writing__one { white-space: nowrap; min-block-size: 2.75rem; }
+  .tool { min-height: 44px; }
+}
+
+/* The narrowest phones: the languages take their own row so nothing is pressed together */
+@media (max-width: 359px) {
+  .frame { grid-template-areas: "course course look" "langs langs langs" "save save save"; }
+  .frame__tools .writing { justify-self: stretch; }
+  .frame__tools .writing .writing__one { flex: 1; justify-content: center; }
+}
+
+/* The review of a training for one employee: who it goes to and what, as labelled facts */
+.recipient__facts {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: var(--s4);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.recipient__facts dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.recipient__facts dd {
+  margin: 0;
+  font-weight: var(--medium);
+}
+.recipient__email {
+  display: block;
+  font-weight: var(--regular);
+  color: var(--ink-soft);
+}

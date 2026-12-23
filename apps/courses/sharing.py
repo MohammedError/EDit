@@ -30,6 +30,17 @@ def employees():
                                    employment_status=Employee.EmploymentStatus.ACTIVE).select_related("user")
 
 
+def _recipient_state(course):
+    if not getattr(course, "recipient_email", ""):
+        return None
+    from . import individual
+
+    try:
+        return individual.recipient(course)
+    except CourseError:
+        return {"name": course.recipient_name, "email": course.recipient_email, "account": False, "language": course.language, "refused": True}
+
+
 def _snap(course):
     version = course.versions.first()
     if version is None:
@@ -57,6 +68,7 @@ def state(course):
         "published": version is not None, "version": version.number if version else None, "ready": ready,
         "first": version.snapshot["course"]["language"] if version else course.language,
         "library": bool(course.library_since), "personal": any(a.personal for a in live), "assignments": rows,
+        "recipient": _recipient_state(course),
         "employees": [{"id": e.pk, "name": e.full_name, "language": e.preferred_language} for e in employees().order_by("full_name")],
     }
 
@@ -74,9 +86,13 @@ def _due(value):
 
 
 @transaction.atomic
+def _individual(course):
+    return bool(getattr(course, "recipient_email", ""))
+
+
 def open_library(user, course_id, open_it, request=None):
     course = may_manage(user, course_id)
-    if open_it and course.assignments.filter(ended_at=None, personal=True).exists():
+    if open_it and (_individual(course) or course.assignments.filter(ended_at=None, personal=True).exists()):
         raise CourseError("personal_private", 409)  # a course for one employee never opens to everyone
     return set_library(user, course_id, open_it, request=request)
 
@@ -84,7 +100,7 @@ def open_library(user, course_id, open_it, request=None):
 @transaction.atomic
 def assign_general(user, course_id, payload, request=None):
     course = may_manage(user, course_id)
-    if course.assignments.filter(ended_at=None, personal=True).exists():
+    if _individual(course) or course.assignments.filter(ended_at=None, personal=True).exists():
         raise CourseError("personal_private", 409)
     wanted = [int(x) for x in payload.get("people") or [] if str(x).isdigit()]
     rule = {"everyone": True} if payload.get("everyone") else {"everyone": False, "people": wanted}
@@ -110,6 +126,17 @@ def find_employee(person=None, email=""):
     return employee
 
 
+def _recipient_preview(course):
+    """The employee as the email will address them, without storing anything: their record if there is one, else an
+    unsaved one with the name and address the Administrator gave."""
+    from apps.people.models import Employee
+
+    from . import individual
+
+    employee, _ = individual.lookup(course.recipient_email)
+    return employee or Employee(full_name=course.recipient_name, email=course.recipient_email, preferred_language=course.language)
+
+
 def personal_language(course, employee):
     """The language the employee will read the course in, and whether it is the one they prefer."""
     _, snap = _snap(course)
@@ -123,7 +150,7 @@ def preview(user, course_id, payload):
     from . import mail
 
     course = Course.objects.get(pk=course_id)
-    employee = find_employee(payload.get("person"), payload.get("email"))
+    employee = _recipient_preview(course) if _individual(course) else find_employee(payload.get("person"), payload.get("email"))
     code, preferred = personal_language(course, employee)
     rendered = mail.personal_course(course, employee, code, required=_required(payload),
                                     due=_due(payload.get("due_on")), note=_note(payload))
@@ -156,14 +183,21 @@ def assign_personal(user, course_id, payload, request=None):
     if course.library_since:
         raise CourseError("personal_library", 409)  # a course open to everyone cannot be private to one person
     version, snap = _snap(course)
-    employee = find_employee(payload.get("person"), payload.get("email"))
+    if _individual(course):
+        from . import individual
+
+        if course.assignments.filter(ended_at=None, personal=True).exists():
+            raise CourseError("already_sent", 409)  # one training, one employee, one send
+        employee = individual.employee_for(course)
+    else:
+        employee = find_employee(payload.get("person"), payload.get("email"))
     code, _ = personal_language(course, employee)
     due, note = _due(payload.get("due_on")), _note(payload)
     assignment = Assignment.objects.create(
         course=course, version=version, required=_required(payload), rule={"everyone": False, "people": [employee.pk]},
         due_on=due, note=note, language_policy=Assignment.LanguagePolicy.FALLBACK, keep_adding=False, personal=True, created_by=user)
-    AssignmentMember.objects.create(assignment=assignment, employee=employee, language=code, reason=[["people", ""]])
-    email, created = service.enqueue(OutboundEmail.Kind.PERSONAL_COURSE, to_email=employee.user.email, language=code,
+    AssignmentMember.objects.create(assignment=assignment, employee=employee, language=code, reason=[["named", ""]])  # the same reason a general course gives someone chosen by name
+    email, created = service.enqueue(OutboundEmail.Kind.PERSONAL_COURSE, to_email=employee.user.email if employee.user_id else employee.email, language=code,
                                      person=employee, idempotency_key=f"personal-course:{key}", options={"assignment": assignment.pk})
     audit.record("course.assigned_personal", request=request, actor=user, target=course, details={
         "assignment": assignment.pk, "version": version.number, "required": assignment.required,

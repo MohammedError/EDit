@@ -14,7 +14,7 @@
     <a class="frame__home" href="{% url 'studio:index' %}" aria-label="{{ t.section_studio }}"><img src="{% static 'studio/brand/eves-arts-mark.svg' %}" width="40" height="40" alt=""></a>
     <div class="frame__art art" id="art" data-art-of="{{ course.pk }}" aria-hidden="true"></div>
     <div class="frame__name">
-      <a href="{% url 'studio:index' %}">{{ t.section_studio }}</a>
+      {% if course.recipient_email %}<a href="{% url 'studio:individual' %}">{{ t.section_individual }}</a>{% else %}<a href="{% url 'studio:index' %}">{{ t.section_studio }}</a>{% endif %}
       <h1 id="course-title"><bdi>{{ course.title }}</bdi></h1>
       <p class="sr-only" id="art-text"></p>
     </div>

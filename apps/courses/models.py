@@ -53,6 +53,9 @@ class Course(models.Model):
     )
     cover = models.CharField(max_length=20, blank=True)  # a name in covers.py; blank means the steady default
     certificate = models.BooleanField(default=True)
+    # A training for one employee (apps/courses/individual.py): who it is for, as the Administrator named them first.
+    recipient_name = models.CharField(max_length=200, blank=True, default="")
+    recipient_email = models.EmailField(blank=True, default="")
     # The author's review before publishing: which checks were confirmed, and the exact draft they were confirmed for
     # ({"digest": ..., "keys": [...]}). Any change to the draft after that makes the review due again.
     checks = models.JSONField(default=dict, blank=True)

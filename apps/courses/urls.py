@@ -7,6 +7,7 @@ app_name = "studio"
 urlpatterns = [
     path("", views.index, name="index"),
     path("courses/", views.courses, name="courses"),
+    path("individual/", views.individual_section, name="individual"),
     path("courses/<uuid:course_id>/", views.editor, name="editor"),
     path("courses/<uuid:course_id>/archive/", views.archive, name="archive"),
     path("courses/<uuid:course_id>/preview/", views.preview, name="preview"),
