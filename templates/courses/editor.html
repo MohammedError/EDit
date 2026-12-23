@@ -3,21 +3,22 @@
 {% block head %}
   <link rel="stylesheet" href="{% static 'studio/studio.css' %}">
   <link rel="stylesheet" href="{% static 'studio/workshop.css' %}">
+  <link rel="stylesheet" href="{% static 'studio/console.css' %}">
+  <link rel="stylesheet" href="{% static 'studio/authoring.css' %}">
   {{ config|json_script:"studio-config" }}
   <script type="module" src="{% static 'studio/js/main.js' %}"></script>
 {% endblock %}
 {% block body %}{% csrf_token %}
 <header class="frame">
   <div class="frame__course">
-    <a class="frame__home" href="{% url 'studio:index' %}" aria-label="{{ t.courses }}"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.academy }}"></a>
+    <a class="frame__home" href="{% url 'studio:index' %}" aria-label="{{ t.section_studio }}"><img src="{% static 'studio/brand/eves-arts-mark.svg' %}" width="40" height="40" alt=""></a>
     <div class="frame__art art" id="art" data-art-of="{{ course.pk }}" aria-hidden="true"></div>
     <div class="frame__name">
-      <a href="{% url 'studio:index' %}">{{ t.courses }}</a>
+      <a href="{% url 'studio:index' %}">{{ t.section_studio }}</a>
       <h1 id="course-title"><bdi>{{ course.title }}</bdi></h1>
       <p class="sr-only" id="art-text"></p>
     </div>
   </div>
-  <nav class="journey" id="journey" aria-label="{{ t.journey }}"></nav>
   <div class="frame__tools">
     <div class="save" id="save"></div>
     <div class="writing" id="languages" role="group" aria-label="{{ t.languages_switch }}"></div>
@@ -25,6 +26,7 @@
     <button type="button" class="tool tool--look" id="look" aria-pressed="false">{{ t.look }}</button>
   </div>
 </header>
+<nav class="journey" id="journey" aria-label="{{ t.journey }}"></nav>
 <main class="bench" id="main">
   <header class="stage-head" id="stage"><h2 tabindex="-1">{{ t.loading }}</h2></header>
   <nav class="outline" id="outline" aria-label="{{ t.outline }}"></nav>

@@ -21,7 +21,7 @@ from .models import AuditLog
 @login_required
 def home(request):
     if has_management_access(request.user):
-        return redirect("manage:dashboard")
+        return redirect("studio:index" if settings.CONSOLE_FOCUS else "manage:dashboard")
     if request.user.has_perm("courses.author_course"):
         return redirect("studio:index")
     if not settings.LEGACY_EMPLOYEE_PORTAL:

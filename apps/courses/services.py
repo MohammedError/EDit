@@ -8,6 +8,7 @@ import uuid
 import zipfile
 
 from django.core.exceptions import ObjectDoesNotExist
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
@@ -94,6 +95,7 @@ def review(course, draft=None, assets=None):
         add("pass_mark", "course")
     if not any(lessons for _, lessons in draft):
         add("no_lessons", "outline")
+    need_sources = getattr(settings, "COURSE_REQUIRE_SOURCES", True)
     for module, lessons in draft:
         if len(draft) > 1:
             if not module.title.strip():
@@ -108,17 +110,59 @@ def review(course, draft=None, assets=None):
             for block in rows:
                 for code in blocks.problems(block.kind, block.data, assets):
                     add(code, "block", block, lesson)
+            if need_sources and rows and not any(b.kind == "sources" and any(i["title"].strip() for i in b.data["items"])
+                                                 for b in rows):
+                add("lesson_no_source", "lesson", lesson, lesson)
+    if getattr(settings, "COURSE_REQUIRE_REVIEW", True) and not issues and not review_confirmed(course, draft):
+        add("review_unconfirmed", "course")
     return issues
 
 
-STEPS = ("identity", "content", "publish")
+REVIEW_CHECKS = ("goal_clear", "fits_audience", "facts_sourced", "language_checked", "assessment_clear", "looks_right")
+
+
+def review_confirmed(course, draft=None):
+    """Whether the author confirmed every review check for the draft exactly as it is now."""
+    found = course.checks or {}
+    return (set(found.get("keys") or []) >= set(REVIEW_CHECKS)
+            and found.get("digest") == digest(snapshot(course, tree(course) if draft is None else draft)))
+
+
+# The stages of writing a course, in order. The editor draws the same rule (static/studio/js/journey.js).
+STEPS = ("about", "aim", "structure", "content", "assess", "sources", "preview", "publish")
+STRUCTURE_CODES = {"no_lessons", "module_title", "module_empty", "lesson_title"}
+
+
+def stage_of(issue):
+    code = issue["code"]
+    if code == "course_title":
+        return "about"
+    if code == "course_goal":
+        return "aim"
+    if code in ("scoring", "pass_mark"):
+        return "assess"
+    if code in ("lesson_no_source", "review_unconfirmed"):
+        return "sources"
+    if code in STRUCTURE_CODES:
+        return "structure"
+    return "content"
 
 
 def steps_done(draft, issues, published, changed):
-    """Which of the three stations are done: the same rule the editor draws (static/studio/js/journey.js)."""
-    idea = not any(i["at"] == "course" and i["code"] not in ("pass_mark", "scoring") for i in issues)
-    lessons = any(rows for _, rows in draft) and not any(i["at"] != "course" for i in issues)
-    return {"identity": idea, "content": lessons, "publish": published and not changed and not issues}
+    """Which stages are done. A stage counts as done when nothing in it, or before it, stops publishing."""
+    has_lessons = any(rows for _, rows in draft)
+    left = {name: [i for i in issues if stage_of(i) == name] for name in STEPS}
+    done = {}
+    for name in STEPS:
+        if name in ("about", "aim"):
+            done[name] = not left[name]
+        elif name == "preview":
+            done[name] = done["sources"]
+        elif name == "publish":
+            done[name] = published and not changed and not issues
+        else:
+            done[name] = has_lessons and not left[name] and done.get(STEPS[STEPS.index(name) - 1], True)
+    return done
 
 
 def lesson_states(draft, issues):
@@ -243,6 +287,9 @@ def state(course, user, code=None):
         ],
         "assets": {str(a.pk): asset_info(a) for a in assets},
         "issues": issues,
+        "review": {"checks": list(REVIEW_CHECKS),
+                   "confirmed": (course.checks or {}).get("keys", []) if review_confirmed(course, draft) else [],
+                   "required": getattr(settings, "COURSE_REQUIRE_REVIEW", True)},
         "versions": [
             {"number": v.number, "at": v.published_at.isoformat(), "by": v.published_by.get_full_name(), "note": v.note}
             for v in versions
@@ -419,6 +466,15 @@ def op_course_update(course, user, payload):
     _touch(course, user, "title", "summary", "goal", "audience", "texts", "languages", "purpose", "intended", "scored",
            "minutes", "pass_mark", "cover", "certificate", "details_revision")
     return {"revision": course.details_revision}
+
+
+def op_review_confirm(course, user, payload):
+    """The author ticks the review checks. Stored with the draft's fingerprint, so a later change asks for them again."""
+    keys = [k for k in (payload.get("keys") or []) if k in REVIEW_CHECKS]
+    course.checks = {"keys": list(dict.fromkeys(keys)), "digest": digest(snapshot(course)) if keys else ""}
+    course.save(update_fields=["checks"])
+    audit.record("course.review_confirmed", actor=user, target=course, details={"keys": course.checks["keys"]})
+    return {"checks": course.checks["keys"]}
 
 
 def op_module_add(course, user, payload):
@@ -632,6 +688,7 @@ def op_block_duplicate(course, user, payload):
 
 OPS = {
     "course.update": op_course_update,
+    "review.confirm": op_review_confirm,
     "module.add": op_module_add, "module.update": _rename("module"), "module.move": _move("module"),
     "outline.import": op_outline_import,
     "module.delete": _delete("module"), "module.restore": _restore("module"), "module.duplicate": op_module_duplicate,

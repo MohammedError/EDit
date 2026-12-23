@@ -6,6 +6,7 @@ app_name = "studio"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("courses/", views.courses, name="courses"),
     path("courses/<uuid:course_id>/", views.editor, name="editor"),
     path("courses/<uuid:course_id>/archive/", views.archive, name="archive"),
     path("courses/<uuid:course_id>/preview/", views.preview, name="preview"),
@@ -18,4 +19,5 @@ urlpatterns = [
     path("api/courses/<uuid:course_id>/history/", views.api_history, name="api_history"),
     path("api/courses/<uuid:course_id>/intended/", views.api_intended, name="api_intended"),
     path("api/courses/<uuid:course_id>/assets/", views.api_assets, name="api_assets"),
+    path("api/courses/<uuid:course_id>/links/", views.api_links, name="api_links"),
 ]

@@ -53,6 +53,9 @@ class Course(models.Model):
     )
     cover = models.CharField(max_length=20, blank=True)  # a name in covers.py; blank means the steady default
     certificate = models.BooleanField(default=True)
+    # The author's review before publishing: which checks were confirmed, and the exact draft they were confirmed for
+    # ({"digest": ..., "keys": [...]}). Any change to the draft after that makes the review due again.
+    checks = models.JSONField(default=dict, blank=True)
     # `revision` counts every change to the draft (publishing checks it). `details_revision` counts changes to the
     # fields above only, so editing a lesson elsewhere never conflicts with editing the course details.
     revision = models.PositiveIntegerField(default=0)

@@ -21,6 +21,10 @@ def _settings(settings):
     }
     settings.SECURE_SSL_REDIRECT = False
     settings.AXES_ENABLED = True
+    # Older tests describe the earlier console and publishing rules; the tests for the new ones switch these back on.
+    settings.CONSOLE_FOCUS = False
+    settings.COURSE_REQUIRE_SOURCES = False
+    settings.COURSE_REQUIRE_REVIEW = False
 
 
 @pytest.fixture(autouse=True)

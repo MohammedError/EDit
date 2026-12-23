@@ -306,7 +306,8 @@ function languagesPanel() {
     })));
 }
 
-function identityView() {
+// ---- Stage 1, about: the name of the course and what it covers, how it looks, and its languages ----
+function aboutView() {
   const { course } = store.state;
   const shown = poster();
   const set = (name) => (value) => { saveDetails({ [name]: value }); shown.write(); };
@@ -314,34 +315,41 @@ function identityView() {
   const words = [
     field(t("field_title"), textArea(course.title, (v) => set("title")(v.replace(/\n/g, " ")), { class: "input input--title", maxlength: 200, placeholder: source.title ?? "", ...content(), onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); } })),
     sourceHint(source.title),
-    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 2, ...content() }), t("goal_hint")),
-    sourceHint(source.goal),
-    field(t("field_summary"), textArea(course.summary, set("summary"), { maxlength: 600, rows: 2, ...content() }), t("summary_hint")),
+    field(t("field_summary"), textArea(course.summary, set("summary"), { maxlength: 600, rows: 3, ...content() }), t("summary_hint")),
     sourceHint(source.summary),
   ];
+  const wrong = h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null));
   if (writingOther()) {
     return h("div", { class: "identity" }, h("div", { class: "identity__form" },
-      h("p", { class: "banner banner--calm" }, t("writing_in", { lang: t(`language_${course.editing}`), first: t(`language_${course.language}`) })),
-      h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)), ...words,
-      field(t("field_audience"), textInput(course.audience, set("audience"), { maxlength: 300, ...content() })), sourceHint(source.audience)), shown);
+      h("p", { class: "banner banner--calm" }, t("writing_in", { lang: t(`language_${course.editing}`), first: t(`language_${course.language}`) })), wrong, ...words), shown);
   }
   const minutes = numberInput(course.minutes, set("minutes"), { min: 1, max: 6000 });
   const estimate = readingMinutes();
-  const time = plural("count_minutes", estimate);
   const minutesField = field(t("field_minutes"), minutes);
   if (lessons().length && estimate !== course.minutes) {
-    const use = h("button", { type: "button", class: "plain", onclick: () => { minutes.value = estimate; set("minutes")(estimate); use.remove(); minutes.focus(); } }, t("minutes_use", { time }));
+    const use = h("button", { type: "button", class: "plain", onclick: () => { minutes.value = estimate; set("minutes")(estimate); use.remove(); minutes.focus(); } }, t("minutes_use", { time: plural("count_minutes", estimate) }));
     minutesField.append(use);
   }
-  return h("div", { class: "identity" },
-    h("div", { class: "identity__form" },
-      h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)),
-      ...words,
-      h("p", { class: "hint idea__later" }, t("idea_later")),
-      h("details", { class: "settings", open: Boolean(course.audience || course.minutes) }, h("summary", {}, t("more_details")), h("div", { class: "stack" },
-        field(t("field_audience"), textInput(course.audience, set("audience"), { maxlength: 300, ...content() }), t("audience_words_hint")),
-        minutesField))),
-    shown);
+  return h("div", { class: "stack stack--wide" },
+    h("div", { class: "identity" }, h("div", { class: "identity__form" }, wrong, ...words, minutesField), shown),
+    coverPicker(course.cover, (name) => { saveDetails({ cover: name }); shown.wear(name, 0.4); drawJourney(view.page); }),
+    languagesPanel());
+}
+
+// ---- Stage 2, aim: what the employee will be able to do afterwards, who it is for, and what kind of training it is ----
+function aimView() {
+  const { course } = store.state;
+  const set = (name) => (value) => saveDetails({ [name]: value });
+  const source = course.source ?? {};
+  const words = [
+    h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)),
+    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 3, ...content() }), t("goal_hint")),
+    sourceHint(source.goal),
+    field(t("aim_audience_words"), textInput(course.audience, set("audience"), { maxlength: 300, ...content() }), t("aim_audience_hint")),
+    sourceHint(source.audience),
+  ];
+  if (writingOther()) return h("div", { class: "stack stack--wide" }, ...words);
+  return h("div", { class: "stack stack--wide" }, ...words, purposePicker(), audiencePicker());
 }
 
 // ---- Step 4: what the whole course asks for, gathered from its lessons, and what counts as completing and passing ----
@@ -430,6 +438,88 @@ function trashView() {
     }));
   }, (error) => { list.replaceWith(h("p", { class: "wrong" }, error.message)); });
   return h("div", { class: "panel" }, h("h2", {}, t("trash")), list);
+}
+
+// ---- Stage 6, sources and review: every lesson names its sources, the links are checked, and the author reviews ----
+const hasSource = (lesson) => lesson.blocks.some((b) => b.kind === "sources" && b.data.items.some((i) => i.title.trim()));
+const csrf = () => document.querySelector("[name=csrfmiddlewaretoken]")?.value ?? "";
+
+function linkChecker() {
+  const result = h("div", { class: "links", role: "status" });
+  const button = h("button", { type: "button", class: "button button--line", onclick: async () => {
+    button.disabled = true;
+    result.replaceChildren(h("p", {}, h("span", { class: "ring", "aria-hidden": "true" }), t("sources_links_checking")));
+    try {
+      let found = await (await fetch(config.urls.links, { method: "POST", credentials: "same-origin", headers: { "X-CSRFToken": csrf(), Accept: "application/json" } })).json();
+      for (let n = 0; n < 40 && found.state === "checking"; n += 1) {
+        await new Promise((go) => { setTimeout(go, 1500); });
+        found = await (await fetch(config.urls.links, { credentials: "same-origin", headers: { Accept: "application/json" } })).json();
+      }
+      if (!found.checked) result.replaceChildren(h("p", {}, t("sources_links_none")));
+      else if (!found.bad.length) result.replaceChildren(h("p", { class: "links__ok" }, t("sources_links_ok"), ` ${plural("count_links", found.checked)}`));
+      else result.replaceChildren(h("p", { class: "wrong" }, t("sources_links_bad")), h("ul", { class: "links__bad" }, found.bad.map((b) => h("li", {},
+        h("bdi", { dir: "ltr" }, b.url), " ", h("span", { class: "hint" }, b.status ? String(b.status) : t("sources_links_unreachable")),
+        b.lesson ? [" ", h("a", { href: `#lesson/${b.lesson}` }, h("bdi", {}, lessonName(find("lesson", b.lesson))))] : null))));
+    } catch {
+      result.replaceChildren(h("p", { class: "wrong" }, t("error_generic")));
+    }
+    button.disabled = false;
+  } }, t("sources_links"));
+  return h("section", { class: "stack" }, h("h3", {}, t("sources_links")), h("p", { class: "hint" }, t("sources_links_hint")), h("div", {}, button), result);
+}
+
+function reviewList() {
+  const { review } = store.state;
+  const confirmed = new Set(review.confirmed);
+  const save = async (key, on) => {
+    if (on) confirmed.add(key); else confirmed.delete(key);
+    await run("review.confirm", { keys: [...confirmed] });
+    document.getElementById(`check-${key}`)?.focus();
+  };
+  const blocking = store.state.issues.filter((i) => i.code !== "review_unconfirmed").length;
+  return h("section", { class: "stack review-list" }, h("h3", {}, t("review_heading")), h("p", { class: "hint" }, t("review_hint")),
+    blocking ? h("p", { class: "banner banner--calm" }, t("review_wait", { count: plural("count_left", blocking) })) : null,
+    h("ul", { class: "checks-list" }, review.checks.map((key) => h("li", {}, h("label", { class: "check check--big" },
+      h("input", { type: "checkbox", id: `check-${key}`, checked: confirmed.has(key), onchange: (e) => save(key, e.target.checked) }),
+      h("span", {}, t(`check_${key}`)))))));
+}
+
+function sourcesView() {
+  const all = lessons();
+  if (!all.length) return h("p", { class: "hint" }, t("review_look_empty"));
+  const rows = all.map((lesson) => {
+    const ok = hasSource(lesson);
+    const block = lesson.blocks.find((b) => b.kind === "sources");
+    const count = block ? block.data.items.filter((i) => i.title.trim()).length : 0;
+    const add = async () => {
+      const done = await run("block.add", { lesson: lesson.id, kind: "sources", index: lesson.blocks.length });
+      if (done) window.location.hash = `#lesson/${lesson.id}`;
+    };
+    return h("li", { class: ok ? "is-ok" : "is-missing" },
+      h("span", { class: "sourced__mark", "aria-hidden": "true" }),
+      h("div", { class: "sourced__what" }, h("strong", {}, h("bdi", {}, lessonName(lesson))),
+        h("p", { class: "hint" }, ok ? `${t("sources_ok")} ${plural("count_sources", count)}` : t("sources_missing"))),
+      block ? h("a", { class: "button button--line", href: `#lesson/${lesson.id}/${block.id}` }, t("assess_edit"))
+        : h("button", { type: "button", class: "button button--line", onclick: add }, t("sources_add")));
+  });
+  return h("div", { class: "stack stack--wide" },
+    h("section", { class: "stack" }, h("h3", {}, t("sources_heading")), h("p", { class: "hint" }, t("sources_hint")), h("ol", { class: "sourced" }, rows)),
+    linkChecker(), reviewList());
+}
+
+// ---- Stage 7, preview: the course as an employee will see it, on a phone or a computer ----
+function previewView() {
+  const { course } = store.state;
+  if (!lessons().length) return h("p", { class: "hint" }, t("review_look_empty"));
+  const src = `${config.urls.preview}?embed=1&language=${course.editing}`;
+  const box = h("div", { class: "device device--phone" }, h("iframe", { class: "device__frame", title: t("step_preview"), src }));
+  const tools = h("div", { class: "device__tools", role: "group", "aria-label": t("step_preview") });
+  const pick = (name) => h("button", { type: "button", class: "chip", "aria-pressed": String(name === "phone"), onclick: () => {
+    box.className = `device device--${name}`;
+    tools.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.device === name)));
+  }, data: { device: name } }, t(`preview_${name}`));
+  tools.append(pick("phone"), pick("desktop"), h("a", { href: `${config.urls.preview}?language=${course.editing}`, target: "_blank", rel: "noopener" }, t("preview_open")));
+  return h("div", { class: "stack stack--wide preview-stage" }, tools, box);
 }
 
 // ---- Step 5: publishing ----
@@ -554,7 +644,6 @@ function publishView() {
     panel.append(h("section", { class: "todo-steps" }, h("h3", {}, t("review_by_step")), h("ul", { class: "todo" }, progress().filter((s) => s.left.length || (s.name === "content" && !lessons().length)).map(({ name, left }) => h("li", {},
       h("h4", {}, t(`step_${name}`)), h("ul", {}, (left.length ? left : issues.filter((i) => i.at === "outline")).map((issue) => { const [href, place] = where(issue); return h("li", {}, h("a", { href }, whatIsLeft(issue)), issue.lesson || issue.at === "module" ? h("span", {}, ` ${t("assess_in", { name: place })}`) : null); })))))));
   }
-  panel.append(reviewChecks());
   if (issues.length) {
     panel.append(h("p", { class: "review__wait" }, t("review_wait", { count: plural("count_left", issues.length) })));
   } else if (!changed) {
@@ -615,7 +704,10 @@ function draw() {
   bench.classList.toggle("is-translating", writingOther());
   if (view.page === "trash") stage.replaceChildren(h("h2", { tabindex: "-1" }, t("trash")));
   else drawStage(stage, view.page);
-  const body = { trash: trashView, identity: identityView, publish: publishView, structure: () => (lessons().length ? null : startView()), content: () => (lesson ? lessonView(lesson) : startView()) }[view.page]();
+  const body = { trash: trashView, about: aboutView, aim: aimView, assess: assessView, sources: sourcesView, preview: previewView, publish: publishView,
+    structure: () => (lessons().length ? null : startView()), content: () => (lesson ? lessonView(lesson) : startView()) }[view.page]();
+  outline.hidden = !["structure", "content", "trash"].includes(view.page);
+  bench.classList.toggle("has-outline", !outline.hidden);
   main.replaceChildren(...[h("div", { id: "banners", class: "canvas" }, banners()), body].filter(Boolean));
   if (lesson) expand(lesson.id);
   drawOutline({ mode: view.page === "structure" ? "board" : "rail", lesson: lesson?.id ?? null });
@@ -637,12 +729,12 @@ function draw() {
 function drawOnward(lesson) {
   const at = STEPS.indexOf(stationOf(view.page));
   if (view.page === "trash") { onward.replaceChildren(stepLink("content", "step_back", "button button--line")); return; }
-  if (view.page === "structure") { onward.replaceChildren(h("a", { class: "button", href: "#content" }, t("structure_done"))); return; }
+  if (view.page === "structure") { onward.replaceChildren(stepLink("aim", "step_back", "onward__back"), stepLink("content", "step_on", "button button--big")); return; }
   const all = lessons();
   const here = lesson ? all.indexOf(lesson) : -1;
   const to = (x, key, cls) => h("a", { class: cls, href: `#lesson/${x.id}` }, t(key, { name: lessonName(x) }));
   const back = here > 0 ? to(all[here - 1], "step_back", "onward__back") : at ? stepLink(STEPS[at - 1], "step_back", "onward__back") : null;
-  const on = here >= 0 && all[here + 1] ? to(all[here + 1], "step_on", "button") : STEPS[at + 1] ? stepLink(STEPS[at + 1], "step_on", "button") : null;
+  const on = here >= 0 && all[here + 1] ? to(all[here + 1], "step_on", "button") : STEPS[at + 1] ? stepLink(STEPS[at + 1], "step_on", "button button--big") : null;
   onward.replaceChildren(...[back, on].filter(Boolean));
 }
 
@@ -655,13 +747,12 @@ function focusOn({ at, id, tool }) {
   el.scrollIntoView({ block: "center" });
 }
 
-const ALIAS = { details: "identity", idea: "identity", outline: "structure", edit: "structure", lesson: "content", lessons: "content", module: "structure", assess: "publish", review: "publish" };
+const ALIAS = { details: "about", idea: "about", identity: "about", outline: "structure", edit: "structure", lesson: "content", lessons: "content", module: "structure", review: "sources", completion: "assess" };
 
 function route() {
   if (!store.state) return;
   const [word, id, block] = window.location.hash.slice(1).split("/");
   const page = ALIAS[word] ?? (STEPS.includes(word) || word === "trash" || word === "structure" ? word : firstOpen());
-  if (page === "publish") opened = word === "assess" ? "completion" : id || null;
   const before = view;
   view = { page, lesson: word === "lesson" && id ? id : before.lesson };
   if (word === "module") focusNext = { at: "module", id };
@@ -725,7 +816,7 @@ on("structure", ({ op, focus, deleted }) => {
 
 setActions([
   { label: t("do_lesson"), run: () => { window.location.hash = "#structure"; setTimeout(() => (outline.querySelector(".adder input") ?? outline.querySelector(".add button"))?.focus(), 60); } },
-  { label: t("do_preview"), run: look.open },
+  { label: t("do_preview"), run: () => { window.location.hash = "#preview"; } },
   { label: t("do_trash"), run: () => { window.location.hash = "#trash"; } },
 ]);
 

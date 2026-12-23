@@ -7,3 +7,11 @@ def add_newcomers():
     from .assigning import add_newcomers as run
 
     return run()
+
+
+@shared_task(ignore_result=True)
+def check_course_links(course_id):
+    """Open every link a course cites and remember which ones fail (see links.py)."""
+    from .links import run
+
+    run(course_id)

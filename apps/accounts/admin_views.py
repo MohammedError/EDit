@@ -11,7 +11,9 @@ from . import administrator
 
 
 def _private(response):
-    response["Referrer-Policy"] = "no-referrer"  # the link's token never leaves in a Referer header
+    # The link's token never leaves for another site in a Referer header. Not "no-referrer": with it browsers send the
+    # form with "Origin: null", which Django's CSRF check rightly refuses (the activation failed this way on 2026-12-23).
+    response["Referrer-Policy"] = "same-origin"
     response["Cache-Control"] = "no-store"
     return response
 
@@ -19,7 +21,7 @@ def _private(response):
 @never_cache
 def sign_in(request):
     if request.user.is_authenticated and request.user.is_superuser:
-        return redirect("manage:dashboard")
+        return redirect("home")
     problem = locked = False
     username = ""
     if request.method == "POST":
@@ -28,7 +30,7 @@ def sign_in(request):
         locked = bool(getattr(request, "axes_locked_out", False))
         if user is not None and user.is_superuser:
             login(request, user, backend="apps.accounts.backends.AdministratorBackend")
-            return redirect("manage:dashboard")
+            return redirect("home")
         problem = True
     return _private(render(request, "accounts/administrator/sign_in.html", {
         "problem": problem, "locked": locked, "username": username, "done": request.GET.get("done", "")}, status=200))

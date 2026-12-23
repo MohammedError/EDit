@@ -1193,3 +1193,8 @@ from .strings_more import AR as _MORE_AR, EN as _MORE_EN  # noqa: E402
 
 AR.update(_MORE_AR)
 EN.update(_MORE_EN)
+
+from .strings_console import AR as _CONSOLE_AR, EN as _CONSOLE_EN  # noqa: E402
+
+AR.update(_CONSOLE_AR)
+EN.update(_CONSOLE_EN)

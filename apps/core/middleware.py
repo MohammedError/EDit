@@ -118,3 +118,22 @@ class LegacyPortalMiddleware:
         if path.startswith(self.MANAGE_PREFIXES):
             return "/manage/"
         return None
+
+
+class ConsoleFocusMiddleware:
+    """With CONSOLE_FOCUS on, the management pages that are no longer offered lead back to the console when opened
+    (GET or HEAD). Their actions and data stay as they are, so nothing behind them breaks; the Django admin is untouched."""
+
+    HIDDEN = ("/manage/",)
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.conf import settings
+        from django.shortcuts import redirect
+
+        if (settings.CONSOLE_FOCUS and request.method in ("GET", "HEAD") and request.path.startswith(self.HIDDEN)
+                and request.user.is_authenticated):
+            return redirect("studio:courses")
+        return self.get_response(request)

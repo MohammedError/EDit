@@ -136,6 +136,10 @@ def library(request, course_id):
         learning.set_library(request.user, course_id, request.POST.get("open") == "1", request=request)
     except CourseError as exc:
         raise Http404 from exc
+    from django.conf import settings
+
+    if settings.CONSOLE_FOCUS:
+        return redirect(f"{reverse('studio:courses')}#course-{course_id}")
     return redirect(f"{reverse('assignments:overview')}#library")
 
 

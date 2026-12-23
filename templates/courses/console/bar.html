@@ -1,0 +1,14 @@
+{% load static %}<header class="console">
+  <a class="lockup" href="{% url 'studio:index' %}">
+    <img class="lockup__mark" src="{% static 'studio/brand/eves-arts-mark.svg' %}" width="40" height="40" alt="">
+    <span class="lockup__words"><strong>{{ t.lockup_name }}</strong><span lang="{% if ui_language == 'ar' %}en{% else %}ar{% endif %}">{{ t.lockup_latin }}</span></span>
+  </a>
+  <nav class="console__nav" aria-label="{{ t.console_label }}">
+    <a href="{% url 'studio:index' %}"{% if section == 'studio' %} aria-current="page"{% endif %}>{{ t.section_studio }}</a>
+    <a href="{% url 'studio:courses' %}"{% if section == 'courses' %} aria-current="page"{% endif %}>{{ t.section_courses }}</a>
+  </nav>
+  <div class="console__me">
+    {% include "courses/language.html" %}
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form>
+  </div>
+</header>

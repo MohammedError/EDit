@@ -61,7 +61,7 @@ def test_opening_the_link_changes_nothing_and_submitting_it_works_once(client, t
     token = invite()
     url = reverse("admin_activate", args=[token])
     page = client.get(url)
-    assert page.status_code == 200 and page["Referrer-Policy"] == "no-referrer" and "no-store" in page["Cache-Control"]
+    assert page.status_code == 200 and page["Referrer-Policy"] == "same-origin" and "no-store" in page["Cache-Control"]
     assert client.get(url).status_code == 200  # still valid after being opened twice
     response = client.post(url, {"username": "eves.admin", "password": STRONG, "password_again": STRONG})
     assert response.status_code == 302 and "done=activated" in response["Location"]
@@ -107,7 +107,7 @@ def activated(client, the_admin):
 def test_the_administrator_signs_in_with_the_username_on_their_own_page_only(client, the_admin):
     activated(client, the_admin)
     response = client.post(reverse("admin_sign_in"), {"username": "eves.admin", "password": STRONG})
-    assert response.status_code == 302 and response["Location"] == reverse("manage:dashboard")
+    assert response.status_code == 302 and response["Location"] == reverse("home")
     client.logout()
     # The employee page refuses the Administrator, by address or by username.
     for name in (ADMIN_EMAIL, "eves.admin"):
@@ -154,3 +154,19 @@ def test_sign_in_links_are_not_offered_while_the_earlier_portal_is_off(client, s
         response = client.get(path)
         assert response.status_code == 302 and response["Location"] == reverse("login")
     assert "/sign-in/" not in client.get(reverse("login")).content.decode()
+
+
+@pytest.mark.django_db
+def test_activation_form_passes_the_csrf_check_a_browser_makes(client, settings):
+    """A real browser posts with an Origin header; the page's referrer policy must not turn it into "null"."""
+    from django.test import Client
+
+    settings.CSRF_TRUSTED_ORIGINS = ["https://academy.example"]
+    settings.ALLOWED_HOSTS = ["*"]
+    browser = Client(enforce_csrf_checks=True)
+    page = browser.get("/administrator/sign-in/", secure=True, HTTP_HOST="academy.example")
+    assert page["Referrer-Policy"] != "no-referrer"
+    token = page.cookies["csrftoken"].value if "csrftoken" in page.cookies else browser.cookies["csrftoken"].value
+    posted = browser.post("/administrator/sign-in/", {"csrfmiddlewaretoken": token, "username": "x", "password": "y"},
+                          secure=True, HTTP_HOST="academy.example", HTTP_ORIGIN="https://academy.example")
+    assert posted.status_code != 403

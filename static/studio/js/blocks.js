@@ -145,6 +145,22 @@ const editors = {
     ],
   }).el,
 
+  // The references a lesson rests on: who published it, its title, the link, when it was published, and what was used.
+  sources: (data, save) => rows({
+    list: () => data.items, name: "item_n", addLabel: t("sources_add_row"), blank: () => ({ title: "", publisher: "", url: "", date: "", note: "" }), changed: () => save(data),
+    mark: (_item, index) => h("span", { "aria-hidden": "true" }, String(index + 1)),
+    main: (item) => {
+      const put = (name) => (v) => { item[name] = v; save(data); };
+      const wide = (name, props = {}) => textInput(item[name], put(name), { "aria-label": t(`sources_${name}`), placeholder: t(`sources_${name}`), ...props });
+      return h("div", { class: "source-row" },
+        wide("publisher", { maxlength: 200, ...content() }),
+        wide("title", { maxlength: 300, ...content() }),
+        wide("url", { maxlength: 600, type: "url", dir: "ltr", inputmode: "url", spellcheck: false }),
+        wide("date", { maxlength: 60, ...content() }),
+        wide("note", { maxlength: 400, ...content() }));
+    },
+  }).el,
+
   divider: () => h("hr", { class: "rule" }),
 
   question(data, save) {

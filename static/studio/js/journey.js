@@ -1,29 +1,40 @@
-// Three stations from an idea to a published course: the idea (what it is for), the lessons (outline and writing, in one
-// place, because the two are always edited together), and the review (everything checked on one page, then publish).
-// Stations can be opened in any order: they show the way, they never lock it. "structure" is the lessons station seen
-// as a board for arranging; "assess" is an older name for part of the review.
+// Eight stages from an idea to a published course. Each has its own workspace; together they make one course.
+// A stage is done when nothing in it, or before it, stops publishing (the same rule as services.steps_done).
+// Stages can be opened in any order: the rail shows the way and what is left, it never locks a stage.
 
 import { config, h, plural, t } from "./dom.js";
 import { load, paint } from "./artwork.js";
 import { lessonName, moduleName } from "./outline.js";
 import { find, lessons, store } from "./store.js";
 
-export const STEPS = ["identity", "content", "publish"];
-export const stationOf = (page) => ({ structure: "content", assess: "publish", trash: "content" })[page] ?? page;
-const HOME = { identity: "#identity", content: "#content", publish: "#publish" };
-const stepOf = (issue) => {
-  if (issue.at === "course") return ["pass_mark", "scoring"].includes(issue.code) ? "publish" : "identity";
-  return "content";
-};
+export const STEPS = ["about", "aim", "structure", "content", "assess", "sources", "preview", "publish"];
+export const stationOf = (page) => ({ trash: "content", identity: "about", idea: "about", review: "sources" })[page] ?? page;
+const HOME = Object.fromEntries(STEPS.map((name) => [name, `#${name}`]));
+const STRUCTURE = new Set(["no_lessons", "module_title", "module_empty", "lesson_title"]);
 
-// What the server's review says, by station. A station is done when its part of the course could be published as it is.
-// A station nobody has started yet is "later", never an error: nobody is told off for what they have not begun.
+export function stepOf(issue) {
+  const { code } = issue;
+  if (code === "course_title") return "about";
+  if (code === "course_goal") return "aim";
+  if (code === "scoring" || code === "pass_mark") return "assess";
+  if (code === "lesson_no_source" || code === "review_unconfirmed") return "sources";
+  if (STRUCTURE.has(code)) return "structure";
+  return "content";
+}
+
 export function progress() {
   const { issues, versions, changed } = store.state;
+  const hasLessons = lessons().length > 0;
   const left = Object.fromEntries(STEPS.map((name) => [name, issues.filter((i) => stepOf(i) === name)]));
-  const begun = { identity: true, content: lessons().length > 0, publish: versions.length > 0 || (lessons().length > 0 && !left.content.length) };
-  const done = { identity: !left.identity.length, content: begun.content && !left.content.length,
-    publish: versions.length > 0 && !changed && !issues.length };
+  const done = {};
+  STEPS.forEach((name, n) => {
+    if (name === "about" || name === "aim") done[name] = !left[name].length;
+    else if (name === "preview") done[name] = done.sources;
+    else if (name === "publish") done[name] = versions.length > 0 && !changed && !issues.length;
+    else done[name] = hasLessons && !left[name].length && (n === 0 || done[STEPS[n - 1]]);
+  });
+  // A stage nobody could have started yet is "later", never an error: nobody is told off for what they have not begun.
+  const begun = { about: true, aim: true, structure: true, content: hasLessons, assess: hasLessons, sources: hasLessons, preview: hasLessons, publish: hasLessons };
   return STEPS.map((name) => ({ name, left: begun[name] ? left[name] : [], done: done[name], begun: begun[name] }));
 }
 
@@ -31,29 +42,42 @@ export const firstOpen = () => progress().find((s) => !s.done)?.name ?? "publish
 
 // Where an issue is put right, and what that place is called.
 export function where(issue) {
-  if (issue.at === "course") return [stepOf(issue) === "publish" ? "#publish/completion" : "#identity", t(`step_${stepOf(issue)}`)];
-  if (issue.at === "outline") return ["#content", t("step_content")];
+  const step = stepOf(issue);
+  if (issue.at === "course" || issue.at === "outline") return [HOME[step], t(`step_${step}`)];
   if (issue.at === "module") return [`#module/${issue.id}`, moduleName(find("module", issue.id))];
+  if (issue.code === "lesson_no_source") return ["#sources", lessonName(find("lesson", issue.lesson))];
   return [`#lesson/${issue.lesson}${issue.at === "block" ? `/${issue.id}` : ""}`, lessonName(find("lesson", issue.lesson))];
 }
 export const whatIsLeft = (issue) => (issue.at === "block" ? `${t(`kind_${find("block", issue.id)?.kind}`)} ${t(`issue_${issue.code}`)}` : t(`issue_${issue.code}`));
 
+const tick = () => {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.innerHTML = '<path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  return svg;
+};
+
+// The rail: eight stages, each with its number, its name and whether it is done, has something left, or comes later.
 const nav = document.getElementById("journey");
 export function drawJourney(current) {
   const here = stationOf(current);
   const steps = progress();
-  nav.replaceChildren(h("ol", {}, steps.map(({ name, left, done }, n) => {
-    const note = done ? t("step_done") : left.length ? plural("count_left", left.length) : t("step_later");
-    return h("li", { data: { step: name, state: done ? "done" : left.length ? "left" : "later" } },
-      h("a", { href: HOME[name], "aria-current": name === here ? "step" : null },
-        h("span", { class: "journey__bar", "aria-hidden": "true" }),
-        h("span", { class: "journey__name" }, h("b", { "aria-hidden": "true" }, String(n + 1)), ` ${t(`step_${name}`)}`),
-        h("span", { class: "journey__note" }, note)));
-  })));
+  const at = STEPS.indexOf(here);
+  nav.style.setProperty("--done", String(steps.filter((s) => s.done).length / STEPS.length));
+  nav.replaceChildren(
+    h("p", { class: "journey__count" }, h("strong", {}, t("step_of", { n: at + 1 })), " ", h("span", {}, t(`step_${here}`))),
+    h("ol", { class: "journey__list" }, steps.map(({ name, left, done }, n) => {
+      const note = done ? t("stage_done_mark") : left.length ? t("stage_left", { n: left.length }) : "";
+      return h("li", { data: { step: name, state: done ? "done" : left.length ? "left" : "later" } },
+        h("a", { href: HOME[name], "aria-current": name === here ? "step" : null, title: note || null },
+          h("span", { class: "journey__dot", "aria-hidden": "true" }, done ? tick() : String(n + 1)),
+          h("span", { class: "journey__name" }, t(`step_${name}`)),
+          note ? h("span", { class: "sr-only" }, ` ${note}`) : null));
+    })));
   paintCourse(steps.filter((s) => s.done).length);
 }
 
-// The course's artwork in the header is painted by one third for each station that is done.
+// The course's artwork in the header fills by one eighth for each stage that is done.
 const art = document.getElementById("art");
 let shown = null;
 async function paintCourse(done) {
@@ -72,16 +96,16 @@ async function paintCourse(done) {
   }
 }
 
-// The head of the open station: what it is for and, in place, the first things it still needs.
+// The head of the open stage: its name, what it is for, and in place the first things it still needs.
 export function drawStage(stage, current) {
   const here = stationOf(current);
   const n = STEPS.indexOf(here);
   const { left } = progress()[n];
-  const rows = here === "publish" ? [] : left.slice(0, 3);
+  const rows = ["publish", "sources"].includes(here) ? [] : left.slice(0, 3);
   stage.replaceChildren(...[
     h("p", { class: "stage__count" }, t("step_of", { n: n + 1 })),
-    h("h2", { tabindex: "-1" }, t(current === "structure" ? "step_structure" : `step_${here}`)),
-    h("p", { class: "stage__lead" }, t(current === "structure" ? "lead_structure" : `lead_${here}`)),
+    h("h2", { tabindex: "-1" }, t(`step_${here}`)),
+    h("p", { class: "stage__lead" }, t(`stage_${here}_lead`)),
     rows.length ? h("ul", { class: "stage__left", "aria-label": plural("count_left", left.length) }, rows.map((issue) => {
       const [href, name] = where(issue);
       return h("li", {}, h("a", { href }, whatIsLeft(issue)), issue.lesson ? h("span", {}, ` ${t("assess_in", { name })}`) : null);

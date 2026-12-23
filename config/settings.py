@@ -106,6 +106,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.UserLanguageMiddleware",
     "apps.core.middleware.LegacyPortalMiddleware",
+    "apps.core.middleware.ConsoleFocusMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
@@ -163,6 +164,12 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 # The earlier employee learning portal (lessons, quizzes) is retired: its pages redirect to the awareness experience.
 LEGACY_EMPLOYEE_PORTAL = env_bool("LEGACY_EMPLOYEE_PORTAL", False)
+# The Administrator's console shows two sections only, the authoring center and the courses. Every other management
+# page stays in the code (and its data keeps working) but is not offered: opening one leads back to the console.
+CONSOLE_FOCUS = env_bool("CONSOLE_FOCUS", True)
+# A course can be published only when every lesson names its sources and the author has confirmed the review checks.
+COURSE_REQUIRE_SOURCES = env_bool("COURSE_REQUIRE_SOURCES", True)
+COURSE_REQUIRE_REVIEW = env_bool("COURSE_REQUIRE_REVIEW", True)
 # Administrators sign in with a password at /accounts/login/. The earlier portal's employees used an email link.
 LOGIN_URL = "sign_in" if LEGACY_EMPLOYEE_PORTAL else "login"
 LOGIN_REDIRECT_URL = "home"

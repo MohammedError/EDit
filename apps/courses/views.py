@@ -83,37 +83,45 @@ def _moment(value):
 @author_page
 @require_http_methods(["GET", "POST"])
 def index(request):
-    ctx = _context(request)
+    """The authoring center: one place to start a course, and the drafts that are on their way."""
+    ctx = _context(request, section="studio")
     t = ctx["t"]
     if request.method == "POST":
         try:
-            course = services.create_course(request.user, request.POST.get("title"), request.POST.get("purpose", ""), request,
-                                            fallback=ctx["ui_language"])
-            return redirect(reverse("studio:editor", args=[course.pk]) + "#identity")
+            course = services.create_course(request.user, request.POST.get("title"), "", request, fallback=ctx["ui_language"])
+            return redirect(reverse("studio:editor", args=[course.pk]) + "#about")
         except services.CourseError as exc:
             ctx["create_error"] = t[f"error_{exc.code}"]
+    courses = services.editable_courses(request.user).filter(archived_at=None).annotate(latest=Max("versions__number"))
+    drafts = [row for row in (_row(c, t, request.user) for c in courses.order_by("-updated_at")[:12]) if row["following"]]
+    ctx.update(drafts=drafts[:6], first_art=mark_safe(covers.svg("gate", 0.35)))
+    return render(request, "courses/index.html", ctx, status=400 if "create_error" in ctx else 200)
+
+
+@author_page
+@require_GET
+def courses(request):
+    """Every course with where it stands: draft, published and open to employees, or archived."""
+    ctx = _context(request, section="courses")
+    t = ctx["t"]
     courses = services.editable_courses(request.user).select_related("owner").annotate(latest=Max("versions__number"))
-    total = courses.count()
     stage = request.GET.get("stage", "")
     query = " ".join(request.GET.get("q", "").split())[:100]
     groups = {
         "": courses.filter(archived_at=None),
-        "draft": courses.filter(archived_at=None, latest=None),
         "published": courses.filter(archived_at=None, latest__gte=1),
+        "draft": courses.filter(archived_at=None, latest=None),
         "archived": courses.exclude(archived_at=None),
     }
     stage = stage if stage in groups else ""
     filters = [{"value": key, "label": t[f"filter_{key or 'all'}"], "count": groups[key].count(), "current": key == stage}
                for key in groups]
-    chosen = groups[stage]
-    if query:
-        chosen = chosen.filter(title__icontains=query)
+    chosen = groups[stage].filter(title__icontains=query) if query else groups[stage]
     page = Paginator(chosen.order_by("-updated_at"), PAGE_SIZE).get_page(request.GET.get("page"))
-    rows = [_row(course, t, request.user) for course in page]
-    purposes = [{"value": p, "label": t[f"purpose_{p}"], "about": t[f"purpose_{p}_about"]} for p in Course.Purpose.values]
-    ctx.update(rows=rows, page=page, filters=filters, stage=stage, query=query, total=total, purposes=purposes,
-               searchable=total > 5 or bool(query), first_art=mark_safe(covers.svg("gate", 0.35)))
-    return render(request, "courses/index.html", ctx, status=400 if "create_error" in ctx else 200)
+    ctx.update(rows=[_row(course, t, request.user) for course in page], page=page, filters=filters, stage=stage, query=query,
+               total=courses.count(), searchable=courses.count() > 5 or bool(query),
+               can_open=request.user.is_superuser)
+    return render(request, "courses/courses.html", ctx)
 
 
 def _row(course, t, user):
@@ -143,6 +151,8 @@ def _row(course, t, user):
         "course": course, "art": art, "svg": mark_safe(covers.svg(art, done / len(steps))), "structure": separator.join(parts) or t["no_structure"],
         "status": status, "changed": changed and not course.archived_at, "progress": t["art_progress"].replace("{n}", str(done)),
         "following": t["continue_at"].replace("{name}", t[f"step_{following}"]) if following and not course.archived_at else "", "step": following,
+        "steps": [{"name": name, "label": t[f"step_{name}"], "done": steps[name]} for name in services.STEPS],
+        "published": bool(course.latest), "library": bool(course.library_since),
         "updated": t["updated"].replace("{when}", _moment(course.updated_at)),
         "owner": t["by"].replace("{name}", course.owner.get_full_name()) if course.owner_id != user.pk else "",
     }
@@ -155,7 +165,7 @@ def archive(request, course_id):
         services.set_archived(request.user, course_id, request.POST.get("archived") == "1", request)
     except services.CourseError as exc:
         raise Http404 from exc
-    return redirect("studio:index")
+    return redirect("studio:courses")
 
 
 # ---- Editor -----------------------------------------------------------------------------------------------------
@@ -187,6 +197,7 @@ def editor(request, course_id):
             "assets": reverse("studio:api_assets", args=[course.pk]),
             "asset": reverse("studio:asset", args=["00000000-0000-0000-0000-000000000000"]),
             "preview": reverse("studio:preview", args=[course.pk]),
+            "links": reverse("studio:api_links", args=[course.pk]),
             "signin": reverse("login") + "?next=" + quote(request.path),
         },
     }
@@ -392,3 +403,21 @@ def preview_answer(request, course_id):
         return blocks.mark(block["data"], body.get("answer"))
     except blocks.InvalidAnswer:
         raise services.CourseError("answer") from None
+
+
+@require_http_methods(["GET", "POST"])
+@author_api
+def api_links(request, course_id):
+    """POST starts a check of the course's links on the worker; GET reads how it went."""
+    from django.core.cache import cache
+
+    from . import links
+    from .tasks import check_course_links
+
+    course = services.editable_courses(request.user).filter(pk=course_id).first()
+    if course is None:
+        raise services.CourseError("not_found", 404)
+    if request.method == "POST":
+        cache.set(links.key(course.pk), {"state": "checking"}, 600)
+        check_course_links.delay(str(course.pk))
+    return cache.get(links.key(course.pk)) or {"state": "none"}

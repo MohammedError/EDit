@@ -5,7 +5,7 @@ import uuid
 
 from .richtext import clean_html
 
-CONTENT_KINDS = ("text", "image", "file", "notice", "steps", "details", "divider")
+CONTENT_KINDS = ("text", "image", "file", "notice", "steps", "details", "sources", "divider")
 ACTIVITY_KINDS = ("question", "checklist", "acknowledgment")
 KINDS = CONTENT_KINDS + ACTIVITY_KINDS
 QUESTION_MODES = ("single", "multiple", "truefalse")
@@ -49,6 +49,7 @@ def default_data(kind, language="ar"):
         "steps": {"items": [{"text": ""}, {"text": ""}]},
         "details": {"items": [{"title": "", "html": ""}]},
         "divider": {},
+        "sources": {"items": [{"title": ""}]},
         "question": {"mode": "single", "options": [{"text": ""}, {"text": ""}], "points": 1, "required": True},
         "checklist": {"items": [{"text": ""}, {"text": ""}], "required": True},
         "acknowledgment": {"statement": "", "required": True},
@@ -73,6 +74,9 @@ def clean_data(kind, data):
         return {"items": _items(data.get("items"), {"title": line(200), "html": clean_html})}
     if kind == "divider":
         return {}
+    if kind == "sources":
+        return {"items": _items(data.get("items"), {"title": line(300), "publisher": line(200), "url": _url,
+                                                    "date": line(60), "note": line(400)})}
     if kind == "question":
         mode = data.get("mode") if data.get("mode") in QUESTION_MODES else "single"
         options = _items(data.get("options"), {"text": line(400), "correct": lambda v: v is True, "feedback": line(600)})
@@ -92,6 +96,18 @@ def clean_data(kind, data):
     if kind == "acknowledgment":
         return {"statement": _text(data.get("statement"), 1000), "required": data.get("required") is not False}
     raise ValueError(f"Unknown block kind {kind}")
+
+
+def _url(value):
+    """Only an http or https address is kept; anything else (javascript:, data:, a typo) is dropped."""
+    from urllib.parse import urlsplit
+
+    text = _text(value, 600).strip()
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return ""
+    return text if parts.scheme in ("http", "https") and parts.netloc and " " not in text else ""
 
 
 def _asset(data):
@@ -130,6 +146,8 @@ def problems(kind, data, assets):
             found.append("question_answer")
     elif kind == "acknowledgment" and not data["statement"].strip():
         found.append("statement_empty")
+    elif kind == "sources" and (not items or any(not i["title"].strip() for i in items)):
+        found.append("sources_empty")
     return found
 
 

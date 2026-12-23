@@ -1,0 +1,67 @@
+{% extends "courses/base.html" %}{% load static %}
+{% block title %}{{ t.courses_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}"><link rel="stylesheet" href="{% static 'studio/console.css' %}">{% endblock %}
+{% block body %}
+{% include "courses/console/bar.html" %}
+<main class="shelf" id="main">
+  <div class="shelf__head">
+    <h1>{{ t.courses_title }}</h1>
+    <p>{{ t.courses_lead|linebreaksbr }}</p>
+  </div>
+  {% if total %}
+  <div class="tools">
+    <nav aria-label="{{ t.filter_label }}"><ul class="filters">
+      {% for f in filters %}{% if f.count or f.current or not f.value %}<li><a href="?stage={{ f.value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if f.current %} aria-current="page"{% endif %}>{{ f.label }} <span>{{ f.count }}</span></a></li>{% endif %}{% endfor %}
+    </ul></nav>
+    {% if searchable %}
+    <form class="search" role="search"><input type="hidden" name="stage" value="{{ stage }}">
+      <label class="sr-only" for="q">{{ t.search_label }}</label>
+      <input class="input" type="search" id="q" name="q" value="{{ query }}" placeholder="{{ t.search_label }}">
+      <button class="button button--line">{{ t.search_submit }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if rows %}
+  <ol class="shelf__list">
+    {% for row in rows %}
+    <li class="shelf__row" id="course-{{ row.course.pk }}">
+      <span class="shelf__art art" aria-hidden="true">{{ row.svg }}</span>
+      <div class="shelf__what">
+        <h2 lang="{{ row.course.language }}"><a href="{% url 'studio:editor' row.course.pk %}"><bdi>{{ row.course.title }}</bdi></a></h2>
+        <p>{{ row.structure }}<span class="sep"></span>{{ row.updated }}</p>
+        <p class="shelf__state">
+          <span class="tag{% if row.published and not row.course.archived_at %} tag--on{% endif %}">{{ row.status }}</span>
+          {% if row.changed %}<span class="tag tag--due">{{ t.status_changed }}</span>{% endif %}
+          {% if row.published and not row.course.archived_at %}<span class="tag{% if row.library %} tag--open{% endif %}">{% if row.library %}{{ t.library_on }}{% else %}{{ t.library_off }}{% endif %}</span>{% endif %}
+        </p>
+      </div>
+      <div class="shelf__do">
+        <a class="button button--line" href="{% url 'studio:editor' row.course.pk %}{% if row.step %}#{{ row.step }}{% endif %}">{{ t.course_open_studio }}</a>
+        {% if row.published %}<a class="plain" href="{% url 'studio:preview' row.course.pk %}" target="_blank" rel="noopener">{{ t.course_preview }}</a>{% endif %}
+        {% if can_open and not row.course.archived_at %}
+          {% if row.published %}
+          <form method="post" action="{% url 'assignments:library' row.course.pk %}">{% csrf_token %}
+            <input type="hidden" name="open" value="{% if row.library %}0{% else %}1{% endif %}">
+            <button class="plain">{% if row.library %}{{ t.library_close }}{% else %}{{ t.library_open }}{% endif %}</button>
+          </form>
+          {% else %}<span class="hint">{{ t.library_needs_publish }}</span>{% endif %}
+        {% endif %}
+        <form method="post" action="{% url 'studio:archive' row.course.pk %}">{% csrf_token %}
+          <button class="plain" name="archived" value="{% if row.course.archived_at %}0{% else %}1{% endif %}">{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if page.has_other_pages %}
+  <nav class="pages">
+    {% if page.has_previous %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">{{ t.page_previous }}</a>{% endif %}
+    {% if page.has_next %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{{ t.page_next }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p class="blank">{{ t.none_found }}</p>{% endif %}
+  {% else %}
+  <div class="blank blank--lead"><p>{{ t.courses_none }}</p><a class="button" href="{% url 'studio:index' %}">{{ t.courses_none_start }}</a></div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -151,7 +151,7 @@ def test_the_public_api_instance_does_not_route_the_studio(client, settings):
 def test_the_first_milestone_from_title_to_reopened_draft(api):
     response = api.post(reverse("studio:index"), {"title": "  New   course ", "language": "ar"})
     course = Course.objects.get()
-    assert response.url == reverse("studio:editor", args=[course.pk]) + "#identity" and course.title == "New course"
+    assert response.url == reverse("studio:editor", args=[course.pk]) + "#about" and course.title == "New course"
     first = add_lesson(api, course, "First")
     second = add_lesson(api, course, "Second")
     top = add_block(api, course, first, "text", {"html": "<p>One</p>"})
