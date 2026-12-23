@@ -579,7 +579,7 @@ function shareView() {
       share.library ? h("div", { class: "share__row" }, h("span", {}, t("share_library_on")),
         h("button", { type: "button", class: "plain", onclick: () => act({ action: "library", open: false }) }, t("share_library_close"))) : null,
       ...share.assignments.map((a) => h("div", { class: "share__row" },
-        h("div", {}, h("strong", {}, a.personal ? `${t("share_row_personal")} ${a.names[0] ?? ""}` : a.everyone ? t("share_row_everyone") : t("share_row_people", { n: a.people })),
+        h("div", {}, h("strong", {}, a.personal ? `${t("share_row_personal")} ${a.names[0] ?? ""}` : a.everyone ? t("share_row_everyone") : plural("count_employees", a.people)),
           h("p", { class: "hint" }, [a.required ? t("share_required") : t("share_optional"), a.due_on ? `${t("share_due")} ${a.due_on}` : "", a.personal ? t("share_private") : ""].filter(Boolean).join(" و")),
           a.sent ? h("p", { class: "hint" }, `${t("share_email_status")} ${t(a.sent.status === "accepted" || a.sent.status === "delivered" ? "share_sent" : a.sent.status === "failed" ? "share_failed" : "share_waiting")}`) : null),
         h("button", { type: "button", class: "plain", onclick: () => act({ action: "end", assignment: a.id }) }, t("share_end")))));
