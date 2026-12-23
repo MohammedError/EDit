@@ -172,6 +172,14 @@ def notes(course, draft=None):
 REVIEW_CHECKS = ("goal_clear", "fits_audience", "facts_sourced", "language_checked", "assessment_clear", "looks_right")
 
 
+def _confirmed_now(course, draft):
+    """The checks ticked so far, as long as they were ticked for the draft exactly as it is now."""
+    found = course.checks or {}
+    if found.get("digest") != digest(snapshot(course, draft)):
+        return []
+    return [k for k in found.get("keys") or [] if k in REVIEW_CHECKS]
+
+
 def review_confirmed(course, draft=None):
     """Whether the author confirmed every review check for the draft exactly as it is now."""
     found = course.checks or {}
@@ -344,7 +352,7 @@ def state(course, user, code=None):
         "notes": notes(course, draft),
         "estimate": estimated_minutes(draft),
         "review": {"checks": list(REVIEW_CHECKS),
-                   "confirmed": (course.checks or {}).get("keys", []) if review_confirmed(course, draft) else [],
+                   "confirmed": _confirmed_now(course, draft),
                    "required": getattr(settings, "COURSE_REQUIRE_REVIEW", True)},
         "versions": [
             {"number": v.number, "at": v.published_at.isoformat(), "by": v.published_by.get_full_name(), "note": v.note}

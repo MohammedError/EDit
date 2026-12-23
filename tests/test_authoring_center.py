@@ -92,3 +92,11 @@ def test_courses_page_lists_and_offers_library(admin_client, admin_user, focus):
     course = _course(admin_user)
     page = admin_client.get(reverse("studio:courses"))
     assert page.status_code == 200 and course.title in page.content.decode()
+
+
+def test_partly_ticked_review_is_kept(admin_user, focus):
+    course = _course(admin_user)
+    services.apply(admin_user, course.pk, "review.confirm", {"keys": ["goal_clear", "fits_audience"]})
+    course.refresh_from_db()
+    assert services.state(course, admin_user)["review"]["confirmed"] == ["goal_clear", "fits_audience"]
+    assert [i["code"] for i in services.review(course)] == ["review_unconfirmed"]
