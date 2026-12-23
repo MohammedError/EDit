@@ -11,6 +11,9 @@
   var stateEn = document.getElementById("state-en");
   var go = document.getElementById("go");
   var tries = 0;
+  // A link meant to last (a certificate's check link, the course page in an email) carries its path in ?to=.
+  var wanted = new URLSearchParams(location.search).get("to") || "/";
+  if (!/^\/[A-Za-z0-9\/_-]*$/.test(wanted) || wanted.indexOf("//") !== -1) wanted = "/";
 
   function get(url, timeout, done) {
     var request = new XMLHttpRequest();
@@ -27,8 +30,8 @@
     if (!allowed.test(address)) return first(addresses, index + 1);
     get(address + "/healthz?t=" + Date.now(), 6000, function (text) {
       if (text && text.indexOf("ok") !== -1) {
-        go.setAttribute("href", address + "/");
-        location.replace(address + "/" + location.search + location.hash);
+        go.setAttribute("href", address + wanted);
+        location.replace(address + wanted + location.hash);
       } else {
         first(addresses, index + 1);
       }
