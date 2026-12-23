@@ -1966,3 +1966,10 @@ ol:not([class]) { list-style: none; }
   align-items: center;
   min-height: 44px;
 }
+
+/* The course link beside a lesson meets the 24px minimum target (docs/academy/mobile-audit.md M7) */
+.course-line > a {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 1px;
+}

@@ -29,9 +29,20 @@ Date 23 December 2026. It was triggered by the owner's screenshot of the course 
 | M3 | Medium | Course name stage, a draft without lessons | The word "null" was shown under the duration line | `replaceChildren` in the DOM writes an absent child (`null`) as text. The same pattern was in the message shown after a personal send | `fill()` in `static/studio/js/dom.js` drops absent children, and both places use it | browser check at 390 px |
 | M4 | Medium | Courses list, every row | "No lessonsEdited 23 December": two facts with no gap between them | the `.sep` gap was defined only in `learner.css`, which the console does not load | `.sep` moved to `tokens.css`, which every page loads | after audit |
 | M5 | Critical | Employee home, for anyone with a course sent to them alone | Server error 500 on the home page | a personal assignment stored its reason as `people`; the home page knew only `named` and failed on a missing word | a personal assignment now stores `named`; the home page reads `people` from older rows as `named` and skips any reason it does not know instead of failing | regression test `test_the_home_page_of_someone_with_a_course_for_them_alone_works` |
+| M7 | Low | Editor header and lesson preview | The link back above the course name was 20 px tall, and the course link beside a lesson 23 px | both are bare text links | both now reach the 24 px minimum target | final audit |
 | M6 | Low | Course preview bar | The "back to editing" link was 23 px tall | a bare text link | it is a 44 px target | after audit |
 
 M5 is not live harm yet: no employee in production has a course sent to them alone, so nobody has hit it. It would have hit the first person to receive one.
+
+## Final audit after the fixes
+
+Run on 14 console pages at 320, 360, 375, 390, 414, 430 and 768 px, in both languages:
+- 0 header overlaps (95 before);
+- 0 cases of horizontal overflow;
+- 0 elements past the screen edge;
+- 0 console errors.
+
+The audit then found the two links of M7 under 24 px, which were fixed afterwards. The section «تدريب لموظف» and its sent state were checked at 320 and 390 px, with no overflow.
 
 ## Checked and found sound
 

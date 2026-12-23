@@ -477,3 +477,10 @@ body {
   font-weight: var(--regular);
   color: var(--ink-soft);
 }
+
+/* The way back above the course name meets the 24px minimum target (WCAG 2.5.8; docs/academy/mobile-audit.md M7) */
+.frame__name a {
+  display: inline-block;
+  padding-block: 2px;
+  min-height: 24px;
+}

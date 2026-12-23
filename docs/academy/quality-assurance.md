@@ -119,3 +119,20 @@ The live checks used one temporary account on the owner's own Gmail (a plus addr
 Two course titles were shortened at the owner's request and published as version 2, ready in both languages and still open to everyone. Only the title changed:
 - «أساسيات التسويق» / Marketing Basics
 - «الوعي الأمني» / Security Awareness
+
+## 8 Mobile audit and training for one employee (23 December 2026, local, not deployed)
+
+Details are in `mobile-audit.md` and `individual-training.md`.
+
+| Area | Tested | Result | Evidence | Remaining |
+|---|---|---|---|---|
+| Console on a phone | Yes | Pass after fixes | Scripted audit of 13 console pages at 320 to 1440 px, in Arabic and English, before and after. Before: header overlap on 95 page and width cases. After: see the final audit line below | none known |
+| Console on desktop and tablet | Yes | Pass | The same audit at 768, 1024 and 1440 px: no overlap or overflow | |
+| Employee pages | Yes | Pass | 5 pages at 9 widths, in both languages: no overflow, overlap or console error | |
+| Employee home with a course for them alone | Yes | Was failing (500), fixed | Regression test, and a browser run in which the trainee's home shows the training first | |
+| Authentication | Yes | Pass | 600 automated tests, including the password rules and the sign up, verification and reset flows run on production earlier today | the administrator password was not typed on the live site (rule) |
+| Training for one employee | Yes, locally | Pass | 12 automated tests. Browser run at 390 px: section, refused email, draft, review, email preview with the line asking them to create an account, a single send, list state "sent", trainee registration and verification, the training first on their home page, lesson opens, another employee gets 404 | not deployed |
+| Live console | Viewed only | Defect reproduced | Owner session at 375 px, the draft «السلام» | nothing was changed on the live site |
+| Email | Yes, locally | Pass | Verification email in the server log. The personal training email rendered with the join line. Live emails were checked earlier today | |
+| Security | Yes | Pass | The section is administrator only (test). The training cannot open to everyone or a group (test). Another employee gets 404 (test and browser). The server makes the decisions, not the page | no dependency vulnerability scan (it needs a tool the project does not have) |
+| Accessibility | Partly | Pass on what was measured | target sizes, focus rings and overflow measured. Radio buttons sit inside larger labels | no screen reader session |
