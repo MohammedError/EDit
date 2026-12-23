@@ -13,6 +13,12 @@ def studio_strings():
     return strings(get_language())
 
 
+@register.filter
+def titled(items):
+    """The sources of a lesson that have a title: the ones worth listing (an empty list hides the section)."""
+    return [item for item in (items or []) if isinstance(item, dict) and str(item.get("title") or "").strip()]
+
+
 @register.simple_tag
 def password_rules():
     """The password rules the server checks (apps/accounts/passwords.py), for the page to tick off as they are met."""

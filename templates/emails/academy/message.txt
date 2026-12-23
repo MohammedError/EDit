@@ -1,4 +1,6 @@
 {% autoescape off %}{{ academy }}
+{{ tagline }}
+
 {{ kicker }}
 
 {% if hello %}{{ hello }}
@@ -9,11 +11,12 @@
 {% endif %}{% for line in body %}{{ line }}
 {% endfor %}{% if steps %}
 {{ steps_title }}
-{% for step in steps %}{{ forloop.counter }} {{ step }}
+{% for step in steps %}  {{ step }}
 {% endfor %}{% endif %}{% if facts %}
 {% for label, value, direction in facts %}{{ label }} {{ value }}
 {% endfor %}{% endif %}
 {{ button }}
+{{ link_note }}
 {{ url }}
 {% if expires %}
 {{ expires }}

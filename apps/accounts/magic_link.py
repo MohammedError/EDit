@@ -100,7 +100,6 @@ def send_link_email(user, token):
     rendered, _ = mail.compose("sign_in", language, name=user.get_short_name() if user.full_name else "", url=url,
                                values={"minutes": int(TOKEN_TTL.total_seconds() // 60)})
     email, message_id = email_service.build_message(rendered, user.email)
-    email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
     return email_service.send(email, message_id)
 
 

@@ -540,9 +540,12 @@ html[data-motion="less"] .ring { animation: none; }
   color: var(--ink-soft);
 }
 
-/* Letter spacing only ever on Latin: Arabic letters join, and spacing them apart breaks the words (W3C alreq). */
-.lockup__words span:lang(en) {
-  letter-spacing: 0.02em;
+/* The second line is the Academy's phrase in the page's language (docs/academy/tagline.md). No letter spacing: Arabic
+   letters join, and spacing them apart breaks the words (W3C alreq). */
+.lockup__words .lockup__tagline {
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+  color: var(--ink-soft);
 }
 
 

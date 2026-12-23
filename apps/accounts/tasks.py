@@ -19,7 +19,6 @@ def _send(user, kind, url):
     name = "" if kind.startswith("admin_") or not user.full_name else user.get_short_name()
     rendered, _ = mail.compose(kind, user.preferred_language, name=name, url=url)
     email, message_id = email_service.build_message(rendered, user.email)
-    email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
     return email_service.send(email, message_id)
 
 

@@ -147,8 +147,10 @@ def test_the_certificate_message_goes_to_its_holder_alone_in_their_language(take
         assert 'dir="rtl"' in html and message.subject == "شهادتك في Placeholder course"
     else:
         assert message.subject == "Your certificate for Placeholder course"
-    assert "cid:academy-logo" in html and message.message().get_content_subtype() == "mixed"
-    assert not re.search(r"<script|javascript:|http://(?!localhost)[^\s\"]*\.(png|jpg|gif)", html)
+    # the logo and the course picture are linked from the site over HTTPS, not carried inside the message
+    assert "/static/studio/brand/email/logo.png" in html and "/static/studio/brand/email/art-" in html and "cid:" not in html
+    assert message.message().get_content_subtype() == "mixed"  # the certificate PDF is attached
+    assert not re.search(r"<script|javascript:|http://(?!localhost|127\.0\.0\.1)[^\s\"]*\.(png|jpg|gif)", html)  # HTTPS outside a local test
 
 
 def test_a_revoked_certificate_is_not_announced(taker):  # noqa: F811
@@ -306,3 +308,19 @@ def test_a_corrected_certificate_replaces_the_old_one(client, taker, manager):  
     assert OutboundEmail.objects.filter(kind="course_passed").count() == 2
     with pytest.raises(services.CourseError):
         certificates.revoke(old, actor=manager, reason="again")
+
+
+def test_email_pictures_are_linked_over_https_from_the_site(settings):
+    """Outlook on phones showed the logo carried inside the message as a broken box: every picture is a link to the
+    site's own HTTPS address, with words in its alt text for mail apps that hold pictures back."""
+    from apps.courses import mail as academy_mail
+
+    settings.SITE_URL = "https://academy.example.test"
+    settings.SITE_URL_FILE = ""
+    rendered, _ = academy_mail.compose("account_ready", "ar", name="Nadia", url="https://academy.example.test/learn/")
+    assert 'src="https://academy.example.test/static/studio/brand/email/logo.png"' in rendered.html
+    assert 'alt="فنون حواء EVE\'S ARTS"' in rendered.html.replace("&#x27;", "'")
+    assert "cid:" not in rendered.html and "null" not in rendered.text and "فن الإتقان" in rendered.text
+    from pathlib import Path
+    assets = Path(__file__).resolve().parent.parent / "static" / "studio" / "brand" / "email"
+    assert (assets / "logo.png").exists() and len(list(assets.glob("art-*-rtl.png"))) == len(academy_mail.covers.NAMES)
