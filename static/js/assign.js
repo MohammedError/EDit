@@ -190,7 +190,7 @@ form.addEventListener("submit", async (e) => {
   const reply = await fetch(config.urls.create, {
     method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf(), Accept: "application/json" },
     body: JSON.stringify({ rule, required: required(), due_on: required() ? document.getElementById("due").value || null : null,
-      remind: required() && document.getElementById("remind").checked, language_policy: policy(), note: document.getElementById("note").value,
+      language_policy: policy(), note: document.getElementById("note").value,
       keep_adding: document.getElementById("keep-adding").checked }),
   }).then(async (r) => ({ ok: r.ok, body: await r.json() })).catch(() => ({ ok: false, body: { message: t("as_offline") } }));
   if (reply.ok) { window.location.assign(reply.body.url); return; }

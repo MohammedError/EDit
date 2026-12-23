@@ -27,15 +27,10 @@
       {% if perms.awareness.view_awarenesscertificate %}<a href="{% url 'awareness_manage:certificates' %}" {% if url_name == 'awareness_manage:certificates' %}aria-current="page"{% endif %}>{% translate "Awareness certificates" %}</a>{% endif %}
       {% endif %}
       {% endif %}
-      {% if perms.campaigns.view_campaign or perms.mailings.view_mailing %}
-      <div class="nav__label">{% translate "Communication" %}</div>
-      {% if perms.mailings.view_mailing %}<a href="{% url 'mailings:index' %}"{% if 'mailings:' in url_name and 'broadcast' not in url_name %} aria-current="page"{% endif %}>{% translate "Communication Center" %}</a>{% endif %}
-      {% if request.user.is_superuser %}<a href="{% url 'mailings:broadcasts' %}"{% if 'broadcast' in url_name %} aria-current="page"{% endif %}>{% translate "Broadcasts" %}</a>{% endif %}
-      {% endif %}
-      {% if perms.campaigns.view_campaign %}
-      {% if LEGACY %}<a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>{% endif %}
+      {% if perms.outbox.view_email_log or perms.outbox.verify_email_provider %}
+      <div class="nav__label">{% translate "Email" %}</div>
       {% if perms.outbox.view_email_log %}<a href="{% url 'email_log' %}" {% if url_name == 'email_log' %}aria-current="page"{% endif %}>{% translate "Email log" %}</a>{% endif %}
-      {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
+      {% if perms.outbox.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
       {% endif %}
       {% if LEGACY %}{% if perms.learning.view_program or perms.certificates.view_certificate %}
       <div class="nav__label">{% translate "Learning" %}</div>

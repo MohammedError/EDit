@@ -70,13 +70,10 @@ def set_language(request):
 @manage_access_required
 def dashboard(request):
     """What needs a decision first, then how the open courses stand. Every line leads to where it is dealt with."""
-    from apps.campaigns.models import Campaign
     from apps.courses import covers, learning
     from apps.courses.models import Enrollment
     from apps.courses.strings import count, strings
     from apps.courses.views import page_language
-    from apps.mailings import services as mailings
-    from apps.mailings.models import Mailing
     from apps.outbox.models import OutboundEmail
     from apps.people.models import Employee
 
@@ -96,11 +93,6 @@ def dashboard(request):
             done, passed = mine.exclude(completed_at=None).count(), mine.exclude(passed_at=None).count()
             courses.append({"course": course, "art": art, "painted": done / reach if reach else 0, "due": opening.due_on,
                             "line": t["admin_course_line"].replace("{done}", str(done)).replace("{reach}", str(reach)), "passed": t["admin_passed_line"].replace("{n}", str(passed))})
-            if opening.due_on and today <= opening.due_on <= today + timedelta(days=7) and user.has_perm("mailings.send_mailing"):
-                n = mailings.audience(Mailing(kind="due", course=course, rest=False))["count"]
-                if n:
-                    attention.append({"title": course.title, "art": art, "painted": done / reach if reach else 0, "course": course, "kind": "due", "do": t["admin_due_do"],
-                                      "text": count(t["admin_due"], n).replace("{date}", date_format(opening.due_on, "j F"))})
         if user.has_perm("courses.manage_course_results"):
             below = Enrollment.objects.exclude(completed_at=None).filter(passed_at=None, course__archived_at=None).select_related("employee", "course", "version").order_by("-completed_at")[:40]
             for enrollment in below:
@@ -118,8 +110,7 @@ def dashboard(request):
         lost = people.exclude(email_status=Employee.EmailStatus.OK).count()
         if lost:
             attention.append({"title": count(t["admin_unreachable"], lost), "do": t["admin_unreachable_do"], "url": reverse("people:list")})
-    recent = Campaign.objects.order_by("-created_at")[:5] if user.has_perm("campaigns.view_campaign") else []
-    return render(request, "manage/dashboard.html", {"t": t, "facts": facts, "attention": attention, "courses": courses, "recent_campaigns": recent})
+    return render(request, "manage/dashboard.html", {"t": t, "facts": facts, "attention": attention, "courses": courses})
 
 
 @permission_required_403("core.view_auditlog")

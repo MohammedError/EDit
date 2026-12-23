@@ -193,8 +193,6 @@ ADMIN_PAGES = [
     ("new employee", "/manage/employees/new/"),
     ("import", "/manage/employees/import/"),
     ("organisation", "/manage/employees/organisation/"),
-    ("campaigns", "/manage/campaigns/"),
-    ("new invitation", "/manage/campaigns/new/?kind=invitation"),
     ("results", "/manage/awareness/"),
     ("certificates", "/manage/awareness/certificates/"),
     ("email provider", "/manage/email-provider/"),

@@ -76,7 +76,7 @@ def test_anyone_registers_with_an_address_they_own_and_becomes_an_ordinary_emplo
     employee = Employee.objects.get(user=user)
     assert user.is_active and employee.source == Employee.Source.ACADEMY and employee.email_verified_at
     assert not (user.is_superuser or user.is_staff or user.groups.exists() or user.user_permissions.exists())
-    assert mail.outbox[-1].subject == "Your EVES ARTS Academy account is active"
+    assert mail.outbox[-1].subject == "Welcome to EVES ARTS Academy"
     assert client.post(reverse("verify_email", args=[token])).status_code == 400  # once only
     for page in ("/manage/", "/studio/", "/manage/employees/", "/manage/training/", "/system-admin/"):
         assert client.get(page).status_code in (302, 403, 404), page  # an employee sees no management page
@@ -189,15 +189,29 @@ def test_sending_is_limited_per_address(client):
     assert len(mail.outbox) <= registration.PER_EMAIL.count
 
 
-def test_activation_emails_reach_any_address_while_training_email_keeps_the_pilot_list(client, settings):
-    from apps.campaigns import email_service
-
+def test_activation_emails_reach_any_address_with_real_sending(client, settings):
     settings.EMAIL_TEST_MODE = False
-    settings.EMAIL_PILOT_RECIPIENTS = ["pilot@example.com"]
-    settings.EMAIL_ALLOW_ALL_RECIPIENTS = False
     sign_up(client, email="anyone@outlook.com")
-    assert mail.outbox and mail.outbox[-1].to == ["anyone@outlook.com"]  # asked for by its owner
-    assert email_service.pilot_blocked("anyone@outlook.com")  # the Academy writing on its own still is not
+    assert mail.outbox and mail.outbox[-1].to == ["anyone@outlook.com"]
+
+
+@pytest.mark.parametrize("language", ["ar", "en"])
+def test_one_welcome_follows_confirmation_and_names_no_course(client, language):
+    from apps.courses.models import Course
+
+    titles = list(Course.objects.values_list("title", flat=True))
+    sign_up(client, email="new.person@outlook.com", language=language)
+    activate(client, "new.person@outlook.com")
+    welcomes = [m for m in mail.outbox if m.subject in ("Welcome to EVES ARTS Academy", "أهلا بك في أكاديمية فنون حواء")]
+    assert len(welcomes) == 1 and welcomes[0].to == ["new.person@outlook.com"]
+    welcome = welcomes[0]
+    assert welcome.subject == ("أهلا بك في أكاديمية فنون حواء" if language == "ar" else "Welcome to EVES ARTS Academy")
+    html = welcome.alternatives[0][0]
+    assert reverse("learn:home") in welcome.body and not any(title in html for title in titles)
+    # Written without punctuation, as every visible line of the Academy is (links excepted).
+    words = re.sub(r"https?://\S+", "", welcome.body)
+    assert not re.search(r"[.,;:!?،؛؟]", words), words
+    assert "/sign-up/verify/" not in welcome.body  # the welcome carries no secret link
 
 
 # ---- Choosing a new password ------------------------------------------------------------------------------------

@@ -21,7 +21,7 @@ LEGACY_ROLE_NAMES = {"academy_admin": CAMPAIGN_ADMIN, "viewer": REPORTING_VIEWER
 
 ROLE_LABELS = {
     SYSTEM_ADMIN: _("System administrator"),
-    CAMPAIGN_ADMIN: _("Campaign administrator"),
+    CAMPAIGN_ADMIN: _("Training administrator"),
     CONTENT_EDITOR: _("Content editor"),
     REPORTING_VIEWER: _("Reporting viewer"),
     COURSE_AUTHOR: _("Course author"),
@@ -42,17 +42,8 @@ _PEOPLE_MANAGE = _PEOPLE_VIEW + [
     "people.add_jobrole",
     "people.change_jobrole",
 ]
-_CAMPAIGN_VIEW = ["campaigns.view_campaign", "campaigns.view_message"]
-_CAMPAIGN_DRAFT = _CAMPAIGN_VIEW + ["campaigns.add_campaign", "campaigns.change_campaign", "campaigns.send_test_email"]
-_CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
-    "campaigns.launch_campaign",
-    "campaigns.retry_messages",
-    "campaigns.verify_email_provider",
-    "outbox.view_email_log",
-]
-
-_MAILING_VIEW = ["mailings.view_mailing"]
-_MAILING_SEND = _MAILING_VIEW + ["mailings.send_mailing"]
+# The Academy sends only individual account and certificate messages; these see how they went and check the mail server.
+_MAIL_MANAGE = ["outbox.view_email_log", "outbox.verify_email_provider"]
 
 _CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs
 _REPORTS = ["learning.view_reports", "learning.export_reports"]
@@ -77,16 +68,16 @@ _COURSE_RESULTS = ["courses.view_course_results"]
 _COURSE_MANAGE = _COURSE_AUTHOR + ["courses.manage_all_courses", "courses.manage_course_results", "courses.assign_course"] + _COURSE_RESULTS
 
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE + _MAILING_SEND
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _MAIL_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
     + ["core.view_auditlog"],
-    # Runs the programme day to day: roster, invitations and reminders, results, certificates.
-    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE + _MAILING_SEND
+    # Runs training day to day: roster, assignments, results, certificates. (The group keeps its historical name.)
+    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _MAIL_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
     + ["core.view_auditlog"],
-    # Editors write campaign drafts and preview/test them, but can never launch, publish or see people's results.
-    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT + _CONTENT_VIEW + ["courses.author_course"],
+    # Editors write course drafts, but can never publish or see people's results.
+    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CONTENT_VIEW + ["courses.author_course"],
     # Reporting viewers read results on screen; exporting personal data is an admin action.
-    REPORTING_VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW + _AWARENESS_VIEW + _CONTENT_VIEW + ["learning.view_reports"]
-    + _CERT_VIEW + _COURSE_RESULTS + _MAILING_VIEW,
+    REPORTING_VIEWER: _PEOPLE_VIEW + _AWARENESS_VIEW + _CONTENT_VIEW + ["learning.view_reports"]
+    + _CERT_VIEW + _COURSE_RESULTS,
     # Writes and publishes their own courses in the Studio. Sees no employee data and no administration pages.
     COURSE_AUTHOR: _COURSE_AUTHOR,
 }
@@ -111,7 +102,9 @@ def sync_roles():
 
 def sync_roles_after_migrate(sender, app_config=None, **kwargs):
     # Only run once all our apps' permissions exist (the last app in INSTALLED_APPS).
-    if app_config is not None and app_config.label == "campaigns":
+    from django.apps import apps
+
+    if app_config is not None and app_config.label == list(apps.get_app_configs())[-1].label:
         sync_roles()
 
 

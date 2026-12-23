@@ -1,4 +1,4 @@
-"""Reports, exports, badges, attempt grants and reminder audiences. All people are fictitious."""
+"""Reports, exports, badges and attempt grants. All people are fictitious."""
 
 import io
 
@@ -8,8 +8,6 @@ from django.utils import timezone
 from openpyxl import load_workbook
 
 from apps.accounts.roles import ACADEMY_ADMIN, CONTENT_EDITOR, VIEWER
-from apps.campaigns import audience
-from apps.campaigns.models import Campaign
 from apps.certificates import services
 from apps.learning import content_loader, quiz, reports
 from apps.learning import progress as prog
@@ -123,25 +121,6 @@ def test_badges(activity, program):
     earned = {b.key for b in badges_for(nora, program, prog.completed_lesson_ids(nora), st, cert) if b.earned}
     assert {"first-step", "quiz", "perfect", "certified"} <= earned
     assert len([k for k in earned if k.startswith("module-")]) == 4
-
-
-def test_reminder_skips_certified_employees(activity, program, admin_user):
-    campaign = Campaign.objects.create(
-        name="Reminder", kind=Campaign.Kind.REMINDER, program=program, created_by=admin_user,
-        subject_ar="ت", body_ar="ت", subject_en="R", body_en="R",
-    )
-    emails = set(audience.eligible_employees(campaign).values_list("email", flat=True))
-    assert "nora@example.com" not in emails  # certified
-    assert {"james@example.com", "layla@example.com"} <= emails  # in progress / not signed in (user is NULL)
-
-
-def test_reminder_requires_experience_or_program(admin_client):
-    response = admin_client.post(reverse("campaigns:create") + "?kind=reminder", {
-        "name": "R", "kind": "reminder", "subject_ar": "ت", "body_ar": "ت", "subject_en": "R", "body_en": "R",
-        "audience": "all",
-    })
-    assert response.status_code == 200
-    assert "experience" in response.context["form"].errors
 
 
 def test_progress_page_shows_badges(client, activity):

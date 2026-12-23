@@ -20,7 +20,7 @@ from apps.people.models import Branch, Department, Employee, EmployeeGroup
 
 from . import audience, blocks, language
 from .models import (
-    ActivityRecord, Assignment, AssignmentMember, Attempt, AttemptGrant, Course, CourseInvite, CourseVersion, Enrollment, LessonVisit,
+    ActivityRecord, Assignment, AssignmentMember, Attempt, AttemptGrant, Course, CourseVersion, Enrollment, LessonVisit,
 )
 from .services import CourseError, locked
 

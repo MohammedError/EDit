@@ -184,14 +184,3 @@ def test_arabic_lesson_page(client, program):
     html = response.content.decode()
     assert 'dir="rtl"' in html
     assert lesson.content_ar["title"] in html
-
-
-# --- Campaign link -------------------------------------------------------------------------------
-
-def test_invitation_links_to_program(program, settings):
-    from apps.campaigns.models import Campaign
-    from apps.campaigns.rendering import campaign_link
-
-    settings.SITE_URL = "https://academy.example.com"
-    campaign = Campaign(name="Invite", kind="invitation", program=program)
-    assert campaign_link(campaign) == "https://academy.example.com" + reverse("learning:program", args=[program.slug])

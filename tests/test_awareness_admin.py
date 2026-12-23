@@ -1,4 +1,4 @@
-"""Administration of the awareness experience: results, exports, certificates, roles and campaign wiring."""
+"""Administration of the awareness experience: results, exports, certificates and roles."""
 
 import pytest
 from django.apps import apps as django_apps
@@ -9,9 +9,6 @@ from django.utils import timezone
 from apps.accounts.roles import CAMPAIGN_ADMIN, CONTENT_EDITOR, REPORTING_VIEWER, ROLE_PERMISSIONS
 from apps.awareness import content, services
 from apps.awareness.models import AwarenessCertificate, CertificateEvent, Participation
-from apps.campaigns import audience
-from apps.campaigns.models import Campaign
-from apps.campaigns.rendering import render_campaign_email
 from apps.core.models import AuditLog
 from apps.people.models import Branch, Department, Employee
 
@@ -221,41 +218,6 @@ def test_roster_filter_by_email_verification(client, people, progress):
     assert "layla@example.com" in unverified and "nora@example.com" not in unverified
 
 
-# ---- Campaigns -----------------------------------------------------------------------------------------------
-
-
-def _campaign(kind, admin, **extra):
-    return Campaign.objects.create(
-        name="Awareness", kind=kind, created_by=admin, experience=services.current_experience(),
-        subject_ar="{{course_name}}", body_ar="مرحباً {{first_name}}", cta_label_ar="ابدأ",
-        subject_en="{{course_name}}", body_en="Hello {{first_name}}", cta_label_en="Start", **extra,
-    )
-
-
-def test_reminders_skip_people_who_completed_the_experience(progress, admin_user):
-    campaign = _campaign(Campaign.Kind.REMINDER, admin_user)
-    emails = set(audience.eligible_employees(campaign).values_list("email", flat=True))
-    assert emails == {"james@example.com", "layla@example.com"}
-
-
-def test_invitations_open_the_experience_in_each_language(admin_user, settings):
-    settings.AWARENESS_FRONTEND_URL = "https://pages.example.org/EDit/"
-    campaign = _campaign(Campaign.Kind.INVITATION, admin_user)
-    english = render_campaign_email(campaign, first_name="Sara", language="en")
-    arabic = render_campaign_email(campaign, first_name="سارة", language="ar")
-    assert english.subject == content.load()["title"]["en"]
-    assert arabic.subject == content.load()["title"]["ar"]
-    assert 'href="https://pages.example.org/EDit/?lang=en"' in english.html
-    assert 'href="https://pages.example.org/EDit/?lang=ar"' in arabic.html
-
-
-def test_new_invitations_point_to_the_experience(client):
-    login(client, CAMPAIGN_ADMIN)
-    form = client.get(reverse("campaigns:create") + "?kind=invitation").context["form"]
-    assert form.initial["experience"] == services.current_experience()
-    assert "{{course_name}}" in form.initial["subject_en"]
-
-
 # ---- Roles ---------------------------------------------------------------------------------------------------
 
 
@@ -265,6 +227,8 @@ def test_role_permissions():
     assert "awareness.view_results" in ROLE_PERMISSIONS[REPORTING_VIEWER]
     assert "awareness.export_results" not in ROLE_PERMISSIONS[REPORTING_VIEWER]
     assert not [p for p in ROLE_PERMISSIONS[CONTENT_EDITOR] if p.startswith("awareness.")]
+    # The Academy sends no campaigns or broadcasts, so no role can hold a right to them.
+    assert not [p for perms in ROLE_PERMISSIONS.values() for p in perms if p.split(".")[0] in ("campaigns", "mailings")]
 
 
 def test_old_role_groups_are_renamed_without_losing_members():

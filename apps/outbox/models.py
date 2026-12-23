@@ -29,14 +29,7 @@ class OutboundEmail(models.Model):
         CERTIFICATE = "certificate", _("Certificate issued")
         CERTIFICATE_REISSUED = "certificate_reissued", _("Certificate reissued")
         CERTIFICATE_LINK = "certificate_link", _("Certificate download link")
-        COURSE_INVITE = "course_invite", _("Course invitation")
-        COURSE_REMINDER = "course_reminder", _("Course reminder")
         COURSE_PASSED = "course_passed", _("Course passed, with certificate")
-        COURSE_ASSIGNED = "course_assigned", _("Course assigned")
-        COURSE_CONTINUE = "course_continue", _("Continue a course")
-        COURSE_RESULT = "course_result", _("Course result")
-        NOTICE = "notice", _("Announcement")
-        BROADCAST = "broadcast", _("Message to a list of addresses")
 
     class Status(models.TextChoices):
         QUEUED = "queued", _("Queued")
@@ -82,7 +75,8 @@ class OutboundEmail(models.Model):
         ordering = ["-created_at"]
         verbose_name = _("outbound email")
         verbose_name_plural = _("outbound emails")
-        permissions = [("view_email_log", "Can view the transactional email log")]
+        permissions = [("view_email_log", "Can view the transactional email log"),
+                       ("verify_email_provider", "Can verify the mail server")]
 
     def __str__(self):
         return f"{self.get_kind_display()} #{self.pk} ({self.status})"
@@ -116,6 +110,24 @@ class DeliveryEvent(models.Model):
 
     class Meta:
         ordering = ["-received_at"]
+
+
+class ProviderVerification(models.Model):
+    """Proof that the configured mail server delivered a code to an administrator's inbox. Real sending stays off
+    until the current server configuration has one."""
+
+    fingerprint = models.CharField(max_length=64, db_index=True)
+    sent_to = models.EmailField()
+    code_hash = models.CharField(max_length=128)
+    # Empty when the code was read back automatically from the relay mailbox (`manage.py verify_mail_relay`).
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                   null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    failed_attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 def retention_days():

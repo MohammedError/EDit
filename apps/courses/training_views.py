@@ -270,7 +270,7 @@ def assignment(request, pk):
         "behind": Enrollment.objects.filter(course=found.course, completed_at=None).exclude(
             version__number=found.course.versions.values_list("number", flat=True).first()).count(),
         "filters": [{"value": s, "label": t[f"st_{s}"], "n": tally.get(s, 0), "current": s == wanted} for s in STATUSES],
-        "can_assign": request.user.has_perm(ASSIGN), "can_message": request.user.has_perm("mailings.send_mailing"),
+        "can_assign": request.user.has_perm(ASSIGN),
         "art": covers.known(found.course.cover) or covers.default_for(found.course.pk),
     }
     return render(request, "courses/training/assignment.html", ctx)

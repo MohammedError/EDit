@@ -6,8 +6,7 @@
   {% if attention %}<ul class="worth">{% for item in attention %}<li{% if not item.art %} class="worth--plain"{% endif %}>
     {% if item.art %}<span class="worth__art art" aria-hidden="true">{% artwork item.art item.painted %}</span>{% endif %}
     <div><h3><bdi>{{ item.title }}</bdi></h3>{% if item.text %}<p>{{ item.text }}</p>{% endif %}{% if item.detail %}<p class="muted"><bdi>{{ item.detail }}</bdi></p>{% endif %}</div>
-    {% if item.kind %}<form method="post" action="{% url 'mailings:create' %}">{% csrf_token %}<input type="hidden" name="kind" value="{{ item.kind }}"><input type="hidden" name="course" value="{{ item.course.pk }}"><button class="btn btn--secondary" aria-label="{{ item.do }} {{ item.title }}">{{ item.do }}</button></form>
-    {% else %}<a class="btn btn--secondary" href="{{ item.url }}" aria-label="{{ item.do }} {{ item.title }}">{{ item.do }}</a>{% endif %}
+    <a class="btn btn--secondary" href="{{ item.url }}" aria-label="{{ item.do }} {{ item.title }}">{{ item.do }}</a>
   </li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.admin_clear }}</p>{% endif %}
 </section>
 <dl class="result-facts">{% for label, n, url in facts %}<div><dt>{{ label }}</dt><dd>{% if url %}<a href="{{ url }}">{{ n }}</a>{% else %}{{ n }}{% endif %}</dd></div>{% endfor %}</dl>
@@ -17,16 +16,4 @@
     <h3><a href="{% url 'course_results:course' c.course.pk %}"><bdi>{{ c.course.title }}</bdi></a></h3><p>{{ c.line }}</p><p class="muted">{{ c.passed }}</p>
   </li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.admin_open_none }}</p>{% endif %}
 </section>{% endif %}
-{% if recent_campaigns and LEGACY %}
-<div class="page-head"><h2>{% translate "Recent campaigns" %}</h2>{% if perms.campaigns.view_campaign %}<a href="{% url 'campaigns:list' %}">{% translate "All campaigns" %}</a>{% endif %}</div>
-<div class="table-wrap"><table>
-  <thead><tr><th scope="col">{% translate "Campaign" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Created" %}</th></tr></thead>
-  <tbody>{% for c in recent_campaigns %}<tr>
-    <td><a href="{% url 'campaigns:detail' c.pk %}">{{ c.name }}</a></td>
-    <td>{{ c.get_kind_display }}</td>
-    <td>{% include "campaigns/_status.html" with status=c.status label=c.get_status_display %}</td>
-    <td>{{ c.created_at|date:"j M Y" }}</td>
-  </tr>{% endfor %}</tbody>
-</table></div>
-{% endif %}
 {% endblock %}

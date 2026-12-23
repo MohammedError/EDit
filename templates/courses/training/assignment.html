@@ -20,8 +20,6 @@
 
 {% if can_assign and not a.ended_at %}<div class="actions-row">
   {% if newcomers %}<form method="post" action="{% url 'assignments:act' a.pk %}">{% csrf_token %}<input type="hidden" name="action" value="refresh"><button class="btn btn--secondary">{{ t.as_add_newcomers }} {{ newcomers }}</button></form>{% endif %}
-  {% if can_message %}<form method="post" action="{% url 'mailings:create' %}">{% csrf_token %}<input type="hidden" name="kind" value="{% if a.required %}assign{% else %}invite{% endif %}"><input type="hidden" name="course" value="{{ a.course.pk }}"><button class="btn btn--secondary">{{ t.as_tell }}</button></form>
-  {% if a.due_on %}<form method="post" action="{% url 'mailings:create' %}">{% csrf_token %}<input type="hidden" name="kind" value="due"><input type="hidden" name="course" value="{{ a.course.pk }}"><button class="btn btn--secondary">{{ t.as_remind_now }}</button></form>{% endif %}{% endif %}
   {% if behind %}<form method="post" action="{% url 'assignments:act' a.pk %}" data-confirm="{{ t.as_move_confirm }}">{% csrf_token %}<input type="hidden" name="action" value="move"><button class="btn btn--secondary">{{ t.as_move }} {{ latest }}</button></form>{% endif %}
   <form method="post" action="{% url 'assignments:act' a.pk %}" data-confirm="{{ t.as_end_confirm }}">{% csrf_token %}<input type="hidden" name="action" value="end"><button class="btn btn--ghost">{{ t.as_end }}</button></form>
 </div>{% endif %}

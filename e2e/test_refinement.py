@@ -230,7 +230,7 @@ user.set_password({PASSWORD!r}); user.save(); user.groups.add(Group.objects.get(
         page.locator("tbody a", has_text="Passed").click()
         page.locator("details summary").first.click()
         look(page, f"{language} results person")
-        for path in ("employees", "campaigns", "email-log", "audit"):
+        for path in ("employees", "email-log", "email-provider", "audit"):
             assert page.goto(f"{server}/manage/{path}/").ok
             scan(page, f"{language} {path}")
             shot(page, f"new-{language}-admin-{path}")
@@ -241,16 +241,14 @@ def test_the_messages_look_right_in_a_mail_program(browser, server):  # noqa: F8
     """The HTML as a mail program shows it: at two widths, with pictures blocked, and scanned for accessibility."""
     html = manage_shell(server, """
 import base64, json
-from apps.courses import mail
+from apps.courses import covers, mail
 def one(kind, lang):
-    course = {"title": {"ar": "دورة تجريبية لعرض الرسالة", "en": "Placeholder course in a message"}[lang], "goal": {"ar": "نص تجريبي يصف هدف الدورة.", "en": "Placeholder text describing a goal."}[lang],
-              "facts": {"ar": ["3 دروس", "10 دقائق", "أكملها قبل نهاية 20 مايو 2035"], "en": ["3 lessons", "10 minutes", "Complete by the end of 20 May 2035"]}[lang], "dir": "rtl" if lang == "ar" else "ltr"}
     facts = [("رقم الشهادة" if lang == "ar" else "Certificate number", "AC-0000-SAMP-1E00", "ltr")] if kind == "course_passed" else ()
     message, _ = mail.compose(kind, lang, name={"ar": "اسم", "en": "Name"}[lang], url="https://example.test/learn/", facts=facts,
-        course=course if kind not in ("course_passed", "sign_in", "notice") else None, values={"title": course["title"], "due": "20", "progress": {"ar": "أكملت 1 من 3 من دروسها.", "en": "You've done 1 of 3 lessons."}[lang], "minutes": 15,
-        "resume": {"ar": "الدرس الثاني", "en": "Lesson two"}[lang], "score": 40, "mark": 60, "subject": {"ar": "إعلان تجريبي", "en": "Placeholder notice"}[lang],
-        "again": {"ar": "يمكنك إعادة هذه الأسئلة.", "en": "You can take these questions again."}[lang]}, note={"ar": "كلمات تجريبية من المرسل.", "en": "Placeholder words from the sender."}[lang] if kind == "notice" else "")
-    return message.html.replace("cid:academy-logo", "data:image/png;base64," + base64.b64encode(mail.logo()).decode())
+        values={"title": {"ar": "دورة تجريبية لعرض الرسالة", "en": "Placeholder course in a message"}[lang], "minutes": 15},
+        art="art" if kind == "course_passed" else "")
+    return message.html.replace("cid:academy-logo", "data:image/png;base64," + base64.b64encode(mail.logo()).decode()).replace(
+        "cid:course-art", "data:image/png;base64," + base64.b64encode(mail.artwork(covers.NAMES[0], 1, lang)).decode())
 print("E2E:" + json.dumps({f"{k}-{l}": one(k, l) for k in mail.COPY for l in ("ar", "en")}))
 """)
     import json

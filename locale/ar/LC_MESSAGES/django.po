@@ -52,8 +52,8 @@ msgid "System administrator"
 msgstr "مسؤول النظام"
 
 #: apps/accounts/roles.py:23
-msgid "Campaign administrator"
-msgstr "مسؤول الحملات"
+msgid "Training administrator"
+msgstr "مسؤول التدريب"
 
 #: apps/accounts/roles.py:24
 msgid "Content editor"
@@ -3160,10 +3160,10 @@ msgstr "تنزيل نموذج فارغ CSV"
 
 #: templates/people/organisation.html:4
 msgid ""
-"Used to organise employees and target campaigns. Imports create missing "
-"names automatically."
+"Used to organise employees and to choose who a course is assigned to. "
+"Imports create missing names automatically."
 msgstr ""
-"تستخدم لتنظيم الموظفين واستهداف الحملات\n"
+"تستخدم لتنظيم الموظفين واختيار من تسند إليهم الدورة\n"
 "يضيف الاستيراد الأسماء غير الموجودة تلقائيا"
 
 #: templates/people/organisation.html:10

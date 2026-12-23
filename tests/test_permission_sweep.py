@@ -55,7 +55,7 @@ def protected_paths():
 def test_the_sweep_finds_the_management_routes():
     paths = protected_paths()
     assert len(paths) > 40
-    assert any(p.startswith("/manage/messages/broadcasts") for p in paths)
+    assert any(p.startswith("/manage/email-provider") for p in paths)
     assert any(p.startswith("/studio/") for p in paths)
 
 

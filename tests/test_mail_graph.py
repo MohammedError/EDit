@@ -5,7 +5,7 @@ import base64
 import pytest
 from django.core.mail import EmailMultiAlternatives
 
-from apps.campaigns import email_service
+from apps.outbox import email_service
 from apps.core import mail_graph
 
 

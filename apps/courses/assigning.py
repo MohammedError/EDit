@@ -95,7 +95,7 @@ def assign(user, course_id, payload, request=None):
     snap = version.snapshot
     assignment = Assignment.objects.create(
         course=course, version=version, required=payload.get("required") is not False, rule=rule, due_on=due,
-        note=note, language_policy=policy, remind=payload.get("remind") is True and bool(due),
+        note=note, language_policy=policy,
         keep_adding=payload.get("keep_adding") is not False, created_by=user)
     added, left_out = add_people(assignment, audience.matching(rule), language.ready_in(snap), snap["course"]["language"])
     if not added:

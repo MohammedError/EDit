@@ -1174,10 +1174,10 @@ msgid "Download a blank template (CSV)"
 msgstr "Download a blank template CSV"
 
 msgid ""
-"Used to organise employees and target campaigns. Imports create missing "
-"names automatically."
+"Used to organise employees and to choose who a course is assigned to. "
+"Imports create missing names automatically."
 msgstr ""
-"Used to organise employees and target campaigns\n"
+"Used to organise employees and to choose who a course is assigned to\n"
 "Imports create missing names automatically"
 
 msgid "Too many sign-in attempts"

@@ -1,4 +1,4 @@
-"""Covers, getting work back, invitations and reminders, certificates, results. Everyone and everything is made up."""
+"""Covers, getting work back, the Academy's own email, certificates, results. Everyone and everything is made up."""
 
 import datetime
 import io
@@ -118,95 +118,44 @@ def test_only_the_embedded_preview_may_be_framed_and_only_by_us(client, draft): 
     assert framed["X-Frame-Options"] == "SAMEORIGIN" and "frame-ancestors 'self'" in framed["Content-Security-Policy"]
 
 
-# ---- Telling people ------------------------------------------------------------------------------------------------------
+# ---- The Academy's own email ---------------------------------------------------------------------------------------------
 
-def invite(course):
-    """Invite everyone assigned who has not started, the way the Communication Center does."""
-    from apps.mailings import services as mailings
-    from apps.mailings.models import Mailing
-
-    sender = training_manager()
-    mailing = Mailing.objects.create(kind="invite", course=course, created_by=sender)  # rests people emailed lately
-    found = mailings.audience(mailing)
-    if not found["count"]:
-        return 0
-    mailings.confirm(mailing.pk, sender, count=found["count"])
-    return mailings.dispatch_now(mailing.pk)
-
-
-def test_everyone_assigned_is_invited_once_and_only_when_asked(draft):  # noqa: F811
+def test_assigning_or_finishing_a_course_sends_no_announcement(client, live, learner):  # noqa: F811
+    """The Academy is not a mailing platform: only a certificate produces a message about a course."""
     for name in ("one", "two"):
         person(name)
-    person("visitor", source=Employee.Source.SELF)
-    draft.publish()
-    made = draft.open()
-    assert not OutboundEmail.objects.exists()  # assigning a course sends nothing by itself
-    invite(draft.course)
-    assert OutboundEmail.objects.filter(kind="course_invite").count() == 2
-    person("three")
-    learning_assign = __import__("apps.courses.assigning", fromlist=["refresh"])
-    learning_assign.refresh(training_manager(), made.pk)
-    invite(draft.course)
-    assert OutboundEmail.objects.filter(kind="course_invite").count() == 3  # nobody twice
+    live.open(due_on=(timezone.localdate() + datetime.timedelta(days=3)).isoformat())
+    assert not OutboundEmail.objects.exists()
+    Taker(client, learner, live).see(live.first)
+    assert not OutboundEmail.objects.exclude(kind="course_passed").exists()
+    assert not hasattr(tasks, "send_reminders")
 
 
-def test_the_invitation_says_what_is_needed_in_both_languages(draft):  # noqa: F811
-    for language in ("ar", "en"):
-        person(f"reader-{language}", preferred_language=language)
-    draft.publish()
-    draft.open(due_on="2035-05-20")
-    invite(draft.course)
-    for email in OutboundEmail.objects.all():
-        assert deliver_now(email.pk) == "accepted"
-    arabic, english = sorted(mail.outbox, key=lambda m: m.to[0])
-    html = arabic.alternatives[0][0]
-    assert 'dir="rtl"' in html and "20 مايو 2035" in html and "cid:academy-logo" in html and "{" not in arabic.subject
-    assert english.subject == "A new course is available to you Placeholder course" and "20 May 2035" in english.body
-    assert reverse("learn:course", args=[draft.course.pk]) in english.body
-    raw = arabic.message()
-    assert raw.get_content_subtype() == "related"  # the logo belongs to the message and is not a file to download
+@pytest.mark.parametrize("language", ["ar", "en"])
+def test_the_certificate_message_goes_to_its_holder_alone_in_their_language(taker, language):  # noqa: F811
+    Employee.objects.filter(pk=taker.employee.pk).update(preferred_language=language)
+    taker.finish()
+    email = OutboundEmail.objects.get(kind="course_passed")
+    assert email.to_email == taker.employee.email and email.language == language
+    assert deliver_now(email.pk) == "accepted"
+    message = mail.outbox[0]
+    html = message.alternatives[0][0]
+    assert message.to == [taker.employee.email] and not message.cc and not message.bcc
+    certificate = CourseCertificate.objects.get()
+    assert reverse("learn:summary", args=[certificate.enrollment.course_id]) in message.body
+    if language == "ar":
+        assert 'dir="rtl"' in html and message.subject == "شهادتك في Placeholder course"
+    else:
+        assert message.subject == "Your certificate for Placeholder course"
+    assert "cid:academy-logo" in html and message.message().get_content_subtype() == "mixed"
     assert not re.search(r"<script|javascript:|http://(?!localhost)[^\s\"]*\.(png|jpg|gif)", html)
 
 
-def test_messages_that_became_pointless_are_not_sent(client, live, learner):  # noqa: F811
-    live.open()  # the learner exists now, so there is someone to assign it to
-    taker = Taker(client, learner, live)
-    invite(live.course)
-    email = OutboundEmail.objects.get()
-    taker.see(live.first)
-    assert deliver_now(email.pk) == "cancelled"
-    late = person("late")
-    from apps.courses import assigning
-    from apps.courses.models import Assignment
-
-    assigning.refresh(training_manager(), Assignment.objects.get().pk)
-    invite(live.course)
-    assigning.end(training_manager(), Assignment.objects.get().pk)
-    assert deliver_now(OutboundEmail.objects.get(person=late).pk) == "cancelled"
+def test_a_revoked_certificate_is_not_announced(taker):  # noqa: F811
+    taker.finish()
+    CourseCertificate.objects.update(status=CourseCertificate.Status.REVOKED)
+    assert deliver_now(OutboundEmail.objects.get(kind="course_passed").pk) == "cancelled"
     assert not mail.outbox
-
-
-def test_reminders_go_out_three_days_before_and_on_the_day_to_those_who_need_them(client, live, learner):  # noqa: F811
-    from apps.courses.models import Assignment
-
-    today = timezone.localdate()
-    finished = Taker(client, person("finished"), live)
-    Assignment.objects.update(ended_at=timezone.now())
-    live.open()  # reaches the newcomer too
-    finished.finish()
-    OutboundEmail.objects.all().delete()
-    for days, expected in ((3, 1), (2, 0), (0, 1)):
-        Assignment.objects.update(ended_at=timezone.now())
-        live.open(due_on=(today + datetime.timedelta(days=days)).isoformat(), remind=True)
-        assert tasks.send_reminders() == expected
-        assert tasks.send_reminders() == 0  # running twice sends nothing twice
-    assert set(OutboundEmail.objects.values_list("person__email", flat=True)) == {"learner@example.test"}
-    assert deliver_now(OutboundEmail.objects.first().pk) == "accepted"
-    assert "لم تبدأ هذه الدورة بعد" in mail.outbox[0].body and "تذكير بموعد" in mail.outbox[0].subject
-    Assignment.objects.update(ended_at=timezone.now())
-    live.open(due_on=today.isoformat())  # reminders not asked for
-    OutboundEmail.objects.all().delete()
-    assert tasks.send_reminders() == 0
 
 
 def test_the_sign_in_message_carries_the_academy_identity(learner):  # noqa: F811

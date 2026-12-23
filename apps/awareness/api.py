@@ -103,7 +103,7 @@ def config(request):
 def email_delivery_mode():
     """What happens to a code email right now, so the site can say so honestly:
     "live" (a verified real provider), "sandbox" (a local test mailbox: nobody receives it) or "off"."""
-    from apps.campaigns import email_service
+    from apps.outbox import email_service
     from apps.outbox import relay
 
     if settings.EMAIL_TEST_MODE:

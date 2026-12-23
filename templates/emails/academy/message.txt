@@ -7,13 +7,7 @@
 
 {% if lead %}{{ lead }}
 {% endif %}{% for line in body %}{{ line }}
-{% endfor %}{% for line in note %}
-{{ line }}
-{% endfor %}{% if course %}
-{{ course.title }}
-{% if course.goal %}{{ course.goal }}
-{% endif %}{% for fact in course.facts %}{{ fact }}
-{% endfor %}{% endif %}{% if facts %}
+{% endfor %}{% if facts %}
 {% for label, value, direction in facts %}{{ label }} {{ value }}
 {% endfor %}{% endif %}
 {{ button }}

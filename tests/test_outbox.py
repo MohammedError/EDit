@@ -18,7 +18,7 @@ from django.utils.html import escape
 
 from apps.awareness import links
 from apps.awareness.models import AwarenessCertificate
-from apps.campaigns.email_service import SendResult
+from apps.outbox.email_service import SendResult
 from apps.outbox import copy, render, service, tasks
 from apps.outbox.models import DeliveryEvent, OutboundEmail, mask_email
 from apps.people.models import Employee
@@ -98,7 +98,7 @@ def _queued(person, kind="welcome", key="k1"):
 
 def test_temporary_failures_retry_with_backoff_then_fail(person, monkeypatch, queued_emails, settings):
     settings.OUTBOX_MAX_ATTEMPTS = 3
-    monkeypatch.setattr("apps.campaigns.email_service.send",
+    monkeypatch.setattr("apps.outbox.email_service.send",
                         lambda msg, mid, connection=None, **kw: SendResult(False, temporary=True, error_code="connection",
                                                                      error="refused"))
     countdowns = []
@@ -114,7 +114,7 @@ def test_temporary_failures_retry_with_backoff_then_fail(person, monkeypatch, qu
 
 
 def test_permanent_failures_are_not_retried(person, monkeypatch):
-    monkeypatch.setattr("apps.campaigns.email_service.send",
+    monkeypatch.setattr("apps.outbox.email_service.send",
                         lambda msg, mid, connection=None, **kw: SendResult(False, temporary=False,
                                                                      error_code="recipient_refused"))
     email = _queued(person)
@@ -137,15 +137,16 @@ def test_accepted_is_not_called_delivered(person, mailoutbox):
     assert email.status == S.ACCEPTED and email.delivered_at is None and email.accepted_at
 
 
-def test_pilot_allowlist_blocks_real_sending(person, settings, monkeypatch, mailoutbox):
+def test_real_sending_waits_for_a_verified_mail_server(person, settings, monkeypatch, mailoutbox):
     settings.EMAIL_TEST_MODE = False
-    settings.EMAIL_ALLOW_ALL_RECIPIENTS = False
-    settings.EMAIL_PILOT_RECIPIENTS = ["someone.else@example.com"]
-    monkeypatch.setattr("apps.campaigns.email_service.provider_verified", lambda: True)
     email = _queued(person)
     assert tasks.deliver_now(email.pk) == S.BLOCKED
     email.refresh_from_db()
-    assert email.last_error == "pilot_blocked" and mailoutbox == []
+    assert email.last_error == "sending_disabled" and mailoutbox == []
+    monkeypatch.setattr("apps.outbox.email_service.provider_verified", lambda: True)
+    again = _queued(person, key="again")
+    assert tasks.deliver_now(again.pk) == S.ACCEPTED  # an individual message reaches its one recipient
+    assert [m.to for m in mailoutbox] == [[person.email]]
 
 
 def test_suppressed_addresses_are_not_emailed(person, mailoutbox):
@@ -382,7 +383,7 @@ def test_smtp_errors_are_classified(person, monkeypatch):
         def send_messages(self, messages):
             raise smtplib.SMTPRecipientsRefused({person.email: (550, b"no such user")})
 
-    monkeypatch.setattr("apps.campaigns.email_service.open_connection", lambda: Refusing())
+    monkeypatch.setattr("apps.outbox.email_service.open_connection", lambda: Refusing())
     email = _queued(person)
     assert tasks.deliver_now(email.pk) == S.FAILED
     assert OutboundEmail.objects.get(pk=email.pk).last_error == "recipient_refused"

@@ -8,12 +8,15 @@
 #   status            what runs, its health and its memory
 #   backup            a database backup now, in backups\academy
 #   restore <file>    replace the database with a backup (the current one is backed up first)
-#   down              stop and remove the containers; the database and the backups stay
+#   down              stop and remove the containers; the database and the backups stay (the watcher then waits)
 #   logs [service]    the last lines of the logs
+#   watch             keep the academy reachable: starts Docker Desktop and the containers after a restart, follows
+#                     the tunnel's address, and republishes the stable entry page when it changes (runs at sign-in)
+#   autostart [off]   run "watch" at every Windows sign-in (scheduled task "EVES ARTS Academy"), or stop doing so
 #
 # Nothing here prints a password. Only the containers of the compose project "academy" are touched.
 param(
-    [Parameter(Position = 0)][ValidateSet("init", "admin", "up", "address", "status", "backup", "restore", "down", "logs")][string]$Command = "status",
+    [Parameter(Position = 0)][ValidateSet("init", "admin", "up", "address", "status", "backup", "restore", "down", "logs", "watch", "autostart")][string]$Command = "status",
     [Parameter(Position = 1)][string]$Target = "",
     [switch]$SkipBuild
 )
@@ -22,6 +25,10 @@ $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $envFile = Join-Path $root ".env.academy"
 $accessFile = Join-Path $root "build\preview-access.txt"
 $adminFile = Join-Path $root "build\admin-access.txt"
+$pausedFile = Join-Path $root "build\academy.paused"
+$watchLog = Join-Path $root "build\logs\academy-watch.log"
+$entryFile = Join-Path $root "build\logs\entry-published.txt"
+$entryPage = "https://mohammederror.github.io/EDit/academy/"
 $base = @("compose", "--env-file", $envFile, "-f", (Join-Path $PSScriptRoot "compose.yml"))
 function Get-Named { $v = Read-Env $envFile; [bool]($v["CLOUDFLARE_TUNNEL_TOKEN"] -and $v["ACADEMY_HOSTNAME"]) }
 $names = @("manager", "author", "employee1", "employee2", "employee3")
@@ -67,13 +74,9 @@ function Initialize {
         $values["EMAIL_TEST_MODE"] = "false"
         $values["DEFAULT_FROM_EMAIL"] = "EVE'S ARTS Academy <$inbox>"
         $values["PREVIEW_INBOX"] = $inbox
-        # Real email, but only to the owner's own inbox and its "+" aliases (the sample accounts). Anyone else is
-        # refused before Gmail is contacted, whatever happens in the app.
-        $values["EMAIL_PILOT_RECIPIENTS"] = (@($inbox) + ($names | ForEach-Object { Alias $inbox $_ })) -join ","
-        $values["EMAIL_ALLOW_ALL_RECIPIENTS"] = "false"
-        # The Gmail account is shared with the published site (400 a day there); this keeps the two well under Gmail's limit.
-        $values["OUTBOX_DAILY_LIMIT"] = "60"; $values["EMAIL_DAILY_LIMIT"] = "60"
-        Write-Output "Gmail settings copied from .env.public; email goes only to the relay's own inbox and its aliases."
+        # The Academy sends only individual account and certificate messages. This cap stays well under Gmail's daily limit.
+        $values["OUTBOX_DAILY_LIMIT"] = "300"
+        Write-Output "Gmail settings copied from .env.public."
     } else {
         Write-Output "No Gmail settings in .env.public: email stays in test mode (nothing leaves this computer)."
     }
@@ -97,6 +100,15 @@ function Get-TunnelHost {
 function Set-Address {
     $values = Read-Env $envFile
     $site = if (Get-Named) { "https://$($values['ACADEMY_HOSTNAME'])" } else { "https://$(Get-TunnelHost)" }
+    if (Get-Named) {
+        # The stable hostname must be accepted by Django; quick-tunnel names stay allowed for the change-over.
+        $hostName = $values["ACADEMY_HOSTNAME"]
+        if ((",$($values['DJANGO_ALLOWED_HOSTS'])," -notlike "*,$hostName,*")) {
+            $values["DJANGO_ALLOWED_HOSTS"] = "$hostName,$($values['DJANGO_ALLOWED_HOSTS'])"
+            $values["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://$hostName,$($values['DJANGO_CSRF_TRUSTED_ORIGINS'])"
+            $values["SITE_URL"] = ""
+        }
+    }
     if ($values["SITE_URL"] -ne $site) {
         $values["SITE_URL"] = $site
         $values["AWARENESS_FRONTEND_URL"] = "$site/accounts/login/"
@@ -114,11 +126,12 @@ function Write-Access([string]$site) {
     $inbox = $v["PREVIEW_INBOX"]
     $stable = Get-Named
     $text = @(
-        "EVE'S ARTS Academy", "", "Address   $site",
-        $(if ($stable) { "          (stable: a named Cloudflare Tunnel)" } else { "          (temporary quick tunnel: it changes when Docker restarts; academy.ps1 address shows the new one)" }), "",
+        "EVE'S ARTS Academy", "",
+        $(if ($stable) { "Address   $site" } else { "Address   $entryPage" }),
+        $(if ($stable) { "          (stable: a named Cloudflare Tunnel)" } else { "          (stable entry page: it opens the academy at its current tunnel address, now $site)" }), "",
         "Administrator: the sign-in details are in build\admin-access.txt (created once by academy.ps1 admin).",
-        "Employees create their own account at $site/sign-up/ when their work email is on the employee list.", "",
-        $(if ($inbox) { "Email is real (Gmail) and, until you allow employees, goes only to $inbox and its + aliases." } else { "Email is in test mode: nothing is sent." }))
+        "Employees create their own account from the sign-up page with an email address they own.", "",
+        $(if ($inbox) { "Email is real (Gmail): account messages, the welcome and certificate notices, each to its one person." } else { "Email is in test mode: nothing is sent." }))
     New-Item -ItemType Directory -Force (Split-Path $accessFile) | Out-Null
     [IO.File]::WriteAllLines($accessFile, $text, (New-Object Text.UTF8Encoding $true))
 }
@@ -145,6 +158,91 @@ function Save-Backup([string]$label = "manual") {
     $file
 }
 
+function Write-WatchLog([string]$text) {
+    New-Item -ItemType Directory -Force (Split-Path $watchLog) | Out-Null
+    "$(Get-Date -Format s) $text" | Add-Content -Path $watchLog -Encoding utf8
+}
+function Test-Engine { & docker info *> $null; $LASTEXITCODE -eq 0 }
+function Start-Engine {
+    if (Test-Engine) { return $true }
+    if (-not (Get-Process "Docker Desktop" -ErrorAction SilentlyContinue)) {
+        $exe = Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
+        if (-not (Test-Path $exe)) { Write-WatchLog "Docker Desktop is not installed at $exe"; return $false }
+        Start-Process $exe
+        Write-WatchLog "started Docker Desktop"
+    }
+    for ($i = 0; $i -lt 72 -and -not (Test-Engine); $i++) { Start-Sleep -Seconds 5 }
+    Test-Engine
+}
+function Test-Site([string]$site) {
+    try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri "$site/healthz").StatusCode -eq 200 } catch { $false }
+}
+function Find-TunnelHost {
+    $since = & docker inspect -f "{{.State.StartedAt}}" academy-tunnel-1 2>$null
+    if (-not $since) { return $null }
+    $log = (& cmd /c "docker logs --since $since academy-tunnel-1 2>&1") -join "`n"
+    $found = [regex]::Matches($log, "https://((?!api\.)[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com)")
+    if ($found.Count) { $found[$found.Count - 1].Groups[1].Value } else { $null }
+}
+function Publish-Entry([string]$site) {
+    $done = if (Test-Path $entryFile) { (Get-Content $entryFile -Raw).Trim() } else { "" }
+    if ($done -eq $site) { return }
+    $python = (Get-Command python -ErrorAction SilentlyContinue).Source
+    if (-not $python) { Write-WatchLog "python is not installed: the entry page was not updated"; return }
+    $output = & $python (Join-Path $root "scripts\publish_entry.py") $site --push 2>&1
+    if ($LASTEXITCODE -eq 0) {
+        [IO.File]::WriteAllText($entryFile, $site)
+        Write-WatchLog "entry page now opens $site ($($output -join ' '))"
+    } else { Write-WatchLog "entry page update failed: $($output -join ' ')" }
+}
+function Watch-Academy {
+    Write-WatchLog "watch started"
+    while ($true) {
+        try {
+            if (Test-Path $pausedFile) { Start-Sleep -Seconds 60; continue }
+            if (-not (Start-Engine)) { Write-WatchLog "the Docker engine is not running"; Start-Sleep -Seconds 60; continue }
+            $wanted = @("db", "redis", "web", "worker", "caddy", "backup", $(if (Get-Named) { "tunnel-named" } else { "tunnel" }))
+            $running = @(& docker @compose ps --status running --services 2>$null)
+            $missing = @($wanted | Where-Object { $running -notcontains $_ })
+            if ($missing.Count) {
+                Write-WatchLog "starting: $($missing -join ' ')"
+                & docker @compose up -d --no-build @wanted 2>&1 | Out-Null
+                Start-Sleep -Seconds 20
+            }
+            $values = Read-Env $envFile
+            $tunnelHost = if (Get-Named) { $values["ACADEMY_HOSTNAME"] } else { Find-TunnelHost }
+            if ($tunnelHost -and (Test-Site "https://$tunnelHost")) {
+                $site = "https://$tunnelHost"
+                if ($values["SITE_URL"] -ne $site) { Write-WatchLog "new address $site"; Set-Address | Out-Null }
+                Publish-Entry $site
+            }
+        } catch { Write-WatchLog "watch error: $($_.Exception.Message)" }
+        Start-Sleep -Seconds 60
+    }
+}
+function Register-Autostart {
+    $taskName = "EVES ARTS Academy"
+    if ($Target -eq "off") {
+        Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+        Write-Output "Removed the scheduled task '$taskName'"
+        return
+    }
+    $script = Join-Path $PSScriptRoot "academy.ps1"
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" -WorkingDirectory $root `
+        -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" watch"
+    $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+        -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Force `
+        -Description "EVES ARTS Academy: start Docker Desktop and the academy after sign-in, follow the tunnel address and keep the entry page $entryPage current" | Out-Null
+    # The earlier public instance was removed with all of Docker on 2026-12-21; its sign-in task has nothing left to start.
+    if (Get-ScheduledTask -TaskName "Pause public instance" -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName "Pause public instance" -Confirm:$false
+        Write-Output "Removed the old task 'Pause public instance' (its stack no longer exists)"
+    }
+    Write-Output "Registered '$taskName': runs at every sign-in (log: build\logs\academy-watch.log). Remove: academy.ps1 autostart off"
+}
+
 # The tunnel mode follows .env.academy: named (stable) when it has a token and a hostname, quick otherwise.
 $compose = $base + @("--profile", $(if ((Test-Path $envFile) -and (Get-Named)) { "named" } else { "quick" }))
 
@@ -152,6 +250,7 @@ switch ($Command) {
     "init" { Initialize }
     "admin" { New-Administrator }
     "up" {
+        Remove-Item $pausedFile -ErrorAction SilentlyContinue
         Initialize
         New-Item -ItemType Directory -Force (Join-Path $root "backups\academy") | Out-Null
         if (-not $SkipBuild) { Invoke-Compose build migrate }
@@ -178,6 +277,12 @@ switch ($Command) {
         Invoke-Compose up -d --wait web worker
         Write-Output "Restored $leaf"
     }
-    "down" { Invoke-Compose down --remove-orphans }
+    "down" {
+        New-Item -ItemType Directory -Force (Split-Path $pausedFile) | Out-Null
+        Set-Content -Path $pausedFile -Value "academy.ps1 down at $(Get-Date -Format s): the watcher leaves the academy stopped until academy.ps1 up"
+        Invoke-Compose down --remove-orphans
+    }
+    "watch" { $ErrorActionPreference = "Continue"; Watch-Academy }
+    "autostart" { Register-Autostart }
     "logs" { if ($Target) { Invoke-Compose logs --tail 80 $Target } else { Invoke-Compose logs --tail 30 } }
 }

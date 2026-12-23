@@ -39,10 +39,8 @@ def test_styles_draw_no_dots_dashes_or_signs():
 
 def test_course_copy_has_no_separating_signs():
     from apps.courses.strings import strings
-    from apps.mailings.copy import words
-
     for language in ("ar", "en"):
-        for source in (strings(language), words(language)):
+        for source in (strings(language),):
             for key, value in source.items():
                 for text in value if isinstance(value, list) else [value]:
                     assert not re.search(r"[·•|]|\s[—–]\s", str(text)), key

@@ -234,10 +234,10 @@ def roundtrip(timeout=180):
     (ProviderVerification for the current fingerprint) only when the code comes back intact."""
     from django.contrib.auth.hashers import make_password
 
-    from apps.campaigns import email_service
-    from apps.campaigns.models import ProviderVerification
-    from apps.campaigns.rendering import RenderedEmail
     from apps.core import audit
+
+    from . import email_service
+    from .models import ProviderVerification
 
     if settings.EMAIL_TEST_MODE:
         return Roundtrip(False, error="EMAIL_TEST_MODE is on: nothing would leave this computer")
@@ -248,7 +248,7 @@ def roundtrip(timeout=180):
     token = f"PAUSECHECK{secrets.token_hex(4).upper()}"
     text = (f"Pause mail relay check. Code: {code}\n\nThis message was sent by the Pause platform to its own sending "
             f"mailbox to prove that real email delivery works. It can be deleted.")
-    rendered = RenderedEmail(subject=f"Pause mail relay check {token}", text=text, html=f"<p>{text}</p>", language="en")
+    rendered = email_service.RenderedEmail(subject=f"Pause mail relay check {token}", text=text, html=f"<p>{text}</p>", language="en")
     msg, message_id = email_service.build_message(rendered, address, headers={"X-Pause-Ref": f"relaycheck-{token}"})
     started = time.monotonic()
     result = email_service.send(msg, message_id)

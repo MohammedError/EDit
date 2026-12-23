@@ -12,7 +12,6 @@ the email log (masked, no codes), reissue a certificate, remind those who have n
 Steps share state through the `shared` fixture, so run the whole file (pytest keeps file order).
 """
 
-import html as html_lib
 import re
 from pathlib import Path
 
@@ -163,12 +162,6 @@ def answer_questions(page, *, wrong=(), from_intro=True):
         expect(page.locator(f".choices .choice[data-option='{right}']")).to_have_class(re.compile("is-right"))
         page.locator(".question .actions .btn").click()
     at(page, "result")
-
-
-def invitation_link(mailpit, person, kind="invitation"):
-    message = mailpit.message(mailpit.wait_kind(person["email"], kind)[-1]["ID"])
-    links = re.findall(r'href="([^"]+)"', message["HTML"])
-    return next(html_lib.unescape(href) for href in links if html_lib.unescape(href).startswith(FRONTEND))
 
 
 def certificate_on_screen(page, route="certificate"):
@@ -407,37 +400,7 @@ def test_admin_imports_a_roster(shared, people, units, run_id):
     shot(page, "admin-employees")
 
 
-def test_admin_sends_an_invitation(shared, admin, people, units, mailpit, run_id):
-    page = shared["admin"]
-    page.goto(f"{SERVER}/manage/campaigns/new/?kind=invitation")
-    page.fill("#id_name", f"E2E invitation {run_id}")
-    page.select_option("#id_audience", "departments")
-    page.get_by_label(units["department"], exact=True).check()
-    page.locator("form:has(#id_name) button[type=submit]").click()
-    expect(page).to_have_url(re.compile(r"/manage/campaigns/\d+/$"))
-    campaign = page.url
-    page.goto(f"{campaign}launch/")
-    expect(page.locator(".stat__value").first).to_have_text("2")
-    page.fill("#id_confirmed_count", "2")
-    page.check("input[name=when][value=now]")
-    page.locator("form:has(#id_confirmed_count) button[type=submit]").click()
-    for person in ("omar", "lina"):
-        mailpit.wait_kind(people[person]["email"], "invitation")
-
-
-def test_an_invited_person_follows_the_link_and_passes(browser, people, mailpit, shared):
-    lina = people["lina"]
-    page = browser.new_context(**DESKTOP, locale="en-GB").new_page()
-    page.goto(invitation_link(mailpit, lina))
-    register(page, mailpit, lina)
-    name_certificate(page, lina["name"])
-    go_through_pauses(page)
-    answer_questions(page)
-    page.locator("main .actions a.btn").click()
-    shared["lina_cert"] = certificate_on_screen(page)
-
-
-# ---- Admin: results, email log, certificates, reminders, audit --------------------------------------------------
+# ---- Admin: results, email log, certificates, audit --------------------------------------------------
 
 def test_admin_reviews_results_and_exports_them(shared, people, run_id):
     page = shared["admin"]
@@ -488,23 +451,6 @@ def test_admin_reissues_a_certificate(shared, people, mailpit, browser, run_id):
     expect(viewer.locator(".verify-result .verdict")).to_have_class(re.compile(r"\bvalid\b"))
     expect(viewer.locator(".verify-result .verdict")).to_contain_text("ريم تجربة")
     shared["reem_cert"] = new
-
-
-def test_admin_reminds_only_people_who_have_not_finished(shared, people, units, mailpit, run_id):
-    page = shared["admin"]
-    page.goto(f"{SERVER}/manage/campaigns/new/?kind=reminder")
-    page.fill("#id_name", f"E2E reminder {run_id}")
-    page.select_option("#id_audience", "departments")
-    page.get_by_label(units["department"], exact=True).check()
-    page.locator("form:has(#id_name) button[type=submit]").click()
-    expect(page).to_have_url(re.compile(r"/manage/campaigns/\d+/$"))
-    page.goto(f"{page.url}launch/")
-    expect(page.locator(".stat__value").first).to_have_text("1")
-    page.fill("#id_confirmed_count", "1")
-    page.check("input[name=when][value=now]")
-    page.locator("form:has(#id_confirmed_count) button[type=submit]").click()
-    mailpit.wait_kind(people["omar"]["email"], "reminder")
-    assert mailpit.of_kind(people["lina"]["email"], "reminder") == []
 
 
 def test_the_audit_log_records_the_admin_actions(shared, admin):

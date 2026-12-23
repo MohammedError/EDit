@@ -12,9 +12,8 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from apps.campaigns.rendering import RenderedEmail
-
 from . import copy
+from .email_service import RenderedEmail
 from .models import OutboundEmail
 
 CERTIFICATE_LINK_DAYS = 7
@@ -84,8 +83,7 @@ def _certificate(email):
     return cert
 
 
-ACADEMY_KINDS = {OutboundEmail.Kind(k) for k in (
-    "course_invite", "course_assigned", "course_reminder", "course_continue", "course_result", "course_passed", "notice", "broadcast")}
+ACADEMY_KINDS = {OutboundEmail.Kind.COURSE_PASSED}
 
 
 def build(email: OutboundEmail) -> Message:

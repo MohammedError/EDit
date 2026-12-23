@@ -6,9 +6,9 @@ No network: IMAP is a fake and sending goes through Django's locmem backend or a
 import pytest
 from django.core.management import CommandError, call_command
 
-from apps.campaigns import email_service
-from apps.campaigns.email_service import SendResult
-from apps.campaigns.models import ProviderVerification
+from apps.outbox import email_service
+from apps.outbox.email_service import SendResult
+from apps.outbox.models import ProviderVerification
 from apps.outbox import relay, tasks
 from apps.outbox.models import DeliveryEvent, OutboundEmail
 from apps.people.models import Employee

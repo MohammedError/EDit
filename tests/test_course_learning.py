@@ -86,11 +86,11 @@ class Draft:
         self.course.refresh_from_db()
         return services.publish(self.author, self.course.pk, self.course.revision)[0]
 
-    def open(self, scope="all", units=(), due_on=None, remind=False):
+    def open(self, scope="all", units=(), due_on=None):
         """Assign the published course, as a training manager would. Nobody to reach: nothing is assigned."""
         rule = {"everyone": True} if scope == "all" else {scope: [u.pk for u in units]}
         try:
-            return assigning.assign(manager(), self.course.pk, {"rule": rule, "due_on": due_on, "remind": remind, "language_policy": "fallback"})[0]
+            return assigning.assign(manager(), self.course.pk, {"rule": rule, "due_on": due_on, "language_policy": "fallback"})[0]
         except CourseError as exc:
             if exc.code != "nobody":
                 raise

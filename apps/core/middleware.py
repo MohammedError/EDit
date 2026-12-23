@@ -91,7 +91,7 @@ class LegacyPortalMiddleware:
     PREFIXES = ("/my-progress/", "/settings/", "/programs/", "/certificates/")
     # The earlier product's administration (awareness results, email campaigns, programs and their certificates) has
     # nothing to do with the Academy: while it is retired those pages lead back to the overview. Their data is kept.
-    MANAGE_PREFIXES = ("/manage/awareness/", "/manage/campaigns/", "/manage/learning/", "/manage/certificates/")
+    MANAGE_PREFIXES = ("/manage/awareness/", "/manage/learning/", "/manage/certificates/")
 
     def __init__(self, get_response):
         self.get_response = get_response

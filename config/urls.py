@@ -32,7 +32,6 @@ urlpatterns = [
     path("manage/certificates/", include("apps.certificates.manage_urls")),
     path("manage/learning/", include("apps.learning.manage_urls")),
     path("manage/employees/", include("apps.people.urls")),
-    path("manage/campaigns/", include("apps.campaigns.urls")),
     path("manage/awareness/", include("apps.awareness.manage_urls")),
     # The Studio: where course authors write courses. Not routed on the public API instance.
     path("studio/", include("apps.courses.urls")),
@@ -41,11 +40,8 @@ urlpatterns = [
     path("check/", include("apps.courses.check_urls")),
     path("manage/courses/", include("apps.courses.results_urls")),
     path("manage/training/", include("apps.courses.training_urls")),
-    path("manage/messages/", include("apps.mailings.urls")),
     # Employee awareness API (cross-site JSON for the GitHub Pages frontend).
     path("api/v1/", include("apps.awareness.api_urls")),
-    # Provider delivery / bounce webhooks (django-anymail, protected by ANYMAIL_WEBHOOK_SECRET).
-    path("webhooks/email/", include("anymail.urls")),
     # Postal delivery reports. Reachable only on the private Docker network: the public API instance does not route it.
     path("webhooks/postal/", outbox_views.postal_webhook, name="postal_webhook"),
     path("manage/email-log/", outbox_views.email_log, name="email_log"),

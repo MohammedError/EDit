@@ -12,13 +12,13 @@ def request_sign_in_link(email, ip, next_url=""):
 def _send(user, kind, url):
     """One account message, written in the person's language, sent now through the configured mail server (Gmail).
     The link may carry a secret token: it is never stored, so this goes out directly rather than through the outbox."""
-    from apps.campaigns import email_service
+    from apps.outbox import email_service
     from apps.courses import mail
 
     rendered, _ = mail.compose(kind, user.preferred_language, name=user.get_short_name() if user.full_name else "", url=url)
     email, message_id = email_service.build_message(rendered, user.email)
     email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
-    return email_service.send(email, message_id, requested=True)
+    return email_service.send(email, message_id)
 
 
 @shared_task(ignore_result=True)

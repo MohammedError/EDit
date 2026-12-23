@@ -193,7 +193,6 @@ class CourseOpening(models.Model):
     branches = models.ManyToManyField("people.Branch", blank=True, related_name="+")
     groups = models.ManyToManyField("people.EmployeeGroup", blank=True, related_name="+")
     due_on = models.DateField(null=True, blank=True)
-    remind = models.BooleanField(default=False)
     opened_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     opened_at = models.DateTimeField()
     closed_at = models.DateTimeField(null=True, blank=True)
@@ -218,7 +217,6 @@ class Assignment(models.Model):
     due_on = models.DateField(null=True, blank=True)
     note = models.CharField(max_length=400, blank=True)  # the assigner's own words to the people, shown with it
     language_policy = models.CharField(max_length=10, choices=LanguagePolicy.choices, default=LanguagePolicy.SKIP)
-    remind = models.BooleanField(default=False)  # remind people who have not completed it, 3 days before and on the day
     # People who match the rule later (a new joiner, someone who moves to the unit) are added, each with their own date.
     keep_adding = models.BooleanField(default=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
@@ -332,17 +330,6 @@ class AttemptGrant(models.Model):
     extra = models.PositiveSmallIntegerField(default=1)
     granted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     granted_at = models.DateTimeField(auto_now_add=True)
-
-
-class CourseInvite(models.Model):
-    """This employee has been emailed about this course. One row, so nobody is invited twice."""
-
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="invites")
-    employee = models.ForeignKey("people.Employee", on_delete=models.CASCADE, related_name="+")
-    sent_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["course", "employee"], name="one_invite_per_course")]
 
 
 class CourseCertificate(models.Model):

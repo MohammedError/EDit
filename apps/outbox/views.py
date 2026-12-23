@@ -5,19 +5,23 @@ import json
 import logging
 from datetime import timedelta
 
+from django import forms
 from django.conf import settings
+from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from apps.accounts.roles import permission_required_403
 
 from .models import DeliveryEvent, OutboundEmail
-from . import relay
+from . import email_service, provider, relay
 from .service import suppress
 
 logger = logging.getLogger(__name__)
@@ -116,8 +120,6 @@ def postal_webhook(request):
 
 @permission_required_403("outbox.view_email_log")
 def email_log(request):
-    from apps.campaigns import email_service
-
     qs = OutboundEmail.objects.all()
     status = request.GET.get("status", "")
     kind = request.GET.get("kind", "")
@@ -134,4 +136,37 @@ def email_log(request):
         "sending_allowed": email_service.sending_allowed(), "daily_limit": settings.OUTBOX_DAILY_LIMIT,
         "relay_sandbox": settings.POSTAL_RELAY_IS_SANDBOX and not relay.configured(),
         "relay_host": settings.EMAIL_HOST if relay.configured() else "",
+    })
+
+
+class VerifyCodeForm(forms.Form):
+    code = forms.CharField(max_length=6, min_length=6, label=gettext_lazy("Verification code"),
+                           widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code", "dir": "ltr"}))
+
+
+@permission_required_403("outbox.verify_email_provider")
+def provider_status(request):
+    code_form = VerifyCodeForm(request.POST or None if "code" in request.POST else None)
+    if request.method == "POST":
+        if "send_code" in request.POST:
+            try:
+                result = provider.start(request.user, request=request)
+            except provider.TestModeOn:
+                messages.error(request, _("Test mode is on. Turn it off in the server configuration before verifying a real provider."))
+            else:
+                if result.ok:
+                    messages.success(request, _("A 6-digit code was sent to %(email)s. Enter it below.") % {"email": request.user.email})
+                else:
+                    messages.error(request, _("The provider rejected the message: %(error)s") % {"error": result.error_code})
+            return redirect("manage:provider_status")
+        if code_form.is_valid():
+            if provider.confirm(request.user, code_form.cleaned_data["code"], request=request):
+                messages.success(request, _("Email provider verified. Real sending is now enabled."))
+                return redirect("manage:provider_status")
+            messages.error(request, _("The code is wrong or expired."))
+    return render(request, "outbox/provider_status.html", {
+        "test_mode": settings.EMAIL_TEST_MODE,
+        "verified": email_service.provider_verified(),
+        "from_email": settings.DEFAULT_FROM_EMAIL,
+        "code_form": code_form,
     })

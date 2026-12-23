@@ -91,7 +91,7 @@ def request_link(email, *, ip, next_url=""):
 
 
 def send_link_email(user, token):
-    from apps.campaigns import email_service
+    from apps.outbox import email_service
     from apps.courses import mail
 
     url = settings.SITE_URL + reverse("magic_link", args=[token])
@@ -100,7 +100,7 @@ def send_link_email(user, token):
                                values={"minutes": int(TOKEN_TTL.total_seconds() // 60)})
     email, message_id = email_service.build_message(rendered, user.email)
     email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
-    return email_service.send(email, message_id, requested=True)
+    return email_service.send(email, message_id)
 
 
 @transaction.atomic

@@ -1,7 +1,7 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
 {% block title %}{% translate "Departments & branches" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{% translate "Departments & branches" %}</h1><p>{% translate "Used to organise employees and target campaigns. Imports create missing names automatically." %}</p></div></div>
+<div class="page-head"><div><h1>{% translate "Departments & branches" %}</h1><p>{% translate "Used to organise employees and to choose who a course is assigned to. Imports create missing names automatically." %}</p></div></div>
 {% if perms.people.add_department %}
 <form method="post" action="{% url 'people:organisation_add' %}" class="card filters">
   {% csrf_token %}

@@ -86,10 +86,8 @@ INSTALLED_APPS = [
     "apps.learning",
     "apps.certificates",
     "apps.awareness",
-    "apps.outbox",
     "apps.courses",
-    "apps.mailings",
-    "apps.campaigns",  # keep last: roles are synced after this app migrates
+    "apps.outbox",  # keep last: roles are synced after the last app migrates
 ]
 
 MIDDLEWARE = [
@@ -298,12 +296,6 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
-    "dispatch-scheduled-campaigns": {
-        "task": "apps.campaigns.tasks.dispatch_due_campaigns",
-        "schedule": 60.0,
-    },
-    "mailings-due": {"task": "apps.mailings.tasks.dispatch_due", "schedule": 60.0},
-    "course-reminders": {"task": "apps.courses.tasks.send_reminders", "schedule": crontab(hour=8, minute=0)},
     "course-newcomers": {"task": "apps.courses.tasks.add_newcomers", "schedule": crontab(hour=7, minute=30)},
     "outbox-release-stale": {"task": "apps.outbox.tasks.release_stale", "schedule": 300.0},
     "outbox-retention": {"task": "apps.outbox.tasks.apply_retention", "schedule": 6 * 3600.0},
@@ -330,10 +322,8 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")
 # Transactional outbox: at most this many messages per day (0 = no cap), kept this many days, retried this often.
 OUTBOX_DAILY_LIMIT = int(env("OUTBOX_DAILY_LIMIT", "2000"))
-# Gmail allows a personal account about 500 messages a day (support.google.com/mail/answer/22839). Broadcasts get their
-# own share of it, sent a few seconds apart, so activation, sign in, password and certificate emails always have room.
-BROADCAST_DAILY_LIMIT = int(env("BROADCAST_DAILY_LIMIT", "300"))
-BROADCAST_PACE_SECONDS = int(env("BROADCAST_PACE_SECONDS", "8"))
+# Gmail allows a personal account about 500 messages a day (support.google.com/mail/answer/22839); the Academy's live
+# configuration sets the cap below that, so a fault can never get the sending account suspended.
 OUTBOX_RETENTION_DAYS = int(env("OUTBOX_RETENTION_DAYS", "90"))
 OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
 # Postal delivery webhooks: the server's public signing key (base64 DER, from Postal), checked on every call.
@@ -347,24 +337,14 @@ EMAIL_RELAY_IMAP_HOST = env("EMAIL_RELAY_IMAP_HOST", "")
 EMAIL_RELAY_IMAP_PORT = int(env("EMAIL_RELAY_IMAP_PORT", "993"))
 
 EMAIL_TEST_MODE = env_bool("EMAIL_TEST_MODE", True)
-# Pilot safety net for real sending: when set, real (non-test-mode) email goes ONLY to these addresses or
-# @domains, and every other recipient is refused before contacting the provider. Leave empty to send normally.
-EMAIL_PILOT_RECIPIENTS = [a.lower() for a in env_list("EMAIL_PILOT_RECIPIENTS", "")]
-# Fail-safe: with real sending on and an empty pilot list, nobody receives email unless this is explicitly true.
-# Set it only when the owner authorises sending to all employees.
-EMAIL_ALLOW_ALL_RECIPIENTS = env_bool("EMAIL_ALLOW_ALL_RECIPIENTS", False)
 EMAIL_TEST_BACKEND = env("EMAIL_TEST_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
 EMAIL_TEST_HOST = env("EMAIL_TEST_HOST", "localhost")
 EMAIL_TEST_PORT = int(env("EMAIL_TEST_PORT", "1025"))
-EMAIL_RATE_LIMIT = env("EMAIL_RATE_LIMIT", "5/s")
-EMAIL_MAX_ATTEMPTS = int(env("EMAIL_MAX_ATTEMPTS", "5"))
-# Max campaign emails sent per day (server time zone); 0 = unlimited. Extra messages wait and go out the next
-# day automatically. Set a little below the provider's quota (e.g. 280 for Brevo's free 300/day).
-EMAIL_DAILY_LIMIT = int(env("EMAIL_DAILY_LIMIT", "0"))
 
-ANYMAIL = {"WEBHOOK_SECRET": env("ANYMAIL_WEBHOOK_SECRET", "")}
+# Settings for an optional django-anymail provider backend (ANYMAIL_<SETTING> in the environment).
+ANYMAIL = {}
 for key, value in os.environ.items():
-    if key.startswith("ANYMAIL_") and key != "ANYMAIL_WEBHOOK_SECRET":
+    if key.startswith("ANYMAIL_"):
         setting = key[len("ANYMAIL_"):]
         try:
             ANYMAIL[setting] = json.loads(value)

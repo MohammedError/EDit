@@ -470,46 +470,10 @@ tbody tr:last-child > * { border-bottom: 0; }
 .worth__art { aspect-ratio: 4 / 3; overflow: hidden; }
 .worth h3 { margin: 0; font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .worth p { margin: 0; }
-.plainlist li { display: grid; grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1.4fr)); gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-line); font-size: var(--fs-sm); }
-.plainlist li > span:not(.plainlist__main) { color: var(--c-muted); }
-.plainlist__main { grid-column: span 3; }
 .links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-4); }
-.letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
-.letter__write, .letter__send { grid-column: 1; }
-.letter__look { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 80px; }
-/* The message is chosen by finishing a sentence, so what will happen reads the way it would be said. */
-.sentence { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-2); font-size: clamp(1.375rem, 1rem + 1.3vw, 1.875rem); font-weight: 800; line-height: 1.5; }
-.sentence > span[data-course]:not([hidden]) { display: contents; }
-.sentence select { width: auto; max-width: 100%; min-height: 52px; padding: 0 var(--s-2); border: 0; border-bottom: 3px solid var(--c-brand); border-radius: 0; background: var(--c-brand-tint); color: var(--c-brand); font-weight: 800; field-sizing: content; }
 .units { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 var(--s-4); margin: var(--s-3) 0; padding: 0; border: 0; }
-.words { margin-block: var(--s-5) var(--s-3); }
-.words summary, .names summary { min-height: var(--tap); padding-block: var(--s-2); color: var(--c-brand); font-weight: 600; cursor: pointer; }
-.words__one { margin: 0 0 var(--s-4); padding: 0; border: 0; }
-.words__one legend { font-weight: 600; font-size: var(--fs-sm); }
-.words__one textarea { min-height: 110px; }
-.letter__saved { min-height: 1.8em; margin-top: var(--s-3); color: var(--c-muted); font-size: var(--fs-sm); }
-.letter__send { padding-top: var(--s-5); border-top: 3px solid var(--c-ink); }
-.letter__send h2 { font-size: 1.75rem; font-weight: 800; }
-.letter__send > form + form { margin-top: var(--s-3); }
-.left-out, .problems { list-style: none; margin: 0 0 var(--s-3); padding: 0; }
-.left-out { color: var(--c-muted); font-size: var(--fs-sm); }
+.problems { list-style: none; margin: 0 0 var(--s-3); padding: 0; }
 .problems { color: var(--c-danger); font-weight: 600; }
-.names ul { columns: 2 200px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
-.names li { break-inside: avoid; padding-block: 3px; }
-.names span { color: var(--c-muted); }
-.when { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-5); margin: 0 0 var(--s-4); padding: 0; border: 0; }
-.when legend { font-weight: 600; }
-.when input[type="datetime-local"] { width: auto; }
-.look-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-3); }
-.look-bar h2 { margin: 0; flex: 1; }
-.look-bar > div { display: flex; }
-.pick { min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--c-line-strong); background: #fff; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-.pick + .pick { border-inline-start: 0; }
-.pick[aria-pressed="true"] { background: var(--c-brand); color: #fff; }
-.letter__look iframe, .look-frame { display: block; width: 100%; height: min(72vh, 820px); border: 1px solid var(--c-line); background: var(--c-brand-tint); }
-.letter__look iframe.is-phone { width: 375px; max-width: 100%; margin-inline: auto; }
-.look-frame { max-width: 680px; margin-top: var(--s-4); }
-.retry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
 [hidden] { display: none !important; }
 .band--first { margin-top: 0; }
 .worth .worth--plain { grid-template-columns: minmax(0, 1fr) auto; }
@@ -522,10 +486,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 .wall p { margin: 0; }
 .hard { list-style: none; margin: 0; padding: 0; }
 .hard li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-2) var(--s-5); padding-block: var(--s-3); border-bottom: 1px solid var(--c-line); }
-@media (max-width: 1180px) {
-  .letter { grid-template-columns: minmax(0, 1fr); }
-  .letter__look { grid-column: 1; grid-row: auto; position: static; }
-}
 @media (max-width: 620px) {
   .worth li { grid-template-columns: 84px minmax(0, 1fr); }
   .worth li form { grid-column: 2; }
@@ -660,24 +620,6 @@ ol:not([class]) { list-style: none; counter-reset: item; }
 ol:not([class]) > li { counter-increment: item; }
 ol:not([class]) > li::before { content: counter(item); display: inline-block; min-width: 1.8em; font-weight: 700; }
 
-/* ---- Broadcasts ---------------------------------------------------------------------------------------------- */
-.broadcast__words { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--s-5); margin-block: var(--s-5); }
-.broadcast__looks { display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; margin-block-end: var(--s-4); }
-.broadcast__looks figure { margin: 0; }
-.broadcast__looks figcaption { font-weight: 600; margin-block-end: var(--s-2); }
-.look { border: 1px solid var(--c-line, #dde5ec); border-radius: 6px; background: #eef2f6; height: 760px; }
-.broadcast__looks figure:has(.look--desktop) { flex: 1 1 520px; min-width: 0; max-width: 680px; }
-.broadcast__looks figure:has(.look--phone) { flex: 0 1 375px; min-width: 0; }
-.look--desktop, .look--phone { width: 100%; }
-.broadcast__count { font-size: 1.15rem; margin-block: var(--s-4) var(--s-2); }
-.plain-list { list-style: none; padding: 0; margin: var(--s-2) 0 0; }
-.tally { display: flex; flex-wrap: wrap; gap: var(--s-4); margin: 0 0 var(--s-4); }
-.tally__item { min-width: 9rem; padding: var(--s-3) var(--s-4); border: 1px solid var(--c-line, #dde5ec); border-radius: 6px; }
-.tally__item dt { font-size: 0.9rem; color: var(--c-ink-soft, #4a5d72); }
-.tally__item dd { margin: var(--s-1) 0 0; font-size: 1.6rem; font-weight: 700; }
-.tally__item.is-accepted, .tally__item.is-delivered { border-color: #9fc7b0; }
-.tally__item.is-failed, .tally__item.is-bounced, .tally__item.is-blocked { border-color: #e3a6ad; }
-
 /* The language switch: both languages in their own script, the current one marked, the other one press away. */
 .lang { display: inline-flex; align-items: stretch; border: 1px solid var(--line, #cbd6e0); border-radius: 999px; padding: 2px; gap: 2px; font-size: 0.9rem; line-height: 1; }
 .lang__now, .lang__go { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.9em; border-radius: 999px; font: inherit; }
@@ -688,24 +630,6 @@ ol:not([class]) > li::before { content: counter(item); display: inline-block; mi
 
 /* Arabic letters join: spacing them apart breaks the words, so tracked labels lose their tracking in Arabic. */
 :lang(ar) .nav__label, :lang(ar) .wordmark__product { letter-spacing: 0; text-transform: none; }
-
-
-/* A broadcast's sending as the symbol's ring: navy for what the mail server accepted, red for what did not go, and the
-   numbers inside it. It draws once when the page opens (tokens.css, Ring). */
-.send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
-.send-ring { position: relative; inline-size: 128px; block-size: 128px; margin: 0; flex: none; }
-.send-ring svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
-[dir="rtl"] .send-ring svg { transform: rotate(-90deg) scaleY(-1); }
-.send-ring circle { fill: none; stroke-width: 9; }
-.send-ring__track { stroke: var(--c-brand-tint, #edf2f6); }
-.send-ring__done { stroke: var(--c-brand, #0d4170); stroke-linecap: round; animation: send-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) both; }
-.send-ring__bad { stroke: var(--c-danger, #a81a28); }
-.send-ring figcaption { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.2; }
-.send-ring strong { font-size: 1.75rem; color: var(--c-ink); }
-.send-ring span { font-size: var(--fs-xs); color: var(--c-muted); }
-@keyframes send-draw { from { stroke-dasharray: 0 100; } }
-@media (prefers-reduced-motion: reduce) { .send-ring__done { animation: none; } }
-html[data-motion="less"] .send-ring__done { animation: none; }
 
 /* Focus closes in like the symbol's ring (tokens.css, Focus), on the management pages too. */
 @keyframes focus-close { from { outline-offset: 7px; } }
