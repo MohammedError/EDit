@@ -439,8 +439,13 @@ progress.progress--thin { height: 8px; }
 }
 
 /* ---------- The Academy identity on the older pages ---------- */
-.wordmark img { width: 92px; height: 92px; display: block; }
-.topbar .wordmark img, .simple__bar .wordmark img { width: 64px; height: 64px; }
+.wordmark { text-decoration: none; }
+/* The academy lockup: the official EVE'S ARTS symbol beside the academy's name (same as tokens.css) */
+.lockup { display: inline-flex; align-items: center; gap: 12px; color: #10263d; text-decoration: none; }
+.lockup__mark { width: 40px; height: 40px; flex: none; display: block; }
+.lockup__words { display: grid; gap: 2px; padding-inline-start: 12px; border-inline-start: 1px solid #cbd6e0; line-height: 1.15; }
+.lockup__words strong { font-size: 1rem; font-weight: 800; color: #0d4170; }
+.lockup__words span { font-size: 0.8125rem; color: #4a5d72; letter-spacing: 0.02em; }
 .sidebar .wordmark { align-self: flex-start; background: #fff; padding: var(--s-2); }
 .needs { color: var(--c-danger); }
 .results-filter { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); border-bottom: 2px solid var(--c-ink); margin-bottom: var(--s-4); }

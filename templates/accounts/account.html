@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}"><script type="module" src="{% static 'studio/js/account.js' %}"></script>{% endblock %}
 {% block body %}
 <header class="home-top">
-  <a href="/"><img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ t.logo_alt }}"></a>
+  <a href="/">{% include "includes/lockup.html" %}</a>
   <div><a href="/">{{ t.account_home }}</a><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form></div>
 </header>
 <main class="account" id="main">

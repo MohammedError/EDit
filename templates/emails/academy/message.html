@@ -38,8 +38,12 @@
   <table role="presentation" class="sheet dm-sheet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" dir="{{ dir }}" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dde5ec;border-top:6px solid #0d4170;">
     <tr><td class="pad dm-rule" dir="{{ dir }}" align="{{ align }}" style="padding:22px 44px 18px 44px;text-align:{{ align }};border-bottom:1px solid #dde5ec;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}" align="{{ align }}"><tr>
-        <td valign="middle" style="padding:0;line-height:0;"><img src="{{ logo }}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border:0;"></td>
-        <td valign="middle" class="dm-text" dir="{{ dir }}" style="padding:0 14px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#0d4170;">{{ academy }}</td>
+        <td valign="middle" style="padding:0;line-height:0;"><img src="{{ logo }}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;"></td>
+        <td valign="middle" class="dm-rule" dir="{{ dir }}" style="padding:0 0 0 0;width:14px;">&nbsp;</td>
+        <td valign="middle" class="dm-text dm-rule" dir="{{ dir }}" style="padding:2px 14px;border-{% if dir == 'rtl' %}right{% else %}left{% endif %}:1px solid #dde5ec;font-family:{{ font }};">
+          <span style="display:block;font-size:16px;line-height:21px;font-weight:800;color:#0d4170;">{{ academy }}</span>
+          <span class="dm-soft" lang="{% if lang == 'ar' %}en{% else %}ar{% endif %}" style="display:block;font-size:12px;line-height:17px;color:#4a5d72;letter-spacing:0.02em;">{{ latin }}</span>
+        </td>
       </tr></table>
     </td></tr>
     {% if art %}<tr><td style="padding:16px 0 0 0;line-height:0;font-size:0;"><img src="{{ art }}" width="{{ art_size.0 }}" height="{{ art_size.1 }}" alt="{{ art_alt }}" style="display:block;width:100%;max-width:{{ art_size.0 }}px;height:auto;border:0;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;background:#f2f5f8;"></td></tr>{% endif %}
@@ -50,6 +54,17 @@
       {% if lead %}<p style="margin:0 0 10px 0;font-size:17px;line-height:29px;color:#10263d;">{{ lead|linebreaksbr }}</p>{% endif %}
       {% for line in body %}<p style="margin:0 0 10px 0;font-size:17px;line-height:29px;color:#10263d;">{{ line|linebreaksbr }}</p>{% endfor %}
     </td></tr>
+    {% if steps %}
+    <tr><td class="pad dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:16px 44px 0 44px;font-family:{{ font }};text-align:{{ align }};">
+      <p style="margin:0 0 10px 0;font-size:15px;line-height:22px;font-weight:700;color:#0d4170;">{{ steps_title }}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}">
+        {% for step in steps %}<tr>
+          <td width="34" valign="top" dir="{{ dir }}" style="padding:6px 0;"><span style="display:inline-block;width:26px;height:26px;border-radius:13px;background:#0d4170;color:#ffffff;font-family:{{ font }};font-size:13px;line-height:26px;font-weight:700;text-align:center;">{{ forloop.counter }}</span></td>
+          <td valign="top" class="dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:7px 0;font-family:{{ font }};font-size:16px;line-height:26px;color:#10263d;text-align:{{ align }};">{{ step }}</td>
+        </tr>{% endfor %}
+      </table>
+    </td></tr>
+    {% endif %}
     {% if facts %}
     <tr><td class="pad" style="padding:14px 44px 0 44px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{{ dir }}">

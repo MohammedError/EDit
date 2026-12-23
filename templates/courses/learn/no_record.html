@@ -3,7 +3,7 @@
 {% block body %}
 <main class="signin" id="main">
   <div class="signin__form">
-    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ frame.logo_alt }}">
+    {% include "includes/lockup.html" %}
     <h1>{{ frame.no_record_title }}</h1>
     <p>{{ frame.no_record_body }}</p>
     <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="button button--line">{{ frame.sign_out }}</button></form>

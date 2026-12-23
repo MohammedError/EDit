@@ -1,37 +1,6 @@
 /* The Administrator's console: the authoring center and the courses. Built on tokens.css.
    One bar with the academy's lockup and the two sections; below it, one large working surface. */
 
-/* ---- The lockup: the official symbol of EVE'S ARTS beside the academy's name, never inside a box ---- */
-.lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s3);
-  color: var(--ink);
-  text-decoration: none;
-}
-.lockup__mark {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-.lockup__words {
-  display: grid;
-  gap: 2px;
-  padding-inline-start: var(--s3);
-  border-inline-start: 1px solid var(--line);
-  line-height: 1.15;
-}
-.lockup__words strong {
-  font-size: var(--text-md);
-  font-weight: var(--heavy);
-  color: var(--navy);
-}
-.lockup__words span {
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-  letter-spacing: 0.02em;
-}
-
 /* ---- The bar ---- */
 .console {
   position: sticky;

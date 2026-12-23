@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">{% endblock %}
 {% block body %}
 <header class="home-top">
-  <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ frame.logo_alt }}">
+  {% include "includes/lockup.html" %}
   <div>{% include "courses/learn/who.html" %}</div>
 </header>
 <main id="main">

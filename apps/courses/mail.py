@@ -94,14 +94,24 @@ COPY = {
     "account_ready": {
         "ar": {"subject": "مرحبا بك في أكاديمية فنون حواء", "heading": "حسابك جاهز",
                "lead": "أكدت بريدك وأصبح حسابك في أكاديمية فنون حواء جاهزا",
-               "body": ["الأكاديمية هي المساحة التي يتعلم فيها فريق فنون حواء ويطور فيها مهاراته في العمل",
-                        "تدخلها متى شئت ومن أي جهاز ونحفظ تقدمك أولا بأول\nوتبقى شهاداتك في حسابك تعود إليها متى احتجت"],
+               "body": ["الأكاديمية منصة التدريب الداخلية لفريق فنون حواء\nتجد فيها الدورات المتاحة لك وتتعلم بالوقت الذي يناسبك"],
+               "steps_title": "كيف تبدأ",
+               "steps": ["ادخل إلى الأكاديمية بالبريد وكلمة المرور اللذين اخترتهما",
+                         "اختر دورة من الدورات المتاحة لك وابدأ أول درس",
+                         "يحفظ تقدمك تلقائيا فتعود من حيث توقفت على أي جهاز",
+                         "أكمل الدروس والأنشطة المطلوبة في الدورة",
+                         "عند استيفاء شروط الدورة تصدر شهادتك باسمك وتصلك بالبريد"],
                "button": "الدخول إلى الأكاديمية",
                "expires": "", "safety": "إن لم تنشئ هذا الحساب فأخبرنا وسنتحقق من الأمر", "after": ""},
         "en": {"subject": "Welcome to EVES ARTS Academy", "heading": "Your account is ready",
                "lead": "Your email is confirmed and your EVES ARTS Academy account is ready to use",
-               "body": ["The Academy is where the EVES ARTS team learns and develops its skills for work",
-                        "You can use it whenever suits you on any device and your progress is saved as you go\nYour certificates stay in your account for whenever you need them"],
+               "body": ["The Academy is the EVES ARTS team's own training platform\nIt holds the courses open to you and you learn at the pace that suits you"],
+               "steps_title": "Getting started",
+               "steps": ["Sign in with the email address and password you chose",
+                         "Pick one of the courses open to you and start the first lesson",
+                         "Your progress is saved as you go so you can carry on from any device",
+                         "Complete the lessons and activities the course asks for",
+                         "Once you meet the course's requirements your certificate is issued in your name and emailed to you"],
                "button": "Go to the Academy",
                "expires": "", "safety": "If you did not create this account let us know and we will look into it", "after": ""},
     },
@@ -133,12 +143,14 @@ COPY = {
         "ar": {"subject": "دعوة لتفعيل حساب مسؤول أكاديمية فنون حواء", "heading": "تفعيل حساب المسؤول",
                "lead": "هذه دعوة لتفعيل حساب المسؤول في أكاديمية فنون حواء",
                "body": ["اضغط الزر لتختار اسم المستخدم وكلمة المرور اللذين تدخل بهما إلى إدارة الأكاديمية\nلا نرسل كلمات المرور بالبريد ولن نطلبها منك"],
+               "facts": [["الحساب", "مسؤول الأكاديمية"], ["الدخول", "من صفحة دخول المسؤول باسم المستخدم"]],
                "button": "تفعيل الحساب",
                "expires": "الرابط صالح لمدة أربع وعشرين ساعة ويستخدم مرة واحدة",
                "safety": "إن لم تكن تنتظر هذه الدعوة فلا تفتح الرابط واحذف الرسالة", "after": ""},
         "en": {"subject": "Activate your EVES ARTS Academy administrator account", "heading": "Activate the administrator account",
                "lead": "You have been invited to activate the administrator account for EVES ARTS Academy",
                "body": ["Use the button to choose the username and password you will use to manage the Academy\nWe never send passwords by email and will never ask you for one"],
+               "facts": [["Account", "Academy administrator"], ["Signing in", "On the administrator sign in page with the username"]],
                "button": "Activate the account",
                "expires": "This link works once and expires in 24 hours",
                "safety": "If you were not expecting this invitation do not open the link and delete this email", "after": ""},
@@ -211,7 +223,8 @@ def _day(value, language):
 
 
 def logo():
-    return (Path(settings.BASE_DIR) / "static" / "studio" / "brand" / "email-logo.png").read_bytes()
+    """The official EVE'S ARTS symbol (eves-arts-mark.svg) rendered for mail apps, which do not show SVG."""
+    return (Path(settings.BASE_DIR) / "static" / "studio" / "brand" / "email-mark.png").read_bytes()
 
 
 def artwork(name, progress, language):
@@ -234,7 +247,8 @@ def compose(kind, language, *, name, url, values=None, facts=(), art=""):
         "subject": subject, "preheader": " ".join(" ".join(filter(None, [lead, *body])).split())[:180],
         "kicker": kicker(kind, language), "lead": lead, "expires": expires, "safety": copy.get("safety", ""), "sign": common["sign"], "contact": common["contact"],
         "hello": common["hello"].format(name=name) if name else "", "heading": copy["heading"].format(**values), "body": body,
-        "facts": facts, "button": copy["button"], "url": url, "after": copy["after"], "academy": common["academy"], "why": common["why"],
+        "facts": facts or [(label, value, "") for label, value in copy.get("facts", [])],
+        "steps": copy.get("steps", []), "steps_title": copy.get("steps_title", ""), "latin": COMMON["en" if language == "ar" else "ar"]["academy"], "button": copy["button"], "url": url, "after": copy["after"], "academy": common["academy"], "why": common["why"],
         "link_note": common["link"], "link_text": url, "logo": f"cid:{LOGO}", "art": f"cid:{ART}" if art else "", "art_alt": art, "art_size": ART_SIZE,
     }
     html = render_to_string("emails/academy/message.html", context)

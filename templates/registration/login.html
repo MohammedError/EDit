@@ -4,7 +4,7 @@
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main" data-show-password="{{ s.pw_show }}" data-hide-password="{{ s.pw_hide }}">
   <div class="signin__form">
-    <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
+    {% include "includes/lockup.html" %}
     <div>
       <h1>{{ s.signin_title }}</h1>
     </div>

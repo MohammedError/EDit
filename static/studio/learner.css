@@ -469,7 +469,7 @@
   font-weight: var(--medium);
 }
 
-.home-top img {
+.home-top > img {
   width: 92px;
   height: 92px;
 }
@@ -556,7 +556,7 @@
 
 @media (max-width: 620px) {
 
-  .home-top img {
+  .home-top > img {
     width: 68px;
     height: 68px;
   }
