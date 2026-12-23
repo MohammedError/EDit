@@ -417,8 +417,7 @@ function scoringChoice(hasQuestions, tell) {
     tell();
   } }), h("span", {}, h("strong", {}, t(`scoring_${key}`)), h("span", {}, t(`scoring_${key}_about`))));
   return h("div", { class: "stack" }, h("fieldset", { class: "purposes" }, h("legend", { class: "sr-only" }, t("assess_pass")),
-    h("div", { class: "purposes__grid purposes__grid--two" }, option(true, "scored"), option(false, "practice"))), mark,
-    course.purpose ? h("p", { class: "hint" }, t(`scoring_hint_${course.purpose}`)) : null);
+    h("div", { class: "purposes__grid purposes__grid--two" }, option(true, "scored"), option(false, "practice"))), mark);
 }
 
 // Words across the course at an unhurried 180 a minute, plus half a minute for each activity.
