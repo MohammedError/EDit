@@ -87,6 +87,8 @@ def sender(language):
     from email.utils import formataddr, parseaddr
 
     name, address = parseaddr(settings.DEFAULT_FROM_EMAIL)
+    if address and settings.EMAIL_SENDER_NAME:  # one name for every reader, as the sending provider has it verified
+        return formataddr((settings.EMAIL_SENDER_NAME, address))
     if not address or language not in SENDER_NAMES:
         return settings.DEFAULT_FROM_EMAIL
     return formataddr((SENDER_NAMES[language], address))
@@ -129,17 +131,23 @@ def _paced():
     from django.core.cache import cache
     from django.utils import timezone
 
-    limit = int(getattr(settings, "EMAIL_HOURLY_LIMIT", 0) or 0)
-    if not limit or settings.EMAIL_TEST_MODE:
+    if settings.EMAIL_TEST_MODE:
         return True
-    key = "mail-hour:" + timezone.now().strftime("%Y%m%d%H")
-    cache.add(key, 0, 3700)
-    try:
-        used = cache.incr(key)
-    except ValueError:
-        cache.set(key, 1, 3700)
-        used = 1
-    return used <= limit
+    now = timezone.now()
+    # The day limit keeps the Academy inside the provider's free plan (Brevo Free: 300 a day); the hour limit spreads it.
+    for limit, key, ttl in ((int(getattr(settings, "EMAIL_DAILY_LIMIT", 0) or 0), "mail-day:" + now.strftime("%Y%m%d"), 90000),
+                            (int(getattr(settings, "EMAIL_HOURLY_LIMIT", 0) or 0), "mail-hour:" + now.strftime("%Y%m%d%H"), 3700)):
+        if not limit:
+            continue
+        cache.add(key, 0, ttl)
+        try:
+            used = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, ttl)
+            used = 1
+        if used > limit:
+            return False
+    return True
 
 
 # Failures where the first route certainly accepted nothing, so trying the second route cannot send a message twice:

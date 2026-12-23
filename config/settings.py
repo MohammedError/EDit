@@ -344,6 +344,10 @@ OUTBOX_DAILY_LIMIT = int(env("OUTBOX_DAILY_LIMIT", "2000"))
 # configuration sets the cap below that, so a fault can never get the sending account suspended.
 # At most this many messages in any clock hour (0 = no limit): a steady pace the mail server never reads as a burst.
 EMAIL_HOURLY_LIMIT = int(env("EMAIL_HOURLY_LIMIT", "12"))
+# At most this many in a calendar day (0 = no limit), below the sending provider's free daily quota.
+EMAIL_DAILY_LIMIT = int(env("EMAIL_DAILY_LIMIT", "0"))
+# The From display name for every message when set (for example the name verified with the provider).
+EMAIL_SENDER_NAME = env("EMAIL_SENDER_NAME", "")
 OUTBOX_RETENTION_DAYS = int(env("OUTBOX_RETENTION_DAYS", "90"))
 OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
 # Postal delivery webhooks: the server's public signing key (base64 DER, from Postal), checked on every call.

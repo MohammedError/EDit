@@ -171,3 +171,23 @@ def test_the_administrator_can_hand_over_a_confirmation_link_without_email(clien
     assert response.status_code == 200
     assert EmailVerification.objects.filter(user=waiting, used_at=None, revoked_at=None).count() == 1
     assert "/verify" in response.content.decode() or "confirm" in response.content.decode().lower()
+
+
+def test_the_day_limit_keeps_sending_inside_the_free_plan(settings):
+    from django.core import mail as django_mail
+    from django.core.cache import cache
+
+    cache.clear()
+    settings.EMAIL_TEST_MODE = False
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.EMAIL_HOURLY_LIMIT = 0
+    settings.EMAIL_DAILY_LIMIT = 2
+    results = [email_service.send(*_message()) for _ in range(3)]
+    assert [r.ok for r in results] == [True, True, False] and results[-1].error_code == "paced"
+    assert len(django_mail.outbox) == 2
+
+
+def test_one_sender_name_when_configured(settings):
+    settings.DEFAULT_FROM_EMAIL = "sender@example.org"
+    settings.EMAIL_SENDER_NAME = "EVE'S ARTS Academy"
+    assert email_service.sender("ar") == email_service.sender("en") == "EVE'S ARTS Academy <sender@example.org>"
