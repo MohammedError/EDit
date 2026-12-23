@@ -1,5 +1,7 @@
 # 17. Public launch: how the Academy reaches the internet, and the simpler email
 
+> **Superseded on 2026-12-23 by [19-workers-dev-address.md](19-workers-dev-address.md):** the Academy's permanent address is `https://academy.fanoun.workers.dev`. The plan for `academy.evesarts.com` below was dropped: the Academy is the owner's own project, and the company domain, GoDaddy and Railway are not used.
+
 > **Updated by [18-post-launch-review.md](18-post-launch-review.md):** two tunnels instead of one, an entry page that checks before it opens, links that follow the address without restarts, encrypted off-machine backups, and the audit of this design.
 
 Date: 2026-12-22. Starting point: commit `9900ee5` on `redesign/employee-awareness-experience` (clean tree, verified).
@@ -93,7 +95,7 @@ The daily cap on sent email is 300, below Gmail's limit.
 | `deploy/academy/academy.ps1 watch` | Every minute: starts Docker Desktop if it is down, and starts any academy service that is not running. It reads the tunnel's address and checks the site answers. If the address changed, it updates the email links (`SITE_URL`) and restarts web and worker. Then it republishes the entry page. `academy.ps1 down` writes `build/academy.paused`, and the watcher then leaves the academy stopped until `up`. |
 | `deploy/academy/academy.ps1 autostart` | Registers the Windows task "EVES ARTS Academy" (runs `watch` at every sign-in, restarts it if it stops). It also removed the old "Pause public instance" task, whose stack no longer exists. |
 | `scripts/publish_entry.py`, `deploy/academy/entry/` | Builds and pushes the entry page (`/EDit/academy/` on the gh-pages branch only). It accepts only `https://*.trycloudflare.com` or `https://*.evesarts.com`. The page itself has a strict content policy and runs no third-party code. |
-| `deploy/academy/check-dns-move.ps1` | Compares every record the company relies on (Google Workspace mail, Brevo, DKIM, DMARC, the Railway sites and their checks), as answered by GoDaddy and by Cloudflare, before the nameservers move. With `-After` it confirms the move and the new address. |
+| (a DNS comparison script, removed on 2026-12-23) | Compares every record the company relies on (Google Workspace mail, Brevo, DKIM, DMARC, the Railway sites and their checks), as answered by GoDaddy and by Cloudflare, before the nameservers move. With `-After` it confirms the move and the new address. |
 | `academy.ps1` named mode | With `CLOUDFLARE_TUNNEL_TOKEN` and `ACADEMY_HOSTNAME` in `.env.academy`, `up` starts the named tunnel. It also adds the hostname to Django's allowed hosts and trusted origins, and the watcher points the entry page at it. |
 
 ## 5. Evidence

@@ -28,7 +28,7 @@ from publish_pages import BRANCH, ROOT, git, worktree  # noqa: E402
 
 SOURCE = ROOT / "deploy" / "academy" / "entry"
 TARGET = "academy"
-ALLOWED_SUFFIXES = (".trycloudflare.com", ".evesarts.com")
+ALLOWED_SUFFIXES = (".trycloudflare.com", ".workers.dev")
 
 
 def check(address):

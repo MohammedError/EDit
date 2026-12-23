@@ -1,5 +1,7 @@
 # 18. Post-launch review: what the public access really rests on, and what was strengthened
 
+> **Superseded on 2026-12-23 by [19-workers-dev-address.md](19-workers-dev-address.md):** the Academy's permanent address is `https://academy.fanoun.workers.dev`. The plan for `academy.evesarts.com` below was dropped: the Academy is the owner's own project, and the company domain, GoDaddy and Railway are not used.
+
 Date: 2026-12-22, the night after the launch (doc 17). This review follows the owner's request to treat the first
 setup as a proof of concept: audit it, look again for a better zero-cost architecture from first principles, and
 strengthen recovery and data protection. Account and DNS steps were deliberately left for last.
@@ -129,7 +131,7 @@ it is a third party's. The options and why each stands where it does:
 | Tor or I2P hidden services | Need a special browser. Not an ordinary-browser site. |
 | IPFS or other decentralised storage | Static content only. The Academy is a live application with accounts. |
 | A free cloud VM as our own relay (Oracle, Google) | Needs a bank card, and moves part of the service to a provider. Rejected by the owner's rules. |
-| Cloudflare named tunnel on the company's domain (free account) | **The strongest zero-cost setup.** Permanent `https://academy.evesarts.com`. No changing addresses, sessions or links. Cloudflare's normal production product. It needs the company's Cloudflare account and the evesarts.com nameserver move. The checker `deploy/academy/check-dns-move.ps1` is ready, and the code switches with one setting. |
+| Cloudflare named tunnel on the company's domain (free account) | **The strongest zero-cost setup.** Permanent `https://academy.evesarts.com`. No changing addresses, sessions or links. Cloudflare's normal production product. It needs the company's Cloudflare account and the evesarts.com nameserver move. The checker (a DNS comparison script, removed on 2026-12-23) is ready, and the code switches with one setting. |
 
 **Conclusion:** without any account, the current design (two quick tunnels + the stable page + the watcher) is the
 strongest that can be built. Its ceiling is set by Cloudflare's testing-only terms and GitHub Pages' 10-minute cache.

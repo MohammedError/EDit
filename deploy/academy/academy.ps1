@@ -100,7 +100,7 @@ function Get-TunnelHost {
 
 function Set-Address([string]$chosen = "") {
     $values = Read-Env $envFile
-    $site = if ($chosen) { $chosen } elseif (Get-Named) { "https://$($values['ACADEMY_HOSTNAME'])" } else { "https://$(Get-TunnelHost)" }
+    $site = if ($chosen) { $chosen } elseif ($values["STABLE_SITE_URL"]) { $values["STABLE_SITE_URL"] } elseif (Get-Named) { "https://$($values['ACADEMY_HOSTNAME'])" } else { "https://$(Get-TunnelHost)" }
     if (Get-Named) {
         # The stable hostname must be accepted by Django; quick-tunnel names stay allowed for the change-over.
         $hostName = $values["ACADEMY_HOSTNAME"]
@@ -135,8 +135,8 @@ function Write-Access([string]$site) {
     $stable = Get-Named
     $text = @(
         "EVE'S ARTS Academy", "",
-        $(if ($stable) { "Address   $site" } else { "Address   $entryPage" }),
-        $(if ($stable) { "          (stable: a named Cloudflare Tunnel)" } else { "          (stable entry page: it opens the academy at its current tunnel address, now $site)" }), "",
+        $(if ($v["STABLE_SITE_URL"]) { "Address   $($v['STABLE_SITE_URL'])" } elseif ($stable) { "Address   $site" } else { "Address   $entryPage" }),
+        $(if ($v["STABLE_SITE_URL"]) { "          (permanent: Cloudflare Worker + Workers VPC + tunnel-vpc; fallback $entryPage)" } elseif ($stable) { "          (stable: a named Cloudflare Tunnel)" } else { "          (stable entry page: it opens the academy at its current tunnel address, now $site)" }), "",
         "Administrator: the sign-in details are in build\admin-access.txt (created once by academy.ps1 admin).",
         "Employees create their own account from the sign-up page with an email address they own.", "",
         $(if ($inbox) { "Email is real (Gmail): account messages, the welcome and certificate notices, each to its one person." } else { "Email is in test mode: nothing is sent." }))
@@ -218,6 +218,7 @@ function Watch-Academy {
             if (Test-Path $pausedFile) { Start-Sleep -Seconds 60; continue }
             if (-not (Start-Engine)) { Write-WatchLog "the Docker engine is not running"; Start-Sleep -Seconds 60; continue }
             $wanted = @("db", "redis", "web", "worker", "caddy", "backup") + $(if (Get-Named) { @("tunnel-named") } else { @("tunnel", "tunnel-b") })
+            if ((Read-Env $envFile)["VPC_TUNNEL_TOKEN"]) { $wanted += "tunnel-vpc" }
             $running = @(& docker @compose ps --status running --services 2>$null)
             $missing = @($wanted | Where-Object { $running -notcontains $_ })
             if ($missing.Count) {
@@ -231,12 +232,20 @@ function Watch-Academy {
             } else {
                 $candidates = @(@("academy-tunnel-1", "academy-tunnel-b-1") | ForEach-Object { Find-TunnelHost $_ } | Where-Object { $_ } | ForEach-Object { "https://$_" })
             }
+            # The permanent workers.dev address (Worker -> Workers VPC -> tunnel-vpc) comes first whenever it is set;
+            # the quick tunnels stay behind it as the fallback the entry page can still open.
+            if ($values["STABLE_SITE_URL"]) { $candidates = @($values["STABLE_SITE_URL"]) + $candidates }
             $healthy = @($candidates | Where-Object { Test-Site $_ })
             $current = $values["SITE_URL"]
             # Email links stay on their address while it answers; they move only when it has missed two checks in a row
             # (a tunnel that restarts is back within a minute) and another address answers.
             if ($healthy -contains $current) { $script:misses = 0 } else { $script:misses += 1 }
-            if ($healthy.Count -and ($healthy -notcontains $current) -and $script:misses -ge 2) {
+            if ($values["STABLE_SITE_URL"] -and ($healthy -contains $values["STABLE_SITE_URL"]) -and $current -ne $values["STABLE_SITE_URL"]) {
+                # Back on (or onto) the permanent address as soon as it answers.
+                Write-WatchLog "email links move from $current to $($values['STABLE_SITE_URL'])"
+                Set-Address $values["STABLE_SITE_URL"] | Out-Null
+                $current = $values["STABLE_SITE_URL"]
+            } elseif ($healthy.Count -and ($healthy -notcontains $current) -and $script:misses -ge 2) {
                 $next = if ($candidates.Count -and ($healthy -contains $candidates[0])) { $candidates[0] } else { $healthy[0] }
                 Write-WatchLog "email links move from $current to $next"
                 Set-Address $next | Out-Null
@@ -280,6 +289,8 @@ function Register-Autostart {
 
 # The tunnel mode follows .env.academy: named (stable) when it has a token and a hostname, quick otherwise.
 $compose = $base + @("--profile", $(if ((Test-Path $envFile) -and (Get-Named)) { "named" } else { "quick" }))
+# The Workers VPC tunnel (stable workers.dev address) runs beside the others whenever its token is set.
+if ((Test-Path $envFile) -and (Read-Env $envFile)["VPC_TUNNEL_TOKEN"]) { $compose += @("--profile", "vpc") }
 
 switch ($Command) {
     "init" { Initialize }

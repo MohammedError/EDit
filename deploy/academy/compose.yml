@@ -149,6 +149,21 @@ services:
     depends_on:
       caddy: {condition: service_healthy}
 
+  # Workers VPC proof of concept: the stable address https://academy.<account>.workers.dev reaches caddy through this
+  # remotely managed tunnel (profile "vpc", VPC_TUNNEL_TOKEN in .env.academy). Workers VPC needs QUIC (outbound UDP 7844).
+  tunnel-vpc:
+    <<: *logs
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["vpc"]
+    command: tunnel --no-autoupdate --protocol quic run
+    environment:
+      TUNNEL_TOKEN: ${VPC_TUNNEL_TOKEN:-}
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      caddy: {condition: service_healthy}
+
   tunnel-named:
     <<: *logs
     image: cloudflare/cloudflared:2026.12.0
