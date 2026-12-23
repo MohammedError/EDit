@@ -38,23 +38,20 @@ Each change below gives the problem, the evidence, the decision, what changed an
 
 ## 3 Account pages and password rules (owner instruction of 23 December)
 
-### Rules
+### Rules (final, owner approval of 23 December 2026)
 
 - **Where they live.** The rules are in `apps/accounts/passwords.py`:
-  - at least 12 characters;
-  - one capital English letter;
-  - one small English letter;
-  - one symbol from ASCII punctuation;
+  - at least 8 characters;
+  - one capital English letter (A to Z);
+  - one small English letter (a to z);
+  - one number (0 to 9);
+  - no symbol is required;
   - and, on the server only, the password must not be on Django's list of common passwords.
+- **The earlier versions are gone.** The first version of this redesign used 12 characters and a symbol. The owner replaced it with the rules above before deployment.
 - **One validator.** It replaces the four validators of Django (`config/settings.py`), so sign up, a new password and the administrator activation all use the same rules.
-- **The page uses the server's values.** It reads the length and the symbol list from the server through `{% password_rules %}` and `templates/includes/password_field.html`. `static/studio/js/signin.js` ticks the rules off as they are typed.
+- **The page uses the server's values.** It reads the length from the server through `{% password_rules %}` and `templates/includes/password_field.html`. `static/studio/js/signin.js` checks the same four rules as they are typed.
 - **Shown only when relevant.** The list stays hidden until the field is used. A submit that misses a rule is stopped in the page, with the missing rules marked. The server refuses the same password for the same reasons.
-
-### Decisions to note
-
-- **Composition rules.** OWASP and NIST SP 800-63B rev 4, both read on 23 December, advise against composition rules. The owner asked for them, so they are implemented as the owner's decision.
-- **Minimum length.** The minimum stayed at 12 instead of dropping to a lower number. OWASP calls passwords under 15 characters weak without MFA, and the directive says not to weaken security to simplify the interface. The owner can lower it by changing `MIN_LENGTH` in one place.
-- **Digits.** No digit is required, as the owner asked.
+- **Recorded for later.** OWASP and NIST SP 800-63B rev 4 advise against composition rules, and OWASP calls passwords under 15 characters weak without MFA. The owner decided on these rules, and they are implemented as decided.
 
 ### Account pages
 
@@ -95,8 +92,8 @@ These follow `design-direction.md`:
 
 ## 6 Tests added or changed
 
-- `tests/test_experience_redesign.py`: 20 new tests covering the password rules on the server and in the page, the single field, the language of courses not begun, no repeated course, unpainted pictures, list numbers, and focus rings.
-- `tests/test_administrator.py`: the test password meets the new rules, and a short password is now refused with the name of the rule it misses (`length`) instead of a general `password_weak`.
+- `tests/test_experience_redesign.py`: 21 tests covering the password rules on the server and in the page, the single field, the language of courses not begun, no repeated course, unpainted pictures, list numbers, and focus rings.
+- `tests/test_administrator.py`: the test password meets the final rules, and a short password is now refused with the name of the rule it misses (`length`) instead of a general `password_weak`.
 - `docs/design-rationale/index.html` was rebuilt from the changed tokens. Its test checks that it matches them.
 
 ## 7 Not changed, and why
@@ -105,3 +102,13 @@ These follow `design-direction.md`:
 - **No course content changed.**
 - **The legacy pages** behind `LEGACY_EMPLOYEE_PORTAL` and the old manage pages hidden by `CONSOLE_FOCUS` were not redesigned, because they are not offered to anyone.
 - **The editor time "17 و39"** (audit E2) follows the owner's rule against punctuation, and is left for the owner to decide.
+
+## 8 Cleanup before deployment
+
+- **Removed from the repository:**
+  - the before and after screenshots (`docs/academy/screens`);
+  - 15 interface strings no longer used anywhere, in both languages.
+- **Removed from the local `build` folder:** about 315 MB of earlier screenshots, previews, test logs and a development database. None of it is part of the server image.
+- **Kept in `build`:** the backup key, the access files, the run and log folders, the mail relay files and the static web edition, which the deployment scripts use.
+- **Removed from the local database:** the local test account used for the browser tests.
+- **Kept:** `scripts/capture_academy.py`, so the screenshots can be taken again for any future review.

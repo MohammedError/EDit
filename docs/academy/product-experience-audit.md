@@ -6,7 +6,7 @@ Scope: the public pages, the employee pages and the administrator pages of EVE'S
 ## Method
 
 - **Real screenshots** of every main page: local copy of the code on this branch, with the four courses built from the same program files as production.
-  - Arabic and English, at 390 px and 1440 px, 48 images in `docs/academy/screens/before`.
+  - Arabic and English, at 390 px and 1440 px, 48 images, reviewed by the owner and then removed with the other development artifacts before deployment.
   - Taken with `scripts/capture_academy.py` and the local test accounts only, so no real employee account was used.
 - **Production checked separately**, signed in as the administrator in the built-in browser:
   - the courses page;

@@ -41,7 +41,7 @@ One attempt to submit the reset form while skipping the page check posted the la
 - **Focus ring:** 3 px solid on links and buttons. Form fields keep their 2 px focus border.
 - **Header targets on a phone:** no link or button in the header is under 24 px tall on the home, course and lesson pages. The header links are 44 px.
 - **Horizontal overflow at 390 px:** 0 px on the home, course and lesson pages.
-  - The console overflowed by 73 px before the fix, which is visible in `screens/before/create-en-phone.png`. It fits in the after shots.
+  - The console overflowed by 73 px before the fix, which was visible in the before screenshot of the create page at 390 px. It fits in the after shots.
 - **Contrast:** the colour pairs are computed from `tokens.css` and checked by `test_the_design_rationale_matches_the_real_tokens`. No colour was added.
 - **Reduced motion:** the rules for `prefers-reduced-motion` and for the "less motion" setting are kept. They were checked in code, not with a screen reader.
 - **Not done:**
@@ -64,7 +64,7 @@ The good thresholds read on web.dev are LCP up to 2.5 s and CLS up to 0.1. INP w
 
 ## 5 Visual inspection
 
-52 after screenshots against 48 before screenshots, compared side by side in `screens/README.md`. The account page has no before image. Reviewed by eye in this session:
+52 after screenshots against 48 before screenshots, compared side by side, reviewed by the owner with commit c2312a6, then removed before deployment as development artifacts. The account page has no before image. Reviewed by eye in this session:
 - the home and course pages in Arabic at 1440 px;
 - the home and lesson pages at 390 px;
 - sign in and sign up in both languages;

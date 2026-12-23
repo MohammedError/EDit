@@ -30,12 +30,11 @@ document.querySelectorAll(".field.password").forEach((field) => {
   const list = field.querySelector(".rules");
   if (!input || !list) return;
   const min = Number(field.dataset.min || 8);
-  const symbols = field.dataset.symbols || "";
   const holds = {
     length: (p) => p.length >= min,
     upper: (p) => /[A-Z]/.test(p),
     lower: (p) => /[a-z]/.test(p),
-    symbol: (p) => [...p].some((c) => symbols.includes(c)),
+    digit: (p) => /[0-9]/.test(p),
   };
   const items = [...list.querySelectorAll("[data-rule]")];
   // Shown when they matter: while the field is in use, once something is typed, or when the server sent it back.

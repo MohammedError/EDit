@@ -13,7 +13,7 @@ from apps.accounts import administrator, tasks
 from apps.accounts.models import AdminLink, User
 
 pytestmark = pytest.mark.django_db
-STRONG = "A calm harbour at dusk 4719!"  # meets the password rules: capital, small, symbol, 12 or more
+STRONG = "A calm harbour at dusk 4719"  # meets the password rules: 8 or more with a capital, a small letter and a digit
 ADMIN_EMAIL = "office.admin@example.org"
 
 

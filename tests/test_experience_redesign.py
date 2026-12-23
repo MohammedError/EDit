@@ -34,34 +34,35 @@ def _tasks_now(monkeypatch):
 # ---- Password rules ----------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("password,missing", [
-    ("Harbour-at-dusk", []),
-    ("harbour-at-dusk", ["upper"]),
-    ("HARBOUR-AT-DUSK", ["lower"]),
-    ("HarbourAtDusk1", ["symbol"]),
-    ("Ha-1", ["length"]),
-    ("", ["length", "upper", "lower", "symbol"]),
+    ("Harbour7", []),
+    ("harbour7", ["upper"]),
+    ("HARBOUR7", ["lower"]),
+    ("Harbourdusk", ["digit"]),
+    ("Harb7", ["length"]),
+    ("", ["length", "upper", "lower", "digit"]),
 ])
-def test_the_rules_are_length_capital_small_and_symbol(password, missing):
+def test_the_rules_are_length_capital_small_and_digit(password, missing):
     assert passwords.problems(password) == missing
 
 
-def test_no_digit_is_required_and_any_ascii_symbol_counts():
-    for symbol in "!@#$%^&*-_.?":
-        assert passwords.problems(f"Harbour{symbol}atdusk") == []
+def test_no_symbol_is_required_and_eight_characters_are_enough():
+    assert passwords.MIN_LENGTH == 8
+    assert passwords.problems("Harbour7") == [] and passwords.problems("Harbou7") == ["length"]
+    assert passwords.problems("Harbour-at-dusk7") == []  # a symbol is allowed, never required
 
 
 def test_the_page_checks_the_same_rules_as_the_server(client):
     page = client.get(reverse("sign_up")).content.decode()
-    field = re.search(r'class="field password" data-min="(\d+)" data-symbols="([^"]*)"', page)
+    field = re.search(r'class="field password" data-min="(\d+)"', page)
     assert field and int(field.group(1)) == passwords.MIN_LENGTH
-    assert {"length", "upper", "lower", "symbol"} <= set(re.findall(r'data-rule="(\w+)"', page))
+    assert set(re.findall(r'data-rule="(\w+)"', page)) == {"length", "upper", "lower", "digit"}
     script = (STATIC / "js" / "signin.js").read_text(encoding="utf-8")
-    assert "/[A-Z]/" in script and "/[a-z]/" in script and "dataset.min" in script and "dataset.symbols" in script
+    assert "/[A-Z]/" in script and "/[a-z]/" in script and "/[0-9]/" in script and "dataset.min" in script
 
 
 def test_sign_up_names_the_rule_a_password_misses_and_creates_nothing(client):
     response = client.post(reverse("sign_up"), {"full_name": "Sample Person", "email": "new.person@example.com",
-                                                "password": "harbour-at-dusk-long"})
+                                                "password": "harbour-at-dusk-7"})
     assert response.status_code == 400 and "upper" in response.context["problems"]
     assert 'data-rule="upper" data-miss' in response.content.decode()
     assert not User.objects.filter(email="new.person@example.com").exists()
@@ -69,14 +70,14 @@ def test_sign_up_names_the_rule_a_password_misses_and_creates_nothing(client):
 
 def test_sign_up_needs_one_password_field_only(client):
     response = client.post(reverse("sign_up"), {"full_name": "Sample Person", "email": "one.field@example.com",
-                                                "password": "Harbour-at-dusk"})
+                                                "password": "Harbour7dusk"})
     assert response.status_code == 302 and response["Location"] == reverse("sign_up_sent")
     assert 'name="password_again"' not in client.get(reverse("sign_up")).content.decode()
 
 
 def test_a_second_copy_that_differs_is_still_refused(client):
     response = client.post(reverse("sign_up"), {"full_name": "Sample Person", "email": "two.fields@example.com",
-                                                "password": "Harbour-at-dusk", "password_again": "Harbour-at-dawn"})
+                                                "password": "Harbour7dusk", "password_again": "Harbour7dawn"})
     assert response.status_code == 400 and response.context["problems"] == ["mismatch"]
 
 
@@ -156,7 +157,7 @@ def test_a_new_password_is_held_to_the_same_rules_on_the_server():
     from apps.accounts import recovery
 
     reader = person("sara")
-    assert recovery.set_password(reader.user, "Harbouratdawn12") == ["symbol"]
-    assert recovery.set_password(reader.user, "Harbour-at-dawn") == []
+    assert recovery.set_password(reader.user, "Harbouratdawn") == ["digit"]
+    assert recovery.set_password(reader.user, "Harbour7dawn") == []
     reader.user.refresh_from_db()
-    assert reader.user.check_password("Harbour-at-dawn")
+    assert reader.user.check_password("Harbour7dawn")
