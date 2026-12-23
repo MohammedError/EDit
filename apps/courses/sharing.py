@@ -171,6 +171,7 @@ def assign_personal(user, course_id, payload, request=None):
     return email, created
 
 
+@transaction.atomic
 def email_status(user, course_id, email_id):
     from apps.outbox.models import OutboundEmail
 

@@ -647,8 +647,8 @@ function shareView() {
       try {
         const { preview } = await call({ action: "preview", ...who(), ...read(form) });
         const query = new URLSearchParams(Object.entries({ ...who(), ...read(form) }).filter(([, v]) => v !== null && v !== "").map(([k, v]) => [k, String(v)]));
-        shown.replaceChildren(h("p", {}, h("strong", { class: "mail-subject" }, preview.subject)), h("iframe", { class: "mail-preview", title: t("share_preview"), src: `${config.urls.share_preview}?${query}` }),
-          preview.preferred ? null : h("p", { class: "banner banner--calm" }, t("share_lang_note_one")));
+        shown.replaceChildren(h("p", {}, h("strong", { class: "mail-subject" }, preview.subject)), h("iframe", { class: "mail-preview", title: t("share_preview"), src: `${config.urls.share_preview}?${query}` }));
+        if (!preview.preferred && !note.childElementCount) note.replaceChildren(h("p", { class: "banner banner--calm" }, t("share_lang_note_one")));
         send.hidden = false;
       } catch (error) { shown.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message)); }
     } },
