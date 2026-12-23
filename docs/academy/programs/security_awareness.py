@@ -21,7 +21,7 @@ CISA_UPDATES = ("Keep your devices up to date", "وكالة الأمن السي�
                 "https://www.cisa.gov/secure-our-world/update-software")
 
 PROGRAM = {
-    "title": T("الوعي الأمني والتحقق قبل التصرف", "Security Awareness and Checking Before You Act"),
+    "title": T("الوعي الأمني", "Security Awareness"),
     "summary": T("""كيف تتعرف على الرسائل والطلبات المريبة وتتحقق منها قبل أن تتصرف
 وكيف تحمي حساباتك وأجهزتك وماذا تفعل إذا شككت في شيء""",
                  """How to recognise suspicious messages and requests and check them before you act

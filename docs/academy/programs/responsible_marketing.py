@@ -19,7 +19,7 @@ SDAIA = ("منصة حوكمة البيانات الوطنية نظام حماي�
          "https://dgp.sdaia.gov.sa/wps/portal/pdp/home")
 
 PROGRAM = {
-    "title": T("أساسيات التسويق المسؤول", "Responsible Marketing Basics"),
+    "title": T("أساسيات التسويق", "Marketing Basics"),
     "summary": T("""كيف تفهم العميل وتعرض ما يميز العمل بصدق ووضوح
 وكيف تحترم موافقة الناس على رسائل التسويق وتقيس النتائج""",
                  """How to understand customers and present what sets the work apart honestly and clearly

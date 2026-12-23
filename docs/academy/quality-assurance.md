@@ -25,7 +25,7 @@ Run on the local server (`localhost:8000`) with headless Microsoft Edge through 
 | Wrong password | Sign in with a wrong password | «البريد أو كلمة المرور غير صحيحة»; the password field is cleared and the email is kept |
 | Sign in | Correct password | Lands on `/learn/` |
 | Language switch | Press English | The four titles are in English |
-| Course page | Open Responsible Marketing Basics | The "Enrol and start" button sits within the first 900 px of the screen |
+| Course page | Open the marketing course (then titled Responsible Marketing Basics) | The "Enrol and start" button sits within the first 900 px of the screen |
 | Enrol and lesson | Press it | Lesson "Who the customer is" opens |
 | Activity | Choose a wrong answer and check it | Feedback appears: "Not correct", with the reason and "Try again" |
 | Access | The employee opens `/studio/` | 403 |
@@ -82,3 +82,40 @@ Problems found during this review and fixed before the final capture:
 - **The certificate and summary pages.** The local test employee has not completed a course, so they were not captured. They use the same tokens, but their layout was not changed.
 - **The emails.** They were not changed. The verification and reset emails were read in the server log during the flows above.
 - **Reference products.** Linear, Stripe, Notion, Figma, Coursera and the others were not inspected visually. The built-in browser needs the owner's approval for each new site (see `product-research-benchmark.md`).
+
+## 7 Production after deployment (23 December 2026)
+
+Deployed after the owner's approval of commit c2312a6, with the final password rules:
+- **Backups**, each checked with `pg_restore --list` (64 tables) before deploying: `academy-manual-20261223-072630.dump`, then `academy-manual-20261223-073348.dump` before the console fix.
+- **Rollback image** tagged `academy-app:before-redesign-20261223`.
+- **No migrations** were needed. `check --deploy` reported no issues.
+
+The live checks used one temporary account on the owner's own Gmail (a plus address), deleted afterwards with everything it created. Results:
+
+| Check | Result |
+|---|---|
+| Live rules | the server reports 8 characters with a capital, a small letter and a number |
+| Weak password at sign up | refused (400), naming the capital and the number it misses |
+| Sign up | goes on to the "check your email" page |
+| Confirmation email | Inbox, SPF, DKIM and DMARC pass, right to left |
+| Two scanner opens of the link | the link survives, then confirming signs the person in |
+| Welcome email | once, Inbox, all checks pass |
+| Home page | 4 library cards and the new header |
+| Employee opens `/studio/` and `/studio/courses/` | 403 |
+| Wrong password | generic message |
+| Sign in | works |
+| Course | enrolled, 8 lessons opened, 11 activities answered |
+| Summary and certificate | summary opens, certificate PDF of 97 KB |
+| Certificate email | Inbox, all checks pass, PDF attached |
+| Password reset email | Inbox, all checks pass |
+| Reset page | one password field |
+| Password without a number | refused, naming the number |
+| New password | saved; the old one is refused and the new one signs in |
+| Administrator console | opens in the owner's signed in session; the courses and availability pages work |
+| Browser console | no errors in a fresh tab after the fix for cancelled view transitions |
+| Server logs | only the expected refusals from the employee test; one passing bounce check warning from the old relay task in 30 hours |
+| After cleanup | 3 accounts (one Administrator), 2 employees, no test enrolments or certificates; `manage.py check` clean |
+
+Two course titles were shortened at the owner's request and published as version 2, ready in both languages and still open to everyone. Only the title changed:
+- «أساسيات التسويق» / Marketing Basics
+- «الوعي الأمني» / Security Awareness
