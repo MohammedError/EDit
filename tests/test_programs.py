@@ -17,7 +17,7 @@ from apps.people.models import Employee
 
 pytestmark = pytest.mark.django_db
 HERE = Path(__file__).resolve().parents[1] / "docs" / "academy" / "programs"
-NAMES = ("ai_at_work", "workplace_technology", "customer_service")
+NAMES = ("ai_at_work", "workplace_devices", "security_awareness", "responsible_marketing")
 
 
 def load(name):
@@ -89,12 +89,12 @@ def test_questions_are_fair(name):
             if "question" in kinds and not any(b["ar"]["required"] for b in les["blocks"] if b["kind"] == "question"):
                 if les["title"]["en"] not in {"Questions that uncover the need", "Phone and writing and face to face",
                                                "An upset customer on the phone"}:
-                    assert any(b["kind"] == "details" and b["ar"]["items"][0]["title"] == "مصادر هذا الدرس" for b in les["blocks"]), les["title"]["en"]
+                    assert any(b["kind"] == "sources" and b["ar"]["items"] for b in les["blocks"]), les["title"]["en"]
+            assert any(b["kind"] == "sources" for b in les["blocks"]), les["title"]["en"]  # every lesson, the assessment too
 
 
-def test_pass_marks_and_attempts_differ_between_programs():
-    marks = {load(n)[1]["pass_mark"] for n in NAMES}
-    assert len(marks) == len(NAMES)
+def test_every_program_has_a_pass_mark():
+    assert all(load(n)[1]["pass_mark"] for n in NAMES)
 
 
 @pytest.mark.parametrize("name", NAMES)

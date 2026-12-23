@@ -1,8 +1,24 @@
 # Launch courses: sources (accessed 23 December 2026)
 
-Written by hand in `apps/courses/content/launch_courses.py` and loaded as drafts with `manage.py load_launch_courses`,
-through the same operations as the authoring center. Every lesson ends with a sources element listing what it rests on.
-Publishing is left to the Administrator after the quality review in the authoring center.
+The four launch courses are written by hand in both languages in `docs/academy/programs/` (`ai_at_work.py`,
+`workplace_devices.py`, `security_awareness.py`, `responsible_marketing.py`) and built with `build.py`, through the same
+operations as Create Course. Every lesson, the final assessment included, ends with a sources element.
+
+## Responsible marketing basics (new, no earlier marketing course existed: the third earlier course was customer service)
+
+| Lesson | Sources |
+| --- | --- |
+| Who the customer is | [SBA market research](https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis), [SBA marketing plan](https://www.sba.gov/business-guide/manage-your-business/marketing-sales) (read directly) |
+| What sets the work apart | SBA, same pages |
+| Every claim needs evidence | [FTC advertising and marketing](https://www.ftc.gov/business-guidance/advertising-marketing), [FTC advertising FAQs](https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business), [ASA CAP Code 03](https://www.asa.org.uk/type/non_broadcast/code_section/03.html) |
+| Endorsements and reviews | [FTC endorsement guides](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking), ASA CAP Code 03 |
+| Marketing messages and consent | [ASA CAP Code 10](https://www.asa.org.uk/type/non_broadcast/code_section/10.html) (presented as UK rules), [SDAIA data governance platform](https://dgp.sdaia.gov.sa/wps/portal/pdp/home) (the law exists and places duties; no marketing detail was readable) |
+| Measuring the results | SBA marketing plan |
+
+## AI at work
+
+Restored from `docs/academy/programs/ai_at_work.py`, the original course, with its research record in
+`docs/academy/programs/ai-at-work.md`; two lessons that had no sources element now cite NIST AI 600 1, OECD and SDAIA.
 
 ## Professional use and care of work devices
 

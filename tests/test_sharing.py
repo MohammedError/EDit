@@ -88,3 +88,19 @@ def test_share_api_needs_a_published_course(admin, client):
     client.force_login(admin)
     response = client.post(reverse("studio:api_share", args=[unpublished.course.pk]), {"action": "personal"}, content_type="application/json")
     assert response.status_code in (400, 404, 409)
+
+
+def test_the_welcome_goes_out_once_per_account(settings):
+    from django.core import mail as django_mail
+    from django.core.cache import cache
+
+    from apps.accounts.tasks import send_account_ready
+
+    cache.clear()
+    settings.EMAIL_TEST_MODE = True
+    one = person("welcomed")
+    send_account_ready(one.user.pk)
+    send_account_ready(one.user.pk)
+    cache.clear()
+    send_account_ready(one.user.pk)
+    assert len(django_mail.outbox) == 1

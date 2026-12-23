@@ -29,6 +29,7 @@ WORDS = {
     "question": (("situation", "prompt", "explanation"), {"options": ("text", "feedback")}),
     "checklist": (("prompt",), {"items": ("text",)}),
     "acknowledgment": (("statement",), {}),
+    "sources": ((), {"items": ("title", "publisher", "date", "note")}),  # the link is the same in every language
 }
 COURSE_WORDS = ("title", "summary", "goal", "audience")
 

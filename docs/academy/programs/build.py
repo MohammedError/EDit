@@ -103,10 +103,20 @@ def checklist(prompt, items_ar, items_en, required=True):
 
 
 def sources(*refs):
-    """refs: (title, publisher_ar, publisher_en, url). Each source is its title as a link and who published it."""
-    def body(code):
-        return "\n".join(f"[[{url} {title}]] {pub_ar if code == 'ar' else pub_en}" for title, pub_ar, pub_en, url in refs)
-    return details(("مصادر هذا الدرس", "Sources for this lesson", body("ar"), body("en")))
+    """refs: (title, publisher_ar, publisher_en, url[, date_ar, date_en]). A sources element: the reference's own title,
+    who published it, its link and when it was published or read, in both languages; the link is shared."""
+    def items(code):
+        rows = []
+        for i, ref in enumerate(refs):
+            title, pub_ar, pub_en, url = ref[:4]
+            date_ar, date_en = (ref[4], ref[5]) if len(ref) > 4 else (SEEN_AR, SEEN_EN)
+            rows.append({"key": f"r{i}", "title": " ".join(title.split()), "publisher": pub_ar if code == "ar" else pub_en,
+                         "url": url, "date": date_ar if code == "ar" else date_en, "note": ""})
+        return {"items": rows}
+    return {"kind": "sources", "ar": items("ar"), "en": items("en")}
+
+
+SEEN_AR, SEEN_EN = "اطلع عليه 23 ديسمبر 2026", "Accessed 23 December 2026"
 
 
 def lesson(title, *blocks):
@@ -138,7 +148,7 @@ def check(program):
                 found.append((where, hit.group(), visible(value)[:90]))
         elif isinstance(value, dict):
             for k, v in value.items():
-                if k not in ("key", "mode", "kind", "purpose", "cover"):
+                if k not in ("key", "mode", "kind", "purpose", "cover", "url"):
                     walk(v, f"{where}.{k}")
         elif isinstance(value, list):
             for i, v in enumerate(value):
@@ -208,7 +218,7 @@ def build(program, owner_email):
         def details_revision():
             return Course.objects.get(pk=cid).details_revision
 
-        settings = {"languages": ["ar", "en"], "purpose": program["purpose"], "minutes": program["minutes"],
+        settings = {"languages": ["ar", "en"], "purpose": "", "minutes": program.get("minutes"),
                     "scored": program["pass_mark"] is not None, "pass_mark": program["pass_mark"], "cover": program["cover"],
                     "certificate": program["certificate"]}
         for code in ("ar", "en"):  # like the editor, every save carries the settings as well as the words

@@ -202,10 +202,10 @@ def test_one_welcome_follows_confirmation_and_names_no_course(client, language):
     titles = list(Course.objects.values_list("title", flat=True))
     sign_up(client, email="new.person@outlook.com", language=language)
     activate(client, "new.person@outlook.com")
-    welcomes = [m for m in mail.outbox if m.subject in ("Welcome to EVES ARTS Academy", "مرحبا بك في أكاديمية فنون حواء")]
+    welcomes = [m for m in mail.outbox if m.subject in ("Welcome to EVES ARTS Academy", "أهلا بك في أكاديمية فنون حواء")]
     assert len(welcomes) == 1 and welcomes[0].to == ["new.person@outlook.com"]
     welcome = welcomes[0]
-    assert welcome.subject == ("مرحبا بك في أكاديمية فنون حواء" if language == "ar" else "Welcome to EVES ARTS Academy")
+    assert welcome.subject == ("أهلا بك في أكاديمية فنون حواء" if language == "ar" else "Welcome to EVES ARTS Academy")
     html = welcome.alternatives[0][0]
     assert reverse("learn:home") in welcome.body and not any(title in html for title in titles)
     # Written without punctuation, as every visible line of the Academy is (links excepted).

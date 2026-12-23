@@ -61,11 +61,25 @@ def send_account_ready(user_id):
 
     from .models import User
 
-    user = User.objects.filter(pk=user_id, is_active=True).first()
-    if user is not None:
-        from apps.core.site import public_url
+    from django.core.cache import cache
 
-        _send(user, "account_ready", public_url(reverse("learn:home")))
+    from apps.core import audit
+    from apps.core.models import AuditLog
+
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is None:
+        return
+    # Once per account, ever: a retried task or a second confirmation never sends a second welcome.
+    if not cache.add(f"welcome-sent:{user.pk}", 1, 600) or AuditLog.objects.filter(
+            action="auth.welcome_sent", target_id=str(user.pk)).exists():
+        return
+    from apps.core.site import public_url
+
+    result = _send(user, "account_ready", public_url(reverse("learn:home")))
+    if result.ok:
+        audit.record("auth.welcome_sent", target=user)
+    else:
+        cache.delete(f"welcome-sent:{user.pk}")
 
 
 @shared_task(ignore_result=True)
