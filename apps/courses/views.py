@@ -94,7 +94,7 @@ def index(request):
             ctx["create_error"] = t[f"error_{exc.code}"]
     courses = services.editable_courses(request.user).filter(archived_at=None).annotate(latest=Max("versions__number"))
     drafts = [row for row in (_row(c, t, request.user) for c in courses.order_by("-updated_at")[:12]) if row["following"]]
-    ctx.update(drafts=drafts[:6], first_art=mark_safe(covers.svg("gate", 0.35)))
+    ctx.update(drafts=drafts[:6])
     return render(request, "courses/index.html", ctx, status=400 if "create_error" in ctx else 200)
 
 
@@ -142,7 +142,8 @@ def _row(course, t, user):
         status = t["status_draft"]
     changed = bool(course.latest) and course.versions.values_list("digest", flat=True).first() != services.digest(
         services.snapshot(course, draft))
-    steps = services.steps_done(draft, issues, bool(course.latest), changed)
+    shared = bool(course.library_since) or course.assignments.filter(ended_at=None).exists()
+    steps = services.steps_done(draft, issues, bool(course.latest), changed, shared)
     done = sum(steps.values())
     following = next((name for name in services.STEPS if not steps[name]), None)
     art = covers.known(course.cover) or covers.default_for(course.pk)
@@ -153,6 +154,7 @@ def _row(course, t, user):
         "following": t["continue_at"].replace("{name}", t[f"step_{following}"]) if following and not course.archived_at else "", "step": following,
         "steps": [{"name": name, "label": t[f"step_{name}"], "done": steps[name]} for name in services.STEPS],
         "published": bool(course.latest), "library": bool(course.library_since),
+        "personal": course.assignments.filter(ended_at=None, personal=True).exists(),
         "updated": t["updated"].replace("{when}", _moment(course.updated_at)),
         "owner": t["by"].replace("{name}", course.owner.get_full_name()) if course.owner_id != user.pk else "",
     }
@@ -198,6 +200,8 @@ def editor(request, course_id):
             "asset": reverse("studio:asset", args=["00000000-0000-0000-0000-000000000000"]),
             "preview": reverse("studio:preview", args=[course.pk]),
             "links": reverse("studio:api_links", args=[course.pk]),
+            "share": reverse("studio:api_share", args=[course.pk]),
+            "share_preview": reverse("studio:share_preview", args=[course.pk]),
             "signin": reverse("login") + "?next=" + quote(request.path),
         },
     }
@@ -421,3 +425,61 @@ def api_links(request, course_id):
         cache.set(links.key(course.pk), {"state": "checking"}, 600)
         check_course_links.delay(str(course.pk))
     return cache.get(links.key(course.pk)) or {"state": "none"}
+
+
+@require_http_methods(["GET", "POST"])
+@author_api
+def api_share(request, course_id):
+    """Who a published course reaches: GET the state; POST one action (library, general, preview, personal, end, status)."""
+    from . import assigning, sharing
+
+    course = services.editable_courses(request.user).filter(pk=course_id).first()
+    if course is None:
+        raise services.CourseError("not_found", 404)
+    if request.method == "GET":
+        if request.GET.get("email"):
+            return sharing.email_status(request.user, course.pk, int(request.GET["email"]) if request.GET["email"].isdigit() else 0)
+        return {"share": sharing.state(course)}
+    body = _body(request)
+    action = body.get("action")
+    if action == "library":
+        sharing.open_library(request.user, course.pk, body.get("open") is True, request=request)
+    elif action == "general":
+        sharing.assign_general(request.user, course.pk, body, request=request)
+    elif action == "preview":
+        return {"preview": sharing.preview(request.user, course.pk, body)}
+    elif action == "personal":
+        email, created = sharing.assign_personal(request.user, course.pk, body, request=request)
+        course.refresh_from_db()
+        return {"email": {"id": email.pk, "status": email.status, "new": created}, "share": sharing.state(course)}
+    elif action == "end":
+        assignment = course.assignments.filter(pk=body.get("assignment")).first()
+        if assignment is None:
+            raise services.CourseError("not_found", 404)
+        assigning.end(request.user, assignment.pk, request=request)
+    else:
+        raise services.CourseError("not_found", 404)
+    course.refresh_from_db()
+    return {"share": sharing.state(course)}
+
+
+@author_page
+@require_GET
+def share_preview(request, course_id):
+    """The email to one employee exactly as it would be sent, shown in a frame beside the form. Its own narrow policy:
+    inline styles (mail apps need them), our own images, framed by our own pages only, nothing else."""
+    from django.templatetags.static import static as static_url
+
+    from . import sharing
+
+    course = get_object_or_404(services.editable_courses(request.user), pk=course_id)
+    try:
+        found = sharing.preview(request.user, course.pk, request.GET.dict())
+    except services.CourseError as exc:
+        raise Http404 from exc
+    html = found["html"].replace("cid:academy-logo", static_url("studio/brand/email-mark.png"))
+    response = HttpResponse(html)
+    response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'self'"
+    response["X-Frame-Options"] = "SAMEORIGIN"
+    response["Referrer-Policy"] = "no-referrer"
+    return response

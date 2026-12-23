@@ -180,7 +180,7 @@ def review_confirmed(course, draft=None):
 
 
 # The stages of writing a course, in order. The editor draws the same rule (static/studio/js/journey.js).
-STEPS = ("about", "aim", "structure", "content", "assess", "sources", "preview", "publish")
+STEPS = ("about", "aim", "structure", "content", "assess", "sources", "preview", "publish", "share")
 STRUCTURE_CODES = {"no_lessons", "module_title", "module_empty", "lesson_title"}
 
 
@@ -199,7 +199,7 @@ def stage_of(issue):
     return "content"
 
 
-def steps_done(draft, issues, published, changed):
+def steps_done(draft, issues, published, changed, shared=False):
     """Which stages are done. A stage counts as done when nothing in it, or before it, stops publishing."""
     has_lessons = any(rows for _, rows in draft)
     left = {name: [i for i in issues if stage_of(i) == name] for name in STEPS}
@@ -211,6 +211,8 @@ def steps_done(draft, issues, published, changed):
             done[name] = done["sources"]
         elif name == "publish":
             done[name] = published and not changed and not issues
+        elif name == "share":
+            done[name] = done["publish"] and shared
         else:
             done[name] = has_lessons and not left[name] and done.get(STEPS[STEPS.index(name) - 1], True)
     return done

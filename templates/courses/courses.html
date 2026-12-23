@@ -32,19 +32,19 @@
         <p class="shelf__state">
           <span class="tag{% if row.published and not row.course.archived_at %} tag--on{% endif %}">{{ row.status }}</span>
           {% if row.changed %}<span class="tag tag--due">{{ t.status_changed }}</span>{% endif %}
-          {% if row.published and not row.course.archived_at %}<span class="tag{% if row.library %} tag--open{% endif %}">{% if row.library %}{{ t.library_on }}{% else %}{{ t.library_off }}{% endif %}</span>{% endif %}
+          {% if row.personal %}<span class="tag tag--open">{{ t.share_personal }}</span>{% elif row.published and not row.course.archived_at %}<span class="tag{% if row.library %} tag--open{% endif %}">{% if row.library %}{{ t.library_on }}{% else %}{{ t.library_off }}{% endif %}</span>{% endif %}
         </p>
       </div>
       <div class="shelf__do">
         <a class="button button--line" href="{% url 'studio:editor' row.course.pk %}{% if row.step %}#{{ row.step }}{% endif %}">{{ t.course_open_studio }}</a>
         {% if row.published %}<a class="plain" href="{% url 'studio:preview' row.course.pk %}" target="_blank" rel="noopener">{{ t.course_preview }}</a>{% endif %}
         {% if can_open and not row.course.archived_at %}
-          {% if row.published %}
+          {% if row.published and not row.personal %}
           <form method="post" action="{% url 'assignments:library' row.course.pk %}">{% csrf_token %}
             <input type="hidden" name="open" value="{% if row.library %}0{% else %}1{% endif %}">
             <button class="plain">{% if row.library %}{{ t.library_close }}{% else %}{{ t.library_open }}{% endif %}</button>
           </form>
-          {% else %}<span class="hint">{{ t.library_needs_publish }}</span>{% endif %}
+          {% elif not row.published %}<span class="hint">{{ t.library_needs_publish }}</span>{% endif %}
         {% endif %}
         <form method="post" action="{% url 'studio:archive' row.course.pk %}">{% csrf_token %}
           <button class="plain" name="archived" value="{% if row.course.archived_at %}0{% else %}1{% endif %}">{% if row.course.archived_at %}{{ t.unarchive }}{% else %}{{ t.archive }}{% endif %}</button>

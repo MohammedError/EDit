@@ -83,7 +83,7 @@ def _certificate(email):
     return cert
 
 
-ACADEMY_KINDS = {OutboundEmail.Kind.COURSE_PASSED}
+ACADEMY_KINDS = {OutboundEmail.Kind.COURSE_PASSED, OutboundEmail.Kind.PERSONAL_COURSE}
 
 
 def build(email: OutboundEmail) -> Message:

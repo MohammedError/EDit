@@ -133,7 +133,9 @@ def library(request, course_id):
     if not request.user.is_authenticated or not request.user.is_superuser:
         raise PermissionDenied
     try:
-        learning.set_library(request.user, course_id, request.POST.get("open") == "1", request=request)
+        from . import sharing
+
+        sharing.open_library(request.user, course_id, request.POST.get("open") == "1", request=request)
     except CourseError as exc:
         raise Http404 from exc
     from django.conf import settings

@@ -55,171 +55,119 @@
   margin: 0;
 }
 
-/* ---- The authoring center ---- */
-.center {
-  max-width: 1120px;
+/* ---- Create a course: one quiet surface, the name of the course and one action ---- */
+.start-page {
+  max-width: 760px;
   margin: 0 auto;
-  padding: clamp(var(--s6), 6vw, var(--s8)) clamp(var(--s4), 4vw, var(--s7)) var(--s8);
+  padding: clamp(var(--s7), 12vh, 140px) clamp(var(--s4), 4vw, var(--s6)) var(--s8);
   display: grid;
   gap: var(--s8);
 }
-.atelier {
+.begin {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  min-height: 440px;
-  background: var(--paper);
-  border: var(--rule);
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 1px 0 rgb(16 38 61 / 0.04), 0 24px 60px -32px rgb(16 38 61 / 0.35);
-  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.atelier__art {
-  background: var(--wash);
-  display: grid;
-  place-items: center;
-  padding: var(--s7);
-}
-.atelier__art svg {
-  width: 100%;
-  max-width: 340px;
-  height: auto;
-}
-.atelier__body {
-  padding: clamp(var(--s6), 5vw, var(--s8));
-  display: grid;
-  align-content: center;
-  gap: var(--s5);
-}
-.atelier h1 {
-  margin: 0;
-  font-size: var(--text-3xl);
-  font-weight: var(--heavy);
-  line-height: 1.05;
-  color: var(--ink);
-}
-.atelier__lead {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--ink-soft);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
-}
-.atelier__form {
-  display: grid;
-  gap: var(--s2);
-  margin-top: var(--s3);
-}
-.atelier__label {
-  font-weight: var(--bold);
-}
-.atelier__row {
-  display: flex;
   gap: var(--s3);
-  align-items: stretch;
+  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.atelier__input {
+.begin__title {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: var(--heavy);
+  line-height: 1.15;
+}
+.begin__lead {
+  margin: 0 0 var(--s4);
+  color: var(--ink-soft);
+}
+.begin__field {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  padding: var(--s2);
+  background: var(--paper);
+  border: 1px solid var(--line-control);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -30px rgb(16 38 61 / 0.45);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.begin__field:focus-within {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px var(--wash-strong), 0 18px 40px -30px rgb(16 38 61 / 0.45);
+}
+.begin__input {
   flex: 1;
   min-width: 0;
+  padding: var(--s3) var(--s4);
   font: inherit;
   font-size: var(--text-lg);
-  padding: var(--s3) var(--s4);
   color: var(--ink);
-  background: var(--paper);
-  border: var(--edge);
-  border-radius: var(--radius);
+  background: transparent;
+  border: 0;
+  outline: none;
 }
-.atelier__input:focus {
-  outline: 3px solid var(--navy);
-  outline-offset: 1px;
+.begin__go {
+  border-radius: 7px;
+  white-space: nowrap;
 }
-.atelier__input[aria-invalid="true"] {
-  border-color: var(--attention);
-}
-
-/* Drafts that are on their way, each with its eight stages as a meter */
-.drafts__head {
+.resume__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s4);
-  margin-bottom: var(--s5);
+  margin-bottom: var(--s3);
 }
-.drafts h2 {
+.resume h2 {
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: var(--heavy);
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+  color: var(--ink-soft);
 }
-.drafts__list {
+.resume__list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--s4);
+  border-top: var(--rule);
 }
-.draft__link {
+.resume__list li::before {
+  content: none !important;
+}
+.resume__row {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  grid-template-rows: auto auto;
-  gap: var(--s3) var(--s4);
-  padding: var(--s4);
+  grid-template-columns: minmax(0, 1fr) 120px minmax(120px, auto);
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s4) var(--s2);
   color: var(--ink);
   text-decoration: none;
-  background: var(--paper);
-  border: var(--rule);
-  border-radius: 6px;
-  transition: border-color 160ms ease, transform 200ms ease, box-shadow 200ms ease;
+  border-bottom: var(--rule);
+  transition: background-color 160ms ease;
 }
-.draft__link:hover,
-.draft__link:focus-visible {
-  border-color: var(--navy);
-  transform: translateY(-2px);
-  box-shadow: var(--float);
-}
-.draft__art {
-  grid-row: span 2;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius);
-  overflow: hidden;
+.resume__row:hover,
+.resume__row:focus-visible {
   background: var(--wash);
 }
-.draft__art svg {
-  width: 100%;
-  height: 100%;
+.resume__name {
+  font-weight: var(--medium);
 }
-.draft__text {
-  display: grid;
-  gap: var(--s1);
-}
-.draft__text strong {
-  font-size: var(--text-md);
-  font-weight: var(--bold);
-}
-.draft__next {
+.resume__next {
   color: var(--navy);
   font-size: var(--text-sm);
+  text-align: end;
 }
 .meter {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 4px;
-  align-self: end;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
 }
 .meter__step {
-  height: 5px;
-  border-radius: 3px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--wash-strong);
 }
 .meter__step.is-done {
   background: var(--navy);
 }
 .meter__step.is-here {
-  background: linear-gradient(90deg, var(--navy) 50%, var(--wash-strong) 50%);
-}
-[dir="rtl"] .meter__step.is-here {
-  background: linear-gradient(270deg, var(--navy) 50%, var(--wash-strong) 50%);
+  background: var(--line-control);
 }
 
 /* ---- The courses ---- */
@@ -331,8 +279,7 @@
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .atelier { animation: none; }
-  .draft__link { transition: none; }
+  .begin { animation: none; }
 }
 
 @media (max-width: 860px) {
@@ -352,18 +299,15 @@
   .lockup__words span {
     display: none;
   }
-  .atelier {
-    grid-template-columns: 1fr;
-  }
-  .atelier__art {
-    padding: var(--s5);
-    max-height: 200px;
-  }
-  .atelier__art svg {
-    max-width: 160px;
-  }
-  .atelier__row {
+  .begin__field {
     flex-direction: column;
+  }
+  .resume__row {
+    grid-template-columns: 1fr;
+    gap: var(--s2);
+  }
+  .resume__next {
+    text-align: start;
   }
   .shelf__row {
     grid-template-columns: 72px minmax(0, 1fr);

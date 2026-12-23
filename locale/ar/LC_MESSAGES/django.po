@@ -3238,7 +3238,7 @@ msgid "Courses"
 msgstr "الدورات"
 
 msgid "Course studio"
-msgstr "مركز تأليف الدورات"
+msgstr "إنشاء دورة"
 
 msgid "Course author"
 msgstr "منشئ دورات"

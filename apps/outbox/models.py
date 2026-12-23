@@ -30,6 +30,7 @@ class OutboundEmail(models.Model):
         CERTIFICATE_REISSUED = "certificate_reissued", _("Certificate reissued")
         CERTIFICATE_LINK = "certificate_link", _("Certificate download link")
         COURSE_PASSED = "course_passed", _("Course passed, with certificate")
+        PERSONAL_COURSE = "personal_course", _("A course made available to one employee")
 
     class Status(models.TextChoices):
         QUEUED = "queued", _("Queued")

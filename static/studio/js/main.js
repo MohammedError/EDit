@@ -352,20 +352,19 @@ function durationLine() {
   return box;
 }
 
-// ---- Stage 2, aim: what the employee will be able to do afterwards, who it is for, and what kind of training it is ----
+// ---- Aim and audience: two short questions, both in the author's own words ----
+// Who the course was designed for is a description, not a list of people: choosing who receives it is done when it
+// is made available, after approval.
 function aimView() {
   const { course } = store.state;
   const set = (name) => (value) => saveDetails({ [name]: value });
   const source = course.source ?? {};
-  const words = [
+  return h("div", { class: "stack stack--wide" },
     h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)),
-    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 3, ...content() }), t("goal_hint")),
+    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 3, placeholder: t("goal_hint"), ...content() })),
     sourceHint(source.goal),
-    field(t("aim_audience_words"), textInput(course.audience, set("audience"), { maxlength: 300, ...content() }), t("aim_audience_hint")),
-    sourceHint(source.audience),
-  ];
-  if (writingOther()) return h("div", { class: "stack stack--wide" }, ...words);
-  return h("div", { class: "stack stack--wide" }, ...words, purposePicker(), audiencePicker());
+    field(t("aim_audience_words"), textInput(course.audience, set("audience"), { maxlength: 300, placeholder: t("aim_audience_hint"), ...content() })),
+    sourceHint(source.audience));
 }
 
 // ---- Step 4: what the whole course asks for, gathered from its lessons, and what counts as completing and passing ----
@@ -562,6 +561,128 @@ function previewView() {
   return h("div", { class: "stack stack--wide preview-stage" }, tools, box);
 }
 
+// ---- Availability: who the approved course reaches. The content is one; only the way to it differs. ----
+function shareView() {
+  const box = h("div", { class: "stack stack--wide share" }, h("p", { class: "hint" }, t("loading")));
+  if (!store.state.versions.length) { box.replaceChildren(h("p", { class: "hint" }, t("share_unpublished")), stepLink("publish", "step_on", "button button--line")); return box; }
+  const call = async (body) => {
+    const response = await fetch(config.urls.share, { method: body ? "POST" : "GET", credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: body ? JSON.stringify(body) : undefined });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || t("error_generic"));
+    return data;
+  };
+  let mode = "general";
+  const draw = (share, message) => {
+    if (store.state.opening) { store.state.opening.library = share.library; store.state.opening.open = share.assignments.length > 0; drawJourney(view.page); }
+    const now = h("section", { class: "stack" }, h("h3", {}, t("share_now")),
+      !share.library && !share.assignments.length ? h("p", { class: "hint" }, t("share_none")) : null,
+      share.library ? h("div", { class: "share__row" }, h("span", {}, t("share_library_on")),
+        h("button", { type: "button", class: "plain", onclick: () => act({ action: "library", open: false }) }, t("share_library_close"))) : null,
+      ...share.assignments.map((a) => h("div", { class: "share__row" },
+        h("div", {}, h("strong", {}, a.personal ? `${t("share_row_personal")} ${a.names[0] ?? ""}` : a.everyone ? t("share_row_everyone") : t("share_row_people", { n: a.people })),
+          h("p", { class: "hint" }, [a.required ? t("share_required") : t("share_optional"), a.due_on ? `${t("share_due")} ${a.due_on}` : "", a.personal ? t("share_private") : ""].filter(Boolean).join(" و")),
+          a.sent ? h("p", { class: "hint" }, `${t("share_email_status")} ${t(a.sent.status === "accepted" || a.sent.status === "delivered" ? "share_sent" : a.sent.status === "failed" ? "share_failed" : "share_waiting")}`) : null),
+        h("button", { type: "button", class: "plain", onclick: () => act({ action: "end", assignment: a.id }) }, t("share_end")))));
+    const pick = (value, key) => h("label", { class: "purpose" }, h("input", { type: "radio", name: "share-kind", checked: mode === value, onchange: () => { mode = value; draw(share); } }),
+      h("span", {}, h("strong", {}, t(`share_${key}`)), h("span", {}, t(`share_${key}_about`))));
+    box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now,
+      h("section", { class: "stack" }, h("h3", {}, t("share_kind")), h("div", { class: "purposes__grid purposes__grid--two" }, pick("general", "general"), pick("personal", "personal")),
+        mode === "general" ? generalForm(share) : personalForm(share))].filter(Boolean));
+  };
+  const act = async (body) => { try { last = (await call(body)).share; draw(last); } catch (error) { draw(last, error.message); } };
+  let last = null;
+  const status = (name, about) => h("label", { class: "purpose" }, h("input", { type: "radio", name: "share-status", value: name, checked: name === "required" }), h("span", {}, h("strong", {}, t(`share_${name}`)), h("span", {}, t(about))));
+  const extras = () => [field(t("share_due"), h("input", { class: "input", type: "date", name: "due", min: new Date().toISOString().slice(0, 10) }), t("share_due_hint")),
+    field(t("share_note"), h("textarea", { class: "input", name: "note", rows: 2, maxlength: 400 }), t("share_note_hint"))];
+  const read = (form) => ({ required: form.querySelector("[name=share-status]:checked")?.value !== "optional", due_on: form.querySelector("[name=due]").value, note: form.querySelector("[name=note]").value });
+  const langNote = (share, people) => {
+    const away = people.filter((p) => !share.ready.includes(p.language));
+    return away.length ? h("p", { class: "banner banner--calm" }, t("share_lang_note", { names: away.map((p) => p.name).join(" و") })) : null;
+  };
+
+  function generalForm(share) {
+    const chosen = new Set();
+    const everyone = h("input", { type: "radio", name: "share-who", checked: true, onchange: () => { list.hidden = true; note.replaceChildren(); } });
+    const some = h("input", { type: "radio", name: "share-who", onchange: () => { list.hidden = false; } });
+    const note = h("div", {});
+    const list = h("div", { class: "chips", hidden: true }, share.employees.map((p) => {
+      const chip = h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: () => {
+        if (chosen.has(p.id)) chosen.delete(p.id); else chosen.add(p.id);
+        chip.setAttribute("aria-pressed", String(chosen.has(p.id)));
+        note.replaceChildren(...[langNote(share, share.employees.filter((x) => chosen.has(x.id)))].filter(Boolean));
+      } }, h("bdi", {}, p.name));
+      return chip;
+    }));
+    const form = h("form", { class: "stack", onsubmit: async (e) => {
+      e.preventDefault();
+      const data = read(form);
+      if (everyone.checked && !data.required && !data.due_on && !data.note) await act({ action: "library", open: true });
+      else await act({ action: "general", everyone: everyone.checked, people: [...chosen], ...data });
+    } },
+      h("fieldset", { class: "stack" }, h("legend", { class: "label" }, t("share_who")),
+        h("label", { class: "check" }, everyone, h("span", {}, t("share_everyone"))), h("label", { class: "check" }, some, h("span", {}, t("share_some"))), list, note),
+      h("fieldset", { class: "purposes" }, h("legend", { class: "label" }, t("share_status")), h("div", { class: "purposes__grid purposes__grid--two" }, status("required", "share_required_about"), status("optional", "share_optional_about"))),
+      ...extras(), h("div", {}, h("button", { class: "button button--big" }, t("share_go"))));
+    return form;
+  }
+
+  function personalForm(share) {
+    if (!share.employees.length) return h("p", { class: "hint" }, t("share_none_employees"));
+    const key = crypto.randomUUID();
+    const select = h("select", { class: "input", name: "person" }, h("option", { value: "" }, t("share_employee_pick")), share.employees.map((p) => h("option", { value: p.id }, p.name)));
+    const email = h("input", { class: "input", type: "email", name: "email", dir: "ltr", autocomplete: "off" });
+    const note = h("div", {});
+    const shown = h("div", { class: "stack" });
+    const result = h("div", { role: "status" });
+    const send = h("button", { type: "button", class: "button button--big", hidden: true }, t("share_send"));
+    const who = () => ({ person: select.value || null, email: select.value ? "" : email.value });
+    select.addEventListener("change", () => {
+      const p = share.employees.find((x) => String(x.id) === select.value);
+      note.replaceChildren(...[p && !share.ready.includes(p.language) ? h("p", { class: "banner banner--calm" }, t("share_lang_note_one")) : null].filter(Boolean));
+      send.hidden = true; shown.replaceChildren();
+    });
+    const form = h("form", { class: "stack", onsubmit: async (e) => {
+      e.preventDefault();
+      try {
+        const { preview } = await call({ action: "preview", ...who(), ...read(form) });
+        const query = new URLSearchParams(Object.entries({ ...who(), ...read(form) }).filter(([, v]) => v !== null && v !== "").map(([k, v]) => [k, String(v)]));
+        shown.replaceChildren(h("p", {}, h("strong", { class: "mail-subject" }, preview.subject)), h("iframe", { class: "mail-preview", title: t("share_preview"), src: `${config.urls.share_preview}?${query}` }),
+          preview.preferred ? null : h("p", { class: "banner banner--calm" }, t("share_lang_note_one")));
+        send.hidden = false;
+      } catch (error) { shown.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message)); }
+    } },
+      field(t("share_employee"), select), field(t("share_or_email"), email), note,
+      h("fieldset", { class: "purposes" }, h("legend", { class: "label" }, t("share_status")), h("div", { class: "purposes__grid purposes__grid--two" }, status("required", "share_required_about"), status("optional", "share_optional_about"))),
+      ...extras(), h("div", {}, h("button", { class: "button button--line" }, t("share_preview"))), shown, h("div", {}, send), result);
+    send.addEventListener("click", async () => {
+      send.disabled = true;
+      result.replaceChildren(h("p", {}, h("span", { class: "ring", "aria-hidden": "true" }), t("share_sending")));
+      try {
+        const answer = await call({ action: "personal", key, ...who(), ...read(form) });
+        let state = answer.email.status;
+        for (let n = 0; n < 40 && ["queued", "sending"].includes(state); n += 1) {
+          await new Promise((go) => { setTimeout(go, 1500); });
+          state = (await (await fetch(`${config.urls.share}?email=${answer.email.id}`, { credentials: "same-origin", headers: { Accept: "application/json" } })).json()).status;
+        }
+        const ok = state === "accepted" || state === "delivered";
+        result.replaceChildren(h("p", { class: ok ? "links__ok" : "wrong" }, t(ok ? "share_sent" : state === "failed" || state === "bounced" ? "share_failed" : "share_waiting")), ok ? h("p", { class: "hint" }, t("share_sent_hint")) : null);
+        last = (await call()).share;
+        const done = result.cloneNode(true);
+        draw(last);
+        box.prepend(done);
+      } catch (error) {
+        result.replaceChildren(h("p", { class: "wrong", role: "alert" }, error.message));
+        send.disabled = false;
+      }
+    });
+    return form;
+  }
+
+  call().then((data) => { last = data.share; draw(last); }, (error) => box.replaceChildren(h("p", { class: "wrong" }, error.message)));
+  return box;
+}
+
 // ---- Step 5: publishing ----
 // Replacing the draft is explained and confirmed in place, where the version is, not in a dialog.
 function restoreButton(n) {
@@ -705,7 +826,6 @@ function publishView() {
       } }, versions.length ? field(t("publish_note"), note) : null, h("div", {}, button))));
   }
   if (versions.length) {
-    panel.append(openingView());
     const { backup } = store.state;
     if (backup) {
       panel.append(h("div", { class: "banner banner--calm" }, h("p", {}, `${t("backup_line", { n: backup.number })} ${day(backup.at)} ${clock(backup.at)}`),
@@ -745,7 +865,7 @@ function draw() {
   bench.classList.toggle("is-translating", writingOther());
   if (view.page === "trash") stage.replaceChildren(h("h2", { tabindex: "-1" }, t("trash")));
   else drawStage(stage, view.page);
-  const body = { trash: trashView, about: aboutView, aim: aimView, assess: assessView, sources: sourcesView, preview: previewView, publish: publishView,
+  const body = { trash: trashView, about: aboutView, aim: aimView, assess: assessView, sources: sourcesView, preview: previewView, publish: publishView, share: shareView,
     structure: () => (lessons().length ? null : startView()), content: () => (lesson ? lessonView(lesson) : startView()) }[view.page]();
   outline.hidden = !["structure", "content", "trash"].includes(view.page);
   bench.classList.toggle("has-outline", !outline.hidden);

@@ -20,4 +20,6 @@ urlpatterns = [
     path("api/courses/<uuid:course_id>/intended/", views.api_intended, name="api_intended"),
     path("api/courses/<uuid:course_id>/assets/", views.api_assets, name="api_assets"),
     path("api/courses/<uuid:course_id>/links/", views.api_links, name="api_links"),
+    path("api/courses/<uuid:course_id>/share/", views.api_share, name="api_share"),
+    path("courses/<uuid:course_id>/share/preview/", views.share_preview, name="share_preview"),
 ]

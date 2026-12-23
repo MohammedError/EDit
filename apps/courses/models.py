@@ -222,6 +222,8 @@ class Assignment(models.Model):
     language_policy = models.CharField(max_length=10, choices=LanguagePolicy.choices, default=LanguagePolicy.SKIP)
     # People who match the rule later (a new joiner, someone who moves to the unit) are added, each with their own date.
     keep_adding = models.BooleanField(default=True)
+    # A course made available to one employee only: nobody else reaches it, and it never opens in the library.
+    personal = models.BooleanField(default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
     ended_at = models.DateTimeField(null=True, blank=True)

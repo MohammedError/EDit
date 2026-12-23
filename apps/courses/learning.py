@@ -439,7 +439,7 @@ def opening_state(course):
     begun = course.enrollments.all()
     reach = reached(course)
     return {
-        "open": live.exists(), "assignments": live.count(), "reach": reach.count(),
+        "open": live.exists(), "assignments": live.count(), "reach": reach.count(), "library": bool(course.library_since),
         "required": reach.filter(course_assignments__assignment__in=live.filter(required=True)).distinct().count(),
         "started": begun.count(), "completed": begun.exclude(completed_at=None).count(),
         "passed": begun.exclude(passed_at=None).count(), "latest": latest.number,

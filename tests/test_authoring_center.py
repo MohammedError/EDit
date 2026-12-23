@@ -74,12 +74,12 @@ def test_review_must_be_confirmed_for_the_draft_as_it_is(admin_user, focus):
     assert [i["code"] for i in services.review(course)] == ["review_unconfirmed"]  # a change asks for the review again
 
 
-def test_eight_stages_in_order(admin_user, focus):
+def test_stages_in_order(admin_user, focus):
     course = _course(admin_user)
     done = services.steps_done(services.tree(course), services.review(course), False, True)
-    assert list(done) == list(services.STEPS) and len(services.STEPS) == 8
+    assert list(done) == list(services.STEPS) and len(services.STEPS) == 9
     assert done["about"] and done["aim"] and done["structure"] and done["content"] and done["assess"]
-    assert not done["sources"] and not done["publish"]
+    assert not done["sources"] and not done["publish"] and not done["share"]
 
 
 def test_link_check_never_reaches_private_networks(monkeypatch):

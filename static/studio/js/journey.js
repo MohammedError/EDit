@@ -7,7 +7,7 @@ import { load, paint } from "./artwork.js";
 import { lessonName, moduleName } from "./outline.js";
 import { find, lessons, store } from "./store.js";
 
-export const STEPS = ["about", "aim", "structure", "content", "assess", "sources", "preview", "publish"];
+export const STEPS = ["about", "aim", "structure", "content", "assess", "sources", "preview", "publish", "share"];
 export const stationOf = (page) => ({ trash: "content", identity: "about", idea: "about", review: "sources" })[page] ?? page;
 const HOME = Object.fromEntries(STEPS.map((name) => [name, `#${name}`]));
 const STRUCTURE = new Set(["no_lessons", "module_title", "module_empty", "lesson_title"]);
@@ -31,10 +31,11 @@ export function progress() {
     if (name === "about" || name === "aim") done[name] = !left[name].length;
     else if (name === "preview") done[name] = done.sources;
     else if (name === "publish") done[name] = versions.length > 0 && !changed && !issues.length;
+    else if (name === "share") done[name] = done.publish && Boolean(store.state.opening?.open || store.state.opening?.library);
     else done[name] = hasLessons && !left[name].length && (n === 0 || done[STEPS[n - 1]]);
   });
   // A stage nobody could have started yet is "later", never an error: nobody is told off for what they have not begun.
-  const begun = { about: true, aim: true, structure: true, content: hasLessons, assess: hasLessons, sources: hasLessons, preview: hasLessons, publish: hasLessons };
+  const begun = { about: true, aim: true, structure: true, content: hasLessons, assess: hasLessons, sources: hasLessons, preview: hasLessons, publish: hasLessons, share: versions.length > 0 };
   return STEPS.map((name) => ({ name, left: begun[name] ? left[name] : [], done: done[name], begun: begun[name] }));
 }
 
@@ -65,12 +66,12 @@ export function drawJourney(current) {
   const at = STEPS.indexOf(here);
   nav.style.setProperty("--done", String(steps.filter((s) => s.done).length / STEPS.length));
   nav.replaceChildren(
-    h("p", { class: "journey__count" }, h("strong", {}, t("step_of", { n: at + 1 })), " ", h("span", {}, t(`step_${here}`))),
+    h("p", { class: "journey__count" }, h("strong", {}, t(`step_${here}`))),
     h("ol", { class: "journey__list" }, steps.map(({ name, left, done }, n) => {
       const note = done ? t("stage_done_mark") : left.length ? t("stage_left", { n: left.length }) : "";
       return h("li", { data: { step: name, state: done ? "done" : left.length ? "left" : "later" } },
         h("a", { href: HOME[name], "aria-current": name === here ? "step" : null, title: note || null },
-          h("span", { class: "journey__dot", "aria-hidden": "true" }, done ? tick() : String(n + 1)),
+          h("span", { class: "journey__dot", "aria-hidden": "true" }, done ? tick() : ""),
           h("span", { class: "journey__name" }, t(`step_${name}`)),
           note ? h("span", { class: "sr-only" }, ` ${note}`) : null));
     })));
@@ -101,11 +102,10 @@ export function drawStage(stage, current) {
   const here = stationOf(current);
   const n = STEPS.indexOf(here);
   const { left } = progress()[n];
-  const rows = ["publish", "sources"].includes(here) ? [] : left.slice(0, 3);
+  const rows = ["publish", "sources", "share"].includes(here) ? [] : left.slice(0, 3);
   stage.replaceChildren(...[
-    h("p", { class: "stage__count" }, t("step_of", { n: n + 1 })),
     h("h2", { tabindex: "-1" }, t(`step_${here}`)),
-    h("p", { class: "stage__lead" }, t(`stage_${here}_lead`)),
+    t(`stage_${here}_lead`) ? h("p", { class: "stage__lead" }, t(`stage_${here}_lead`)) : null,
     rows.length ? h("ul", { class: "stage__left", "aria-label": plural("count_left", left.length) }, rows.map((issue) => {
       const [href, name] = where(issue);
       return h("li", {}, h("a", { href }, whatIsLeft(issue)), issue.lesson ? h("span", {}, ` ${t("assess_in", { name })}`) : null);

@@ -139,6 +139,14 @@ COPY = {
                "button": "View the course page", "expires": "", "safety": "",
                "after": "Anyone can verify the certificate using its number or the code printed on it\nThey will see only your name with the course and the date you completed it"},
     },
+    "personal_course": {
+        "ar": {"subject": "دورة جديدة مخصصة لك في أكاديمية فنون حواء", "heading": "خصصت لك دورة جديدة",
+               "lead": "أتاحت لك أكاديمية فنون حواء دورة مخصصة لك",
+               "body": ["{state}"], "button": "فتح الدورة", "expires": "", "safety": "", "after": ""},
+        "en": {"subject": "A new course for you at EVES ARTS Academy", "heading": "A new course for you",
+               "lead": "EVES ARTS Academy has made a course available to you",
+               "body": ["{state}"], "button": "Open the course", "expires": "", "safety": "", "after": ""},
+    },
     "admin_invite": {
         "ar": {"subject": "دعوة لتفعيل حساب مسؤول أكاديمية فنون حواء", "heading": "تفعيل حساب المسؤول",
                "lead": "هذه دعوة لتفعيل حساب المسؤول في أكاديمية فنون حواء",
@@ -207,13 +215,21 @@ COMMON = {
 
 
 KICKER = {
-    "ar": {"account": "حسابك في الأكاديمية", "passed": "شهادتك", "admin": "إدارة الأكاديمية"},
-    "en": {"account": "Your Academy account", "passed": "Your certificate", "admin": "Academy administration"},
+    "ar": {"account": "حسابك في الأكاديمية", "passed": "شهادتك", "admin": "إدارة الأكاديمية", "course": "دورة مخصصة لك"},
+    "en": {"account": "Your Academy account", "passed": "Your certificate", "admin": "Academy administration", "course": "A course for you"},
+}
+PERSONAL = {
+    "ar": {"required": "هذه الدورة مطلوبة منك", "optional": "هذه الدورة متاحة لك وإكمالها اختياري",
+           "status": "الحالة", "required_word": "مطلوبة", "optional_word": "اختيارية", "due": "الموعد النهائي", "note": "ملاحظة",
+           "course": "الدورة"},
+    "en": {"required": "You are asked to complete this course", "optional": "This course is open to you and completing it is optional",
+           "status": "Status", "required_word": "Required", "optional_word": "Optional", "due": "Due by", "note": "Note",
+           "course": "Course"},
 }
 
 
 def kicker(kind, language):
-    group = "passed" if kind == "course_passed" else "admin" if kind.startswith("admin_") else "account"
+    group = "passed" if kind == "course_passed" else "admin" if kind.startswith("admin_") else "course" if kind == "personal_course" else "account"
     return KICKER[language][group]
 
 
@@ -256,6 +272,23 @@ def compose(kind, language, *, name, url, values=None, facts=(), art=""):
     return RenderedEmail(subject, text.strip() + "\n", html, language), context["preheader"]
 
 
+def personal_course(course, employee, language, *, required, due, note):
+    """The single email that tells one employee a course was made available to them. The note is shown exactly as the
+    assigner wrote it; nothing is rewritten or added."""
+    words = PERSONAL["en" if language == "en" else "ar"]
+    version = course.versions.first()
+    title = (version.snapshot["course"].get("texts", {}).get(language, {}).get("title") if version else "") or course.title
+    facts = [(words["course"], title, ""), (words["status"], words["required_word"] if required else words["optional_word"], "")]
+    if due:
+        facts.append((words["due"], _day(due, language), ""))
+    if note:
+        facts.append((words["note"], note, ""))
+    rendered, _ = compose("personal_course", language, name=employee.first_name if hasattr(employee, "first_name") else "",
+                          url=public_url(reverse("learn:summary", args=[course.pk])),
+                          values={"title": title, "state": words["required"] if required else words["optional"]}, facts=facts)
+    return rendered
+
+
 def build(email):
     """The certificate notice for the outbox worker. Rows of kinds the Academy no longer sends are cancelled."""
     from apps.outbox.render import Cancel, Message
@@ -277,5 +310,15 @@ def build(email):
                    (common["number"], certificates.shown(certificate.public_id), "ltr")])
         return Message(rendered, preheader, [(f"certificate-{certificate.public_id}.pdf", certificates.render(certificate), "application/pdf")],
                        inline=[(LOGO, logo()), (ART, artwork(certificate.art, 1, language))])
+
+    if email.kind == "personal_course":
+        from .models import Assignment
+
+        assignment = Assignment.objects.select_related("course").filter(pk=email.options.get("assignment"), personal=True).first()
+        if assignment is None or assignment.ended_at or employee is None:
+            raise Cancel("assignment_ended")
+        rendered = personal_course(assignment.course, employee, language, required=assignment.required,
+                                   due=assignment.due_on, note=assignment.note)
+        return Message(rendered, "", [], inline=[(LOGO, logo())])
 
     raise Cancel("kind_retired")

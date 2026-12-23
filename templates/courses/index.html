@@ -3,42 +3,32 @@
 {% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}"><link rel="stylesheet" href="{% static 'studio/console.css' %}">{% endblock %}
 {% block body %}
 {% include "courses/console/bar.html" %}
-<main class="center" id="main">
-  <section class="atelier" aria-labelledby="center-title">
-    <div class="atelier__art art" aria-hidden="true">{{ first_art }}</div>
-    <div class="atelier__body">
-      <h1 id="center-title">{{ t.center_title }}</h1>
-      <p class="atelier__lead">{{ t.center_lead|linebreaksbr }}</p>
-      <form class="atelier__form" method="post" action="{% url 'studio:index' %}">{% csrf_token %}
-        <label class="atelier__label" for="new-title">{{ t.center_new }}</label>
-        <div class="atelier__row">
-          <input class="atelier__input" id="new-title" name="title" maxlength="200" required autocomplete="off" aria-describedby="new-hint{% if create_error %} new-error{% endif %}"{% if create_error %} aria-invalid="true"{% endif %} autofocus>
-          <button class="button button--big">{{ t.center_start }}</button>
-        </div>
-        <p class="hint" id="new-hint">{{ t.center_new_hint }}</p>
-        {% if create_error %}<p class="wrong" id="new-error" role="alert">{{ create_error }}</p>{% endif %}
-      </form>
+<main class="start-page" id="main">
+  <form class="begin" method="post" action="{% url 'studio:index' %}">{% csrf_token %}
+    <h1 class="begin__title"><label for="new-title">{{ t.center_title }}</label></h1>
+    <p class="begin__lead" id="new-hint">{{ t.center_lead }}</p>
+    <div class="begin__field">
+      <input class="begin__input" id="new-title" name="title" maxlength="200" required autocomplete="off" placeholder="{{ t.center_new }}" aria-describedby="new-hint{% if create_error %} new-error{% endif %}"{% if create_error %} aria-invalid="true"{% endif %} autofocus>
+      <button class="button button--big begin__go">{{ t.center_start }}</button>
     </div>
-  </section>
+    {% if create_error %}<p class="wrong" id="new-error" role="alert">{{ create_error }}</p>{% endif %}
+  </form>
 
-  <section class="drafts" aria-labelledby="drafts-title">
-    <div class="drafts__head"><h2 id="drafts-title">{{ t.center_drafts }}</h2><a href="{% url 'studio:courses' %}">{{ t.center_all }}</a></div>
-    {% if drafts %}
-    <ol class="drafts__list">
+  {% if drafts %}
+  <section class="resume" aria-labelledby="drafts-title">
+    <div class="resume__head"><h2 id="drafts-title">{{ t.center_drafts }}</h2><a href="{% url 'studio:courses' %}">{{ t.center_all }}</a></div>
+    <ol class="resume__list">
       {% for row in drafts %}
-      <li class="draft">
-        <a class="draft__link" href="{% url 'studio:editor' row.course.pk %}#{{ row.step }}">
-          <span class="draft__art art" aria-hidden="true">{{ row.svg }}</span>
-          <span class="draft__text">
-            <strong lang="{{ row.course.language }}"><bdi>{{ row.course.title }}</bdi></strong>
-            <span class="draft__next">{{ row.following }}</span>
-          </span>
+      <li>
+        <a class="resume__row" href="{% url 'studio:editor' row.course.pk %}#{{ row.step }}">
+          <span class="resume__name" lang="{{ row.course.language }}"><bdi>{{ row.course.title }}</bdi></span>
           <span class="meter" role="img" aria-label="{{ row.progress }}">{% for s in row.steps %}<span class="meter__step{% if s.done %} is-done{% endif %}{% if s.name == row.step %} is-here{% endif %}"></span>{% endfor %}</span>
+          <span class="resume__next">{{ row.following }}</span>
         </a>
       </li>
       {% endfor %}
     </ol>
-    {% else %}<p class="blank">{{ t.center_drafts_none }}</p>{% endif %}
   </section>
+  {% endif %}
 </main>
 {% endblock %}
