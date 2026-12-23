@@ -1,0 +1,16 @@
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.ad_rec_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<div>
+  <h1>{{ s.ad_rec_title }}</h1>
+  <p>{{ s.ad_rec_lead|linebreaksbr }}</p>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="field">
+    <label for="id_identifier">{{ s.ad_rec_field }}</label>
+    <input class="input" type="text" name="identifier" id="id_identifier" autocomplete="username" autocapitalize="none" spellcheck="false" required dir="ltr" autofocus>
+  </div>
+  <button class="button" type="submit">{{ s.ad_rec_submit }}</button>
+</form>
+<p><a href="{% url 'admin_sign_in' %}">{{ s.ad_back }}</a></p>
+{% endblock %}

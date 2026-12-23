@@ -1,0 +1,9 @@
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.ad_rec_sent_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<div>
+  <h1>{{ s.ad_rec_sent_title }}</h1>
+  <p>{{ s.ad_rec_sent_body|linebreaksbr }}</p>
+</div>
+<p><a class="button button--line" href="{% url 'admin_sign_in' %}">{{ s.ad_back }}</a></p>
+{% endblock %}

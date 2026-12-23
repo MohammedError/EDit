@@ -35,8 +35,9 @@ def test_management_api_and_health_are_unaffected(client):
 
 
 def test_employees_sign_in_and_land_on_their_courses(client):
-    """The Academy's own door: the email link page is served, and a signed-in employee goes to /learn/."""
-    assert client.get("/sign-in/").status_code == 200
+    """The Academy's own door is the password sign-in page (sign-in links are not offered), and a signed-in employee
+    goes to /learn/."""
+    assert client.get("/sign-in/")["Location"] == "/accounts/login/"
     client.force_login(make_user("staff@example.test"))
     assert client.get("/")["Location"] == "/learn/"
 

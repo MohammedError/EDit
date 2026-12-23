@@ -15,7 +15,9 @@ def _send(user, kind, url):
     from apps.outbox import email_service
     from apps.courses import mail
 
-    rendered, _ = mail.compose(kind, user.preferred_language, name=user.get_short_name() if user.full_name else "", url=url)
+    # The Administrator's messages are addressed to the role, not to a name.
+    name = "" if kind.startswith("admin_") or not user.full_name else user.get_short_name()
+    rendered, _ = mail.compose(kind, user.preferred_language, name=name, url=url)
     email, message_id = email_service.build_message(rendered, user.email)
     email_service.attach_inline(email, [(mail.LOGO, mail.logo())])
     return email_service.send(email, message_id)
@@ -88,3 +90,38 @@ def send_password_changed(user_id):
         from apps.core.site import public_url
 
         _send(user, "password_changed", public_url(reverse("login")))
+
+
+def send_admin_link(user_id, token, purpose):
+    """The Administrator's activation invitation or recovery link, to their address only. The token is never stored."""
+    from django.urls import reverse
+
+    from apps.core.site import site_url
+
+    from .models import AdminLink, User
+
+    user = User.objects.filter(pk=user_id, is_superuser=True).first()
+    if user is None:
+        return None
+    kind = "admin_invite" if purpose == AdminLink.Purpose.ACTIVATE else "admin_recover"
+    return _send(user, kind, site_url() + reverse("admin_activate", args=[token]))
+
+
+@shared_task(ignore_result=True)
+def send_admin_link_later(user_id, token, purpose):
+    send_admin_link(user_id, token, purpose)
+
+
+@shared_task(ignore_result=True)
+def send_admin_notice(user_id, purpose):
+    """A security notice to the Administrator's address after the username or password was set."""
+    from django.urls import reverse
+
+    from apps.core.site import site_url
+
+    from .models import AdminLink, User
+
+    user = User.objects.filter(pk=user_id, is_superuser=True).first()
+    if user is not None:
+        _send(user, "admin_activated" if purpose == AdminLink.Purpose.ACTIVATE else "admin_password_changed",
+              site_url() + reverse("admin_sign_in"))

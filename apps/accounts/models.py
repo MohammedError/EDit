@@ -41,6 +41,9 @@ class User(AbstractUser):
     preferred_language = models.CharField(
         _("preferred language"), max_length=2, choices=Language.choices, default=Language.ARABIC
     )
+    # The Administrator's own sign-in name, chosen through the activation link and used only on the administrator
+    # sign-in page. Employees never have one: they sign in with their email address on the employee page.
+    admin_username = models.CharField(max_length=32, unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -53,6 +56,9 @@ class User(AbstractUser):
         # second one: the rule sits here, under all of them. It is created once with `manage.py create_administrator`.
         if self.is_superuser and type(self).objects.filter(is_superuser=True).exclude(pk=self.pk).exists():
             raise ValidationError("There is already an Administrator; there can only be one.")
+        if self.admin_username and not self.is_superuser:
+            raise ValidationError("Only the Administrator has an administrator username.")
+        self.admin_username = (self.admin_username or "").strip().lower() or None
         super().save(*args, **kwargs)
 
     def get_full_name(self):
@@ -84,6 +90,27 @@ class EmailVerification(models.Model):
     30 minutes, works once, and a newer one makes the older ones stop working."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_verifications")
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "created_at"])]
+
+
+class AdminLink(models.Model):
+    """A single-use, time-limited link for the one Administrator: the activation invitation (choose a username and a
+    password) or a password recovery. Only the SHA-256 hash of the token is stored. Opening the link does not use it
+    (mail scanners open links); only submitting the form does, and a newer link makes the older ones stop working."""
+
+    class Purpose(models.TextChoices):
+        ACTIVATE = "activate", "activate"
+        RECOVER = "recover", "recover"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="admin_links")
+    purpose = models.CharField(max_length=10, choices=Purpose.choices)
     token_hash = models.CharField(max_length=64, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()

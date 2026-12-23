@@ -66,7 +66,7 @@ def test_anyone_registers_with_an_address_they_own_and_becomes_an_ordinary_emplo
     assert not user.is_active and user.check_password(PASSWORD) and user.full_name == "Sara Ahmed"
     assert client.post(reverse("login"), {"username": email, "password": PASSWORD}).status_code == 200  # refused until confirmed
     message = mail.outbox[-1]
-    assert message.subject == "Activate your EVES ARTS Academy account" and message.to == [email]
+    assert message.subject == "Confirm your email for EVES ARTS Academy" and message.to == [email]
     token = link_in(message)
     assert not EmailVerification.objects.filter(token_hash=token).exists()  # only its hash is stored
     assert client.get(reverse("verify_email", args=[token])).status_code == 200 and not User.objects.get(pk=user.pk).is_active
@@ -164,7 +164,7 @@ def test_links_expire_are_replaced_by_newer_ones_and_unknown_ones_fail(client):
     assert registration.resend("person@example.com", ip="203.0.113.5") == registration.Outcome.SENT
     assert registration.resend("person@example.com", ip="203.0.113.5") == registration.Outcome.LIMITED  # one minute apart
     second = link_in(mail.outbox[-1])
-    assert mail.outbox[-1].subject == "A new activation link for your account"
+    assert mail.outbox[-1].subject == "Your new confirmation link"
     assert registration.check(first) == "replaced"
     assert client.post(reverse("verify_email", args=[first])).status_code == 400
     EmailVerification.objects.filter(revoked_at=None).update(expires_at=timezone.now() - datetime.timedelta(seconds=1))
@@ -202,10 +202,10 @@ def test_one_welcome_follows_confirmation_and_names_no_course(client, language):
     titles = list(Course.objects.values_list("title", flat=True))
     sign_up(client, email="new.person@outlook.com", language=language)
     activate(client, "new.person@outlook.com")
-    welcomes = [m for m in mail.outbox if m.subject in ("Welcome to EVES ARTS Academy", "أهلا بك في أكاديمية فنون حواء")]
+    welcomes = [m for m in mail.outbox if m.subject in ("Welcome to EVES ARTS Academy", "مرحبا بك في أكاديمية فنون حواء")]
     assert len(welcomes) == 1 and welcomes[0].to == ["new.person@outlook.com"]
     welcome = welcomes[0]
-    assert welcome.subject == ("أهلا بك في أكاديمية فنون حواء" if language == "ar" else "Welcome to EVES ARTS Academy")
+    assert welcome.subject == ("مرحبا بك في أكاديمية فنون حواء" if language == "ar" else "Welcome to EVES ARTS Academy")
     html = welcome.alternatives[0][0]
     assert reverse("learn:home") in welcome.body and not any(title in html for title in titles)
     # Written without punctuation, as every visible line of the Academy is (links excepted).
@@ -233,7 +233,7 @@ def test_a_forgotten_password_is_replaced_through_a_link_that_works_once(client,
     response = client.post(reverse("password_reset"), {"email": "member@gmail.com"})
     assert response.status_code == 302 and response.url == reverse("password_reset_sent")
     message = mail.outbox[-1]
-    assert message.subject == "Choose a new password for EVES ARTS Academy" and message.to == ["member@gmail.com"]
+    assert message.subject == "Reset your EVES ARTS Academy password" and message.to == ["member@gmail.com"]
     uid, token = reset_link(message)
     url = reverse("password_reset_confirm", args=[uid, token])
     assert client.get(url).status_code == 200 and User.objects.get(pk=member.pk).check_password(PASSWORD)  # opening changes nothing
@@ -243,7 +243,7 @@ def test_a_forgotten_password_is_replaced_through_a_link_that_works_once(client,
     assert response.status_code == 302 and "reset=1" in response.url
     member.refresh_from_db()
     assert member.check_password("New-river-stone-42") and not member.check_password(PASSWORD)
-    assert mail.outbox[-1].subject == "Your EVES ARTS Academy password has changed"
+    assert mail.outbox[-1].subject == "Your EVES ARTS Academy password was changed"
     assert client.get(url).status_code == 400  # used once
     assert client.post(reverse("login"), {"username": "member@gmail.com", "password": "New-river-stone-42"}).status_code == 302
     assert token not in str(list(AuditLog.objects.values_list("details", flat=True)))
@@ -269,10 +269,10 @@ def test_reset_requests_and_guesses_are_limited(client, member):
 
     for _ in range(3):
         client.post(reverse("password_reset"), {"email": "member@gmail.com"})
-    assert len([m for m in mail.outbox if "new password" in m.subject]) == 1  # one a minute per address
+    assert len([m for m in mail.outbox if "Reset your" in m.subject]) == 1  # one a minute per address
     for n in range(recovery.FAILURES.count):
         client.get(reverse("password_reset_confirm", args=["MQ", f"guess-{n}"]))
-    uid, token = reset_link(next(m for m in mail.outbox if "new password" in m.subject))
+    uid, token = reset_link(next(m for m in mail.outbox if "Reset your" in m.subject))
     assert client.get(reverse("password_reset_confirm", args=[uid, token])).status_code == 400  # blocked for now
 
 

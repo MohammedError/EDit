@@ -6,7 +6,6 @@
   <div class="signin__form">
     <img src="{% static 'studio/brand/eves-arts-logo.svg' %}" width="672" height="672" alt="{{ s.logo_alt }}">
     <div>
-      <p class="hint">{{ s.academy }}</p>
       <h1>{{ s.signin_title }}</h1>
     </div>
     {% if request.GET.reset %}<p class="hint" role="status">{{ s.pw_done }}</p>{% endif %}
@@ -25,7 +24,6 @@
     </form>
     <p><a href="{% url 'password_reset' %}">{{ s.pw_forgot }}</a></p>
     <p>{{ s.su_none }} <a href="{% url 'sign_up' %}">{{ s.su_title }}</a></p>
-    <p><a href="{% url 'sign_in' %}">{{ s.su_link_instead }}</a></p>
     <div class="signin__language">{% include "courses/language.html" %}</div>
   </div>
   <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>

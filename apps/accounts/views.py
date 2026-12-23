@@ -26,7 +26,17 @@ def _safe_next(request, value):
     return ""
 
 
+def _links_retired():
+    """The Academy signs people in with their password only. Sign-in links belong to the earlier portal and are not
+    offered while it is off: their pages lead to the sign-in page."""
+    from django.conf import settings
+
+    return not settings.LEGACY_EMPLOYEE_PORTAL
+
+
 def sign_in(request):
+    if _links_retired():
+        return redirect("login")
     if request.user.is_authenticated:
         return redirect("home")
     form = EmailForm(request.POST or None)
@@ -39,10 +49,14 @@ def sign_in(request):
 
 
 def sign_in_sent(request):
+    if _links_retired():
+        return redirect("login")
     return render(request, "accounts/sign_in_sent.html", {"email": request.session.get("sign_in_email", "")})
 
 
 def magic_link_view(request, token):
+    if _links_retired():
+        return redirect("login")
     if request.method == "GET":
         # Never consume on GET: mail security scanners pre-open links.
         return render(request, "accounts/magic_link.html", {"valid": magic_link.token_is_valid(token)})
@@ -51,7 +65,7 @@ def magic_link_view(request, token):
     user, next_url = magic_link.consume(token)
     if user is None:
         return render(request, "accounts/magic_link.html", {"valid": False}, status=400)
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    login(request, user, backend="apps.accounts.backends.EmployeeBackend")
     audit.record("auth.magic_link_login", request=request, actor=user)
     return redirect(_safe_next(request, next_url) or "home")
 
@@ -140,7 +154,7 @@ def verify_email(request, token):
     user, state = registration.confirm(token, ip=client_ip(request) or "")
     if user is None:
         return render(request, "accounts/verify_email.html", {"state": state}, status=400)
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    login(request, user, backend="apps.accounts.backends.EmployeeBackend")
     send_account_ready.delay(user.pk)
     return redirect("learn:home")
 

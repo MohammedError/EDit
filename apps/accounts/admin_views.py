@@ -1,0 +1,66 @@
+"""The Administrator's own pages: sign-in with the username, the activation or recovery link, and recovery."""
+
+from django.contrib.auth import authenticate, login
+from django.http import HttpResponseNotAllowed
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+
+from apps.core.audit import client_ip
+
+from . import administrator
+
+
+def _private(response):
+    response["Referrer-Policy"] = "no-referrer"  # the link's token never leaves in a Referer header
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@never_cache
+def sign_in(request):
+    if request.user.is_authenticated and request.user.is_superuser:
+        return redirect("manage:dashboard")
+    problem = locked = False
+    username = ""
+    if request.method == "POST":
+        username = (request.POST.get("username") or "").strip()
+        user = authenticate(request, username=username, password=request.POST.get("password") or "")
+        locked = bool(getattr(request, "axes_locked_out", False))
+        if user is not None and user.is_superuser:
+            login(request, user, backend="apps.accounts.backends.AdministratorBackend")
+            return redirect("manage:dashboard")
+        problem = True
+    return _private(render(request, "accounts/administrator/sign_in.html", {
+        "problem": problem, "locked": locked, "username": username, "done": request.GET.get("done", "")}, status=200))
+
+
+@never_cache
+def activate(request, token):
+    state, link = administrator.check(token)
+    if request.method == "GET":
+        return _private(render(request, "accounts/administrator/activate.html", {"state": state, "link": link}))
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["GET", "POST"])
+    user, errors = administrator.complete(
+        token, username=request.POST.get("username"), password=request.POST.get("password") or "",
+        password_again=request.POST.get("password_again") or "", ip=client_ip(request) or "")
+    if user is None:
+        status = 400 if errors and errors[0] in ("invalid", "used", "expired", "limited") else 200
+        return _private(render(request, "accounts/administrator/activate.html", {
+            "state": errors[0] if status == 400 else state, "link": link, "errors": errors,
+            "username": request.POST.get("username", "")}, status=status))
+    from django.urls import reverse
+
+    return redirect(reverse("admin_sign_in") + "?done=" + ("activated" if link.purpose == "activate" else "reset"))
+
+
+@never_cache
+def recover(request):
+    if request.method == "POST":
+        administrator.request_recovery(request.POST.get("identifier"), client_ip(request) or "")
+        return redirect("admin_recover_sent")
+    return _private(render(request, "accounts/administrator/recover.html", {}))
+
+
+def recover_sent(request):
+    return _private(render(request, "accounts/administrator/recover_sent.html", {}))

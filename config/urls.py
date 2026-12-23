@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from apps.accounts import views as account_views
+from apps.accounts import admin_views as admin_account_views
 from apps.core import views as core_views
 from apps.outbox import views as outbox_views
 
@@ -23,6 +24,11 @@ urlpatterns = [
     path("sign-up/", account_views.sign_up, name="sign_up"),
     path("sign-up/sent/", account_views.sign_up_sent, name="sign_up_sent"),
     path("sign-up/verify/<str:token>/", account_views.verify_email, name="verify_email"),
+    # The Administrator's own way in (username, not email), separate from the employee pages.
+    path("administrator/sign-in/", admin_account_views.sign_in, name="admin_sign_in"),
+    path("administrator/activate/<str:token>/", admin_account_views.activate, name="admin_activate"),
+    path("administrator/recover/", admin_account_views.recover, name="admin_recover"),
+    path("administrator/recover/sent/", admin_account_views.recover_sent, name="admin_recover_sent"),
     path("password/", account_views.password_reset, name="password_reset"),
     path("password/sent/", account_views.password_reset_sent, name="password_reset_sent"),
     path("password/new/<str:uidb64>/<str:token>/", account_views.password_reset_confirm, name="password_reset_confirm"),
