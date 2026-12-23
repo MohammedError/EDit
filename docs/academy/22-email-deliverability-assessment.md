@@ -120,3 +120,48 @@ server took it), **placement** (inbox or junk) and **authentication** (SPF, DKIM
    Rollback: remove the two lines and restart; Gmail is untouched.
 3. Domain: the owner requests the eu.org name (nameservers from Cloudflare). Nothing changes until it is approved.
 4. Every step is verified by headers and placement in both test mailboxes, never by acceptance alone.
+
+## 6. Activation (owner's decision, 2026-12-23 11:10 UTC)
+
+The owner chose Brevo as the primary sender and accepted its link tracking and open pixel.
+
+**The fix that made Outlook work.** With the verified free address as `From`, Brevo rewrote the sender for Gmail but not
+for Microsoft, so Outlook saw `dmarc=fail` and filed it as junk. Sending from the account's own Brevo identity
+(`<name>@<account>.brevosend.com`, the address Brevo itself uses for its rewrite) with `Reply-To` set to the
+Academy's Outlook mailbox gives at Microsoft: `dmarc=pass header.from=<account>.brevosend.com; compauth=pass reason=100`,
+`SCL: 1`, `dest:I`, which means **Inbox**. Every message now carries `Reply-To` (`email_service.build_message`).
+
+**Production configuration** (`.env.academy`, values not shown): `EMAIL_HOST=smtp-relay.sendinblue.com` (the router's DNS
+does not resolve `smtp-relay.brevo.com`), port 587 with STARTTLS, the Brevo SMTP login and key,
+`DEFAULT_FROM_EMAIL=<name>@<account>.brevosend.com`, `EMAIL_SENDER_NAME="EVE'S ARTS Academy"`,
+`EMAIL_REPLY_TO=<the Academy's Outlook mailbox>`, `EMAIL_DAILY_LIMIT=280` (Brevo Free: 300), `EMAIL_HOURLY_LIMIT=30`.
+A `ProviderVerification` row records the proof (inbox placement and headers).
+
+**Live results** (real Academy flows on the public site; accepted = Brevo `250`, delivered = Brevo log "Delivered"):
+
+| Message | Mailbox | Placement | SPF / DKIM / DMARC | Link through `sendibt2.com` |
+| --- | --- | --- | --- | --- |
+| Address confirmation (ar) | Gmail | Inbox | pass / pass / pass | opened twice like a scanner: still valid; confirmed with a POST through it |
+| Welcome (ar) | Gmail | Inbox | pass / pass / pass | |
+| Password link (ar) | Gmail | Inbox | pass / pass / pass | opened twice: still valid; new password set through it; opened again: 400 (used) |
+| Password changed (ar) | Gmail | Inbox | pass / pass / pass | |
+| Certificate with PDF (ar, through the outbox) | Gmail | Inbox | pass / pass / pass | PDF 98 KB, logo and course artwork inline |
+| Password link (en), first sender | Outlook | Junk | pass / pass / **fail** | opened: the new password form, nothing submitted |
+| Account exists (en), first sender | Outlook | Junk | pass / pass / **fail** | |
+| Welcome (en), aligned sender | Outlook | **Inbox** | pass / pass / pass, SCL 1 | |
+| Password link and Account exists (en), aligned sender, production flow | Outlook | **Inbox** | aligned | |
+| Password link (ar), aligned sender, production flow | Gmail | Inbox | pass / pass / pass | |
+
+Not covered: the confirmation and certificate messages to Outlook (no second Outlook account to test with; the owner's
+account there is real) and the Administrator's invitation (its address is still pending the owner's choice). They use
+the same sending path as the messages above.
+
+The test account made on the owner's Gmail address was removed with its enrolment, certificate and outbox row.
+
+**Known limits that stay:** Brevo rewrites links and adds an open pixel and a one-click `List-Unsubscribe` (Free plan);
+an employee who presses Unsubscribe may stop receiving account mail from Brevo (unblock under Transactional, Blocked or
+unsubscribed contacts). The visible sender address is Brevo's, with the Academy's name and the Academy's Reply-To.
+
+**Rollback to Gmail:** `Copy-Item .env.academy.gmail-rollback .env.academy -Force`, then
+`docker compose --env-file .env.academy -f deploy/academy/compose.yml up -d --no-deps web worker`. Gmail's own
+verification row still exists, so sending resumes at once.

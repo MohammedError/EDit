@@ -191,3 +191,11 @@ def test_one_sender_name_when_configured(settings):
     settings.DEFAULT_FROM_EMAIL = "sender@example.org"
     settings.EMAIL_SENDER_NAME = "EVE'S ARTS Academy"
     assert email_service.sender("ar") == email_service.sender("en") == "EVE'S ARTS Academy <sender@example.org>"
+
+
+def test_every_message_carries_the_reply_address(settings):
+    settings.EMAIL_REPLY_TO = "replies@example.org"
+    msg, _ = _message()
+    assert msg.reply_to == ["replies@example.org"]
+    settings.EMAIL_REPLY_TO = ""
+    assert _message()[0].reply_to == []

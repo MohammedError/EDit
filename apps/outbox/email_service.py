@@ -104,6 +104,8 @@ def build_message(rendered, to_address, *, headers=None):
         from_email=sender(getattr(rendered, "language", "")),
         to=[to_address],
         headers={"Message-ID": message_id, "Auto-Submitted": "auto-generated", **(headers or {})},
+        # Replies reach a mailbox someone reads, also when the sending address is the provider's authenticated one.
+        reply_to=[settings.EMAIL_REPLY_TO] if settings.EMAIL_REPLY_TO else None,
     )
     msg.attach_alternative(rendered.html, "text/html")
     return msg, message_id
