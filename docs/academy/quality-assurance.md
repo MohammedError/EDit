@@ -136,3 +136,11 @@ Details are in `mobile-audit.md` and `individual-training.md`.
 | Email | Yes, locally | Pass | Verification email in the server log. The personal training email rendered with the join line. Live emails were checked earlier today | |
 | Security | Yes | Pass | The section is administrator only (test). The training cannot open to everyone or a group (test). Another employee gets 404 (test and browser). The server makes the decisions, not the page | no dependency vulnerability scan (it needs a tool the project does not have) |
 | Accessibility | Partly | Pass on what was measured | target sizes, focus rings and overflow measured. Radio buttons sit inside larger labels | no screen reader session |
+
+## 9 Sources, phrase and emails (23 December 2026, deployed)
+
+- **Automated tests:** 601 passed. One new test checks that email pictures are linked over HTTPS with alt text, and that the 21 email assets exist.
+- **Sources:** lesson sources are closed by default and open and close again, in Arabic and English, at 390 and 1440 px, with no overflow (local browser run). Lessons without sources show no section.
+- **The phrase:** it appears beside the logo on the account pages, in the employee header and console (wide screens), on the error pages and in every email.
+- **Emails:** see `email-experience.md` for the live inbox results and what was seen in Gmail.
+- **Backups:** `academy-manual-20261223-081957.dump` was restored into a scratch database and matched the live one table for table; `academy-manual-20261223-083252.dump` has 64 tables. Rollback images are `academy-app:before-mobile-20261223` and `academy-app:before-emails-20261223`.
