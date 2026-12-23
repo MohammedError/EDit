@@ -1,0 +1,26 @@
+# The public Pause instance on this PC: same image, settings, networks, migrate step, API-only instance and backup
+# service as docker-compose.prod.yml, with these differences:
+#   - a Cloudflare Quick Tunnel (free, no account; random https://<words>.trycloudflare.com that changes when the
+#     tunnel restarts) routes to the API-only instance. `academy.cmd tunnel-sync -Public` publishes the current
+#     address as api.json next to the site on GitHub Pages, which the site reads on every page load;
+#   - email goes through the Gmail relay in .env.public (the Postal sandbox it used before is retired);
+#   - its own volumes (ACADEMY_INSTANCE=public), admin port 8445 and backups in ./backups/public.
+#
+#   deploy\pc\academy.cmd init -Public                                     (once: creates .env.public)
+#   deploy\pc\academy.cmd up -Public
+#   deploy\pc\academy.cmd tunnel-sync -Public                              (after every tunnel restart)
+#
+# Nothing here publishes a port beyond 127.0.0.1.
+
+services:
+  quick-tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://api:8001"]
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+
+# Email: real delivery goes through the authenticated Gmail relay set in .env.public (academy.cmd email-relay -Public).
+# The self-hosted Postal sandbox this instance was once joined to was retired on 2026-12-21 (docs/deployment.md).

@@ -1,0 +1,56 @@
+# Postal configuration (format version 2). deploy\postal\postal.cmd init copies this to config/postal.yml and fills
+# in the secrets; the filled copy is git-ignored.
+version: 2
+
+postal:
+  # Every HTTP client must send this Host header (Rails host authorisation). Browsers send *.localhost to this PC.
+  web_hostname: postal.localhost
+  web_protocol: http
+  smtp_hostname: postal.localhost
+  signing_key_path: /config/signing.key
+  # LOCAL TEST MODE: every outgoing message is handed to the local test mailbox instead of the recipient's server.
+  # Remove this line only when a real sending domain (SPF, DKIM, DMARC, return path) and a sending IP with matching
+  # reverse DNS exist; see docs/email.md.
+  smtp_relays: ["smtp://mailpit:1025?ssl_mode=None"]
+  # Webhooks may reach Django on the private Docker network only.
+  allowed_request_destinations: ["django-web"]
+
+web_server:
+  default_bind_address: 0.0.0.0
+  default_port: 5000
+
+smtp_server:
+  default_bind_address: 0.0.0.0
+  default_port: 25
+  max_message_size: 10
+
+main_db:
+  host: mariadb
+  username: root
+  password: "__DB_PASSWORD__"
+  database: postal
+
+message_db:
+  host: mariadb
+  username: root
+  password: "__DB_PASSWORD__"
+  database_name_prefix: postal
+
+dns:
+  # Placeholders: there is no public domain yet. A real deployment sets these to records under its own domain.
+  mx_records: ["mx.__MAIL_DOMAIN__"]
+  spf_include: "spf.__MAIL_DOMAIN__"
+  return_path_domain: "rp.__MAIL_DOMAIN__"
+  route_domain: "routes.__MAIL_DOMAIN__"
+  track_domain: "track.__MAIL_DOMAIN__"
+  helo_hostname: "postal.localhost"
+
+# Postal's own notices (for example password resets for the web UI) also stay in the test mailbox.
+smtp:
+  host: mailpit
+  port: 1025
+  enable_starttls_auto: false
+  from_address: "postal@__MAIL_DOMAIN__"
+
+rails:
+  secret_key: "__SECRET_KEY__"

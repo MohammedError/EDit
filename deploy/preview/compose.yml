@@ -1,0 +1,91 @@
+# A public preview of the Academy for trying a phase before it is accepted. Nothing here is production.
+#
+#   Browser --> Cloudflare quick tunnel --> cloudflared --> caddy --> web
+#
+# Its own database, its own accounts, made-up people only. The app, worker, database and mail catcher sit on an internal
+# network with no route out, so no email can leave and nothing else on this computer can be reached. No port is
+# published. Start and stop it with deploy\preview\preview.ps1 (docs/deployment.md, "Preview").
+name: academy-preview
+
+x-app: &app
+  image: eves-arts-academy-preview:latest
+  env_file: ../../.env.preview
+  networks: [inside]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: academy
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: ${PREVIEW_DB_PASSWORD:?}
+    volumes: [db_data:/var/lib/postgresql/data]
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 160m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy -d academy"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 48m
+
+  web:
+    <<: *app
+    build:
+      context: ../..
+      args: {REQUIREMENTS: requirements.txt}
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_preview && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4"
+    mem_limit: 320m
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/healthz', headers={'Host': 'localhost', 'X-Forwarded-Proto': 'https'}), timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+
+  worker:
+    <<: *app
+    command: celery -A config worker -B -s /tmp/beat --concurrency 1 --loglevel warning
+    mem_limit: 320m
+    depends_on:
+      web: {condition: service_healthy}
+
+  mail:
+    image: axllent/mailpit:v1.21
+    environment:
+      MP_WEBROOT: mailbox
+      MP_UI_AUTH: ${PREVIEW_MAILBOX_AUTH:?}
+      MP_MAX_MESSAGES: "300"
+    networks: [inside]
+    restart: unless-stopped
+    mem_limit: 64m
+
+  caddy:
+    image: caddy:2-alpine
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro]
+    networks: [inside, edge]
+    restart: unless-stopped
+    mem_limit: 64m
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    command: tunnel --no-autoupdate --protocol http2 --url http://caddy:80
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 96m
+
+networks:
+  inside:
+    internal: true
+  edge:
+
+volumes:
+  db_data:

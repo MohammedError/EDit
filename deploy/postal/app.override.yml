@@ -1,0 +1,26 @@
+# Connects a Pause Django stack to Postal. Use it together with the stack's own compose file, for example
+#   docker compose -f docker-compose.yml -f deploy/postal/app.override.yml up -d
+# The values come from deploy/postal/config/app.env, written by `postal.cmd provision` (git-ignored: it holds the
+# SMTP credential and the webhook public key).
+services:
+  web:
+    env_file: [deploy/postal/config/app.env]
+    networks:
+      default: {}
+      mail:
+        aliases: [django-web]
+  worker:
+    env_file: [deploy/postal/config/app.env]
+    networks: [default, mail]
+  beat:
+    env_file: [deploy/postal/config/app.env]
+  mailpit:
+    networks:
+      default: {}
+      mail:
+        aliases: [mailpit]
+
+networks:
+  mail:
+    name: pause-mail
+    external: true

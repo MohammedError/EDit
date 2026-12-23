@@ -1,38 +1,19 @@
-{% extends "manage/base_manage.html" %}{% load i18n %}
-{% block title %}{% translate "Overview" %}{% endblock %}
+{% extends "manage/base_manage.html" %}{% load i18n studio %}
+{% block title %}{{ t.admin_title }}{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>{% blocktranslate with name=request.user.get_short_name %}Hello, {{ name }}{% endblocktranslate %}</h1>
-    <p>{% translate "Academy administration at a glance." %}</p>
-  </div>
-  <div class="actions">
-    {% if perms.people.import_employees %}<a class="btn btn--secondary" href="{% url 'people:import' %}">{% translate "Import employees" %}</a>{% endif %}
-    {% if perms.campaigns.add_campaign %}<a class="btn btn--primary" href="{% url 'campaigns:create' %}">{% translate "New campaign" %}</a>{% endif %}
-  </div>
-</div>
-
-<div class="grid grid--4">
-  <div class="stat"><div class="stat__value">{{ employee_total }}</div><div class="stat__label">{% translate "Employees on the roster" %}</div></div>
-  <div class="stat stat--success"><div class="stat__value">{{ employee_active }}</div><div class="stat__label">{% translate "Active employees" %}</div></div>
-  <div class="stat"><div class="stat__value">{{ employee_ar }} / {{ employee_en }}</div><div class="stat__label">{% translate "Arabic / English readers" %}</div></div>
-  <div class="stat{% if employee_undeliverable %} stat--warning{% endif %}"><div class="stat__value">{{ employee_undeliverable }}</div><div class="stat__label">{% translate "Addresses that cannot receive email" %}</div></div>
-</div>
-
-<div class="card mt-5">
-  <div class="card__title"><h2>{% translate "Recent campaigns" %}</h2>{% if perms.campaigns.view_campaign %}<a href="{% url 'campaigns:list' %}">{% translate "All campaigns" %}</a>{% endif %}</div>
-  {% if recent_campaigns %}
-  <div class="table-wrap"><table>
-    <thead><tr><th>{% translate "Campaign" %}</th><th>{% translate "Type" %}</th><th>{% translate "Status" %}</th><th>{% translate "Created" %}</th></tr></thead>
-    <tbody>{% for c in recent_campaigns %}<tr>
-      <td><a href="{% url 'campaigns:detail' c.pk %}">{{ c.name }}</a></td>
-      <td>{{ c.get_kind_display }}</td>
-      <td>{% include "campaigns/_status.html" with status=c.status label=c.get_status_display %}</td>
-      <td>{{ c.created_at|date:"j M Y" }}</td>
-    </tr>{% endfor %}</tbody>
-  </table></div>
-  {% else %}
-  <div class="empty"><div class="empty__title">{% translate "No campaigns yet" %}</div><p>{% translate "Start by importing your employees, then create your first invitation campaign." %}</p></div>
-  {% endif %}
-</div>
+<div class="page-head"><h1>{{ t.admin_title }}</h1></div>
+<section class="band band--first"><h2>{{ t.admin_attention }}</h2>
+  {% if attention %}<ul class="worth">{% for item in attention %}<li{% if not item.art %} class="worth--plain"{% endif %}>
+    {% if item.art %}<span class="worth__art art" aria-hidden="true">{% artwork item.art item.painted %}</span>{% endif %}
+    <div><h3><bdi>{{ item.title }}</bdi></h3>{% if item.text %}<p>{{ item.text }}</p>{% endif %}{% if item.detail %}<p class="muted"><bdi>{{ item.detail }}</bdi></p>{% endif %}</div>
+    <a class="btn btn--secondary" href="{{ item.url }}" aria-label="{{ item.do }} {{ item.title }}">{{ item.do }}</a>
+  </li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.admin_clear }}</p>{% endif %}
+</section>
+<dl class="result-facts">{% for label, n, url in facts %}<div><dt>{{ label }}</dt><dd>{% if url %}<a href="{{ url }}">{{ n }}</a>{% else %}{{ n }}{% endif %}</dd></div>{% endfor %}</dl>
+{% if perms.courses.view_course_results %}<section class="band"><h2>{{ t.admin_open }}</h2>
+  {% if courses %}<p class="muted">{{ t.admin_open_hint }}</p><ul class="wall">{% for c in courses %}<li>
+    <a class="wall__art art" href="{% url 'course_results:course' c.course.pk %}" tabindex="-1" aria-hidden="true">{% artwork c.art c.painted %}</a>
+    <h3><a href="{% url 'course_results:course' c.course.pk %}"><bdi>{{ c.course.title }}</bdi></a></h3><p>{{ c.line }}</p><p class="muted">{{ c.passed }}</p>
+  </li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.admin_open_none }}</p>{% endif %}
+</section>{% endif %}
 {% endblock %}

@@ -1,0 +1,5 @@
+{
+  "description": "Local development: the Docker stack's web service on 127.0.0.1:8000, the site served at http://localhost:8090/EDit/ by the frontend container.",
+  "api_base": "http://127.0.0.1:8000/api/v1",
+  "allow_any_api_host": true
+}

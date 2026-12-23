@@ -21,16 +21,32 @@ def _settings(settings):
     }
     settings.SECURE_SSL_REDIRECT = False
     settings.AXES_ENABLED = True
+    # Older tests describe the earlier console and publishing rules; the tests for the new ones switch these back on.
+    settings.CONSOLE_FOCUS = False
+    settings.COURSE_REQUIRE_SOURCES = False
+    settings.COURSE_REQUIRE_REVIEW = False
 
 
 @pytest.fixture(autouse=True)
-def _no_broker(monkeypatch):
-    """Record enqueued tasks instead of talking to Redis; tests run them explicitly."""
-    from apps.campaigns import tasks
+def queued_emails(monkeypatch):
+    """Outbox rows are scheduled, not sent: this records the ids handed to the worker. Tests deliver them
+    explicitly with tests.outbox_helpers (deliver_code_email, deliver_certificate_email, deliver_all)."""
+    from apps.outbox import tasks as outbox_tasks
 
-    calls = []
-    monkeypatch.setattr(tasks.send_message, "delay", lambda pk: calls.append(pk))
-    return calls
+    queued = []
+    monkeypatch.setattr(outbox_tasks.deliver, "apply_async",
+                        lambda args=(), countdown=0, **kwargs: queued.append(args[0]))
+    monkeypatch.setattr(outbox_tasks.deliver, "delay", lambda pk: queued.append(pk))
+    return queued
+
+
+@pytest.fixture(autouse=True)
+def legacy_portal(settings):
+    """The earlier portal's own tests still exercise its pages; production turns it off."""
+    settings.LEGACY_EMPLOYEE_PORTAL = True
+    settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "sign_in"
+
+
 
 
 def make_user(email, role=None, **extra):

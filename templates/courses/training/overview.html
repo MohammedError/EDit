@@ -1,0 +1,64 @@
+{% extends "manage/base_manage.html" %}{% load studio plain %}
+{% block title %}{{ t.tr_title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t.tr_title }}</h1></div>
+<p class="lede">{{ t.tr_lede }}</p>
+
+{% if total %}
+<section class="readiness" aria-labelledby="readiness">
+  <h2 id="readiness" class="visually-hidden">{{ t.tr_required }}</h2>
+  <p class="readiness__share"><strong>{{ share|percent }}</strong> <span>{{ t.tr_share }}</span></p>
+  <svg class="split" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">{% for s in segments %}<rect class="split__{{ s.key }}" x="{{ s.x }}" y="0" width="{{ s.w }}" height="4"/>{% endfor %}</svg>
+  <dl class="result-facts">
+    <div><dt>{{ t.st_completed }}</dt><dd>{{ tally.completed }}</dd></div>
+    <div><dt>{{ t.st_started }}</dt><dd>{{ tally.started }}</dd></div>
+    <div><dt>{{ t.st_not_started }}</dt><dd>{{ tally.not_started }}</dd></div>
+    <div><dt>{{ t.st_overdue }}</dt><dd>{% if tally.overdue %}<span class="needs">{{ tally.overdue }}</span>{% else %}0{% endif %}</dd></div>
+    <div><dt>{{ t.tr_certificates }}</dt><dd>{{ certificates }}</dd></div>
+  </dl>
+  <p class="muted">{{ t.tr_counted }}</p>
+</section>
+
+{% if late %}<section class="band"><h2>{{ t.tr_late }}</h2>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">{{ t.col_person }}</th><th scope="col">{{ t.col_course }}</th><th scope="col">{{ t.col_due }}</th><th scope="col">{{ t.col_state }}</th></tr></thead>
+  <tbody>{% for r in late %}<tr><th scope="row"><bdi>{{ r.name }}</bdi></th><td><a href="{{ r.url }}"><bdi>{{ r.course }}</bdi></a></td><td>{{ r.due }}</td><td>{% if r.started %}{{ t.st_started }}{% else %}{{ t.st_not_started }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+
+{% if breakdown %}<section class="band"><h2>{{ t.tr_where }}</h2>
+<div class="where">{% for b in breakdown %}<div><h3>{{ b.label }}</h3>
+  <ol class="shares">{% for r in b.rows %}<li{% if r.none %} class="shares__none"{% endif %}><span class="shares__name"><bdi>{{ r.name }}</bdi></span>
+    <progress class="progress" max="{{ r.total }}" value="{{ r.done }}" aria-hidden="true"></progress>
+    <span class="shares__n">{{ r.share|percent }} <span class="muted">{{ r.done }} {{ t.of }} {{ r.total }}</span></span></li>{% endfor %}</ol>
+</div>{% endfor %}</div></section>{% endif %}
+
+{% if courses %}<section class="band"><h2>{{ t.tr_courses }}</h2><p class="muted">{{ t.tr_courses_hint }}</p>
+<ul class="wall">{% for c in courses %}<li>
+  <a class="wall__art art" href="{% url 'course_results:course' c.course.pk %}" tabindex="-1" aria-hidden="true">{% artwork c.art c.painted %}</a>
+  <h3><a href="{% url 'course_results:course' c.course.pk %}"><bdi>{{ c.course.title }}</bdi></a></h3>
+  <p>{{ c.share|percent }} <span class="muted">{{ c.done }} {{ t.of }} {{ c.total }}</span></p>{% if c.late %}<p class="needs">{{ t.st_overdue }} {{ c.late }}</p>{% endif %}
+</li>{% endfor %}</ul></section>{% endif %}
+{% else %}
+<section class="band band--first"><h2>{{ t.tr_none }}</h2><p class="muted">{{ t.tr_none_hint }}</p></section>
+{% endif %}
+
+<section class="band"><h2>{{ t.tr_assignments }}</h2>
+{% if assignments %}<ul class="ledger-list">{% for row in assignments %}<li>
+  <a href="{% url 'assignments:assignment' row.a.pk %}"><bdi>{{ row.a.course.title }}</bdi></a>
+  <span>{% if row.a.required %}{{ t.as_required }}{% else %}{{ t.as_optional }}{% endif %}<span class="sep"></span>{{ row.line }}<span class="sep"></span>{{ row.a.people }} {{ t.people_word }}{% if row.due %}<span class="sep"></span>{{ t.col_due }} {{ row.due }}{% endif %}</span>
+  <span class="muted">{{ row.when }}</span>
+</li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.tr_assignments_none }}</p>{% endif %}
+{% if can_assign %}{% if published %}<form class="assign-pick" method="get" action="" data-assign-pick>
+  <label for="course-pick">{{ t.tr_assign_course }}</label>
+  <select id="course-pick" class="input" data-assign-select>{% for c in published %}<option value="{% url 'assignments:new' c.pk %}">{{ c.title }}</option>{% endfor %}</select>
+  <a class="btn btn--primary" data-assign-go href="{% url 'assignments:new' published.0.pk %}">{{ t.tr_assign_go }}</a>
+</form>{% else %}<p class="muted">{{ t.tr_nothing_published }}</p>{% endif %}{% endif %}
+</section>
+{% if library is not None %}<section class="band" id="library"><h2>{{ t.lib_manage }}</h2><p class="lede">{{ t.lib_manage_lead }}</p>
+{% if library %}<ul class="ledger-list">{% for row in library %}<li>
+  <span><bdi>{{ row.course.title }}</bdi></span>
+  <span>{% if row.open %}{{ row.since_line }}{% else %}{{ t.lib_is_closed }}{% endif %}{% if row.enrolled %}<span class="sep"></span>{{ row.enrolled }}{% endif %}</span>
+  <form method="post" action="{% url 'assignments:library' row.course.pk %}">{% csrf_token %}<input type="hidden" name="open" value="{% if row.open %}0{% else %}1{% endif %}"><button class="btn {% if row.open %}btn--secondary{% else %}btn--primary{% endif %} btn--sm" type="submit">{% if row.open %}{{ t.lib_close_action }}{% else %}{{ t.lib_open_action }}{% endif %}</button></form>
+</li>{% endfor %}</ul>{% else %}<p class="muted">{{ t.lib_none_published }}</p>{% endif %}
+</section>{% endif %}
+{% endblock %}

@@ -14,7 +14,7 @@ from apps.core import audit
 
 from . import importer
 from .forms import EmployeeForm, ImportApplyForm, ImportUploadForm, UnitForm
-from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch
+from .models import Branch, Department, Employee, EmployeeGroup, ImportBatch, JobRole
 
 IMPORT_ERROR_MESSAGES = {
     "too_large": lambda p: _("The file is larger than 5 MB."),
@@ -43,6 +43,10 @@ def filtered_employees(request):
         qs = qs.filter(employment_status=params["status"])
     if params.get("email_status") in Employee.EmailStatus.values:
         qs = qs.filter(email_status=params["email_status"])
+    if params.get("verified") == "yes":
+        qs = qs.filter(email_verified_at__isnull=False)
+    elif params.get("verified") == "no":
+        qs = qs.filter(email_verified_at__isnull=True)
     return qs.distinct()
 
 
@@ -157,7 +161,10 @@ def employee_export(request):
     response["Content-Disposition"] = f'attachment; filename="employees-{timezone.localdate():%Y%m%d}.csv"'
     response.write("﻿")  # BOM so Excel opens Arabic text correctly
     writer = csv.writer(response)
-    writer.writerow(["name", "email", "language", "department", "branch", "groups", "status", "account_status", "email_status"])
+    writer.writerow([
+        "name", "email", "language", "department", "branch", "groups", "status", "account_status", "email_status",
+        "email_verified_at",
+    ])
     for e in qs:
         writer.writerow(
             [
@@ -172,6 +179,7 @@ def employee_export(request):
                     e.employment_status,
                     e.account_status,
                     e.email_status,
+                    timezone.localtime(e.email_verified_at).strftime("%Y-%m-%d %H:%M") if e.email_verified_at else "",
                 )
             ]
         )
@@ -189,6 +197,7 @@ def organisation(request):
             "form": form,
             "departments": Department.objects.all(),
             "branches": Branch.objects.all(),
+            "roles": JobRole.objects.all(),
             "groups": EmployeeGroup.objects.all(),
         },
     )
@@ -199,7 +208,7 @@ def organisation(request):
 def organisation_add(request):
     form = UnitForm(request.POST)
     if form.is_valid():
-        model = {"department": Department, "branch": Branch, "group": EmployeeGroup}[form.cleaned_data["kind"]]
+        model = {"department": Department, "branch": Branch, "role": JobRole, "group": EmployeeGroup}[form.cleaned_data["kind"]]
         unit, created = model.objects.get_or_create(name=form.cleaned_data["name"].strip())
         if created:
             audit.record("organisation.add", request=request, target=unit)

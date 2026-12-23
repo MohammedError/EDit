@@ -1,0 +1,4 @@
+<header class="app-bar" aria-label="{{ frame.academy }}">
+  <a class="app-bar__home" href="{% url 'learn:home' %}">{% include "includes/lockup.html" %}<span class="app-bar__label">{{ frame.my_courses }}</span></a>
+  <div class="app-bar__end">{% include "courses/learn/who.html" %}</div>
+</header>

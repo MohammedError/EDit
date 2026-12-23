@@ -1,0 +1,30 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Awareness certificates" %}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'awareness_manage:results' %}">{% translate "Awareness results" %}</a></div>
+<div class="page-head"><div><h1>{% translate "Awareness certificates" %}</h1><p>{% translate "Issued by the server when an employee passes. Anyone can check one by scanning its QR code; revoke or reissue from the employee's page — every change is kept in the history." %}</p></div></div>
+<div class="grid grid--2 mb-5">
+  <div class="stat"><div class="stat__value">{{ counts.valid }}</div><div class="stat__label">{% translate "Valid" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ counts.revoked }}</div><div class="stat__label">{% translate "Revoked" %}</div></div>
+</div>
+<form method="get" class="filters filters--compact" role="search">
+  <div class="field"><label for="f-q">{% translate "Name, email or certificate ID" %}</label><input type="search" id="f-q" name="q" value="{{ q }}"></div>
+  <div class="field"><label for="f-status">{% translate "Status" %}</label>
+    <select id="f-status" name="status"><option value="">{% translate "All" %}</option>{% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Filter" %}</button></div>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Certificate ID" %}</th><th>{% translate "Name" %}</th><th>{% translate "Completed" %}</th><th>{% translate "Status" %}</th></tr></thead>
+  <tbody>{% for c in page %}<tr>
+    <td>{% if perms.people.view_employee %}<a class="mono ltr" href="{% url 'awareness_manage:participant' c.participation_id %}">{{ c.public_id }}</a>{% else %}<span class="mono ltr">{{ c.public_id }}</span>{% endif %}</td>
+    <td>{{ c.holder_name }}<span class="cell-sub ltr">{{ c.participation.employee.email }}</span></td>
+    <td>{{ c.completed_at|date:"Y-m-d" }}</td>
+    <td>{% if c.is_valid %}<span class="badge badge--success">{% translate "Valid" %}</span>{% else %}<span class="badge badge--danger">{% translate "Revoked" %}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No certificates yet" %}</div><p>{% translate "They appear here as employees complete the experience." %}</p></div></div>
+{% endif %}
+{% endblock %}

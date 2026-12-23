@@ -1,0 +1,21 @@
+{% extends "accounts/frame.html" %}{% load studio i18n %}
+{% block title %}{% studio_strings as s %}{{ s.su_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<h1>{{ s.su_title }}</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% if "mismatch" in problems or "form" in problems or "weak" in problems %}<p class="wrong" role="alert" id="su-error">{% if "form" in problems %}{{ s.su_form }}{% elif "mismatch" in problems %}{{ s.su_mismatch }}{% else %}{{ s.su_weak }}{% endif %}</p>{% endif %}
+  <div class="field">
+    <label for="id_full_name">{{ s.su_name }}</label>
+    <input class="input" type="text" name="full_name" id="id_full_name" autocomplete="name" required maxlength="200" value="{{ form.full_name.value|default:'' }}" aria-describedby="name-hint" autofocus>
+    <p class="hint" id="name-hint">{{ s.su_name_hint }}</p>
+  </div>
+  <div class="field">
+    <label for="id_email">{{ s.signin_email }}</label>
+    <input class="input" type="email" name="email" id="id_email" autocomplete="email" inputmode="email" required dir="ltr" value="{{ form.email.value|default:'' }}">
+  </div>
+  {% include "includes/password_field.html" with label=s.su_password missing=problems %}
+  <input type="hidden" name="language" value="{% get_current_language as LANG %}{{ LANG|slice:':2' }}">
+  <button class="button" type="submit">{{ s.su_submit }}</button>
+</form>
+<p class="signin__switch">{{ s.su_have }} <a href="{% url 'login' %}">{{ s.signin_submit }}</a></p>
+{% endblock %}

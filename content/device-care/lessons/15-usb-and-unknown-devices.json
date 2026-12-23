@@ -1,0 +1,94 @@
+{
+  "slug": "usb-drives-and-unknown-devices",
+  "order": 15,
+  "minutes": 5,
+  "reviewed_on": "2026-12-05",
+  "sources": [
+    {"publisher": "CISA", "title": "Using Caution with USB Drives", "url": "https://www.cisa.gov/news-events/news/using-caution-usb-drives"},
+    {"publisher": "UK NCSC", "title": "End user devices: advice for end users", "url": "https://www.ncsc.gov.uk/guidance/end-user-devices-advice-end-users"}
+  ],
+  "ar": {
+    "title": "الذواكر والأجهزة المجهولة",
+    "objectives": [
+      "تعرف لماذا قد تكون الذاكرة المجهولة (فلاش USB) خطيرة.",
+      "تعرف ماذا تفعل إذا وجدت ذاكرة لا تعرف صاحبها.",
+      "تفصل بين أجهزة العمل وأجهزتك الشخصية."
+    ],
+    "explanation": [
+      "**ذاكرة USB** صغيرة ومفيدة، لكنها قد تحمل برامج خبيثة تنتقل إلى الحاسب بمجرد توصيلها. توضح وكالة CISA أن المهاجمين يستخدمونها لنشر البرامج الخبيثة وسرقة البيانات.",
+      "قد يترك محتال ذاكرة في موقف السيارات أو قرب المصعد، على أمل أن يلتقطها موظف فضولي ويوصلها بحاسبه ليعرف صاحبها. توصي CISA بعدم توصيل أي ذاكرة تجدها، وتسليمها للأمن أو قسم تقنية المعلومات.",
+      "أكبر خطر للذاكرة هو أنها **تضيع بسهولة**. لهذا لا تنقل ملفات العمل عليها إلا إذا كانت الطريقة معتمدة من الشركة، وافصل بين ذواكر العمل وذواكرك الشخصية.",
+      "الحذر نفسه ينطبق على أي جهاز لا تعرف مصدره: كابل شحن وجدته، أو جهاز قدّمه لك شخص لا تعرفه."
+    ],
+    "terms": [
+      {"term": "ذاكرة USB (فلاش)", "meaning": "قطعة صغيرة تحفظ الملفات وتوصل بمنفذ الحاسب."},
+      {"term": "برنامج خبيث", "meaning": "برنامج مصمم لإلحاق الضرر أو سرقة المعلومات دون علمك."}
+    ],
+    "example": "تجد ذاكرة USB في ممر المكتب مكتوباً عليها «رواتب 2026». الفضول يدفعك لفتحها، وهذا بالضبط ما يريده من تركها. الاسم الجذاب جزء من الخدعة.",
+    "scenario": "زائر في الاستقبال يطلب منك طباعة ملف من ذاكرة يحملها، ويقول إن الأمر عاجل لأن اجتماعه بعد دقائق.",
+    "steps": [
+      "لا توصل أي ذاكرة أو جهاز تجده أو لا تعرف مصدره بحاسب العمل.",
+      "سلّم الذاكرة التي تجدها إلى {{report_contact}} دون فتحها.",
+      "لا توصل ذاكرة زائر أو شخص خارجي بجهاز العمل؛ وجّهه إلى الطريقة المعتمدة لاستلام الملفات.",
+      "افصل بين ذواكر العمل وذواكرك الشخصية، واحفظ ملفات العمل في المواقع المعتمدة.",
+      "إذا وصّلت ذاكرة مشبوهة بالخطأ، افصلها وأبلغ فوراً."
+    ],
+    "check": {
+      "question": "وجدت ذاكرة USB في موقف سيارات الشركة. ما التصرف الصحيح؟",
+      "options": [
+        "أوصلها بحاسبي لأعرف صاحبها وأعيدها له.",
+        "أسلّمها لقسم تقنية المعلومات أو الأمن دون توصيلها بأي جهاز.",
+        "أوصلها بحاسب زميلي حتى لا يتضرر جهازي."
+      ],
+      "answer": 1,
+      "explain": "الذاكرة المجهولة قد تحمل برنامجاً خبيثاً يعمل بمجرد توصيلها. توصي CISA بتسليمها للجهة المختصة وعدم فتحها لمعرفة صاحبها."
+    },
+    "summary": [
+      "الذاكرة المجهولة قد تحمل برامج خبيثة: لا توصلها.",
+      "سلّم ما تجده للدعم الفني أو الأمن.",
+      "افصل بين أجهزة العمل والأجهزة الشخصية، واستخدم الطرق المعتمدة."
+    ]
+  },
+  "en": {
+    "title": "USB drives and unknown devices",
+    "objectives": [
+      "Understand why an unknown USB drive can be dangerous.",
+      "Know what to do if you find a drive and don't know whose it is.",
+      "Keep work devices separate from personal ones."
+    ],
+    "explanation": [
+      "A **USB drive** is small and handy, but it can carry malicious software that reaches the computer the moment it's plugged in. CISA explains that attackers use USB drives to spread malware and steal data.",
+      "A scammer may leave a drive in the car park or near the lifts, hoping a curious employee picks it up and plugs it in to find the owner. CISA advises never plugging in a drive you find, and giving it to security or the IT department instead.",
+      "The biggest risk with a drive is that it's **easily lost**. So only move work files onto one if the company has approved that method, and keep work drives separate from personal ones.",
+      "The same caution applies to any device you don't know the origin of: a charging cable you found, or a gadget handed to you by someone you don't know."
+    ],
+    "terms": [
+      {"term": "USB drive", "meaning": "A small stick that stores files and plugs into a computer's port."},
+      {"term": "Malware", "meaning": "Software designed to cause harm or steal information without you knowing."}
+    ],
+    "example": "You find a USB drive in the office corridor labelled “Salaries 2026”. Curiosity tempts you to open it — which is exactly what whoever left it wants. The tempting label is part of the trick.",
+    "scenario": "A visitor at reception asks you to print a file from their USB drive, saying it's urgent because their meeting starts in minutes.",
+    "steps": [
+      "Never plug a drive or device you found, or don't know the origin of, into a work computer.",
+      "Hand any drive you find to {{report_contact}} without opening it.",
+      "Don't plug a visitor's or outsider's drive into a work device; point them to the approved way of receiving files.",
+      "Keep work drives separate from personal ones, and save work files in approved locations.",
+      "If you plugged in a suspicious drive by mistake, unplug it and report it straight away."
+    ],
+    "check": {
+      "question": "You find a USB drive in the company car park. What should you do?",
+      "options": [
+        "Plug it into my computer to find out whose it is and return it.",
+        "Hand it to IT or security without plugging it into any device.",
+        "Plug it into a colleague's computer so mine isn't harmed."
+      ],
+      "answer": 1,
+      "explain": "An unknown drive may carry malware that runs as soon as it's plugged in. CISA advises handing it to the right people rather than opening it to find the owner."
+    },
+    "summary": [
+      "An unknown drive may carry malware: don't plug it in.",
+      "Hand anything you find to IT support or security.",
+      "Keep work and personal devices separate, and use approved methods."
+    ]
+  }
+}

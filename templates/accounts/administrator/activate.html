@@ -1,0 +1,26 @@
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{% if link.purpose == "recover" %}{{ s.ad_reset_title }}{% else %}{{ s.ad_act_title }}{% endif %}{% endblock %}
+{% block form %}{% studio_strings as s %}
+{% if state == "ok" %}
+<h1>{% if link.purpose == "recover" %}{{ s.ad_reset_title }}{% else %}{{ s.ad_act_title }}{% endif %}</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% if "username_format" in errors or "username_taken" in errors or "password_mismatch" in errors %}<ul class="wrong" role="alert" id="ad-errors">{% for e in errors %}{% if e == "username_format" %}<li>{{ s.ad_err_username_format }}</li>{% elif e == "username_taken" %}<li>{{ s.ad_err_username_taken }}</li>{% elif e == "password_mismatch" %}<li>{{ s.ad_err_password_mismatch }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+  {% if "password_weak" in errors %}<p class="wrong" role="alert">{{ s.ad_err_password_weak }}</p>{% endif %}
+  {% if link.purpose != "recover" %}
+  <div class="field">
+    <label for="id_username">{{ s.ad_username }}</label>
+    <input class="input" type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" spellcheck="false" required dir="ltr" maxlength="32" value="{{ username }}" aria-describedby="username-hint" autofocus>
+    <p class="hint" id="username-hint">{{ s.ad_username_hint }}</p>
+  </div>
+  {% include "includes/password_field.html" with label=s.signin_password missing=errors %}
+  {% else %}
+  {% include "includes/password_field.html" with label=s.signin_password missing=errors focus=True %}
+  {% endif %}
+  <button class="button" type="submit">{% if link.purpose == "recover" %}{{ s.ad_reset_submit }}{% else %}{{ s.ad_act_submit }}{% endif %}</button>
+</form>
+{% else %}
+<h1>{{ s.ad_title }}</h1>
+  <p class="wrong" role="alert">{% if state == "used" %}{{ s.ad_link_used|linebreaksbr }}{% elif state == "expired" %}{{ s.ad_link_expired|linebreaksbr }}{% elif state == "limited" %}{{ s.ad_link_limited|linebreaksbr }}{% else %}{{ s.ad_link_invalid }}{% endif %}</p>
+<p><a class="button button--line" href="{% url 'admin_sign_in' %}">{{ s.ad_back }}</a></p>
+{% endif %}
+{% endblock %}

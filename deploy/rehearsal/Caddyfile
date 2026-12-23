@@ -1,0 +1,12 @@
+# The production build of the static site for the rehearsal, at https://localhost:9443/ (stands in for GitHub Pages).
+{
+	auto_https disable_redirects
+	admin off
+}
+
+https://localhost {
+	tls internal
+	root * /srv/site
+	file_server
+	header -Server
+}

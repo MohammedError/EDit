@@ -1,0 +1,180 @@
+{
+  "checked_on": "2026-12-06",
+  "note": "Each page was fetched on checked_on and the listed claims were confirmed against its text. Archived pages carry the publisher's own 'Archived Content' banner; they are kept only as supporting sources next to a current one. Editorial entries are company-practice guidance with no external source and must be confirmed against the company's own policy before go-live.",
+  "sources": [
+    {
+      "id": "nist-phishing",
+      "publisher": "NIST — National Institute of Standards and Technology (US)",
+      "title": "Phishing (Small Business Cybersecurity Corner)",
+      "url": "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/phishing",
+      "page_date": "Updated 2026-10-16",
+      "status": "current",
+      "supports": [
+        "Red flags include urgency, a suspicious sender address and requests for sensitive information.",
+        "Do not click links or open attachments in suspicious messages.",
+        "Employees should report a phish, including when they think they may have fallen victim to it.",
+        "If you think you were phished, change affected passwords and notify the appropriate people in the company."
+      ]
+    },
+    {
+      "id": "ncsc-spot-scams",
+      "publisher": "NCSC — National Cyber Security Centre (UK)",
+      "title": "How to spot a scam email, text message or call",
+      "url": "https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams",
+      "page_date": "Reviewed 2022-09-05",
+      "status": "current",
+      "supports": [
+        "A bank or other official source will never ask you for personal information by email or call you to confirm account details."
+      ]
+    },
+    {
+      "id": "ncsc-report-email",
+      "publisher": "NCSC — National Cyber Security Centre (UK)",
+      "title": "Report a scam email",
+      "url": "https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-email",
+      "page_date": "Reviewed 2022-09-05",
+      "status": "current",
+      "supports": [
+        "Don't click on any links in a suspicious email.",
+        "Report emails that feel suspicious even if you are not sure."
+      ]
+    },
+    {
+      "id": "ncsc-what-to-do",
+      "publisher": "NCSC — National Cyber Security Centre (UK)",
+      "title": "Phishing scams: If you've shared sensitive information",
+      "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+      "page_date": "Reviewed 2022-09-05",
+      "status": "current",
+      "supports": [
+        "If the message arrived on a work device, contact your IT department.",
+        "If you have given out your password, change it on every account that uses it."
+      ]
+    },
+    {
+      "id": "ncsc-phishing-org",
+      "publisher": "NCSC — National Cyber Security Centre (UK)",
+      "title": "Phishing attacks: defending your organisation",
+      "url": "https://www.ncsc.gov.uk/guidance/phishing",
+      "page_date": "Reviewed 2024-02-13",
+      "status": "current",
+      "supports": [
+        "Organisations should avoid a punishment or blame-oriented culture: people who fear punishment will not report mistakes. (Organisation-level guidance; the employee-facing text does not promise any company policy.)"
+      ]
+    },
+    {
+      "id": "ncsc-2sv",
+      "publisher": "NCSC — National Cyber Security Centre (UK)",
+      "title": "Setting up 2-Step Verification (2SV)",
+      "url": "https://www.ncsc.gov.uk/guidance/setting-two-factor-authentication-2fa",
+      "page_date": "Reviewed 2022-01-10",
+      "status": "current",
+      "supports": [
+        "The second step is something that you, and only you, can access — for example a code sent by text message or created by an app."
+      ]
+    },
+    {
+      "id": "microsoft-support-scams",
+      "publisher": "Microsoft Support",
+      "title": "Protect yourself from tech support scams",
+      "url": "https://support.microsoft.com/en-us/windows/protect-yourself-from-tech-support-scams-2ebf91bd-f94c-2a8a-e541-f5c800d18435",
+      "page_date": "No date shown",
+      "status": "current",
+      "supports": [
+        "Microsoft does not make unsolicited calls to offer technical support or ask for personal information.",
+        "If you get an unexpected support call, hang up; do not share information or give the caller remote access.",
+        "Check claims through a route you choose yourself, not a number or link you were given."
+      ]
+    },
+    {
+      "id": "microsoft-shortcuts",
+      "publisher": "Microsoft Support",
+      "title": "Keyboard shortcuts in Windows",
+      "url": "https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec",
+      "page_date": "No date shown",
+      "status": "current",
+      "supports": [
+        "Windows logo key + L locks the computer (Windows 11 and Windows 10)."
+      ]
+    },
+    {
+      "id": "gdpr-art5",
+      "publisher": "EUR-Lex — Official Journal of the European Union",
+      "title": "Regulation (EU) 2016/679 (GDPR), Article 5(1)(c)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+      "page_date": "Regulation of 27 April 2016",
+      "status": "current",
+      "supports": [
+        "Data minimisation: personal data should be adequate, relevant and limited to what is necessary for the purpose. (Cited as a widely recognised principle, not as a statement of which law applies to the company.)"
+      ]
+    },
+    {
+      "id": "cisa-recognize-phishing",
+      "publisher": "CISA — Cybersecurity and Infrastructure Security Agency (US)",
+      "title": "Recognize and Report Phishing",
+      "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing",
+      "page_date": "Marked 'Archived Content' by CISA",
+      "status": "archived",
+      "supports": [
+        "Signs include urgent or emotional language, requests for personal or financial information and look-alike addresses or links; poor grammar is no longer a reliable sign.",
+        "If a message might be genuine, contact the organisation through a verified channel rather than the details in the message, and report the message."
+      ]
+    },
+    {
+      "id": "cisa-social-engineering",
+      "publisher": "CISA — Cybersecurity and Infrastructure Security Agency (US)",
+      "title": "Avoiding Social Engineering and Phishing Attacks",
+      "url": "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks",
+      "page_date": "Released 2021-02-01; marked 'Archived Content'",
+      "status": "archived",
+      "supports": [
+        "If you are unsure whether a request is legitimate, verify it by contacting the company directly."
+      ]
+    },
+    {
+      "id": "cisa-usb",
+      "publisher": "CISA — Cybersecurity and Infrastructure Security Agency (US)",
+      "title": "Using Caution with USB Drives",
+      "url": "https://www.cisa.gov/news-events/news/using-caution-usb-drives",
+      "page_date": "Released 2021-02-01; marked 'Archived Content'",
+      "status": "archived",
+      "supports": [
+        "Do not plug an unknown USB drive into your computer; give a found drive to your security or IT team without plugging it in."
+      ]
+    },
+    {
+      "id": "cisa-portable-devices",
+      "publisher": "CISA — Cybersecurity and Infrastructure Security Agency (US)",
+      "title": "Protecting Portable Devices: Physical Security",
+      "url": "https://www.cisa.gov/news-events/news/protecting-portable-devices-physical-security",
+      "page_date": "Released 2011-12-19, revised 2019-09-27; marked 'Archived Content'",
+      "status": "archived",
+      "supports": [
+        "Password-protect devices and keep them with you.",
+        "If a device holding sensitive corporate or customer information is lost or stolen, report it to the organisation immediately."
+      ]
+    },
+    {
+      "id": "cisa-passwords",
+      "publisher": "CISA — Cybersecurity and Infrastructure Security Agency (US)",
+      "title": "Use Strong Passwords",
+      "url": "https://www.cisa.gov/secure-our-world/use-strong-passwords",
+      "page_date": "Marked 'Archived Content' by CISA",
+      "status": "archived",
+      "supports": [
+        "Use a password manager rather than writing passwords down or storing them in a file."
+      ]
+    },
+    {
+      "id": "editorial-work-accounts",
+      "publisher": "EVE'S ARTS Employee Awareness (editorial)",
+      "title": "Keep work information in work accounts",
+      "url": "",
+      "page_date": "",
+      "status": "editorial",
+      "supports": [
+        "Keep work information in work accounts; a personal mailbox is not the place for it. No external page reviewed on 2026-12-06 states this directly — confirm it matches the company's data-handling policy before go-live."
+      ]
+    }
+  ]
+}

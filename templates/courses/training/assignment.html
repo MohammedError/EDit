@@ -1,0 +1,41 @@
+{% extends "manage/base_manage.html" %}{% load studio plain %}
+{% block title %}{{ a.course.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'assignments:overview' %}">{{ t.tr_title }}</a></p>
+<header class="assign-head">
+  <span class="assign-head__art art" aria-hidden="true">{% artwork art painted %}</span>
+  <div>
+    <h1><bdi>{{ a.course.title }}</bdi></h1>
+    <p>{% if a.required %}{{ t.as_required }}{% else %}{{ t.as_optional }}{% endif %}<span class="sep"></span>{{ rule }}{% if due %}<span class="sep"></span>{{ t.col_due }} {{ due }}{% endif %}</p>
+    <p class="muted">{{ t.as_made }} {{ when }} {{ t.by_word }} <bdi>{{ a.created_by.get_full_name }}</bdi><span class="sep"></span>{{ t.as_version }} {{ a.version.number }}{% if latest and latest != a.version.number %} <span class="needs">{{ t.as_newer }} {{ latest }}</span>{% endif %}<span class="sep"></span>{{ t.as_ready_in }} {% for l in languages %}{{ l }}{% if not forloop.last %}<span class="sep"></span>{% endif %}{% endfor %}</p>
+    {% if a.note %}<blockquote class="assign-note"><bdi>{{ a.note }}</bdi></blockquote>{% endif %}
+    {% if a.ended_at %}<p class="needs">{{ t.as_was_ended }} {{ a.ended_at|date:"j F Y" }}</p>{% endif %}
+  </div>
+</header>
+
+<section class="readiness">
+  <p class="readiness__share"><strong>{{ share|percent }}</strong> <span>{{ t.as_share }}</span></p>
+  <dl class="result-facts">{% for f in filters %}<div><dt>{{ f.label }}</dt><dd>{{ f.n }}</dd></div>{% endfor %}</dl>
+</section>
+
+{% if can_assign and not a.ended_at %}<div class="actions-row">
+  {% if newcomers %}<form method="post" action="{% url 'assignments:act' a.pk %}">{% csrf_token %}<input type="hidden" name="action" value="refresh"><button class="btn btn--secondary">{{ t.as_add_newcomers }} {{ newcomers }}</button></form>{% endif %}
+  {% if behind %}<form method="post" action="{% url 'assignments:act' a.pk %}" data-confirm="{{ t.as_move_confirm }}">{% csrf_token %}<input type="hidden" name="action" value="move"><button class="btn btn--secondary">{{ t.as_move }} {{ latest }}</button></form>{% endif %}
+  <form method="post" action="{% url 'assignments:act' a.pk %}" data-confirm="{{ t.as_end_confirm }}">{% csrf_token %}<input type="hidden" name="action" value="end"><button class="btn btn--ghost">{{ t.as_end }}</button></form>
+</div>{% endif %}
+
+<nav class="results-filter" aria-label="{{ t.col_state }}"><a href="?"{% if not wanted %} aria-current="page"{% endif %}>{{ t.results_all }} {{ active }}</a>{% for f in filters %}<a href="?status={{ f.value }}"{% if f.current %} aria-current="page"{% endif %}>{{ f.label }} {{ f.n }}</a>{% endfor %}</nav>
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">{{ t.col_person }}</th><th scope="col">{{ t.col_why }}</th><th scope="col">{{ t.col_language }}</th><th scope="col">{{ t.col_state }}</th><th scope="col">{{ t.col_date }}</th>{% if can_assign and not a.ended_at %}<th scope="col"><span class="visually-hidden">{{ t.as_remove }}</span></th>{% endif %}</tr></thead>
+  <tbody>{% for r in page %}<tr>
+    <th scope="row">{% if r.url %}<a href="{{ r.url }}"><bdi>{{ r.m.employee.full_name }}</bdi></a>{% else %}<bdi>{{ r.m.employee.full_name }}</bdi>{% endif %}<span class="cell-sub"><bdi>{{ r.m.employee.department.name|default:"" }}</bdi></span></th>
+    <td>{{ r.why }}</td><td>{{ r.language }}</td>
+    <td>{% if r.status == "overdue" %}<span class="needs">{{ r.status_text }}</span>{% else %}{{ r.status_text }}{% endif %}</td>
+    <td>{{ r.when }}</td>
+    {% if can_assign and not a.ended_at %}<td>{% if r.status != "removed" and r.status != "completed" %}<form method="post" action="{% url 'assignments:act' a.pk %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="employee" value="{{ r.m.employee_id }}"><button class="link-button" aria-label="{{ t.as_remove }} {{ r.m.employee.full_name }}">{{ t.as_remove }}</button></form>{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% if page.has_other_pages %}<p>{% if page.has_previous %}<a href="?status={{ wanted }}&amp;page={{ page.previous_page_number }}">{{ t.page_previous }}</a>{% endif %} {% if page.has_next %}<a href="?status={{ wanted }}&amp;page={{ page.next_page_number }}">{{ t.page_next }}</a>{% endif %}</p>{% endif %}
+{% else %}<p class="muted">{{ t.results_none }}</p>{% endif %}
+{% endblock %}

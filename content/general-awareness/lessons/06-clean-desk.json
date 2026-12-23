@@ -1,0 +1,88 @@
+{
+  "slug": "lock-screen-clear-desk",
+  "order": 3,
+  "minutes": 5,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "UK NCSC", "title": "Device Security Guidance", "url": "https://www.ncsc.gov.uk/collection/device-security-guidance"},
+    {"publisher": "CISA", "title": "Secure Our World", "url": "https://www.cisa.gov/secure-our-world"}
+  ],
+  "ar": {
+    "title": "اقفل الشاشة ورتّب المكتب",
+    "objectives": [
+      "تعرف لماذا تقفل جهازك كلما ابتعدت عنه.",
+      "تتعلم اختصار قفل الشاشة.",
+      "تتعامل مع الأوراق والطابعة بطريقة آمنة."
+    ],
+    "explanation": [
+      "الجهاز المفتوح بلا رقابة يشبه باباً مفتوحاً: يستطيع أي شخص يمر بجانبه أن يقرأ بريدك أو يرسل رسالة باسمك خلال ثوانٍ.",
+      "قفل الشاشة يأخذ ثانية واحدة. في Windows اضغط على مفتاح **Windows + L**، وفي Mac اضغط على **Control + Command + Q**. وعلى الجوال فعّل القفل التلقائي برمز أو بصمة.",
+      "الأوراق أيضاً معلومات. المستندات المتروكة على المكتب أو في الطابعة يمكن أن يقرأها أو يأخذها أي شخص."
+    ],
+    "terms": [
+      {"term": "القفل التلقائي", "meaning": "إعداد يجعل الجهاز يقفل نفسه بعد دقائق من عدم الاستخدام."}
+    ],
+    "example": "ذهب موظف لإحضار قهوة وترك جهازه مفتوحاً. مرّ زائر بالمكان والتقط صورة للشاشة وعليها جدول أسعار لم يُعلن بعد.",
+    "scenario": "طبعت تقريراً فيه بيانات عملاء، ثم انشغلت باتصال ونسيت أخذه من الطابعة المشتركة في الممر.",
+    "steps": [
+      "اقفل شاشتك كلما ابتعدت عن جهازك، ولو لدقيقة.",
+      "فعّل القفل التلقائي على الحاسب والجوال.",
+      "خذ المطبوعات فور طباعتها، ولا تطبع إلا ما تحتاجه.",
+      "في نهاية اليوم، ضع الأوراق المهمة في مكان مغلق، وتخلص من غير المطلوب منها بالطريقة التي تعتمدها الشركة."
+    ],
+    "check": {
+      "question": "ستبتعد عن مكتبك خمس دقائق لحضور نقاش قصير. ماذا تفعل بجهازك؟",
+      "options": [
+        "أتركه مفتوحاً لأني سأعود بسرعة.",
+        "أقفل الشاشة باستخدام Windows + L أو ما يعادله.",
+        "أطفئ الشاشة فقط من زر الإضاءة."
+      ],
+      "answer": 1,
+      "explain": "قفل الشاشة يمنع أي شخص من استخدام جهازك أثناء غيابك، مهما كانت المدة قصيرة. إطفاء الإضاءة فقط لا يقفل الجهاز."
+    },
+    "summary": [
+      "اقفل الشاشة كلما ابتعدت: Windows + L.",
+      "فعّل القفل التلقائي على كل أجهزتك.",
+      "لا تترك الأوراق المهمة على المكتب أو في الطابعة."
+    ]
+  },
+  "en": {
+    "title": "Lock your screen, clear your desk",
+    "objectives": [
+      "Understand why you should lock your device whenever you step away.",
+      "Learn the shortcut to lock your screen.",
+      "Handle papers and printers safely."
+    ],
+    "explanation": [
+      "An unlocked, unattended device is like an open door: anyone walking past can read your email or send a message as you within seconds.",
+      "Locking your screen takes one second. On Windows press **Windows + L**; on a Mac press **Control + Command + Q**. On your phone, turn on auto-lock with a PIN or fingerprint.",
+      "Paper is information too. Documents left on a desk or in a printer can be read or taken by anyone."
+    ],
+    "terms": [
+      {"term": "Auto-lock", "meaning": "A setting that locks your device by itself after a few minutes of not being used."}
+    ],
+    "example": "An employee went to get coffee and left their computer unlocked. A visitor walked by and took a photo of the screen, which showed a price list that hadn't been announced yet.",
+    "scenario": "You printed a report with customer details, then got caught up in a phone call and forgot to collect it from the shared printer in the corridor.",
+    "steps": [
+      "Lock your screen every time you step away, even for a minute.",
+      "Turn on auto-lock on your computer and phone.",
+      "Collect printouts straight away, and only print what you need.",
+      "At the end of the day, lock away important papers and dispose of the rest the way the company has approved."
+    ],
+    "check": {
+      "question": "You're stepping away from your desk for five minutes for a quick chat. What do you do with your computer?",
+      "options": [
+        "Leave it unlocked — I'll be back soon.",
+        "Lock the screen with Windows + L (or the equivalent).",
+        "Just turn off the monitor."
+      ],
+      "answer": 1,
+      "explain": "Locking the screen stops anyone using your computer while you're away, however short the time. Turning off the monitor doesn't lock anything."
+    },
+    "summary": [
+      "Lock your screen whenever you step away: Windows + L.",
+      "Turn on auto-lock on all your devices.",
+      "Don't leave important papers on your desk or in the printer."
+    ]
+  }
+}

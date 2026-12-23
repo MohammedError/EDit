@@ -1,0 +1,19 @@
+{% load i18n static studio %}{% get_current_language as LANG %}{% studio_strings as s %}<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{{ TEXT_DIR }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{% endblock %} {{ s.at_academy }}</title>
+  <link rel="icon" href="{% static 'studio/brand/favicon.png' %}" type="image/png">
+  <link rel="preload" href="{% static 'studio/fonts/Rubik.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'studio/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'studio/arts.css' %}">
+  <script src="{% static 'studio/js/pages.js' %}"></script>
+  {% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}">{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">{{ s.skip }}</a>
+  {% block body %}{% endblock %}
+</body>
+</html>

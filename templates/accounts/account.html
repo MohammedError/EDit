@@ -1,0 +1,24 @@
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{{ t.account }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}"><script type="module" src="{% static 'studio/js/account.js' %}"></script>{% endblock %}
+{% block body %}
+<header class="app-bar">
+  <a class="app-bar__home" href="/">{% include "includes/lockup.html" %}<span class="app-bar__label">{{ t.account_home }}</span></a>
+  <div class="app-bar__end"><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form></div>
+</header>
+<main class="account" id="main">
+  <h1><bdi>{{ request.user.get_full_name }}</bdi></h1>
+  {% for message in messages %}<p class="account__said" role="status">{{ message }}</p>{% endfor %}
+  <dl class="account__facts"><div><dt>{{ t.account_email }}</dt><dd><bdi dir="ltr">{{ request.user.email }}</bdi></dd></div>{% if employee.department %}<div><dt>{{ t.account_unit }}</dt><dd>{{ employee.department.name }}</dd></div>{% endif %}</dl>
+  <form method="post" class="account__set">{% csrf_token %}<input type="hidden" name="next" value="{% url 'account' %}">
+    <fieldset><legend>{{ t.account_language }}</legend>
+      <label class="check"><input type="radio" name="language" value="ar"{% if ui_language == "ar" %} checked{% endif %}> <span lang="ar">العربية</span></label>
+      <label class="check"><input type="radio" name="language" value="en"{% if ui_language == "en" %} checked{% endif %}> <span lang="en">English</span></label>
+      <p class="hint">{{ t.account_language_hint }}</p></fieldset>
+    <button class="button">{{ t.account_save }}</button>
+  </form>
+  <div class="account__set" id="motion" hidden><label class="check"><input type="checkbox"> <span>{{ t.account_motion }}</span></label><p class="hint">{{ t.account_motion_hint }}</p><div class="account__try art" aria-hidden="true">{% artwork "summit" 1 live=True %}</div></div>
+  {% if certificates %}<section class="home"><h2>{{ t.account_certificates }}</h2><ul class="gallery">{% for c in certificates %}<li><a class="gallery__art art" href="{% url 'learn:summary' c.enrollment.course_id %}" tabindex="-1" aria-hidden="true">{% artwork c.art 1 %}</a>
+    <h3 lang="{{ c.language }}"><a href="{% url 'learn:summary' c.enrollment.course_id %}"><bdi>{{ c.title }}</bdi></a></h3><p><bdi dir="ltr">{{ c.public_id }}</bdi></p></li>{% endfor %}</ul></section>{% endif %}
+</main>
+{% endblock %}

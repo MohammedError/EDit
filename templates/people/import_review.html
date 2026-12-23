@@ -1,8 +1,8 @@
 {% extends "manage/base_manage.html" %}{% load i18n %}
 {% block title %}{% translate "Review import" %}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'people:list' %}">{% translate "Employees" %}</a> / <a href="{% url 'people:import' %}">{% translate "Import employees" %}</a></div>
-<div class="page-head"><div><h1>{% translate "Review before importing" %}</h1><p>{% translate "Step 2 of 2" %} · <span class="ltr">{{ batch.original_filename }}</span></p></div></div>
+<div class="breadcrumb"><a href="{% url 'people:list' %}">{% translate "Employees" %}</a><span class="sep"></span><a href="{% url 'people:import' %}">{% translate "Import employees" %}</a></div>
+<div class="page-head"><div><h1>{% translate "Review before importing" %}</h1><p>{% translate "Step 2 of 2" %}<span class="sep"></span><span class="ltr">{{ batch.original_filename }}</span></p></div></div>
 
 {% with s=batch.summary %}
 <div class="grid grid--4">
@@ -11,28 +11,25 @@
   <a class="stat{% if s.invalid %} stat--danger{% endif %}" href="?show=invalid"><div class="stat__value">{{ s.invalid }}</div><div class="stat__label">{% translate "Rows with errors (skipped)" %}</div></a>
   <a class="stat{% if s.duplicate %} stat--warning{% endif %}" href="?show=duplicate"><div class="stat__value">{{ s.duplicate }}</div><div class="stat__label">{% translate "Repeated in the file (skipped)" %}</div></a>
 </div>
-<p class="small muted mt-4">{% blocktranslate with total=s.total unchanged=s.unchanged %}{{ total }} rows read · {{ unchanged }} already up to date.{% endblocktranslate %}</p>
+<p class="small muted mt-4">{% blocktranslate with total=s.total unchanged=s.unchanged %}{{ total }} rows read, {{ unchanged }} already up to date.{% endblocktranslate %}</p>
 {% endwith %}
 
 {% if batch.status == "preview" %}
 <div class="card mt-4">
   <div class="card__title"><h2>{% translate "Rows" %}</h2>
     <nav class="actions small" aria-label="{% translate 'Show rows' %}">
-      <a href="?show=attention" {% if show == 'attention' %}aria-current="true"{% endif %}>{% translate "Need attention" %}</a> ·
-      <a href="?show=create">{% translate "New" %}</a> ·
-      <a href="?show=update">{% translate "Updates" %}</a> ·
-      <a href="?show=all">{% translate "All" %}</a>
+      <a href="?show=attention" {% if show == 'attention' %}aria-current="true"{% endif %}>{% translate "Need attention" %}</a><span class="sep"></span><a href="?show=create">{% translate "New" %}</a><span class="sep"></span><a href="?show=update">{% translate "Updates" %}</a><span class="sep"></span><a href="?show=all">{% translate "All" %}</a>
     </nav>
   </div>
   {% if rows %}
   <div class="table-wrap"><table>
-    <thead><tr><th class="num">{% translate "Row" %}</th><th>{% translate "Name" %}</th><th>{% translate "Email" %}</th><th>{% translate "Language" %}</th><th>{% translate "Department" %} / {% translate "Branch" %}</th><th>{% translate "Result" %}</th></tr></thead>
+    <thead><tr><th class="num">{% translate "Row" %}</th><th>{% translate "Name" %}</th><th>{% translate "Email" %}</th><th>{% translate "Language" %}</th><th>{% translate "Department and branch" %}</th><th>{% translate "Result" %}</th></tr></thead>
     <tbody>{% for r in rows %}<tr>
       <td class="num">{{ r.row }}</td>
-      <td>{{ r.full_name|default:"—" }}</td>
-      <td class="ltr">{{ r.email|default:"—" }}</td>
-      <td>{% if r.language == "ar" %}{% translate "Arabic" %}{% elif r.language == "en" %}{% translate "English" %}{% else %}—{% endif %}</td>
-      <td>{{ r.department|default:"—" }}<span class="cell-sub">{{ r.branch }}</span></td>
+      <td>{{ r.full_name|default:"" }}</td>
+      <td class="ltr">{{ r.email|default:"" }}</td>
+      <td>{% if r.language == "ar" %}{% translate "Arabic" %}{% elif r.language == "en" %}{% translate "English" %}{% else %}{% endif %}</td>
+      <td>{{ r.department|default:"" }}<span class="cell-sub">{{ r.branch }}</span></td>
       <td>
         {% if r.action == "create" %}<span class="badge badge--success">{% translate "New" %}</span>
         {% elif r.action == "update" %}<span class="badge badge--info">{% translate "Update" %}</span>

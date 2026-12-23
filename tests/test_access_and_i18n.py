@@ -1,58 +1,43 @@
 import pytest
 from django.urls import reverse
 
-from apps.campaigns.models import Campaign
 from apps.core.models import AuditLog
-
-
-@pytest.fixture
-def draft(admin_user):
-    return Campaign.objects.create(name="Draft", subject_ar="ع", body_ar="ع", subject_en="e", body_en="e", created_by=admin_user)
 
 
 @pytest.mark.django_db
 class TestAccess:
     def test_anonymous_users_are_sent_to_login(self, client):
-        for url in ("/", reverse("manage:dashboard"), reverse("people:list"), reverse("campaigns:list")):
+        for url in ("/", reverse("manage:dashboard"), reverse("people:list"), reverse("email_log")):
             response = client.get(url)
-            assert response.status_code == 302 and "/accounts/login/" in response.url
+            assert response.status_code == 302 and "/sign-in/" in response.url
 
-    def test_regular_employee_cannot_reach_administration(self, client, plain_user, draft):
+    def test_regular_employee_cannot_reach_administration(self, client, plain_user):
         client.force_login(plain_user)
         assert client.get("/").status_code == 200  # employee home
-        for url in (reverse("manage:dashboard"), reverse("people:list"), reverse("campaigns:list")):
+        for url in (reverse("manage:dashboard"), reverse("people:list"), reverse("email_log"), reverse("manage:provider_status")):
             assert client.get(url).status_code == 403
-        response = client.post(reverse("campaigns:launch", args=[draft.pk]), {"confirmed_count": 0, "when": "now"})
-        assert response.status_code == 403
 
-    def test_viewer_can_read_but_not_change(self, client, viewer_user, draft):
+    def test_viewer_can_read_but_not_change(self, client, viewer_user):
         client.force_login(viewer_user)
         assert client.get(reverse("people:list")).status_code == 200
-        assert client.get(reverse("campaigns:detail", args=[draft.pk])).status_code == 200
         assert client.get(reverse("people:create")).status_code == 403
         assert client.get(reverse("people:import")).status_code == 403
         assert client.get(reverse("people:export")).status_code == 403
-        assert client.get(reverse("campaigns:launch", args=[draft.pk])).status_code == 403
-        assert client.post(reverse("campaigns:test", args=[draft.pk]), {"language": "en"}).status_code == 403
+        assert client.get(reverse("email_log")).status_code == 403
+        assert client.get(reverse("manage:provider_status")).status_code == 403
 
-    def test_content_editor_drafts_but_cannot_launch_or_see_roster(self, client, editor_user, draft):
+    def test_content_editor_cannot_see_roster_or_mail_settings(self, client, editor_user):
         client.force_login(editor_user)
-        assert client.get(reverse("campaigns:create")).status_code == 200
-        assert client.get(reverse("campaigns:launch", args=[draft.pk])).status_code == 403
         assert client.get(reverse("people:list")).status_code == 403
         assert client.get(reverse("manage:provider_status")).status_code == 403
 
-    def test_admin_can_launch_via_ui_with_confirmation(self, admin_client, draft, roster, django_capture_on_commit_callbacks):
-        url = reverse("campaigns:launch", args=[draft.pk])
-        page = admin_client.get(url)
-        assert page.status_code == 200 and "3" in page.content.decode()
-        admin_client.post(url, {"confirmed_count": 2, "when": "now"})
-        draft.refresh_from_db()
-        assert draft.status == Campaign.Status.DRAFT  # wrong number -> nothing sent
-        with django_capture_on_commit_callbacks(execute=True):
-            admin_client.post(url, {"confirmed_count": 3, "when": "now"})
-        draft.refresh_from_db()
-        assert draft.status in (Campaign.Status.SENDING, Campaign.Status.COMPLETED)
+    def test_mail_pages_belong_to_training_administrators(self, admin_client):
+        assert admin_client.get(reverse("email_log")).status_code == 200
+        assert admin_client.get(reverse("manage:provider_status")).status_code == 200
+
+    def test_campaign_and_broadcast_addresses_are_gone(self, admin_client):
+        for path in ("/manage/campaigns/", "/manage/messages/", "/manage/messages/broadcasts/", "/webhooks/email/"):
+            assert admin_client.get(path).status_code == 404
 
     def test_system_admin_site_needs_superuser(self, admin_client):
         response = admin_client.get("/system-admin/")

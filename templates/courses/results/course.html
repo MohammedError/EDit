@@ -1,0 +1,27 @@
+{% extends "manage/base_manage.html" %}{% load plain %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'course_results:index' %}">{{ t.results }}</a></p>
+<div class="page-head"><h1><bdi>{{ course.title }}</bdi></h1></div>
+<nav class="results-filter" aria-label="{{ t.col_state }}">{% for s in stages %}<a href="?stage={{ s.value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if s.current %} aria-current="page"{% endif %}>{{ s.label }}</a>{% endfor %}</nav>
+<form class="results-search" role="search"><input type="hidden" name="stage" value="{{ stage }}">
+  <label class="visually-hidden" for="q">{{ t.results_search }}</label>
+  <input type="search" id="q" name="q" value="{{ query }}" placeholder="{{ t.results_search }}"> <button class="btn btn--secondary">{{ t.search_submit }}</button>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">{{ t.col_person }}</th><th scope="col">{{ t.col_department }}</th><th scope="col">{{ t.col_state }}</th><th scope="col">{{ t.col_score }}</th><th scope="col">{{ t.col_date }}</th><th scope="col">{{ t.col_certificate }}</th></tr></thead>
+  <tbody>{% for row in page %}<tr>
+    <th scope="row"><a href="{% url 'course_results:person' course.pk row.pk %}"><bdi>{{ row.employee.full_name }}</bdi></a></th>
+    <td>{{ row.employee.department.name|default:"" }}</td>
+    <td>{% if row.passed_at %}{{ t.state_passed }}{% elif row.completed_at %}<span class="needs">{{ t.state_below }}</span>{% else %}{{ t.state_learning }}{% endif %}</td>
+    <td>{% if row.score is not None %}<bdi dir="ltr">{{ row.score|percent }}</bdi>{% endif %}</td>
+    <td>{% if row.completed_at %}{{ row.completed_at|date:"j F Y" }}{% endif %}</td>
+    <td>{% for c in row.valid %}<bdi dir="ltr">{{ c.shown_id }}</bdi>{% endfor %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% if page.has_other_pages %}<p>{% if page.has_previous %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">{{ t.page_previous }}</a>{% endif %} {% if page.has_next %}<a href="?stage={{ stage }}&amp;q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{{ t.page_next }}</a>{% endif %}</p>{% endif %}
+{% else %}<p class="muted">{{ t.results_none }}</p>{% endif %}
+{% if hard %}<section class="band"><h2>{{ t.hard_title }}</h2><p class="muted">{{ t.hard_hint }}</p>
+<ol class="hard">{% for q in hard %}<li><div><strong><bdi>{{ q.prompt }}</bdi></strong><span class="cell-sub"><bdi>{{ q.lesson }}</bdi></span></div><div><progress class="progress" max="{{ q.total }}" value="{{ q.right }}" aria-hidden="true"></progress>{{ q.line }}</div></li>{% endfor %}</ol></section>{% endif %}
+{% endblock %}

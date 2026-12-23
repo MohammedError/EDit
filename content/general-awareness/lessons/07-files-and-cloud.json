@@ -1,0 +1,90 @@
+{
+  "slug": "files-and-backups",
+  "order": 1,
+  "minutes": 5,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "UK NCSC", "title": "Small Business Guide: Cyber Security", "url": "https://www.ncsc.gov.uk/collection/small-business-guide"},
+    {"publisher": "CISA", "title": "Secure Our World", "url": "https://www.cisa.gov/secure-our-world"}
+  ],
+  "ar": {
+    "title": "أين تحفظ ملفاتك؟ ولماذا النسخ الاحتياطي مهم",
+    "objectives": [
+      "تعرف الفرق بين الحفظ على جهازك والحفظ في التخزين المعتمد.",
+      "تفهم لماذا النسخ الاحتياطي يحميك من فقدان العمل.",
+      "تتعامل مع الملفات المهمة بطريقة منظمة وآمنة."
+    ],
+    "explanation": [
+      "الملف المحفوظ على جهازك فقط قد يضيع في لحظة: عطل في القرص، أو سرقة الحاسب، أو انسكاب كوب قهوة، أو برنامج فدية يشفّر الملفات.",
+      "**النسخة الاحتياطية** هي نسخة إضافية من ملفاتك في مكان آخر، تستطيع استرجاعها إذا فُقد الأصل. يوصي المركز الوطني للأمن السيبراني البريطاني (NCSC) بالنسخ الاحتياطي المنتظم للبيانات المهمة، وبأن تكون النسخة منفصلة عن الجهاز الأصلي.",
+      "في العمل، احفظ ملفاتك في **أماكن التخزين التي تعتمدها الشركة**، لأنها غالباً تُنسخ احتياطياً وتخضع لحماية الشركة. اسأل {{report_contact}} إذا لم تكن تعرف أين يجب أن تحفظ ملفاتك.",
+      "لا تنقل ملفات العمل إلى ذاكرة USB شخصية أو حساب سحابي شخصي، فهذه الأماكن خارج حماية الشركة، ويسهل أن تضيع أو تُسرق."
+    ],
+    "terms": [
+      {"term": "برنامج الفدية", "meaning": "برنامج ضار يشفّر ملفاتك ويطلب مالاً لإعادتها. النسخة الاحتياطية المنفصلة تساعد على الاسترجاع دون دفع."}
+    ],
+    "example": "موظف عمل أسبوعين على عرض تقديمي وحفظه على سطح المكتب فقط. تعطل القرص الصلب قبل الاجتماع بيوم، وضاع العمل كله. زميله الذي حفظ ملفه في التخزين المعتمد فتحه من جهاز آخر خلال دقائق.",
+    "scenario": "تريد إكمال تقرير في البيت، فتفكر في نسخه على ذاكرة USB شخصية أو إرساله إلى بريدك الشخصي.",
+    "steps": [
+      "احفظ ملفات العمل في مكان التخزين المعتمد من الشركة، وليس على سطح المكتب فقط.",
+      "إذا احتجت إلى العمل من خارج المكتب، استخدم الطريقة التي تعتمدها الشركة للوصول إلى ملفاتها.",
+      "لا تنقل ملفات العمل إلى أجهزة تخزين أو حسابات شخصية.",
+      "إذا فقدت ملفاً مهماً أو ظهرت رسالة تطلب فدية، افصل الجهاز عن الشبكة وأبلغ {{report_contact}} فوراً."
+    ],
+    "check": {
+      "question": "أين أفضل مكان لحفظ تقرير عمل مهم؟",
+      "options": [
+        "على سطح المكتب فقط، حتى أجده بسرعة.",
+        "في ذاكرة USB شخصية أحملها معي.",
+        "في مكان التخزين الذي تعتمده الشركة."
+      ],
+      "answer": 2,
+      "explain": "التخزين المعتمد من الشركة يخضع لحمايتها، وغالباً يُنسخ احتياطياً، فلا يضيع عملك إذا تعطل جهازك. سطح المكتب وحده معرّض للضياع، وذاكرة USB الشخصية تُفقد بسهولة وتُخرج الملف من حماية الشركة."
+    },
+    "summary": [
+      "الملف الموجود في مكان واحد فقط قد يضيع في لحظة.",
+      "احفظ ملفات العمل في التخزين المعتمد من الشركة.",
+      "لا تنقل ملفات العمل إلى أجهزة أو حسابات شخصية."
+    ]
+  },
+  "en": {
+    "title": "Where do you save your files — and why backups matter",
+    "objectives": [
+      "Understand the difference between saving on your device and saving to approved storage.",
+      "See how backups protect you from losing work.",
+      "Handle important files in an organised, safe way."
+    ],
+    "explanation": [
+      "A file that only exists on your computer can be lost in a moment: a disk failure, a stolen laptop, a spilled coffee, or ransomware that scrambles your files.",
+      "A **backup** is an extra copy of your files somewhere else, which you can restore if the original is lost. The UK National Cyber Security Centre (NCSC) recommends regularly backing up important data and keeping the backup separate from the original device.",
+      "At work, save your files in the **storage locations the company has approved**, because these are usually backed up and covered by the company's protection. Ask {{report_contact}} if you don't know where you should save your files.",
+      "Don't move work files to a personal USB stick or personal cloud account. Those are outside the company's protection, and they're easy to lose or steal."
+    ],
+    "terms": [
+      {"term": "Ransomware", "meaning": "Malicious software that locks or scrambles your files and demands money to restore them. A separate backup helps you recover without paying."}
+    ],
+    "example": "An employee spent two weeks on a presentation and saved it only on their desktop. The hard drive failed the day before the meeting, and all the work was lost. A colleague who had saved to approved storage opened their file on another computer within minutes.",
+    "scenario": "You want to finish a report at home, so you're thinking of copying it to a personal USB stick or emailing it to your personal address.",
+    "steps": [
+      "Save work files to the company's approved storage, not just your desktop.",
+      "If you need to work away from the office, use the company's approved way of reaching its files.",
+      "Don't move work files to personal storage devices or accounts.",
+      "If you lose an important file, or a message appears demanding a ransom, disconnect the device from the network and tell {{report_contact}} straight away."
+    ],
+    "check": {
+      "question": "Where is the best place to save an important work report?",
+      "options": [
+        "Only on my desktop, so I can find it quickly.",
+        "On a personal USB stick I carry with me.",
+        "In the storage location the company has approved."
+      ],
+      "answer": 2,
+      "explain": "Approved company storage is protected by the company and is usually backed up, so your work isn't lost if your computer fails. The desktop alone is easily lost, and a personal USB stick is easy to misplace and takes the file outside the company's protection."
+    },
+    "summary": [
+      "A file kept in only one place can be lost in a moment.",
+      "Save work files to the company's approved storage.",
+      "Don't move work files to personal devices or accounts."
+    ]
+  }
+}

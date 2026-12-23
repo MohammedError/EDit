@@ -1,0 +1,2621 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Your sign-in link for EVE'S ARTS Academy"
+msgstr "Your sign in link for EVES ARTS Academy"
+
+msgid "email address"
+msgstr "Email address"
+
+msgid "full name"
+msgstr "Full name"
+
+msgid "preferred language"
+msgstr "Preferred language"
+
+msgid "Use letters only — no numbers or symbols."
+msgstr ""
+"Use letters only\n"
+"No numbers or symbols"
+
+msgid "Please give a reason."
+msgstr "Please give a reason"
+
+msgid "This certificate is already revoked."
+msgstr "This certificate is already revoked"
+
+msgid "Certificate revoked. The verification page now shows it as revoked."
+msgstr ""
+"Certificate revoked\n"
+"The verification page now shows it as revoked"
+
+msgid "Only a valid certificate can be reissued."
+msgstr "Only a valid certificate can be reissued"
+
+msgid ""
+"New certificate %(id)s issued. The previous one is revoked and points to it."
+msgstr ""
+"New certificate %(id)s issued\n"
+"The previous one is revoked and points to it"
+
+msgid "open to employees"
+msgstr "Open to employees"
+
+msgid "name typed by the employee"
+msgstr "Name typed by the employee"
+
+msgid "name on certificate"
+msgstr "Name on certificate"
+
+msgid "reason"
+msgstr "Reason"
+
+msgid "Your certificate: %(title)s"
+msgstr "Your certificate %(title)s"
+
+msgid "Unknown variable(s): %(bad)s. Allowed: %(allowed)s"
+msgstr ""
+"Unknown variables %(bad)s\n"
+"Allowed %(allowed)s"
+
+msgid "Choose at least one."
+msgstr "Choose at least one"
+
+msgid ""
+"Add the link the button should open, or choose the awareness experience."
+msgstr ""
+"Add the link the button should open or choose the awareness experience"
+
+msgid "Choose the awareness experience this invitation is for."
+msgstr "Choose the awareness experience this invitation is for"
+
+msgid ""
+"Choose the awareness experience: the reminder goes only to people who "
+"haven't completed it."
+msgstr ""
+"Choose the awareness experience\n"
+"The reminder goes only to people who have not completed it"
+
+msgid "Choose a date and time."
+msgstr "Choose a date and time"
+
+msgid "Choose a time in the future."
+msgstr "Choose a time in the future"
+
+msgid ""
+"Also retry messages whose outcome is unknown (the employee may receive the "
+"email twice)"
+msgstr ""
+"Also retry messages whose outcome is unknown the employee may receive the "
+"email twice"
+
+msgid "Reminder (only people who haven't finished)"
+msgstr "Reminder only people who have not finished"
+
+msgid "Hand-picked employees"
+msgstr "Hand picked employees"
+
+msgid "internal name"
+msgstr "Internal name"
+
+msgid "type"
+msgstr "Type"
+
+msgid "awareness experience"
+msgstr "Awareness experience"
+
+msgid ""
+"When set, the button opens the employee experience in each person's "
+"language, and reminders skip anyone who has already completed it."
+msgstr ""
+"When set the button opens the employee experience in each person language "
+"and reminders skip anyone who has already completed it"
+
+msgid "program"
+msgstr "Program"
+
+msgid "When set, the program name and link are filled in automatically."
+msgstr "When set the program name and link are filled in automatically"
+
+msgid "button link"
+msgstr "Button link"
+
+msgid "program name (Arabic)"
+msgstr "Program name Arabic"
+
+msgid "program name (English)"
+msgstr "Program name English"
+
+msgid "due date"
+msgstr "Due date"
+
+msgid "recipients"
+msgstr "Recipients"
+
+msgid "departments"
+msgstr "Departments"
+
+msgid "branches"
+msgstr "Branches"
+
+msgid "groups"
+msgstr "Groups"
+
+msgid "employees"
+msgstr "Employees"
+
+msgid "scheduled for"
+msgstr "Scheduled for"
+
+msgid "EVE'S ARTS Academy: email provider verification code"
+msgstr ""
+"EVES ARTS Academy\n"
+"Email provider verification code"
+
+msgid ""
+"Your verification code is: %(code)s\n"
+"\n"
+"Enter it on the email provider page to enable real sending."
+msgstr ""
+"Your verification code is %(code)s\n"
+"Enter it on the email provider page to enable real sending"
+
+msgid "Only draft campaigns can be launched."
+msgstr "Only draft campaigns can be launched"
+
+msgid ""
+"Real sending is blocked until the email provider is configured and verified."
+msgstr ""
+"Real sending is blocked until the email provider is configured and verified"
+
+msgid "This campaign has no eligible recipients."
+msgstr "This campaign has no eligible recipients"
+
+msgid ""
+"The number you typed does not match the current number of recipients. Please"
+" check and try again."
+msgstr ""
+"The number you typed does not match the current number of recipients\n"
+"Please check and try again"
+
+msgid ""
+"Test mode is on. Turn it off in the server configuration before verifying a "
+"real provider."
+msgstr ""
+"Test mode is on\n"
+"Turn it off in the server configuration before verifying a real provider"
+
+msgid "Draft saved. Preview it and send yourself a test before launching."
+msgstr ""
+"Draft saved\n"
+"Preview it and send yourself a test before launching"
+
+msgid "This campaign was already launched and can no longer be edited."
+msgstr "This campaign was already launched and can no longer be edited"
+
+msgid "Changes saved."
+msgstr "Changes saved"
+
+msgid "the test mailbox (sandbox)"
+msgstr "The test mailbox sandbox"
+
+msgid ""
+"Test email handed to the mail server for %(where)s. Check that it arrived "
+"and looks right."
+msgstr ""
+"Test email handed to the mail server for %(where)s\n"
+"Check that it arrived and looks right"
+
+msgid "The test email could not be sent: %(error)s"
+msgstr "The test email could not be sent %(error)s"
+
+msgid "Campaign launched. Messages are being sent in the background."
+msgstr ""
+"Campaign launched\n"
+"Messages are being sent in the background"
+
+msgid "Schedule cancelled. The campaign is a draft again."
+msgstr ""
+"Schedule cancelled\n"
+"The campaign is a draft again"
+
+msgid "%(count)s message(s) queued again."
+msgstr "%(count)s messages queued again"
+
+msgid "A 6-digit code was sent to %(email)s. Enter it below."
+msgstr ""
+"A 6 digit code was sent to %(email)s\n"
+"Enter it below"
+
+msgid "The provider rejected the message: %(error)s"
+msgstr "The provider rejected the message %(error)s"
+
+msgid "Email provider verified. Real sending is now enabled."
+msgstr ""
+"Email provider verified\n"
+"Real sending is now enabled"
+
+msgid "The code is wrong or expired."
+msgstr "The code is wrong or expired"
+
+msgid "New certificate issued. The previous one is revoked and points to it."
+msgstr ""
+"New certificate issued\n"
+"The previous one is revoked and points to it"
+
+msgid "audit log entry"
+msgstr "Audit log entry"
+
+msgid "audit log"
+msgstr "Audit log"
+
+msgid "Finished your first lesson."
+msgstr "Finished your first lesson"
+
+msgid "Finished every lesson in this module."
+msgstr "Finished every lesson in this module"
+
+msgid "Passed the final quiz."
+msgstr "Passed the final quiz"
+
+msgid "Answered every quiz question correctly."
+msgstr "Answered every quiz question correctly"
+
+msgid "Earned the program certificate."
+msgstr "Earned the program certificate"
+
+msgid "Published (visible to employees)"
+msgstr "Published visible to employees"
+
+msgid "Note (why)"
+msgstr "Note why"
+
+msgid "Program settings saved."
+msgstr "Program settings saved"
+
+msgid "Signed in, no lessons"
+msgstr "Signed in no lessons"
+
+msgid "Took the quiz, not certified"
+msgstr "Took the quiz not certified"
+
+msgid "This employee hasn't signed in yet."
+msgstr "This employee has not signed in yet"
+
+msgid "Please enter the number of attempts and a note."
+msgstr "Please enter the number of attempts and a note"
+
+msgid "Extra attempts granted."
+msgstr "Extra attempts granted"
+
+msgid "pass mark (%)"
+msgstr "Pass mark %"
+
+msgid "quiz attempts allowed"
+msgstr "Quiz attempts allowed"
+
+msgid "Please choose an answer."
+msgstr "Please choose an answer"
+
+msgid "The quiz isn't available to you right now."
+msgstr "The quiz is not available to you right now"
+
+msgid "Please answer every question. The unanswered ones are marked."
+msgstr ""
+"Please answer every question\n"
+"The unanswered ones are marked"
+
+msgid "Another employee already uses this email address."
+msgstr "Another employee already uses this email address"
+
+msgid "Employee list (Excel .xlsx or CSV)"
+msgstr "Employee list as an Excel or CSV file"
+
+msgid "Update employees that already exist (matched by email)"
+msgstr "Update employees that already exist matched by email"
+
+msgid "name"
+msgstr "Name"
+
+msgid "department"
+msgstr "Department"
+
+msgid "branch"
+msgstr "Branch"
+
+msgid "group"
+msgstr "Group"
+
+msgid "work email"
+msgstr "Work email"
+
+msgid "employee status"
+msgstr "Employee status"
+
+msgid "account status"
+msgstr "Account status"
+
+msgid "email status"
+msgstr "Email status"
+
+msgid "email verified"
+msgstr "Email verified"
+
+msgid "employee"
+msgstr "Employee"
+
+msgid "The file is larger than 5 MB."
+msgstr "The file is larger than 5 MB"
+
+msgid "Please upload an Excel (.xlsx) or CSV file."
+msgstr "Please upload an Excel .xlsx or CSV file"
+
+msgid ""
+"The file could not be read. Save it again as .xlsx or UTF-8 CSV and retry."
+msgstr ""
+"The file could not be read\n"
+"Save it again as .xlsx or UTF-8 CSV and retry"
+
+msgid "The file has more than %(limit)s rows."
+msgstr "The file has more than %(limit)s rows"
+
+msgid ""
+"Required columns are missing: %(columns)s. The first row must contain the "
+"column titles."
+msgstr ""
+"Required columns are missing %(columns)s\n"
+"The first row must contain the column titles"
+
+msgid "The file is empty."
+msgstr "The file is empty"
+
+msgid "This import was already processed."
+msgstr "This import was already processed"
+
+msgid "Employee added."
+msgstr "Employee added"
+
+msgid "Import discarded. No employees were changed."
+msgstr ""
+"Import discarded\n"
+"No employees were changed"
+
+msgid ""
+"Import complete: %(created)s added, %(updated)s updated, %(skipped)s "
+"skipped."
+msgstr ""
+"Import complete %(created)s added %(updated)s updated %(skipped)s skipped"
+
+msgid "Added."
+msgstr "Added"
+
+msgid "That name already exists."
+msgstr "That name already exists"
+
+msgid "Please enter a name."
+msgstr "Please enter a name"
+
+msgid "You don't have access to this page"
+msgstr "You do not have access to this page"
+
+msgid "If you think this is a mistake, contact the Academy team."
+msgstr "If you think this is a mistake contact the Academy team"
+
+msgid "The link may be old or mistyped."
+msgstr "The link may be old or mistyped"
+
+msgid "You're almost in"
+msgstr "You are almost in"
+
+msgid "Tap the button to sign in to EVE'S ARTS Academy."
+msgstr "Tap the button to sign in to EVES ARTS Academy"
+
+msgid "This link can't be used"
+msgstr "This link cannot be used"
+
+msgid ""
+"Sign-in links work only once and expire after 15 minutes. Request a new one "
+"— it takes a few seconds."
+msgstr ""
+"Sign in links work only once and expire after 15 minutes\n"
+"Request a new one\n"
+"It takes a few seconds"
+
+msgid ""
+"Enter your work email. We will send you a sign-in link — no password needed."
+msgstr ""
+"Enter your work email\n"
+"We will send you a sign in link\n"
+"No password needed"
+
+msgid "Please enter a valid email address."
+msgstr "Please enter a valid email address"
+
+msgid "Email me a sign-in link"
+msgstr "Email me a sign in link"
+
+msgid "Academy administrator?"
+msgstr "Academy administrator"
+
+msgid ""
+"If <span class=\"ltr\">%(email)s</span> is registered with the Academy, a "
+"sign-in link is on its way."
+msgstr ""
+"If <span class=\"ltr\">%(email)s</span> is registered with the Academy a "
+"sign in link is on its way"
+
+msgid ""
+"If your email is registered with the Academy, a sign-in link is on its way."
+msgstr ""
+"If your email is registered with the Academy a sign in link is on its way"
+
+msgid "Open the email from EVE'S ARTS Academy on this device or your phone."
+msgstr "Open the email from EVES ARTS Academy on this device or your phone"
+
+msgid "Tap the “Sign in” button in the email."
+msgstr "Tap the Sign in button in the email"
+
+msgid "The link works once and expires after 15 minutes."
+msgstr "The link works once and expires after 15 minutes"
+
+msgid ""
+"Nothing arrived after a few minutes? Check your junk folder, then try again."
+msgstr ""
+"Nothing arrived after a few minutes\n"
+"Check your junk folder then try again"
+
+msgid "No data yet."
+msgstr "No data yet"
+
+msgid ""
+"Issued by the server when an employee passes. Anyone can check one by "
+"scanning its QR code; revoke or reissue from the employee's page — every "
+"change is kept in the history."
+msgstr ""
+"Issued by the server when an employee passes\n"
+"Anyone can check one by scanning its QR code\n"
+"Revoke or reissue from the employee page\n"
+"Every change is kept in the history"
+
+msgid "Name, email or certificate ID"
+msgstr "Name email or certificate ID"
+
+msgid "They appear here as employees complete the experience."
+msgstr "They appear here as employees complete the experience"
+
+msgid "best %(n)s correct"
+msgstr "Best %(n)s correct"
+
+msgid "seen"
+msgstr "Seen"
+
+msgid "not yet"
+msgstr "Not yet"
+
+msgid "Passed, %(c)s of %(t)s"
+msgstr "Passed %(c)s of %(t)s"
+
+msgid "Not passed, %(c)s of %(t)s"
+msgstr "Not passed %(c)s of %(t)s"
+
+msgid "PDF (Arabic)"
+msgstr "PDF Arabic"
+
+msgid "PDF (English)"
+msgstr "PDF English"
+
+msgid ""
+"Issues a new certificate with a new ID. This one is revoked and the "
+"verification page points to the new one."
+msgstr ""
+"Issues a new certificate with a new ID\n"
+"This one is revoked and the verification page points to the new one"
+
+msgid "Issue a new certificate and revoke this one?"
+msgstr "Issue a new certificate and revoke this one"
+
+msgid ""
+"The public verification page will show this certificate as revoked. This "
+"cannot be undone. The employee can answer the questions again to earn a new "
+"certificate."
+msgstr ""
+"The public verification page will show this certificate as revoked\n"
+"This cannot be undone\n"
+"The employee can answer the questions again to earn a new certificate"
+
+msgid "Revoke this certificate? This cannot be undone."
+msgstr ""
+"Revoke this certificate\n"
+"This cannot be undone"
+
+msgid ""
+"%(title_ar)s, %(title_en)s — content version %(version)s. Based on server "
+"records: a verified work email, scenes seen and answers submitted."
+msgstr ""
+"%(title_ar)s %(title_en)s\n"
+"Content version %(version)s\n"
+"Based on server records\n"
+"A verified work email scenes seen and answers submitted"
+
+msgid "Started (%(n)s)"
+msgstr "Started %(n)s"
+
+msgid "Completed (%(n)s)"
+msgstr "Completed %(n)s"
+
+msgid "Cancel the schedule and return to draft?"
+msgstr "Cancel the schedule and return to draft"
+
+msgid "Sent (accepted by the server)"
+msgstr "Sent accepted by the server"
+
+msgid ""
+"“Sent” means the mail server accepted the message, not that it reached the "
+"inbox. “Delivered” appears only when the provider reports it. Opens are not "
+"tracked, because they are not reliable proof of reading."
+msgstr ""
+"Sent means the mail server accepted the message not that it reached the inbox\n"
+"Delivered appears only when the provider reports it\n"
+"Opens are not tracked because they are not reliable proof of reading"
+
+msgid "%(n)s message failed."
+msgid_plural "%(n)s messages failed."
+msgstr[0] "%(n)s message failed"
+msgstr[1] "%(n)s messages failed"
+
+msgid ""
+"Review the reasons in the message log before retrying. Bounced addresses are"
+" never retried."
+msgstr ""
+"Review the reasons in the message log before retrying\n"
+"Bounced addresses are never retried"
+
+msgid "Retry the failed messages now?"
+msgstr "Retry the failed messages now"
+
+msgid "Excluded: inactive"
+msgstr ""
+"Excluded\n"
+"Inactive"
+
+msgid "Excluded: address cannot receive email"
+msgstr ""
+"Excluded\n"
+"Address cannot receive email"
+
+msgid ""
+"The preview uses a sample first name. Each employee receives only their own "
+"copy, in their language."
+msgstr ""
+"The preview uses a sample first name\n"
+"Each employee receives only their own copy in their language"
+
+msgid "1. Basics"
+msgstr ""
+"1\n"
+"Basics"
+
+msgid "2. Message"
+msgstr ""
+"2\n"
+"Message"
+
+msgid ""
+"Write each language on its own; do not translate word for word. Available "
+"variables:"
+msgstr ""
+"Write each language on its own\n"
+"Do not translate word for word\n"
+"Available variables"
+
+msgid "3. Recipients"
+msgstr ""
+"3\n"
+"Recipients"
+
+msgid ""
+"Inactive employees and addresses that bounced are excluded automatically. "
+"You will see the exact number before sending."
+msgstr ""
+"Inactive employees and addresses that bounced are excluded automatically\n"
+"You will see the exact number before sending"
+
+msgid ""
+"Messages will go to the test mailbox only. No employee will receive "
+"anything."
+msgstr ""
+"Messages will go to the test mailbox only\n"
+"No employee will receive anything"
+
+msgid "Employees will receive this email in their inbox."
+msgstr "Employees will receive this email in their inbox"
+
+msgid "recipients, %(ar)s in Arabic, %(en)s in English"
+msgstr "Recipients %(ar)s in Arabic %(en)s in English"
+
+msgid ""
+"Each person receives a separate email addressed only to them. No one can see"
+" other recipients."
+msgstr ""
+"Each person receives a separate email addressed only to them\n"
+"No one can see other recipients"
+
+msgid "Type %(n)s to confirm you are sending to %(n)s people."
+msgstr "Type %(n)s to confirm you are sending to %(n)s people"
+
+msgid ""
+"Invitations, awareness messages and announcements, each sent in the "
+"employee's own language."
+msgstr ""
+"Invitations awareness messages and announcements each sent in the employee "
+"own language"
+
+msgid "test mode"
+msgstr "Test mode"
+
+msgid ""
+"Create an invitation to a program. You will preview both languages and send "
+"yourself a test before anything goes out."
+msgstr ""
+"Create an invitation to a program\n"
+"You will preview both languages and send yourself a test before anything goes out"
+
+msgid ""
+"Connection settings come from the server's environment, never from this page"
+" or the code repository."
+msgstr ""
+"Connection settings come from the server environment never from this page or"
+" the code repository"
+
+msgid "Test mode (sandbox)"
+msgstr "Test mode sandbox"
+
+msgid ""
+"Test mode is on, so every email goes to the sandbox and nobody receives real"
+" messages. To send for real, an operator must set EMAIL_TEST_MODE=false and "
+"the provider credentials on the server, then verify here."
+msgstr ""
+"Test mode is on so every email goes to the sandbox and nobody receives real messages\n"
+"To send for real an operator must set EMAIL_TEST_MODE=false and the provider credentials on the server then verify here"
+
+msgid ""
+"We send a 6-digit code to your own inbox through the provider. Entering it "
+"proves that emails really arrive, not only that the server accepted them."
+msgstr ""
+"We send a 6 digit code to your own inbox through the provider\n"
+"Entering it proves that emails really arrive not only that the server accepted them"
+
+msgid ""
+"Creates a new certificate with the employee's current name (for example "
+"after a name correction). This one is revoked and points to the new one."
+msgstr ""
+"Creates a new certificate with the employee current name for example after a name correction\n"
+"This one is revoked and points to the new one"
+
+msgid ""
+"The public verification page will show this certificate as revoked. This "
+"cannot be undone; you can reissue instead if the employee should still hold "
+"a certificate."
+msgstr ""
+"The public verification page will show this certificate as revoked\n"
+"This cannot be undone\n"
+"You can reissue instead if the employee should still hold a certificate"
+
+msgid ""
+"Certificates are issued automatically when an employee passes the final "
+"quiz. Revoke or reissue them here; every change is kept in the history."
+msgstr ""
+"Certificates are issued automatically when an employee passes the final quiz\n"
+"Revoke or reissue them here\n"
+"Every change is kept in the history"
+
+msgid "They will appear here as employees pass the final quiz."
+msgstr "They will appear here as employees pass the final quiz"
+
+msgid ""
+"Each certificate has an ID and a QR code that anyone can use to confirm it "
+"is genuine."
+msgstr ""
+"Each certificate has an ID and a QR code that anyone can use to confirm it "
+"is genuine"
+
+msgid "Completed on %(date)s, score %(score)s%%"
+msgstr "Completed on %(date)s score %(score)s percent"
+
+msgid ""
+"Finish a program's lessons and pass its final quiz to earn your certificate."
+msgstr ""
+"Finish a program lessons and pass its final quiz to earn your certificate"
+
+msgid ""
+"Check that a certificate from EVE'S ARTS Academy is genuine and still valid."
+msgstr ""
+"Check that a certificate from EVES ARTS Academy is genuine and still valid"
+
+msgid ""
+"Too many checks from your connection. Please wait a few minutes and try "
+"again."
+msgstr ""
+"Too many checks from your connection\n"
+"Please wait a few minutes and try again"
+
+msgid "It was replaced by a newer certificate:"
+msgstr "It was replaced by a newer certificate"
+
+msgid "No certificate found with this ID."
+msgstr "No certificate found with this ID"
+
+msgid ""
+"Check the ID printed under the QR code — it looks like EVA-XXXXX-XXXXX."
+msgstr ""
+"Check the ID printed under the QR code\n"
+"It looks like EVA-XXXXX-XXXXX"
+
+msgid ""
+"This page shows only the information needed to confirm a certificate. It "
+"never shows scores, email addresses or other personal details."
+msgstr ""
+"This page shows only the information needed to confirm a certificate\n"
+"It never shows scores email addresses or other personal details"
+
+msgid "Welcome, %(name)s"
+msgstr "Welcome %(name)s"
+
+msgid "This is your learning space at EVE'S ARTS Academy."
+msgstr "This is your learning space at EVES ARTS Academy"
+
+msgid ""
+"When a program is assigned to you, it will appear here and you will also "
+"receive an email."
+msgstr ""
+"When a program is assigned to you it will appear here and you will also "
+"receive an email"
+
+msgid "Hello %(name)s,"
+msgstr "Hello %(name)s"
+
+msgid ""
+"Well done on completing %(title)s. Your certificate is attached as a PDF."
+msgstr ""
+"Well done on completing %(title)s\n"
+"Your certificate is attached as a PDF"
+
+msgid ""
+"To view or download it again on any device, open %(frontend_url)s and "
+"confirm your work email."
+msgstr ""
+"To view or download it again on any device open %(frontend_url)s and confirm"
+" your work email"
+
+msgid "Anyone can confirm it here:"
+msgstr "Anyone can confirm it here"
+
+msgid "Here is your code to continue:"
+msgstr "Here is your code to continue"
+
+msgid ""
+"It works once, for %(minutes)s minutes. Never share it with anyone — not "
+"even someone who says they are from IT."
+msgstr ""
+"It works once for %(minutes)s minutes\n"
+"Never share it with anyone\n"
+"Not even someone who says they are from IT"
+
+msgid ""
+"If you didn't ask for this code, you can ignore this email. If you keep "
+"receiving codes you didn't request, tell %(report_contact)s."
+msgstr ""
+"If you did not ask for this code you can ignore this email\n"
+"If you keep receiving codes you did not request tell %(report_contact)s"
+
+msgid "If the button does not work, copy this link into your browser:"
+msgstr "If the button does not work copy this link into your browser"
+
+msgid ""
+"This message was sent to you individually by the %(company_name)s Academy "
+"for internal training purposes."
+msgstr ""
+"This message was sent to you individually by the %(company_name)s Academy "
+"for internal training purposes"
+
+msgid ""
+"Tap the button below to sign in to the Academy. You don't need a password."
+msgstr ""
+"Tap the button below to sign in to the Academy\n"
+"You do not need a password"
+
+msgid ""
+"The link works once and expires in %(minutes)s minutes. If you didn't ask to"
+" sign in, you can ignore this email — nobody can sign in without opening "
+"this link."
+msgstr ""
+"The link works once and expires in %(minutes)s minutes\n"
+"If you did not ask to sign in you can ignore this email\n"
+"Nobody can sign in without opening this link"
+
+msgid "EVE'S ARTS Academy – home"
+msgstr ""
+"EVES ARTS Academy\n"
+"Home"
+
+msgid ""
+"Short, practical lessons to help you stay safe at work. Each lesson takes "
+"about 5 minutes."
+msgstr ""
+"Short practical lessons to help you stay safe at work\n"
+"Each lesson takes about 5 minutes"
+
+msgid "You finished every lesson — now the final quiz"
+msgstr ""
+"You finished every lesson\n"
+"Now the final quiz"
+
+msgid "Score %(mark)s%% or more to earn your certificate."
+msgstr "Score %(mark)s percent or more to earn your certificate"
+
+msgid "A real-life example"
+msgstr "A real life example"
+
+msgid "What to do, step by step"
+msgstr "What to do step by step"
+
+msgid "your answer"
+msgstr "Your answer"
+
+msgid "correct answer"
+msgstr "Correct answer"
+
+msgid "Correct — well done!"
+msgstr ""
+"Correct\n"
+"Well done"
+
+msgid "Not quite — and that's how we learn."
+msgstr ""
+"Not quite\n"
+"And that is how we learn"
+
+msgid ""
+"Facts and recommendations in this lesson are based on these official "
+"sources. Examples and workplace situations are illustrative."
+msgstr ""
+"Facts and recommendations in this lesson are based on these official sources\n"
+"Examples and workplace situations are illustrative"
+
+msgid "This employee hasn't signed in yet, so there is no progress to show."
+msgstr "This employee has not signed in yet so there is no progress to show"
+
+msgid "completed"
+msgstr "Completed"
+
+msgid "opened"
+msgstr "Opened"
+
+msgid "No attempts yet."
+msgstr "No attempts yet"
+
+msgid "%(used)s of %(allowed)s attempts used."
+msgstr "%(used)s of %(allowed)s attempts used"
+
+msgid ""
+"Changes apply to attempts started from now on. Attempts already started keep"
+" the pass mark they began with."
+msgstr ""
+"Changes apply to attempts started from now on\n"
+"Attempts already started keep the pass mark they began with"
+
+msgid ""
+"Lessons and quiz questions are reviewed in the content files and loaded with"
+" load_content. Here you publish programs, set the pass mark and attempts, "
+"and follow completion."
+msgstr ""
+"Lessons and quiz questions are reviewed in the content files and loaded with load_content\n"
+"Here you publish programs set the pass mark and attempts and follow completion"
+
+msgid "Pass mark, %(n)s attempts"
+msgstr "Pass mark %(n)s attempts"
+
+msgid "Certified (%(c)s of %(n)s)"
+msgstr "Certified %(c)s of %(n)s"
+
+msgid ""
+"Based on real activity: signing in, finishing lessons and passing the quiz. "
+"Email opens are not counted as reading."
+msgstr ""
+"Based on real activity\n"
+"Signing in finishing lessons and passing the quiz\n"
+"Email opens are not counted as reading"
+
+msgid "Certified (%(n)s)"
+msgstr "Certified %(n)s"
+
+msgid "Showing the first 500 employees. Export the report to see everyone."
+msgstr ""
+"Showing the first 500 employees\n"
+"Export the report to see everyone"
+
+msgid "Preview: this program is not published yet. Employees cannot see it."
+msgstr ""
+"Preview\n"
+"This program is not published yet\n"
+"Employees cannot see it"
+
+msgid "Final quiz score: %(score)s%%"
+msgstr "Final quiz score %(score)s percent"
+
+msgid "Download certificate (PDF)"
+msgstr "Download certificate PDF"
+
+msgid "The final quiz opens when you have finished every lesson."
+msgstr "The final quiz opens when you have finished every lesson"
+
+msgid "Only you and the Academy administrators can see your progress."
+msgstr "Only you and the Academy administrators can see your progress"
+
+msgid "%(n)s question. Answer all of them, then submit."
+msgid_plural "%(n)s questions. Answer all of them, then submit."
+msgstr[0] ""
+"%(n)s question\n"
+"Answer all of them then submit"
+msgstr[1] ""
+"%(n)s questions\n"
+"Answer all of them then submit"
+
+msgid "Give each step a different number."
+msgstr "Give each step a different number"
+
+msgid "Choose an answer."
+msgstr "Choose an answer"
+
+msgid "Choose a number for each step: 1 for what you do first."
+msgstr ""
+"Choose a number for each step\n"
+"1 for what you do first"
+
+msgid ""
+"Check your answers before you submit — you can't change them afterwards."
+msgstr ""
+"Check your answers before you submit\n"
+"You cannot change them afterwards"
+
+msgid "Submitting…"
+msgstr "Submitting"
+
+msgid "You passed — your certificate is ready."
+msgstr ""
+"You passed\n"
+"Your certificate is ready"
+
+msgid ""
+"There is no time limit. Take your time and read each question carefully."
+msgstr ""
+"There is no time limit\n"
+"Take your time and read each question carefully"
+
+msgid ""
+"Questions cover all four modules: choose the best answer, judge workplace "
+"situations, and put steps in order."
+msgstr ""
+"Questions cover all four modules\n"
+"Choose the best answer judge workplace situations and put steps in order"
+
+msgid ""
+"An attempt counts as soon as you start it. If you leave, you can come back "
+"and finish the same attempt."
+msgstr ""
+"An attempt counts as soon as you start it\n"
+"If you leave you can come back and finish the same attempt"
+
+msgid ""
+"After you submit, you will see the correct answers with a short explanation."
+msgstr ""
+"After you submit you will see the correct answers with a short explanation"
+
+msgid "The quiz for this program isn't ready yet."
+msgstr "The quiz for this program is not ready yet"
+
+msgid "Opening…"
+msgstr "Opening"
+
+msgid "You have used all your attempts."
+msgstr "You have used all your attempts"
+
+msgid ""
+"Please contact the Academy team — they can review your results and allow "
+"another attempt."
+msgstr ""
+"Please contact the Academy team\n"
+"They can review your results and allow another attempt"
+
+msgid "Congratulations — you passed!"
+msgstr ""
+"Congratulations\n"
+"You passed"
+
+msgid "You completed the program. Your certificate is ready to download."
+msgstr ""
+"You completed the program\n"
+"Your certificate is ready to download"
+
+msgid "Not this time — you're close"
+msgstr ""
+"Not this time\n"
+"You are close"
+
+msgid ""
+"You need %(mark)s%% to pass. Read the explanations below, revisit the "
+"lessons you found hard, then try again."
+msgstr ""
+"You need %(mark)s percent to pass\n"
+"Read the explanations below revisit the lessons you found hard then try again"
+
+msgid "Try again (%(n)s attempt left)"
+msgid_plural "Try again (%(n)s attempts left)"
+msgstr[0] "Try again %(n)s attempt left"
+msgstr[1] "Try again %(n)s attempts left"
+
+msgid ""
+"You have used all your attempts. Please contact the Academy team — they can "
+"review your results and allow another attempt."
+msgstr ""
+"You have used all your attempts\n"
+"Please contact the Academy team\n"
+"They can review your results and allow another attempt"
+
+msgid "Lessons, emails and certificates will use this language."
+msgstr "Lessons emails and certificates will use this language"
+
+msgid "To correct your details, contact the Academy team."
+msgstr "To correct your details contact the Academy team"
+
+msgid ""
+"Every administrative action is recorded here and cannot be edited or "
+"deleted."
+msgstr ""
+"Every administrative action is recorded here and cannot be edited or deleted"
+
+msgid ""
+"Test mode: emails go to the test mailbox only. No real employee receives "
+"anything."
+msgstr ""
+"Test mode\n"
+"Emails go to the test mailbox only\n"
+"No real employee receives anything"
+
+msgid "Departments & branches"
+msgstr "Departments and branches"
+
+msgid "Programs & reports"
+msgstr "Programs and reports"
+
+msgid "Hello, %(name)s"
+msgstr "Hello %(name)s"
+
+msgid "Academy administration at a glance."
+msgstr "Academy administration at a glance"
+
+msgid "Arabic / English readers"
+msgstr "Arabic or English readers"
+
+msgid ""
+"Start by importing your employees, then create your first invitation "
+"campaign."
+msgstr ""
+"Start by importing your employees then create your first invitation campaign"
+
+msgid "Correcting the email address will clear this status."
+msgstr "Correcting the email address will clear this status"
+
+msgid "Import an Excel or CSV file, or add employees one by one."
+msgstr "Import an Excel or CSV file or add employees one by one"
+
+msgid "Rows with errors (skipped)"
+msgstr "Rows with errors skipped"
+
+msgid "Repeated in the file (skipped)"
+msgstr "Repeated in the file skipped"
+
+msgid "%(total)s rows read, %(unchanged)s already up to date."
+msgstr "%(total)s rows read %(unchanged)s already up to date"
+
+msgid "No language given: Arabic will be used"
+msgstr ""
+"No language given\n"
+"Arabic will be used"
+
+msgid "Showing the first 500 of %(row_count)s rows."
+msgstr "Showing the first 500 of %(row_count)s rows"
+
+msgid "All rows are valid."
+msgstr "All rows are valid"
+
+msgid "Import (%(n)s new)"
+msgstr "Import %(n)s new"
+
+msgid "Discard this import? No employees will be changed."
+msgstr ""
+"Discard this import\n"
+"No employees will be changed"
+
+msgid ""
+"Step 1 of 2: upload your file. Nothing changes until you review and confirm."
+msgstr ""
+"Step 1 of 2\n"
+"Upload your file\n"
+"Nothing changes until you review and confirm"
+
+msgid ""
+"Maximum 5 MB and 20,000 rows. Only the first sheet of an Excel file is read."
+msgstr ""
+"Maximum 5 MB and 20 000 rows\n"
+"Only the first sheet of an Excel file is read"
+
+msgid ""
+"The first row must contain column titles. Titles can be in English or "
+"Arabic:"
+msgstr ""
+"The first row must contain column titles\n"
+"Titles can be in English or Arabic"
+
+msgid "No (Arabic if empty)"
+msgstr "No Arabic if empty"
+
+msgid "separate with ;"
+msgstr "Separate with"
+
+msgid "No (active if empty)"
+msgstr "No active if empty"
+
+msgid "Download a blank template (CSV)"
+msgstr "Download a blank template CSV"
+
+msgid ""
+"Used to organise employees and to choose who a course is assigned to. "
+"Imports create missing names automatically."
+msgstr ""
+"Used to organise employees and to choose who a course is assigned to\n"
+"Imports create missing names automatically"
+
+msgid "Too many sign-in attempts"
+msgstr "Too many sign in attempts"
+
+msgid ""
+"For your security, sign-in is paused for 15 minutes. Please try again later "
+"or contact the Academy team."
+msgstr ""
+"For your security sign in is paused for 15 minutes\n"
+"Please try again later or contact the Academy team"
+
+msgid "Sign in with your work email."
+msgstr "Sign in with your work email"
+
+msgid "The email or password is not correct. Please try again."
+msgstr ""
+"The email or password is not correct\n"
+"Please try again"
+
+msgid "Real email blocked: no allowed addresses are set"
+msgstr ""
+"Real email blocked\n"
+"No allowed addresses are set"
+
+msgid "Course passed, with certificate"
+msgstr "Course passed with certificate"
+
+msgid "Accepted by the local test mailbox; it never left this computer."
+msgstr ""
+"Accepted by the local test mailbox\n"
+"It never left this computer"
+
+msgid "Delivered to recipient's server"
+msgstr "Delivered to recipient server"
+
+msgid ""
+"Every transactional email the platform decided to send, and what happened to"
+" it. Addresses are masked; codes, links and message bodies are never stored."
+msgstr ""
+"Every transactional email the platform decided to send and what happened to it\n"
+"Addresses are masked\n"
+"Codes links and message bodies are never stored"
+
+msgid "Not sent (blocked)"
+msgstr "Not sent blocked"
+
+msgid ""
+"Sending is switched off: no verified mail server. New messages are recorded "
+"as blocked."
+msgstr ""
+"Sending is switched off\n"
+"No verified mail server\n"
+"New messages are recorded as blocked"
+
+msgid "Sign-in code"
+msgstr "Sign in code"
+
+msgid ""
+"Test mode is on: messages go to the local test mailbox and never leave this "
+"computer."
+msgstr ""
+"Test mode is on\n"
+"Messages go to the local test mailbox and never leave this computer"
+
+msgid ""
+"The mail server relays everything to the local test mailbox. “Delivered” "
+"here means delivered to that mailbox, not to a real inbox."
+msgstr ""
+"The mail server relays everything to the local test mailbox\n"
+"Delivered here means delivered to that mailbox not to a real inbox"
+
+msgid ""
+"They appear here when someone requests a code or receives a certificate."
+msgstr ""
+"They appear here when someone requests a code or receives a certificate"
+
+msgid "Welcome (email confirmed)"
+msgstr "Welcome email confirmed"
+
+msgid "outbound email"
+msgstr "Outbound email"
+
+msgid "outbound emails"
+msgstr "Outbound emails"
+
+msgid "source"
+msgstr "Source"
+
+msgid "test mailbox"
+msgstr "Test mailbox"
+
+msgid "at EVE'S ARTS Academy"
+msgstr "at EVES ARTS Academy"
+
+msgid "required"
+msgstr "Required"
+
+msgid "of"
+msgstr "Of"
+
+msgid "job role"
+msgstr "Job role"
+
+msgid "job roles"
+msgstr "Job roles"
+
+msgid "start date"
+msgstr "Start date"
+
+msgid "Welcome to EVE'S ARTS Academy"
+msgstr "Welcome to EVES ARTS Academy"
+
+msgid "EVE'S ARTS Academy"
+msgstr "EVES ARTS Academy"
+
+msgid "Pass mark %(mark)s%%"
+msgstr "Pass mark %(mark)s percent"
+
+msgid "…"
+msgstr " "
+
+msgid "Enter a valid value."
+msgstr "Enter a valid value"
+
+msgid "Enter a valid URL."
+msgstr "Enter a valid URL"
+
+msgid "Enter a valid integer."
+msgstr "Enter a valid integer"
+
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address"
+
+msgid ""
+"Enter a valid “slug” consisting of letters, numbers, underscores or hyphens."
+msgstr ""
+"Enter a valid slug consisting of letters numbers underscores or hyphens"
+
+msgid ""
+"Enter a valid “slug” consisting of Unicode letters, numbers, underscores, or"
+" hyphens."
+msgstr ""
+"Enter a valid slug consisting of Unicode letters numbers underscores or "
+"hyphens"
+
+msgid "Enter a valid IPv4 address."
+msgstr "Enter a valid IPv4 address"
+
+msgid "Enter a valid IPv6 address."
+msgstr "Enter a valid IPv6 address"
+
+msgid "Enter a valid IPv4 or IPv6 address."
+msgstr "Enter a valid IPv4 or IPv6 address"
+
+msgid "Enter only digits separated by commas."
+msgstr "Enter only digits separated by commas"
+
+#, python-format
+msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
+msgstr "Ensure this value is %(limit_value)s it is %(show_value)s"
+
+#, python-format
+msgid "Ensure this value is less than or equal to %(limit_value)s."
+msgstr "Ensure this value is less than or equal to %(limit_value)s"
+
+#, python-format
+msgid "Ensure this value is greater than or equal to %(limit_value)s."
+msgstr "Ensure this value is greater than or equal to %(limit_value)s"
+
+#, python-format
+msgid ""
+"Ensure this value has at least %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at least %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+"Ensure this value has at least %(limit_value)d character it has "
+"%(show_value)d"
+msgstr[1] ""
+"Ensure this value has at least %(limit_value)d characters it has "
+"%(show_value)d"
+
+#, python-format
+msgid ""
+"Ensure this value has at most %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at most %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+"Ensure this value has at most %(limit_value)d character it has "
+"%(show_value)d"
+msgstr[1] ""
+"Ensure this value has at most %(limit_value)d characters it has "
+"%(show_value)d"
+
+msgid "Enter a number."
+msgstr "Enter a number"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "Ensure that there are no more than %(max)s digit in total"
+msgstr[1] "Ensure that there are no more than %(max)s digits in total"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "Ensure that there are no more than %(max)s decimal place"
+msgstr[1] "Ensure that there are no more than %(max)s decimal places"
+
+#, python-format
+msgid ""
+"Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural ""
+"Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] ""
+"Ensure that there are no more than %(max)s digit before the decimal point"
+msgstr[1] ""
+"Ensure that there are no more than %(max)s digits before the decimal point"
+
+#, python-format
+msgid ""
+"File extension “%(extension)s” is not allowed. Allowed extensions are: "
+"%(allowed_extensions)s."
+msgstr ""
+"File extension %(extension)s is not allowed\n"
+"Allowed extensions are %(allowed_extensions)s"
+
+msgid "Null characters are not allowed."
+msgstr "Null characters are not allowed"
+
+msgid "and"
+msgstr "And"
+
+#, python-format
+msgid "%(model_name)s with this %(field_labels)s already exists."
+msgstr "%(model_name)s with this %(field_labels)s already exists"
+
+msgid "This field cannot be null."
+msgstr "This field cannot be null"
+
+msgid "This field cannot be blank."
+msgstr "This field cannot be blank"
+
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists."
+msgstr "%(model_name)s with this %(field_label)s already exists"
+
+#, python-format
+msgid ""
+"%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
+msgstr ""
+"%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s"
+
+#, python-format
+msgid "Field of type: %(field_type)s"
+msgstr "Field of type %(field_type)s"
+
+#, python-format
+msgid "“%(value)s” value must be either True or False."
+msgstr "%(value)s value must be either True or False"
+
+#, python-format
+msgid "“%(value)s” value must be either True, False, or None."
+msgstr "%(value)s value must be either True False or None"
+
+msgid "Boolean (Either True or False)"
+msgstr "Boolean Either True or False"
+
+#, python-format
+msgid "String (up to %(max_length)s)"
+msgstr "String up to %(max_length)s"
+
+msgid "Comma-separated integers"
+msgstr "Comma separated integers"
+
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
+"format."
+msgstr ""
+"%(value)s value has an invalid date format\n"
+"It must be in YYYY MM DD format"
+
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD) but it is an invalid "
+"date."
+msgstr ""
+"%(value)s value has the correct format YYYY MM DD but it is an invalid date"
+
+msgid "Date (without time)"
+msgstr "Date without time"
+
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in YYYY-MM-DD "
+"HH:MM[:ss[.uuuuuu]][TZ] format."
+msgstr ""
+"%(value)s value has an invalid format\n"
+"It must be in YYYY MM DD HH:MM:ss.uuuuuuTZ format"
+
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD "
+"HH:MM[:ss[.uuuuuu]][TZ]) but it is an invalid date/time."
+msgstr ""
+"%(value)s value has the correct format YYYY MM DD HH:MM:ss.uuuuuuTZ but it "
+"is an invalid date or time"
+
+msgid "Date (with time)"
+msgstr "Date with time"
+
+#, python-format
+msgid "“%(value)s” value must be a decimal number."
+msgstr "%(value)s value must be a decimal number"
+
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in [DD] "
+"[[HH:]MM:]ss[.uuuuuu] format."
+msgstr ""
+"%(value)s value has an invalid format\n"
+"It must be in DD HH:MM:ss.uuuuuu format"
+
+#, python-format
+msgid "“%(value)s” value must be a float."
+msgstr "%(value)s value must be a float"
+
+#, python-format
+msgid "“%(value)s” value must be an integer."
+msgstr "%(value)s value must be an integer"
+
+msgid "Big (8 byte) integer"
+msgstr "Big 8 byte integer"
+
+#, python-format
+msgid "“%(value)s” value must be either None, True or False."
+msgstr "%(value)s value must be either None True or False"
+
+msgid "Boolean (Either True, False or None)"
+msgstr "Boolean Either True False or None"
+
+#, python-format
+msgid "Slug (up to %(max_length)s)"
+msgstr "Slug up to %(max_length)s"
+
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in HH:MM[:ss[.uuuuuu]] "
+"format."
+msgstr ""
+"%(value)s value has an invalid format\n"
+"It must be in HH:MM:ss.uuuuuu format"
+
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is an "
+"invalid time."
+msgstr ""
+"%(value)s value has the correct format HH:MM:ss.uuuuuu but it is an invalid "
+"time"
+
+#, python-format
+msgid "“%(value)s” is not a valid UUID."
+msgstr "%(value)s is not a valid UUID"
+
+msgid "Value must be valid JSON."
+msgstr "Value must be valid JSON"
+
+msgid "Foreign Key (type determined by related field)"
+msgstr "Foreign Key type determined by related field"
+
+msgid "One-to-one relationship"
+msgstr "One to one relationship"
+
+msgid "Many-to-many relationship"
+msgstr "Many to many relationship"
+
+msgid ":?.!"
+msgstr " "
+
+msgid "This field is required."
+msgstr "This field is required"
+
+msgid "Enter a whole number."
+msgstr "Enter a whole number"
+
+msgid "Enter a valid date."
+msgstr "Enter a valid date"
+
+msgid "Enter a valid time."
+msgstr "Enter a valid time"
+
+msgid "Enter a valid date/time."
+msgstr "Enter a valid date or time"
+
+msgid "Enter a valid duration."
+msgstr "Enter a valid duration"
+
+#, python-brace-format
+msgid "The number of days must be between {min_days} and {max_days}."
+msgstr "The number of days must be between {min_days} and {max_days}"
+
+msgid "No file was submitted. Check the encoding type on the form."
+msgstr ""
+"No file was submitted\n"
+"Check the encoding type on the form"
+
+msgid "No file was submitted."
+msgstr "No file was submitted"
+
+msgid "The submitted file is empty."
+msgstr "The submitted file is empty"
+
+#, python-format
+msgid ""
+"Ensure this filename has at most %(max)d character (it has %(length)d)."
+msgid_plural ""
+"Ensure this filename has at most %(max)d characters (it has %(length)d)."
+msgstr[0] ""
+"Ensure this filename has at most %(max)d character it has %(length)d"
+msgstr[1] ""
+"Ensure this filename has at most %(max)d characters it has %(length)d"
+
+msgid "Please either submit a file or check the clear checkbox, not both."
+msgstr "Please either submit a file or check the clear checkbox not both"
+
+msgid ""
+"Upload a valid image. The file you uploaded was either not an image or a "
+"corrupted image."
+msgstr ""
+"Upload a valid image\n"
+"The file you uploaded was either not an image or a corrupted image"
+
+#, python-format
+msgid "Select a valid choice. %(value)s is not one of the available choices."
+msgstr ""
+"Select a valid choice\n"
+"%(value)s is not one of the available choices"
+
+msgid "Enter a list of values."
+msgstr "Enter a list of values"
+
+msgid "Enter a complete value."
+msgstr "Enter a complete value"
+
+msgid "Enter a valid UUID."
+msgstr "Enter a valid UUID"
+
+msgid "Enter a valid JSON."
+msgstr "Enter a valid JSON"
+
+msgid ":"
+msgstr " "
+
+#, python-format
+msgid "(Hidden field %(name)s) %(error)s"
+msgstr "Hidden field %(name)s %(error)s"
+
+#, python-format
+msgid ""
+"ManagementForm data is missing or has been tampered with. Missing fields: "
+"%(field_names)s. You may need to file a bug report if the issue persists."
+msgstr ""
+"ManagementForm data is missing or has been tampered with\n"
+"Missing fields %(field_names)s\n"
+"You may need to file a bug report if the issue persists"
+
+#, python-format
+msgid "Please submit at most %d form."
+msgid_plural "Please submit at most %d forms."
+msgstr[0] "Please submit at most %d form"
+msgstr[1] "Please submit at most %d forms"
+
+#, python-format
+msgid "Please submit at least %d form."
+msgid_plural "Please submit at least %d forms."
+msgstr[0] "Please submit at least %d form"
+msgstr[1] "Please submit at least %d forms"
+
+#, python-format
+msgid "Please correct the duplicate data for %(field)s."
+msgstr "Please correct the duplicate data for %(field)s"
+
+#, python-format
+msgid "Please correct the duplicate data for %(field)s, which must be unique."
+msgstr "Please correct the duplicate data for %(field)s which must be unique"
+
+#, python-format
+msgid ""
+"Please correct the duplicate data for %(field_name)s which must be unique "
+"for the %(lookup)s in %(date_field)s."
+msgstr ""
+"Please correct the duplicate data for %(field_name)s which must be unique "
+"for the %(lookup)s in %(date_field)s"
+
+msgid "Please correct the duplicate values below."
+msgstr "Please correct the duplicate values below"
+
+msgid "The inline value did not match the parent instance."
+msgstr "The inline value did not match the parent instance"
+
+msgid ""
+"Select a valid choice. That choice is not one of the available choices."
+msgstr ""
+"Select a valid choice\n"
+"That choice is not one of the available choices"
+
+#, python-format
+msgid "“%(pk)s” is not a valid value."
+msgstr "%(pk)s is not a valid value"
+
+#, python-format
+msgid ""
+"%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; it "
+"may be ambiguous or it may not exist."
+msgstr ""
+"%(datetime)s could not be interpreted in time zone %(current_timezone)s\n"
+"It may be ambiguous or it may not exist"
+
+msgid "yes,no,maybe"
+msgstr "Yes no maybe"
+
+msgid "p.m."
+msgstr "P.m"
+
+msgid "a.m."
+msgstr "A.m"
+
+msgid "midnight"
+msgstr "Midnight"
+
+msgid "noon"
+msgstr "Noon"
+
+msgid "jan"
+msgstr "Jan"
+
+msgid "feb"
+msgstr "Feb"
+
+msgid "mar"
+msgstr "Mar"
+
+msgid "apr"
+msgstr "Apr"
+
+msgid "may"
+msgstr "May"
+
+msgid "jun"
+msgstr "Jun"
+
+msgid "jul"
+msgstr "Jul"
+
+msgid "aug"
+msgstr "Aug"
+
+msgid "sep"
+msgstr "Sep"
+
+msgid "oct"
+msgstr "Oct"
+
+msgid "nov"
+msgstr "Nov"
+
+msgid "dec"
+msgstr "Dec"
+
+msgctxt "abbrev. month"
+msgid "Jan."
+msgstr "Jan"
+
+msgctxt "abbrev. month"
+msgid "Feb."
+msgstr "Feb"
+
+msgctxt "abbrev. month"
+msgid "Aug."
+msgstr "Aug"
+
+msgctxt "abbrev. month"
+msgid "Sept."
+msgstr "Sept"
+
+msgctxt "abbrev. month"
+msgid "Oct."
+msgstr "Oct"
+
+msgctxt "abbrev. month"
+msgid "Nov."
+msgstr "Nov"
+
+msgctxt "abbrev. month"
+msgid "Dec."
+msgstr "Dec"
+
+msgid "This is not a valid IPv6 address."
+msgstr "This is not a valid IPv6 address"
+
+#, python-format
+msgctxt "String to return when truncating text"
+msgid "%(truncated_text)s…"
+msgstr "%(truncated_text)s"
+
+msgid "or"
+msgstr "Or"
+
+msgid "CSRF verification failed. Request aborted."
+msgstr ""
+"CSRF verification failed\n"
+"Request aborted"
+
+msgid ""
+"You are seeing this message because this HTTPS site requires a “Referer "
+"header” to be sent by your web browser, but none was sent. This header is "
+"required for security reasons, to ensure that your browser is not being "
+"hijacked by third parties."
+msgstr ""
+"You are seeing this message because this HTTPS site requires a Referer header to be sent by your web browser but none was sent\n"
+"This header is required for security reasons to ensure that your browser is not being hijacked by third parties"
+
+msgid ""
+"If you have configured your browser to disable “Referer” headers, please re-"
+"enable them, at least for this site, or for HTTPS connections, or for “same-"
+"origin” requests."
+msgstr ""
+"If you have configured your browser to disable Referer headers please re "
+"enable them at least for this site or for HTTPS connections or for same "
+"origin requests"
+
+msgid ""
+"If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or"
+" including the “Referrer-Policy: no-referrer” header, please remove them. "
+"The CSRF protection requires the “Referer” header to do strict referer "
+"checking. If you’re concerned about privacy, use alternatives like <a "
+"rel=\"noreferrer\" …> for links to third-party sites."
+msgstr ""
+"If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or including the Referrer Policy\n"
+"No referrer header please remove them\n"
+"The CSRF protection requires the Referer header to do strict referer checking\n"
+"If you are concerned about privacy use alternatives like <a rel=\"noreferrer\" …> for links to third party sites"
+
+msgid ""
+"You are seeing this message because this site requires a CSRF cookie when "
+"submitting forms. This cookie is required for security reasons, to ensure "
+"that your browser is not being hijacked by third parties."
+msgstr ""
+"You are seeing this message because this site requires a CSRF cookie when submitting forms\n"
+"This cookie is required for security reasons to ensure that your browser is not being hijacked by third parties"
+
+msgid ""
+"If you have configured your browser to disable cookies, please re-enable "
+"them, at least for this site, or for “same-origin” requests."
+msgstr ""
+"If you have configured your browser to disable cookies please re enable them"
+" at least for this site or for same origin requests"
+
+msgid "More information is available with DEBUG=True."
+msgstr "More information is available with DEBUG=True"
+
+#, python-format
+msgid ""
+"Future %(verbose_name_plural)s not available because "
+"%(class_name)s.allow_future is False."
+msgstr ""
+"Future %(verbose_name_plural)s not available because "
+"%(class_name)s.allow_future is False"
+
+#, python-format
+msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
+msgstr "Invalid date string %(datestr)s given format %(format)s"
+
+msgid "Page is not “last”, nor can it be converted to an int."
+msgstr "Page is not last nor can it be converted to an int"
+
+#, python-format
+msgid "Invalid page (%(page_number)s): %(message)s"
+msgstr "Invalid page %(page_number)s %(message)s"
+
+#, python-format
+msgid "Empty list and “%(class_name)s.allow_empty” is False."
+msgstr "Empty list and %(class_name)s.allow_empty is False"
+
+msgid "Directory indexes are not allowed here."
+msgstr "Directory indexes are not allowed here"
+
+#, python-format
+msgid "“%(path)s” does not exist"
+msgstr "%(path)s does not exist"
+
+msgid "The install worked successfully! Congratulations!"
+msgstr ""
+"The install worked successfully\n"
+"Congratulations"
+
+#, python-format
+msgid ""
+"You are seeing this page because <a "
+"href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/#debug\" "
+"target=\"_blank\" rel=\"noopener\">DEBUG=True</a> is in your settings file "
+"and you have not configured any URLs."
+msgstr ""
+"You are seeing this page because <a "
+"href=\"https://docs.djangoproject.com/en/%(version)s/ref/settings/#debug\" "
+"target=\"_blank\" rel=\"noopener\">DEBUG=True</a> is in your settings file "
+"and you have not configured any URLs"
+
+msgid "Topics, references, &amp; how-to’s"
+msgstr "Topics references &amp; how to"
+
+msgid "Tutorial: A Polling App"
+msgstr ""
+"Tutorial\n"
+"A Polling App"
+
+msgid "Connect, get help, or contribute"
+msgstr "Connect get help or contribute"
+
+#, python-format
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "Successfully deleted %(count)d %(items)s"
+
+#, python-format
+msgid ""
+"Please enter the correct %(username)s and password for a staff account. Note"
+" that both fields may be case-sensitive."
+msgstr ""
+"Please enter the correct %(username)s and password for a staff account\n"
+"Note that both fields may be case sensitive"
+
+msgid "Action:"
+msgstr "Action"
+
+msgid "action time"
+msgstr "Action time"
+
+msgid "user"
+msgstr "User"
+
+msgid "content type"
+msgstr "Content type"
+
+msgid "object id"
+msgstr "Object id"
+
+msgid "object repr"
+msgstr "Object repr"
+
+msgid "action flag"
+msgstr "Action flag"
+
+msgid "change message"
+msgstr "Change message"
+
+msgid "log entry"
+msgstr "Log entry"
+
+msgid "log entries"
+msgstr "Log entries"
+
+#, python-format
+msgid "Added “%(object)s”."
+msgstr "Added %(object)s"
+
+#, python-format
+msgid "Changed “%(object)s” — %(changes)s"
+msgstr ""
+"Changed %(object)s\n"
+"%(changes)s"
+
+#, python-format
+msgid "Deleted “%(object)s.”"
+msgstr "Deleted %(object)s"
+
+#, python-brace-format
+msgid "Added {name} “{object}”."
+msgstr "Added {name} {object}"
+
+#, python-brace-format
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "Changed {fields} for {name} {object}"
+
+#, python-brace-format
+msgid "Changed {fields}."
+msgstr "Changed {fields}"
+
+#, python-brace-format
+msgid "Deleted {name} “{object}”."
+msgstr "Deleted {name} {object}"
+
+msgid "No fields changed."
+msgstr "No fields changed"
+
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr "Hold down Control or Command on a Mac to select more than one"
+
+msgid "Select this object for an action - {}"
+msgstr ""
+"Select this object for an action\n"
+"{}"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully."
+msgstr "The {name} {obj} was added successfully"
+
+msgid "You may edit it again below."
+msgstr "You may edit it again below"
+
+#, python-brace-format
+msgid ""
+"The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr ""
+"The {name} {obj} was added successfully\n"
+"You may add another {name} below"
+
+#, python-brace-format
+msgid ""
+"The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr ""
+"The {name} {obj} was changed successfully\n"
+"You may edit it again below"
+
+#, python-brace-format
+msgid ""
+"The {name} “{obj}” was changed successfully. You may add another {name} "
+"below."
+msgstr ""
+"The {name} {obj} was changed successfully\n"
+"You may add another {name} below"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "The {name} {obj} was changed successfully"
+
+msgid ""
+"Items must be selected in order to perform actions on them. No items have "
+"been changed."
+msgstr ""
+"Items must be selected in order to perform actions on them\n"
+"No items have been changed"
+
+msgid "No action selected."
+msgstr "No action selected"
+
+#, python-format
+msgid "The %(name)s “%(obj)s” was deleted successfully."
+msgstr "The %(name)s %(obj)s was deleted successfully"
+
+#, python-format
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr ""
+"%(name)s with ID %(key)s does not exist\n"
+"Perhaps it was deleted"
+
+#, python-format
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "%(count)s %(name)s was changed successfully"
+msgstr[1] "%(count)s %(name)s were changed successfully"
+
+#, python-format
+msgid "Change history: %s"
+msgstr "Change history %s"
+
+#, python-format
+msgid ""
+"Deleting %(class_name)s %(instance)s would require deleting the following "
+"protected related objects: %(related_objects)s"
+msgstr ""
+"Deleting %(class_name)s %(instance)s would require deleting the following "
+"protected related objects %(related_objects)s"
+
+msgid "We’re sorry, but the requested page could not be found."
+msgstr "We are sorry but the requested page could not be found"
+
+msgid "Server error (500)"
+msgstr "Server error 500"
+
+msgid "Server Error <em>(500)</em>"
+msgstr "Server Error <em>500</em>"
+
+msgid ""
+"There’s been an error. It’s been reported to the site administrators via "
+"email and should be fixed shortly. Thanks for your patience."
+msgstr ""
+"There is been an error\n"
+"It is been reported to the site administrators via email and should be fixed shortly\n"
+"Thanks for your patience"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "You do not have permission to view or edit anything"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr ""
+"After you have created a user you will be able to edit more user options"
+
+msgid "Error:"
+msgstr "Error"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Please correct the error below"
+msgstr[1] "Please correct the errors below"
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "Enter a new password for the user <strong>%(username)s</strong>"
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr ""
+"This action will <strong>enable</strong> password based authentication for "
+"this user"
+
+msgid "Disable password-based authentication"
+msgstr "Disable password based authentication"
+
+msgid "Enable password-based authentication"
+msgstr "Enable password based authentication"
+
+msgid "Welcome,"
+msgstr "Welcome"
+
+#, python-format
+msgid "Sorting priority: %(priority_number)s"
+msgstr "Sorting priority %(priority_number)s"
+
+msgid "Toggle theme (current theme: auto)"
+msgstr ""
+"Toggle theme current theme\n"
+"Auto"
+
+msgid "Toggle theme (current theme: light)"
+msgstr ""
+"Toggle theme current theme\n"
+"Light"
+
+msgid "Toggle theme (current theme: dark)"
+msgstr ""
+"Toggle theme current theme\n"
+"Dark"
+
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would result in deleting "
+"related objects, but your account doesn't have permission to delete the "
+"following types of objects:"
+msgstr ""
+"Deleting the %(object_name)s %(escaped_object)s would result in deleting "
+"related objects but your account does not have permission to delete the "
+"following types of objects"
+
+#, python-format
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would require deleting the"
+" following protected related objects:"
+msgstr ""
+"Deleting the %(object_name)s %(escaped_object)s would require deleting the "
+"following protected related objects"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr ""
+"Are you sure you want to delete the %(object_name)s %(escaped_object)s\n"
+"All of the following related items will be deleted"
+
+msgid "Yes, I’m sure"
+msgstr "Yes I am sure"
+
+msgid "No, take me back"
+msgstr "No take me back"
+
+#, python-format
+msgid ""
+"Deleting the selected %(objects_name)s would result in deleting related "
+"objects, but your account doesn't have permission to delete the following "
+"types of objects:"
+msgstr ""
+"Deleting the selected %(objects_name)s would result in deleting related "
+"objects but your account does not have permission to delete the following "
+"types of objects"
+
+#, python-format
+msgid ""
+"Deleting the selected %(objects_name)s would require deleting the following "
+"protected related objects:"
+msgstr ""
+"Deleting the selected %(objects_name)s would require deleting the following "
+"protected related objects"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the selected %(objects_name)s? All of the "
+"following objects and their related items will be deleted:"
+msgstr ""
+"Are you sure you want to delete the selected %(objects_name)s\n"
+"All of the following objects and their related items will be deleted"
+
+msgid "Delete?"
+msgstr "Delete"
+
+#, python-format
+msgid " By %(filter_title)s "
+msgstr "By %(filter_title)s"
+
+msgid "Added:"
+msgstr "Added"
+
+msgid "Changed:"
+msgstr "Changed"
+
+msgid "Deleted:"
+msgstr "Deleted"
+
+msgid ""
+"Something’s wrong with your database installation. Make sure the appropriate"
+" database tables have been created, and make sure the database is readable "
+"by the appropriate user."
+msgstr ""
+"Something wrong with your database installation\n"
+"Make sure the appropriate database tables have been created and make sure the database is readable by the appropriate user"
+
+#, python-format
+msgid ""
+"You are authenticated as %(username)s, but are not authorized to access this"
+" page. Would you like to login to a different account?"
+msgstr ""
+"You are authenticated as %(username)s but are not authorized to access this page\n"
+"Would you like to login to a different account"
+
+msgid "Forgotten your login credentials?"
+msgstr "Forgotten your login credentials"
+
+msgid "Start typing to filter…"
+msgstr "Start typing to filter"
+
+msgid "Date/time"
+msgstr "Date or time"
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "Entry"
+msgstr[1] "Entries"
+
+msgid ""
+"This object doesn’t have a change history. It probably wasn’t added via this"
+" admin site."
+msgstr ""
+"This object does not have a change history\n"
+"It probably was not added via this admin site"
+
+msgid "Popup closing…"
+msgstr "Popup closing"
+
+msgid "Thanks for spending some quality time with the web site today."
+msgstr "Thanks for spending some quality time with the web site today"
+
+msgid "Your password was changed."
+msgstr "Your password was changed"
+
+msgid ""
+"Please enter your old password, for security’s sake, and then enter your new"
+" password twice so we can verify you typed it in correctly."
+msgstr ""
+"Please enter your old password for security sake and then enter your new "
+"password twice so we can verify you typed it in correctly"
+
+msgid "Your password has been set.  You may go ahead and log in now."
+msgstr ""
+"Your password has been set\n"
+"You may go ahead and log in now"
+
+msgid ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly."
+msgstr ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly"
+
+msgid "New password:"
+msgstr "New password"
+
+msgid "Confirm password:"
+msgstr "Confirm password"
+
+msgid ""
+"The password reset link was invalid, possibly because it has already been "
+"used.  Please request a new password reset."
+msgstr ""
+"The password reset link was invalid possibly because it has already been used\n"
+"Please request a new password reset"
+
+msgid ""
+"We’ve emailed you instructions for setting your password, if an account "
+"exists with the email you entered. You should receive them shortly."
+msgstr ""
+"We have emailed you instructions for setting your password if an account exists with the email you entered\n"
+"You should receive them shortly"
+
+msgid ""
+"If you don’t receive an email, please make sure you’ve entered the address "
+"you registered with, and check your spam folder."
+msgstr ""
+"If you do not receive an email please make sure you have entered the address"
+" you registered with and check your spam folder"
+
+#, python-format
+msgid ""
+"You're receiving this email because you requested a password reset for your "
+"user account at %(site_name)s."
+msgstr ""
+"You are receiving this email because you requested a password reset for your"
+" user account at %(site_name)s"
+
+msgid "Please go to the following page and choose a new password:"
+msgstr "Please go to the following page and choose a new password"
+
+msgid "In case you’ve forgotten, you are:"
+msgstr "In case you have forgotten you are"
+
+msgid "Thanks for using our site!"
+msgstr "Thanks for using our site"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we’ll email "
+"instructions for setting a new one."
+msgstr ""
+"Forgotten your password\n"
+"Enter your email address below and we will email instructions for setting a new one"
+
+msgid "Email address:"
+msgstr "Email address"
+
+msgid "Date:"
+msgstr "Date"
+
+msgid "Time:"
+msgstr "Time"
+
+msgid "Currently:"
+msgstr "Currently"
+
+msgid "Change:"
+msgstr "Change"
+
+msgid "Password changed successfully."
+msgstr "Password changed successfully"
+
+#, python-format
+msgid "Change password: %s"
+msgstr "Change password %s"
+
+msgid "password"
+msgstr "Password"
+
+msgid "last login"
+msgstr "Last login"
+
+msgid "No password set."
+msgstr "No password set"
+
+msgid "Invalid password format or unknown hashing algorithm."
+msgstr "Invalid password format or unknown hashing algorithm"
+
+msgid "The two password fields didn’t match."
+msgstr "The two password fields did not match"
+
+msgid "Enter the same password as before, for verification."
+msgstr "Enter the same password as before for verification"
+
+msgid ""
+"Raw passwords are not stored, so there is no way to see this user’s "
+"password, but you can change the password using <a href=\"{}\">this "
+"form</a>."
+msgstr ""
+"Raw passwords are not stored so there is no way to see this user password "
+"but you can change the password using <a href=\"{}\">this form</a>"
+
+#, python-format
+msgid ""
+"Please enter a correct %(username)s and password. Note that both fields may "
+"be case-sensitive."
+msgstr ""
+"Please enter a correct %(username)s and password\n"
+"Note that both fields may be case sensitive"
+
+msgid "This account is inactive."
+msgstr "This account is inactive"
+
+msgid "Your old password was entered incorrectly. Please enter it again."
+msgstr ""
+"Your old password was entered incorrectly\n"
+"Please enter it again"
+
+msgid "Password (again)"
+msgstr "Password again"
+
+msgid "algorithm"
+msgstr "Algorithm"
+
+msgid "iterations"
+msgstr "Iterations"
+
+msgid "salt"
+msgstr "Salt"
+
+msgid "hash"
+msgstr "Hash"
+
+msgid "variety"
+msgstr "Variety"
+
+msgid "version"
+msgstr "Version"
+
+msgid "memory cost"
+msgstr "Memory cost"
+
+msgid "time cost"
+msgstr "Time cost"
+
+msgid "parallelism"
+msgstr "Parallelism"
+
+msgid "work factor"
+msgstr "Work factor"
+
+msgid "checksum"
+msgstr "Checksum"
+
+msgid "block size"
+msgstr "Block size"
+
+msgid "codename"
+msgstr "Codename"
+
+msgid "permission"
+msgstr "Permission"
+
+msgid "permissions"
+msgstr "Permissions"
+
+msgid "superuser status"
+msgstr "Superuser status"
+
+msgid ""
+"Designates that this user has all permissions without explicitly assigning "
+"them."
+msgstr ""
+"Designates that this user has all permissions without explicitly assigning "
+"them"
+
+msgid ""
+"The groups this user belongs to. A user will get all permissions granted to "
+"each of their groups."
+msgstr ""
+"The groups this user belongs to\n"
+"A user will get all permissions granted to each of their groups"
+
+msgid "user permissions"
+msgstr "User permissions"
+
+msgid "Specific permissions for this user."
+msgstr "Specific permissions for this user"
+
+msgid "username"
+msgstr "Username"
+
+msgid "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+msgstr ""
+"Required\n"
+"150 characters or fewer\n"
+"Letters digits and @/./+/-/_ only"
+
+msgid "A user with that username already exists."
+msgstr "A user with that username already exists"
+
+msgid "first name"
+msgstr "First name"
+
+msgid "last name"
+msgstr "Last name"
+
+msgid "staff status"
+msgstr "Staff status"
+
+msgid "Designates whether the user can log into this admin site."
+msgstr "Designates whether the user can log into this admin site"
+
+msgid "active"
+msgstr "Active"
+
+msgid ""
+"Designates whether this user should be treated as active. Unselect this "
+"instead of deleting accounts."
+msgstr ""
+"Designates whether this user should be treated as active\n"
+"Unselect this instead of deleting accounts"
+
+msgid "date joined"
+msgstr "Date joined"
+
+msgid "users"
+msgstr "Users"
+
+#, python-format
+msgid ""
+"This password is too short. It must contain at least %(min_length)d "
+"character."
+msgid_plural ""
+"This password is too short. It must contain at least %(min_length)d "
+"characters."
+msgstr[0] ""
+"This password is too short\n"
+"It must contain at least %(min_length)d character"
+msgstr[1] ""
+"This password is too short\n"
+"It must contain at least %(min_length)d characters"
+
+#, python-format
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "Your password must contain at least %(min_length)d character"
+msgstr[1] "Your password must contain at least %(min_length)d characters"
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "The password is too similar to the %(verbose_name)s"
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr ""
+"Your password cannot be too similar to your other personal information"
+
+msgid "This password is too common."
+msgstr "This password is too common"
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Your password cannot be a commonly used password"
+
+msgid "This password is entirely numeric."
+msgstr "This password is entirely numeric"
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Your password cannot be entirely numeric"
+
+msgid ""
+"Enter a valid username. This value may contain only English letters, "
+"numbers, and @/./+/-/_ characters."
+msgstr ""
+"Enter a valid username\n"
+"This value may contain only English letters numbers and @/./+/-/_ characters"
+
+msgid ""
+"Enter a valid username. This value may contain only letters, numbers, and "
+"@/./+/-/_ characters."
+msgstr ""
+"Enter a valid username\n"
+"This value may contain only letters numbers and @/./+/-/_ characters"
+
+msgid "python model class name"
+msgstr "Python model class name"
+
+msgid "content types"
+msgstr "Content types"
+
+#, python-format
+msgid "Content type %(ct_id)s object %(obj_id)s doesn’t exist"
+msgstr "Content type %(ct_id)s object %(obj_id)s does not exist"
+
+#, python-format
+msgid "%(ct_name)s objects don’t have a get_absolute_url() method"
+msgstr "%(ct_name)s objects do not have a get_absolute_url method"
+
+msgid "session key"
+msgstr "Session key"
+
+msgid "session data"
+msgstr "Session data"
+
+msgid "expire date"
+msgstr "Expire date"
+
+msgid "session"
+msgstr "Session"
+
+msgid "sessions"
+msgstr "Sessions"
+
+msgid "Account locked: too many login attempts. Please try again later."
+msgstr ""
+"Account locked\n"
+"Too many login attempts\n"
+"Please try again later"
+
+msgid ""
+"Account locked: too many login attempts. Contact an admin to unlock your "
+"account."
+msgstr ""
+"Account locked\n"
+"Too many login attempts\n"
+"Contact an admin to unlock your account"
+
+msgid "access failure"
+msgstr "Access failure"
+
+msgid "access failures"
+msgstr "Access failures"
+
+msgid "access attempt"
+msgstr "Access attempt"
+
+msgid "access attempts"
+msgstr "Access attempts"
+
+msgid "access log"
+msgstr "Access log"
+
+msgid "access logs"
+msgstr "Access logs"
+
+#, python-format
+msgid "Value %(value)r is not a valid choice."
+msgstr "Value %(value)r is not a valid choice"
+
+#, python-format
+msgid "%(model)s instance with %(field)s %(value)r does not exist."
+msgstr "%(model)s instance with %(field)s %(value)r does not exist"
+
+#, python-format
+msgid "%(name)s object with primary key %(key)r does not exist."
+msgstr "%(name)s object with primary key %(key)r does not exist"

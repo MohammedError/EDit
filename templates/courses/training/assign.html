@@ -1,0 +1,60 @@
+{% extends "manage/base_manage.html" %}{% load static studio %}
+{% block title %}{{ t.as_title }} {{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'assignments:overview' %}">{{ t.tr_title }}</a></p>
+<header class="assign-head">
+  <span class="assign-head__art art" aria-hidden="true">{% artwork art 1 %}</span>
+  <div>
+    <h1>{{ t.as_title }} <bdi>{{ title }}</bdi></h1>
+    <p class="muted">{{ t.as_version }} {{ version.number }}<span class="sep"></span>{{ t.as_ready_in }} {% for l in languages %}{{ l }}{% if not forloop.last %}<span class="sep"></span>{% endif %}{% endfor %}</p>
+    {% if earlier %}<p class="muted">{{ t.as_earlier }} {% for a in earlier %}<a href="{% url 'assignments:assignment' a.pk %}">{{ a.created_at|date:"j F" }} {{ a.people }} {{ t.people_word }}</a>{% if not forloop.last %}<span class="sep"></span>{% endif %}{% endfor %}</p>{% endif %}
+  </div>
+</header>
+
+<form id="assign" class="assign" novalidate>{% csrf_token %}
+  <div class="assign__ask">
+    <section class="ask" aria-labelledby="who">
+      <h2 id="who">{{ t.as_who }}</h2>
+      <div class="choice-row" role="radiogroup" aria-labelledby="who">
+        <label class="option-card"><input type="radio" name="reach" value="everyone"> <span><strong>{{ t.as_everyone }}</strong><span class="muted" data-staff></span></span></label>
+        <label class="option-card"><input type="radio" name="reach" value="some" checked> <span><strong>{{ t.as_some }}</strong><span class="muted">{{ t.as_some_hint }}</span></span></label>
+      </div>
+      <div id="units" class="units"></div>
+      <div class="named">
+        <label for="person-search">{{ t.as_named }}</label>
+        <div class="combo"><input id="person-search" class="input" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="person-results" placeholder="{{ t.as_named_hint }}">
+        <ul id="person-results" class="combo__list" role="listbox" hidden></ul></div>
+        <ul id="named" class="tokens" aria-label="{{ t.as_named_list }}"></ul>
+      </div>
+      <label class="check"><input id="keep-adding" type="checkbox" checked> {{ t.as_keep_adding }}</label>
+    </section>
+
+    <section class="ask" aria-labelledby="how">
+      <h2 id="how">{{ t.as_how }}</h2>
+      <div class="choice-row" role="radiogroup" aria-labelledby="how">
+        <label class="option-card"><input type="radio" name="required" value="1" checked> <span><strong>{{ t.as_required }}</strong><span class="muted">{{ t.as_required_hint }}</span></span></label>
+        <label class="option-card"><input type="radio" name="required" value="0"> <span><strong>{{ t.as_optional }}</strong><span class="muted">{{ t.as_optional_hint }}</span></span></label>
+      </div>
+      <div class="pair" data-when-required>
+        <div class="field"><label for="due">{{ t.as_due }}</label><input id="due" class="input narrow" type="date" min="{{ config.today }}"><p class="hint">{{ t.as_due_hint }}</p></div>
+      </div>
+      <fieldset class="field" id="policy" hidden>
+        <legend>{{ t.as_policy }}</legend>
+        <p class="hint" id="policy-why"></p>
+        <label class="check"><input type="radio" name="policy" value="skip" checked> {{ t.as_policy_skip }}</label>
+        <label class="check"><input type="radio" name="policy" value="fallback"> <span id="policy-fallback">{{ t.as_policy_fallback }}</span></label>
+      </fieldset>
+      <div class="field"><label for="note">{{ t.as_note }}</label><textarea id="note" class="input" rows="2" maxlength="400"></textarea><p class="hint">{{ t.as_note_hint }}</p></div>
+    </section>
+  </div>
+
+  <aside class="assign__result" aria-labelledby="result-title">
+    <h2 id="result-title" class="visually-hidden">{{ t.as_result }}</h2>
+    <div id="result" role="status" aria-live="polite"></div>
+    <p id="assign-error" class="error" role="alert" hidden></p>
+    <button id="assign-go" class="btn btn--primary button--big" type="submit" disabled>{{ t.as_go_none }}</button>
+  </aside>
+</form>
+{{ config|json_script:"assign-config" }}
+<script type="module" src="{% static 'js/assign.js' %}"></script>
+{% endblock %}

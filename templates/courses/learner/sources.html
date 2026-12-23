@@ -1,0 +1,4 @@
+{% load studio %}{% with items=block.data.items|titled %}{% if items %}<details class="cited">
+  <summary class="cited__toggle"><span>{{ t.l_sources_show }}</span><span class="cited__count" aria-hidden="true">{{ items|length }}</span></summary>
+  <ol class="cited__list">{% for item in items %}<li>{% if item.publisher %}<span class="cited__who">{{ item.publisher }}</span>{% endif %}{% if item.url %}<a class="cited__ref" href="{{ item.url }}" target="_blank" rel="noopener noreferrer"><bdi>{{ item.title }}</bdi></a>{% else %}<span class="cited__ref"><bdi>{{ item.title }}</bdi></span>{% endif %}{% if item.date %}<span class="cited__when">{{ item.date }}</span>{% endif %}</li>{% endfor %}</ol>
+</details>{% endif %}{% endwith %}

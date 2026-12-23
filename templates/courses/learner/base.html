@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ ui_language }}" dir="{{ TEXT_DIR }}"{% if embedded %} class="embedded"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ course.title }}{% endblock %} {% if preview %}{{ frame.preview_bar }}{% else %}{{ frame.at_academy }}{% endif %}</title>
+  <link rel="icon" href="{% static 'studio/brand/favicon.png' %}" type="image/png">
+  <link rel="preload" href="{% static 'studio/fonts/Rubik.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'studio/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'studio/arts.css' %}">
+  <link rel="stylesheet" href="{% static 'studio/learner.css' %}">
+  <script src="{% static 'studio/js/pages.js' %}"></script>
+  <script type="module" src="{% static 'studio/js/learner.js' %}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">{{ frame.skip }}</a>
+  {% if embedded %}{% elif preview %}<div class="preview-bar" role="region" aria-label="{{ bar }}">
+    <a href="{{ back }}">{{ back_label }}</a>
+    <p><strong>{{ bar }}</strong></p>
+    <p>{{ note }}</p>
+    <fieldset id="width"><legend class="sr-only">{{ frame.preview_width }}</legend>
+      <label><input type="radio" name="width" value="wide" checked> {{ frame.preview_wide }}</label>
+      <label><input type="radio" name="width" value="phone"> {{ frame.preview_phone }}</label>
+    </fieldset>
+  </div>{% else %}{% include "courses/learn/bar.html" %}{% endif %}
+  <div class="stage" id="stage">
+    <div class="learner" lang="{{ course.language }}" dir="{% if course.language == 'ar' %}rtl{% else %}ltr{% endif %}" data-answer="{{ links.answer }}" data-failed="{{ t.l_not_saved }}"{% if preview %} data-preview{% endif %}>{% csrf_token %}
+      {% block learner %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

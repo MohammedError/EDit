@@ -1,0 +1,1292 @@
+/* The workshop: one frame, five steps. Shared pieces (fields, block editors, versions) are in studio.css. */
+
+:root {
+  --frame: 73px; /* the height of the header, which everything sticky stands under */
+}
+
+.frame {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(200px, 290px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s5);
+  min-height: 72px;
+  padding-inline: var(--s4);
+  border-block-end: var(--rule);
+  background: var(--paper);
+}
+
+.frame__course {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.frame__home img {
+  width: 46px;
+  height: 46px;
+}
+
+.frame__art {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--wash);
+}
+
+.frame__name {
+  min-width: 0;
+}
+
+.frame__name a {
+  font-size: var(--text-xs);
+}
+
+.frame__name h1 {
+  overflow: hidden;
+  font-size: var(--text-md);
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.frame__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.tool {
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border: var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+
+.tool:hover {
+  background: var(--wash);
+}
+
+.tool[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--s3);
+  max-width: 260px;
+  padding-inline: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.save[data-state="failed"],
+.save[data-state="offline"],
+.save[data-state="signed_out"] {
+  color: var(--attention);
+}
+
+/* ---- The five steps ---- */
+.journey ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+}
+
+.journey a {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.journey__bar {
+  position: relative;
+  height: 6px;
+  margin-block-end: var(--s1);
+  background: linear-gradient(var(--navy), var(--navy)) no-repeat 0 0 / 0 100% var(--line);
+  transition: background-size var(--scene) var(--glide);
+}
+
+[dir="rtl"] .journey__bar {
+  background-position: 100% 0;
+}
+
+[data-state="left"] .journey__bar {
+  background-size: 50% 100%;
+}
+
+[data-state="done"] .journey__bar {
+  background-size: 100% 100%;
+}
+
+.journey__name,
+.journey__note {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.journey__note {
+  font-size: var(--text-xs);
+}
+
+.journey a:hover .journey__name {
+  text-decoration: underline;
+}
+
+.journey a[aria-current] {
+  color: var(--ink);
+}
+
+.journey a[aria-current] .journey__name {
+  font-weight: var(--bold);
+}
+
+.journey a[aria-current] .journey__bar {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--navy);
+}
+
+/* ---- The bench: each step lays the same parts out for its own work ---- */
+.bench {
+  --wide: 920px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
+  min-height: calc(100vh - var(--frame));
+  padding-block-end: 22vh;
+}
+
+.stage-head,
+.onward,
+.bench__canvas {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--s5);
+}
+
+.stage-head,
+.onward {
+  max-width: calc(var(--wide) + 48px);
+  margin-inline: auto;
+}
+
+.stage-head {
+  padding-block: var(--s7) var(--s6);
+}
+
+.stage-head h2 {
+  font-size: var(--text-3xl);
+  font-weight: var(--heavy);
+  line-height: 1.15;
+}
+
+.stage-head h2:focus,
+.bench__canvas:focus {
+  outline: none;
+}
+
+.stage__count {
+  color: var(--ink-soft);
+}
+
+.stage__lead {
+  max-width: 40em;
+  margin-block-start: var(--s3);
+  text-wrap: pretty;
+  color: var(--ink-soft);
+  font-size: var(--text-read);
+  line-height: 1.7;
+}
+
+.stage__left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-block-start: var(--s4);
+  list-style: none;
+}
+
+/* What is still to do reads as the way on, not as a reproach: the alert colour is kept for what stops publishing. */
+.stage__left a {
+  display: inline-block;
+  padding-block: var(--s2);
+  color: var(--navy);
+  font-weight: var(--medium);
+}
+
+.stage__left span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.canvas {
+  max-width: calc(var(--measure) + 96px);
+  margin-inline: auto;
+}
+
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  margin-block-start: var(--s7);
+}
+
+.onward > .button {
+  min-height: 54px;
+  max-width: 100%;
+  margin-inline-start: auto;
+  font-size: var(--text-read);
+  white-space: normal;
+}
+
+.onward__back {
+  padding-block: var(--s3);
+}
+
+/* Content: a rail of lessons beside one lesson. */
+.bench[data-step="content"] {
+  grid-template-columns: 290px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+}
+
+.bench[data-step="content"] .outline {
+  grid-row: 1 / -1;
+  grid-column: 1;
+}
+
+.bench[data-step="content"] > :is(.stage-head, .bench__canvas, .onward) {
+  grid-column: 2;
+}
+
+.bench[data-step="content"] .stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  max-width: calc(var(--measure) + 96px + 48px);
+  padding-block: var(--s5) var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.bench[data-step="content"] .stage-head h2 {
+  font-size: inherit;
+  font-weight: var(--medium);
+}
+
+.bench[data-step="content"] :is(.stage__lead, .stage__left) {
+  display: none;
+}
+
+.bench[data-step="content"] .onward {
+  max-width: calc(var(--measure) + 96px);
+}
+
+.bench:not([data-step="content"], [data-step="structure"]) .outline {
+  display: none;
+}
+
+/* ---- The rail ---- */
+.outline[data-mode="rail"] {
+  position: sticky;
+  inset-block-start: var(--frame);
+  align-self: start;
+  height: calc(100vh - var(--frame));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s4) 0 var(--s6);
+  background: var(--wash);
+}
+
+.module__name {
+  padding: var(--s2) var(--s4);
+  font-size: var(--text-sm);
+}
+
+.outline[data-mode="rail"] .lesson a {
+  padding-inline: var(--s4);
+}
+
+.outline[data-mode="rail"] .lesson .mark {
+  margin-block-start: 8px;
+}
+
+.outline__link {
+  display: inline-block;
+  margin: var(--s4) var(--s4) 0;
+  padding-block: var(--s2);
+}
+
+/* ---- The board: structure with room to think ---- */
+.outline[data-mode="board"] {
+  width: 100%;
+  max-width: calc(var(--wide) + 48px);
+  margin-inline: auto;
+  padding-inline: var(--s5);
+}
+
+[data-mode="board"] .module {
+  margin-block-start: var(--s6);
+  padding-block-start: 0;
+  border: 0;
+}
+
+[data-mode="board"] .module__head {
+  padding: 0 0 var(--s2);
+  border-block-end: 3px solid var(--ink);
+}
+
+[data-mode="board"] .module__title {
+  min-height: 52px;
+  font-size: var(--text-lg);
+}
+
+[data-mode="board"] .lessons {
+  counter-reset: lesson;
+}
+
+[data-mode="board"] .lesson {
+  counter-increment: lesson;
+  gap: var(--s3);
+  min-height: 60px;
+  padding: 0;
+  border-block-end: var(--rule);
+}
+
+[data-mode="board"] .lesson::before {
+  width: 1.6em;
+  color: var(--navy);
+  content: counter(lesson);
+  font-size: var(--text-lg);
+  font-weight: var(--heavy);
+  text-align: center;
+}
+
+[data-mode="board"] .lesson .handle {
+  order: -1;
+}
+
+[data-mode="board"] .lesson:hover {
+  background: var(--wash);
+}
+
+[data-mode="board"] .lesson .mark {
+  margin: 0;
+}
+
+.lesson__title {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  font-size: var(--text-read);
+  text-overflow: clip;
+}
+
+.lesson__title:hover {
+  border-color: var(--line-control);
+}
+
+.lesson__title:focus {
+  border-color: var(--navy);
+  background: var(--paper);
+  outline-width: 1px;
+  outline-offset: 0;
+}
+
+.lesson__title::placeholder {
+  color: var(--attention);
+  opacity: 1;
+}
+
+.lesson__size {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-mode="board"] .lesson a.lesson__open {
+  flex: none;
+  min-height: 0;
+  padding: var(--s3) 0;
+  color: var(--navy);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+[data-mode="board"] .add,
+[data-mode="board"] .adder,
+[data-mode="board"] .outline__search {
+  padding-inline: 0;
+}
+
+[data-mode="board"] .adder {
+  max-width: 620px;
+}
+
+[data-mode="board"] .adder .input {
+  min-height: 52px;
+  font-size: var(--text-read);
+}
+
+[data-mode="board"] .outline__search {
+  max-width: 360px;
+}
+
+.outline__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s2) var(--s6);
+  margin-block-start: var(--s7);
+  padding-block-start: var(--s4);
+  border-block-start: var(--rule);
+}
+
+.outline__more .outline__link {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.outline__more:has(.plan__open) .plan {
+  flex-basis: 100%;
+  order: 9;
+}
+
+.plan__open {
+  display: grid;
+  gap: var(--s3);
+  max-width: 720px;
+  padding-block: var(--s3);
+}
+
+.plan__text {
+  min-height: 9em;
+  line-height: 1.8;
+}
+
+.plan__found {
+  columns: 2 260px;
+  column-gap: var(--s6);
+}
+
+.plan__found > p {
+  column-span: all;
+  padding-block: var(--s2);
+  font-weight: var(--bold);
+}
+
+.plan__found > div {
+  break-inside: avoid;
+  padding-block-end: var(--s4);
+}
+
+.plan__found ol {
+  padding-inline-start: 1.6em;
+}
+
+.plan__found li::marker {
+  color: var(--navy);
+}
+
+/* ---- Identity: the form and what it becomes ---- */
+.identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: start;
+  gap: var(--s7);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+[data-step="identity"] .stage-head,
+[data-step="identity"] .onward {
+  max-width: calc(1120px + 48px);
+}
+
+.identity__form {
+  display: grid;
+  gap: var(--s5);
+}
+
+.input--title {
+  padding-block: var(--s3);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.poster {
+  position: sticky;
+  inset-block-start: 96px;
+  display: grid;
+  gap: var(--s2);
+}
+
+.poster__sheet {
+  display: grid;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--on);
+  transition: background-color var(--move);
+}
+
+.poster__art {
+  aspect-ratio: 4 / 3;
+}
+
+.poster__text {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  min-height: 190px;
+  padding: var(--s5);
+}
+
+.poster__text strong {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.poster__text p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--on-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.has-live .identity {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.has-live .poster {
+  display: none;
+}
+
+/* ---- Assessment ---- */
+.bench .panel {
+  max-width: var(--wide);
+}
+
+.asks {
+  list-style: none;
+}
+
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 130px auto;
+  align-items: end;
+  gap: var(--s3) var(--s5);
+  padding-block: var(--s4);
+  border-block-start: var(--rule);
+}
+
+.ask__what > span,
+.ask__what p,
+.ask__field > span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.ask__what strong {
+  display: block;
+  font-size: var(--text-read);
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+
+.ask__field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.assess__need {
+  font-size: var(--text-read);
+  font-weight: var(--medium);
+}
+
+/* ---- Publishing ---- */
+.todo-steps .todo h4 {
+  font-size: var(--text-read);
+}
+
+.todo li span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.ready h3 {
+  font-size: var(--text-xl);
+}
+
+.ready h4 {
+  font-size: var(--text-md);
+}
+
+.happens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5);
+  list-style: none;
+  counter-reset: happens;
+}
+
+.happens li {
+  padding-block-start: var(--s3);
+  border-block-start: 3px solid var(--navy);
+  counter-increment: happens;
+}
+
+.sealed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--on);
+}
+
+.sealed__art {
+  min-height: 320px;
+}
+
+.sealed__text {
+  display: grid;
+  align-content: center;
+  gap: var(--s2);
+  padding: var(--s6);
+}
+
+.sealed__number {
+  font-size: 6.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.sealed h3 {
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+}
+
+.sealed__text p:last-child {
+  color: var(--on-soft);
+}
+
+/* ---- Preview: beside the work, or over it ---- */
+.look {
+  background: var(--wash-strong);
+}
+
+.look__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  min-height: 52px;
+  padding: var(--s2) var(--s3);
+  font-size: var(--text-sm);
+}
+
+.look__bar > div {
+  display: flex;
+}
+
+.look__bar > div button {
+  min-height: 34px;
+  padding: 0 var(--s3);
+  border: var(--edge);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.look__bar > div button + button {
+  border-inline-start: 0;
+}
+
+.look__bar > div button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.look__bar > .icon {
+  margin-inline-start: auto;
+}
+
+.look iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--paper);
+}
+
+.bench.has-live {
+  grid-template-columns: minmax(0, 1fr) 422px;
+}
+
+.bench.has-live > :not(.look) {
+  grid-column: 1;
+}
+
+.bench[data-step="content"].has-live {
+  grid-template-columns: 240px minmax(0, 1fr) 422px;
+}
+
+.bench[data-step="content"].has-live > :is(.stage-head, .bench__canvas, .onward) {
+  grid-column: 2;
+}
+
+.look[data-mode="side"] {
+  position: sticky;
+  inset-block-start: var(--frame);
+  grid-row: 1 / -1;
+  grid-column: -2 / -1;
+  align-self: start;
+  height: calc(100vh - var(--frame));
+  padding: 0 var(--s4) var(--s4);
+  border-inline-start: var(--rule);
+}
+
+.look[data-mode="side"] iframe {
+  height: calc(100% - 52px);
+}
+
+.look[data-mode="full"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+
+.look[data-mode="full"] iframe {
+  flex: 1;
+}
+
+.is-looking {
+  overflow: hidden;
+}
+
+/* ---- Finding anything ---- */
+.finder {
+  width: min(620px, calc(100vw - 32px));
+  margin-block-start: 12vh;
+  padding: var(--s3);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.finder::backdrop {
+  background: rgb(16 38 61 / 0.45);
+}
+
+.finder .input {
+  min-height: 54px;
+  font-size: var(--text-read);
+}
+
+.finder__list {
+  max-height: 46vh;
+  margin-block-start: var(--s2);
+  overflow-y: auto;
+}
+
+.finder__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s3);
+  cursor: pointer;
+}
+
+.finder__item span {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.finder__item:hover {
+  background: var(--wash);
+}
+
+.finder__item[aria-selected="true"] {
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.finder__item[aria-selected="true"] span {
+  color: var(--on-navy-soft);
+}
+
+/* ---- Choreography: going on uncovers the next step from where reading continues; going back covers it again ---- */
+/* Named only while moving: a name makes its own layer, which would hold the full preview under the header. */
+[data-scene] .frame {
+  view-transition-name: frame;
+}
+
+[data-scene] .bench {
+  view-transition-name: bench;
+}
+
+::view-transition-group(frame) {
+  z-index: 3;
+}
+
+html[data-scene="forward"]::view-transition-new(bench),
+html[data-scene="turn"]::view-transition-new(bench) {
+  animation: uncover var(--scene) var(--glide) both;
+}
+
+html[data-scene="forward"]::view-transition-old(bench),
+html[data-scene="turn"]::view-transition-old(bench) {
+  animation: recede var(--scene) var(--glide) both;
+}
+
+html[data-scene="back"]::view-transition-old(bench) {
+  z-index: 2;
+  animation: cover var(--scene) var(--glide) both;
+}
+
+html[data-scene="back"]::view-transition-new(bench) {
+  animation: return var(--scene) var(--glide) both;
+}
+
+html[data-scene="turn"]::view-transition-new(bench),
+html[data-scene="turn"]::view-transition-old(bench) {
+  animation-duration: 340ms;
+}
+
+@keyframes uncover {
+  from { clip-path: inset(0 0 0 100%); transform: translateX(6%); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+@keyframes recede {
+  to { transform: translateX(-9%); opacity: 0.5; }
+}
+
+@keyframes cover {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); transform: translateX(6%); }
+}
+
+@keyframes return {
+  from { transform: translateX(-9%); opacity: 0.5; }
+  to { transform: none; opacity: 1; }
+}
+
+html[dir="rtl"][data-scene="forward"]::view-transition-new(bench),
+html[dir="rtl"][data-scene="turn"]::view-transition-new(bench) {
+  animation-name: uncover-rtl;
+}
+
+html[dir="rtl"][data-scene="forward"]::view-transition-old(bench),
+html[dir="rtl"][data-scene="turn"]::view-transition-old(bench) {
+  animation-name: recede-rtl;
+}
+
+html[dir="rtl"][data-scene="back"]::view-transition-old(bench) {
+  animation-name: cover-rtl;
+}
+
+html[dir="rtl"][data-scene="back"]::view-transition-new(bench) {
+  animation-name: return-rtl;
+}
+
+@keyframes uncover-rtl {
+  from { clip-path: inset(0 100% 0 0); transform: translateX(-6%); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+@keyframes recede-rtl {
+  to { transform: translateX(9%); opacity: 0.5; }
+}
+
+@keyframes cover-rtl {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 100% 0 0); transform: translateX(-6%); }
+}
+
+@keyframes return-rtl {
+  from { transform: translateX(9%); opacity: 0.5; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---- Smaller screens ---- */
+@media (max-width: 1240px) {
+  :root {
+    --frame: 125px;
+  }
+
+  .frame {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block-start: var(--s2);
+  }
+
+  .journey {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .bench {
+    min-height: calc(100vh - var(--frame));
+  }
+
+  .outline[data-mode="rail"],
+  .look[data-mode="side"] {
+    inset-block-start: var(--frame);
+    height: calc(100vh - var(--frame));
+  }
+}
+
+@media (max-width: 900px) {
+  .identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .poster {
+    position: static;
+    max-width: 420px;
+  }
+
+  .happens {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+
+  .bench[data-step="content"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .bench[data-step="content"] > :is(.stage-head, .bench__canvas, .onward, .outline) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* The lessons become one line that scrolls sideways, so the lesson itself starts near the top. */
+  .outline[data-mode="rail"] {
+    position: static;
+    display: flex;
+    height: auto;
+    overflow-x: auto;
+    padding: 0 var(--s2);
+  }
+
+  .outline[data-mode="rail"] :is(.module, .lessons) {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .outline[data-mode="rail"] :is(.module__name, .add, .outline__search) {
+    display: none;
+  }
+
+  .outline[data-mode="rail"] .lesson a {
+    max-width: 220px;
+    white-space: nowrap;
+  }
+
+  .outline[data-mode="rail"] .lesson__name {
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .outline[data-mode="rail"] .outline__link {
+    margin: 0;
+    padding: var(--s2) var(--s3);
+    white-space: nowrap;
+  }
+
+  .ask {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ask__what {
+    grid-column: 1 / -1;
+  }
+
+  .ask > span.ask__field {
+    display: none;
+  }
+
+  .sealed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sealed__art {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --frame: 98px;
+  }
+
+  .frame {
+    padding-inline: var(--s3);
+  }
+
+  .frame__home,
+  .journey__note,
+  .tool:not(.tool--look) {
+    display: none;
+  }
+
+  .frame__art {
+    width: 48px;
+    height: 36px;
+  }
+
+  .save {
+    max-width: 120px;
+    padding: 0;
+    font-size: var(--text-xs);
+    text-align: end;
+  }
+
+  /* Five bars to press, and the name of the one that is open. */
+  .journey ol {
+    display: flex;
+    align-items: start;
+  }
+
+  .journey li {
+    flex: 1;
+  }
+
+  .journey li:has([aria-current]) {
+    flex: 3;
+  }
+
+  .journey a {
+    min-height: 44px;
+    align-content: start;
+    padding-block: 10px 0;
+  }
+
+  .journey li:not(:has([aria-current])) .journey__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stage-head,
+  .onward,
+  .bench__canvas,
+  .outline[data-mode="board"] {
+    padding-inline: var(--s4);
+  }
+
+  .stage-head {
+    padding-block: var(--s5);
+  }
+
+  [data-mode="board"] .lesson {
+    flex-wrap: wrap;
+    gap: 0 var(--s2);
+    padding-block: var(--s2);
+  }
+
+  [data-mode="board"] .lesson__title {
+    flex-basis: calc(100% - 110px);
+    order: -1;
+  }
+
+  [data-mode="board"] .lesson::before {
+    order: -2;
+  }
+
+  [data-mode="board"] .lesson .handle {
+    order: 0;
+  }
+
+  .onward > * {
+    width: 100%;
+    text-align: center;
+  }
+
+  .onward {
+    flex-direction: column-reverse;
+  }
+}
+
+@media (max-width: 900px) {
+  .lesson-head,
+  .block,
+  .insert {
+    padding-inline: 0;
+  }
+
+  .block__bar .handle {
+    margin-inline-start: -8px;
+  }
+
+  .palette {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+  }
+
+  .palette h3 {
+    margin-block-start: var(--s2);
+  }
+
+  .palette button {
+    min-height: 46px;
+  }
+
+  /* One row that scrolls sideways, so the bar never lies over the first line of the text. */
+  .rich__tools:not(:has(.rich__link)) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .rich__tools button {
+    flex: none;
+    min-height: 43px;
+  }
+
+  .bench[data-step="content"] .bench__canvas {
+    padding-block-start: var(--s4);
+  }
+
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+
+  .row__tools {
+    grid-column: 2;
+    height: auto;
+  }
+
+  .row__tools .icon {
+    width: 32px;
+  }
+}
+
+/* The picker shows each artwork the way round it will be seen. */
+[dir="rtl"] .covers__item img {
+  transform: scaleX(-1);
+}
+
+.pair {
+  align-items: start;
+}
+
+/* ---- The company academy: purpose, who needs it, languages ------------------------------------------------- */
+.purposes { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.purposes__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--s2); margin-block-start: var(--s2); }
+.purposes__grid--two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.purpose { position: relative; display: block; cursor: pointer; }
+.purpose input { position: absolute; inset-block-start: var(--s3); inset-inline-start: var(--s3); margin: 0; accent-color: var(--navy); }
+.purpose > span { display: grid; gap: var(--s1); block-size: 100%; padding: var(--s3); padding-inline-start: calc(var(--s3) * 2 + 1rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); transition: border-color var(--quick) var(--glide), background-color var(--quick) var(--glide); }
+.purpose strong { font-weight: var(--bold); color: var(--ink); }
+.purpose > span > span { color: var(--ink-soft); font-size: var(--text-sm); line-height: var(--leading-ui); }
+.purpose:hover > span { border-color: var(--line-control); }
+.purpose:has(input:checked) > span { border-color: var(--navy); background: var(--wash); box-shadow: inset 0 0 0 1px var(--navy); }
+.purpose:has(input:focus-visible) > span { outline: var(--focus-ring) solid var(--navy); outline-offset: 2px; }
+
+.intended, .languages { display: grid; gap: var(--s2); padding-block: var(--s4); border-block-start: 1px solid var(--line); }
+.intended h3, .languages h3 { font-size: var(--text-lg); }
+.intended .units { display: grid; gap: var(--s3); }
+.units__kind h4 { font-size: var(--text-sm); color: var(--ink-soft); font-weight: var(--medium); margin-block-end: var(--s1); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chip { display: inline-flex; align-items: center; gap: var(--s2); min-block-size: 2.5rem; padding: 0 var(--s3); border: 1px solid var(--line-control); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--quick) var(--glide), border-color var(--quick) var(--glide), color var(--quick) var(--glide); }
+.chip:hover { border-color: var(--navy); }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.chip__n { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: var(--text-xs); }
+.chip[aria-pressed="true"] .chip__n { color: var(--on-navy-soft); }
+.chip:focus-visible { outline: var(--focus-ring) solid var(--navy); outline-offset: 2px; }
+.reach { font-weight: var(--medium); color: var(--ink); }
+.reach__suggest p { margin: 0; color: var(--ink); }
+
+.languages__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.languages__list li { display: grid; grid-template-columns: minmax(6rem, auto) minmax(7rem, auto) minmax(4rem, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s2) 0; border-block-end: 1px solid var(--line); }
+.languages__list li > span:nth-child(2) { color: var(--ink-soft); font-size: var(--text-sm); }
+.languages__list .actions { display: flex; gap: var(--s2); justify-content: end; flex-wrap: wrap; }
+@media (max-width: 620px) { .languages__list li { grid-template-columns: 1fr auto; } .languages__list progress { grid-column: 1 / -1; inline-size: 100%; } .languages__list .actions { grid-column: 1 / -1; justify-content: start; } }
+
+/* The language being written, beside the journey. */
+.writing { display: inline-flex; border: 1px solid var(--line-control); border-radius: 999px; overflow: hidden; }
+.writing[hidden] { display: none; }
+.writing__one { display: inline-flex; align-items: baseline; gap: var(--s1); min-block-size: 2.25rem; padding: 0 var(--s3); border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.writing__one + .writing__one { border-inline-start: 1px solid var(--line-control); }
+.writing__one[aria-pressed="true"] { background: var(--navy); color: var(--on-navy); }
+.writing__n { font-size: var(--text-xs); font-variant-numeric: tabular-nums; opacity: 0.8; }
+.writing__one:focus-visible { outline: var(--focus-ring) solid var(--navy); outline-offset: -3px; }
+
+/* What the first language says, under a field being written in another. */
+.source { margin: 0; padding: var(--s2) var(--s3); border-inline-start: 3px solid var(--line-control); background: var(--wash); color: var(--ink-soft); font-size: var(--text-sm); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.source__label { font-weight: var(--medium); color: var(--ink); }
+.block > .source { margin: 0 var(--s3) var(--s2); }
+
+/* ---- Writing a second language: the first language beside each field, like a translator's desk ---------------- */
+.source { white-space: pre-line; }
+.unwritten { margin: var(--s2) 0 0; font-size: var(--text-sm); color: var(--ink-soft); }
+.unwritten--done { color: var(--ink); }
+@media (min-width: 1100px) {
+  .bench.is-translating[data-step="content"] :is(.canvas, .stage-head) { max-width: calc(var(--measure) * 2 + 96px); }
+  .is-translating .block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); align-items: start; }
+  .is-translating .block > .block__bar { grid-column: 1 / -1; }
+  .is-translating .block > .source { grid-column: 1; grid-row: 2; margin: 0; position: sticky; top: calc(var(--frame) + var(--s3)); }
+  .is-translating .block > .block__body { grid-column: 2; grid-row: 2; min-width: 0; }
+}
+
+/* ---- The lessons station before the first lesson: write the outline as it comes ------------------------------- */
+.start { display: grid; gap: var(--s3); max-width: var(--measure); }
+.start__box { min-block-size: 9rem; line-height: var(--leading-read); }
+.start__go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
+.start__result { margin: 0; color: var(--ink); font-weight: var(--medium); }
+.idea__later { margin: 0; padding-block-start: var(--s3); border-block-start: 1px solid var(--line); }
+
+/* ---- The review: one row per part of the course, "Change" opens it in place ----------------------------------- */
+.checks { display: grid; gap: 0; border-block-start: 1px solid var(--line); }
+.checks > h3 { font-size: var(--text-lg); padding-block: var(--s4) var(--s2); }
+.facet { border-block-end: 1px solid var(--line); }
+.facet > summary { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--s4);
+  padding: var(--s4) 0; cursor: pointer; list-style: none; }
+.facet > summary::-webkit-details-marker { display: none; }
+/* The "Change" word already says the row opens: the generic chevron would fall onto its own grid row. */
+.facet > summary::after { display: none; }
+.facet__label { font-weight: var(--bold); color: var(--ink); }
+.facet__value { color: var(--ink-soft); overflow-wrap: anywhere; }
+.facet__change { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.facet[open] .facet__change { text-decoration: none; font-weight: var(--medium); }
+.facet > summary:focus-visible { outline: var(--focus-ring) solid var(--navy); outline-offset: 2px; }
+.facet--wrong .facet__value { color: var(--attention); font-weight: var(--medium); }
+.facet__body { padding: 0 0 var(--s5); display: grid; gap: var(--s4); }
+.facet__body > .intended, .facet__body > .languages { border: 0; padding-block: 0; }
+.facet__body > .intended > h3, .facet__body > .languages > h3 { display: none; }
+.review__wait { margin-block: var(--s5) 0; color: var(--ink-soft); }
+@media (max-width: 620px) {
+  .facet > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .facet__value { grid-column: 1 / -1; grid-row: 2; }
+}

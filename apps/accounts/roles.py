@@ -10,18 +10,24 @@ from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_lazy as _
 
 SYSTEM_ADMIN = "system_admin"
-ACADEMY_ADMIN = "academy_admin"
+CAMPAIGN_ADMIN = "campaign_admin"
 CONTENT_EDITOR = "content_editor"
-VIEWER = "viewer"
+REPORTING_VIEWER = "reporting_viewer"
+COURSE_AUTHOR = "course_author"
+# Former names (renamed by accounts migration 0003); kept so existing code and scripts keep working.
+ACADEMY_ADMIN = CAMPAIGN_ADMIN
+VIEWER = REPORTING_VIEWER
+LEGACY_ROLE_NAMES = {"academy_admin": CAMPAIGN_ADMIN, "viewer": REPORTING_VIEWER}
 
 ROLE_LABELS = {
     SYSTEM_ADMIN: _("System administrator"),
-    ACADEMY_ADMIN: _("Academy administrator"),
+    CAMPAIGN_ADMIN: _("Training administrator"),
     CONTENT_EDITOR: _("Content editor"),
-    VIEWER: _("Viewer"),
+    REPORTING_VIEWER: _("Reporting viewer"),
+    COURSE_AUTHOR: _("Course author"),
 }
 
-_PEOPLE_VIEW = ["people.view_employee", "people.view_department", "people.view_branch", "people.view_employeegroup"]
+_PEOPLE_VIEW = ["people.view_employee", "people.view_department", "people.view_branch", "people.view_employeegroup", "people.view_jobrole"]
 _PEOPLE_MANAGE = _PEOPLE_VIEW + [
     "people.add_employee",
     "people.change_employee",
@@ -33,24 +39,50 @@ _PEOPLE_MANAGE = _PEOPLE_VIEW + [
     "people.change_branch",
     "people.add_employeegroup",
     "people.change_employeegroup",
+    "people.add_jobrole",
+    "people.change_jobrole",
 ]
-_CAMPAIGN_VIEW = ["campaigns.view_campaign", "campaigns.view_message"]
-_CAMPAIGN_DRAFT = _CAMPAIGN_VIEW + ["campaigns.add_campaign", "campaigns.change_campaign", "campaigns.send_test_email"]
-_CAMPAIGN_MANAGE = _CAMPAIGN_DRAFT + [
-    "campaigns.launch_campaign",
-    "campaigns.retry_messages",
-    "campaigns.verify_email_provider",
+# The Academy sends only individual account and certificate messages; these see how they went and check the mail server.
+_MAIL_MANAGE = ["outbox.view_email_log", "outbox.verify_email_provider"]
+
+_CONTENT_VIEW = ["learning.view_program", "learning.view_lesson"]  # includes unpublished programs
+_REPORTS = ["learning.view_reports", "learning.export_reports"]
+_CERT_VIEW = ["certificates.view_certificate"]
+_LEARNING_MANAGE = _CONTENT_VIEW + _REPORTS + _CERT_VIEW + [
+    "learning.publish_program",
+    "learning.grant_attempts",
+    "certificates.issue_certificate",
+    "certificates.revoke_certificate",
 ]
+
+_AWARENESS_VIEW = ["awareness.view_results", "awareness.view_awarenesscertificate"]
+_AWARENESS_MANAGE = _AWARENESS_VIEW + [
+    "awareness.export_results",
+    "awareness.revoke_awarenesscertificate",
+    "awareness.reissue_awarenesscertificate",
+]
+
+_COURSE_AUTHOR = ["courses.author_course", "courses.publish_course"]
+_COURSE_RESULTS = ["courses.view_course_results"]
+# Assigning training to people is separate from writing it: an author publishes, whoever runs training assigns.
+_COURSE_MANAGE = _COURSE_AUTHOR + ["courses.manage_all_courses", "courses.manage_course_results", "courses.assign_course"] + _COURSE_RESULTS
 
 ROLE_PERMISSIONS = {
-    SYSTEM_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + ["core.view_auditlog"],
-    ACADEMY_ADMIN: _PEOPLE_MANAGE + _CAMPAIGN_MANAGE + ["core.view_auditlog"],
-    # Editors write campaign drafts and preview/test them, but can never launch.
-    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CAMPAIGN_DRAFT,
-    VIEWER: _PEOPLE_VIEW + _CAMPAIGN_VIEW,
+    SYSTEM_ADMIN: _PEOPLE_MANAGE + _MAIL_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    + ["core.view_auditlog"],
+    # Runs training day to day: roster, assignments, results, certificates. (The group keeps its historical name.)
+    CAMPAIGN_ADMIN: _PEOPLE_MANAGE + _MAIL_MANAGE + _AWARENESS_MANAGE + _LEARNING_MANAGE + _COURSE_MANAGE
+    + ["core.view_auditlog"],
+    # Editors write course drafts, but can never publish or see people's results.
+    CONTENT_EDITOR: _PEOPLE_VIEW[1:] + _CONTENT_VIEW + ["courses.author_course"],
+    # Reporting viewers read results on screen; exporting personal data is an admin action.
+    REPORTING_VIEWER: _PEOPLE_VIEW + _AWARENESS_VIEW + _CONTENT_VIEW + ["learning.view_reports"]
+    + _CERT_VIEW + _COURSE_RESULTS,
+    # Writes and publishes their own courses in the Studio. Sees no employee data and no administration pages.
+    COURSE_AUTHOR: _COURSE_AUTHOR,
 }
 
-MANAGEMENT_ROLES = set(ROLE_PERMISSIONS)
+MANAGEMENT_ROLES = set(ROLE_PERMISSIONS) - {COURSE_AUTHOR}
 
 
 def sync_roles():
@@ -70,7 +102,9 @@ def sync_roles():
 
 def sync_roles_after_migrate(sender, app_config=None, **kwargs):
     # Only run once all our apps' permissions exist (the last app in INSTALLED_APPS).
-    if app_config is not None and app_config.label == "campaigns":
+    from django.apps import apps
+
+    if app_config is not None and app_config.label == list(apps.get_app_configs())[-1].label:
         sync_roles()
 
 

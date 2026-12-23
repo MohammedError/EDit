@@ -1,0 +1,94 @@
+{
+  "slug": "looking-after-your-devices",
+  "order": 13,
+  "minutes": 5,
+  "reviewed_on": "2026-12-05",
+  "sources": [
+    {"publisher": "Apple", "title": "How to clean your Apple products (manufacturer care guidance)", "url": "https://support.apple.com/103258"},
+    {"publisher": "CISA", "title": "Protect the Physical Security of Your Digital Devices", "url": "https://www.cisa.gov/resources-tools/training/protect-physical-security-your-digital-devices"}
+  ],
+  "ar": {
+    "title": "العناية بأجهزة العمل يومياً",
+    "objectives": [
+      "تعرف أكثر ما يتلف الأجهزة في بيئة المكتب.",
+      "تنظّف جهازك بالطريقة التي يوصي بها المصنّعون.",
+      "تعرف ماذا تفعل إذا انسكب سائل على جهازك أو تعطّل."
+    ],
+    "explanation": [
+      "حاسبك وجوال العمل أدوات تحمل عملك ومعلومات الشركة. تلفها لا يعني خسارة الجهاز فقط، بل قد يعني ضياع ملفات وتعطّل عملك أياماً.",
+      "**السوائل** من أكثر أسباب التلف شيوعاً. يوصي المصنّعون بإبعاد السوائل عن فتحات الجهاز، وعدم رش أي منظف مباشرة على الشاشة أو لوحة المفاتيح.",
+      "عند **التنظيف**: أطفئ الجهاز وافصل الشاحن أولاً، ثم استخدم قطعة قماش ناعمة لا تترك وبراً، مبللة بالماء قليلاً. تجنّب المنظفات القوية مثل المبيّضات، والمواد الخشنة مثل المناشف الورقية؛ فهي تخدش الشاشة وتزيل طبقتها الواقية.",
+      "إذا دخل سائل إلى الجهاز، فالتصرف السريع يقلل الضرر: أطفئه وافصل الشاحن، ولا تحاول تشغيله أو تجفيفه بالحرارة، وسلّمه للدعم الفني."
+    ],
+    "terms": [
+      {"term": "قماش لا يترك وبراً", "meaning": "قماش ناعم مثل قماش تنظيف النظارات، لا يترك خيوطاً صغيرة ولا يخدش الشاشة."},
+      {"term": "فتحات الجهاز", "meaning": "منافذ الشحن والسماعات وفتحات التهوية التي قد يدخل منها السائل أو الغبار."}
+    ],
+    "example": "تضع كوب القهوة بجانب الحاسب المحمول كل صباح. في يوم مزدحم يصطدم مرفقك بالكوب فينسكب على لوحة المفاتيح. وضع المشروبات بعيداً عن الجهاز، ولو بمسافة ذراع، يمنع هذا الموقف من الأساس.",
+    "scenario": "انسكب الماء على حاسبك المحمول وما زال يعمل. زميلك يقترح أن تجففه بمجفف الشعر وتكمل عملك.",
+    "steps": [
+      "أبعد المشروبات عن الجهاز، وضعها في جهة لا تمر عليها يدك أثناء الكتابة.",
+      "قبل التنظيف: أطفئ الجهاز وافصل الشاحن.",
+      "نظّف بقماش ناعم مبلل قليلاً، ولا ترش المنظف على الجهاز مباشرة.",
+      "إذا انسكب سائل: أطفئ الجهاز فوراً، وافصل الشاحن، ولا تجففه بالحرارة.",
+      "أبلغ {{report_contact}} عن أي تلف أو عطل، ولا تسلّم جهاز العمل لمحل صيانة غير معتمد."
+    ],
+    "check": {
+      "question": "انسكب عصير على حاسب العمل المحمول. ما التصرف الصحيح؟",
+      "options": [
+        "أكمل عملي ما دام الجهاز يعمل، وأنظفه لاحقاً.",
+        "أطفئ الجهاز وأفصل الشاحن، ثم أسلّمه للدعم الفني دون تجفيفه بالحرارة.",
+        "أجففه بمجفف الشعر على درجة حرارة عالية ثم أعيد تشغيله."
+      ],
+      "answer": 1,
+      "explain": "إطفاء الجهاز وفصل الكهرباء بسرعة يقلل احتمال التلف، والحرارة العالية قد تضر القطع الداخلية. الدعم الفني يستطيع فحصه بأمان."
+    },
+    "summary": [
+      "أبعد السوائل عن الجهاز، فهي من أكثر أسباب التلف.",
+      "نظّف وجهازك مطفأ، بقماش ناعم، ودون منظفات قوية.",
+      "عند الانسكاب أو العطل: أطفئ الجهاز وأبلغ الدعم الفني."
+    ]
+  },
+  "en": {
+    "title": "Looking after your work devices every day",
+    "objectives": [
+      "Know what damages devices most often in an office.",
+      "Clean your device the way manufacturers recommend.",
+      "Know what to do if liquid is spilled on your device or it breaks."
+    ],
+    "explanation": [
+      "Your computer and work phone carry your work and company information. Damage doesn't just cost a device — it can mean lost files and days of disrupted work.",
+      "**Liquids** are among the most common causes of damage. Manufacturers advise keeping liquid away from a device's openings, and never spraying cleaner directly onto the screen or keyboard.",
+      "When **cleaning**: shut the device down and unplug it first, then use a soft, lint-free cloth lightly dampened with water. Avoid harsh cleaners such as bleach, and rough materials such as paper towels — they scratch screens and wear away protective coatings.",
+      "If liquid gets inside, acting quickly limits the damage: switch it off and unplug it, don't try to power it on or dry it with heat, and hand it to IT support."
+    ],
+    "terms": [
+      {"term": "Lint-free cloth", "meaning": "A soft cloth, like a glasses-cleaning cloth, that doesn't leave fibres behind or scratch the screen."},
+      {"term": "Openings", "meaning": "Charging ports, speaker grilles and air vents, where liquid or dust can get in."}
+    ],
+    "example": "You put your coffee next to your laptop every morning. On a busy day your elbow knocks the cup and it spills over the keyboard. Keeping drinks away from the device — even an arm's length — prevents this from happening at all.",
+    "scenario": "Water has spilled on your laptop and it's still running. A colleague suggests drying it with a hair dryer so you can carry on working.",
+    "steps": [
+      "Keep drinks away from your device, on a side your hand doesn't cross while typing.",
+      "Before cleaning: shut the device down and unplug it.",
+      "Clean with a soft, lightly damp cloth, and never spray cleaner directly on the device.",
+      "If liquid spills: switch the device off straight away, unplug it, and don't dry it with heat.",
+      "Report any damage or fault to {{report_contact}}, and don't take a work device to an unapproved repair shop."
+    ],
+    "check": {
+      "question": "Juice has spilled on your work laptop. What's the right thing to do?",
+      "options": [
+        "Keep working as long as it runs, and clean it later.",
+        "Switch it off and unplug it, then hand it to IT support without drying it with heat.",
+        "Dry it with a hair dryer on high heat, then turn it back on."
+      ],
+      "answer": 1,
+      "explain": "Switching off and cutting power quickly reduces the chance of damage, and high heat can harm internal parts. IT support can check it safely."
+    },
+    "summary": [
+      "Keep liquids away from your device — they're a leading cause of damage.",
+      "Clean with the device off, using a soft cloth and no harsh cleaners.",
+      "After a spill or fault: switch off and tell IT support."
+    ]
+  }
+}

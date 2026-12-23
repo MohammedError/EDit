@@ -1,0 +1,27 @@
+{% extends "courses/learner/base.html" %}{% load studio %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block learner %}
+<div class="reading">
+  <nav class="rail" aria-label="{{ t.l_contents }}">
+    {% if standing %}<a class="rail__art art" href="{{ links.cover }}" tabindex="-1" aria-hidden="true" data-painting{% if painted_from is not None %} data-from="{{ painted_from }}"{% endif %}>{% artwork art painted live=True %}</a>{% endif %}
+    <a class="rail__course" href="{{ links.cover }}">{{ course.title }}</a>
+    {% for module in modules %}{% if module.title %}<p>{{ module.title }}</p>{% endif %}
+    <ol>{% for item in module.lessons %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{% if item.state %}<i class="mark" data-state="{{ item.state }}"></i>{% else %}<b>{{ item.number }}</b>{% endif %}<span>{{ item.title }}</span>{% if item.state %}<span class="sr-only">{{ item.state_text }}</span>{% endif %}</a></li>{% endfor %}</ol>{% endfor %}
+  </nav>
+  <main class="column" id="main">
+    <div class="course-line">{% if standing %}<span class="course-line__art art" aria-hidden="true" data-painting{% if painted_from is not None %} data-from="{{ painted_from }}"{% endif %}>{% artwork art painted live=True %}</span>{% endif %}<a href="{{ links.cover }}">{{ course.title }}</a><span>{{ position }}</span></div>
+    <div class="track" aria-hidden="true">{% for module in modules %}{% for item in module.lessons %}<i{% if item.current %} class="is-here"{% elif item.number < lesson.number %} class="is-before"{% endif %}></i>{% endfor %}{% endfor %}</div>
+    <div class="lesson-title">{% if lesson.module %}<p>{{ lesson.module }}</p>{% endif %}<h1>{{ lesson.title }}</h1><button type="button" class="plain" id="resume" hidden>{{ t.l_resume_reading }}</button></div>
+    <div class="flow" id="flow">
+      {% for block in blocks %}{% if block.incomplete %}<p class="unfinished">{{ t.l_missing }}</p>{% else %}{% include block.template %}{% endif %}
+      {% endfor %}
+    </div>
+    <div class="here" id="here" role="status" data-left="{{ t.l_here_left }}" data-done="{{ t.l_here_done }}" data-all="{{ t.l_all_done }}" data-result="{{ t.l_see_result }}" data-question="{{ t.l_todo_question }}" data-checklist="{{ t.l_todo_checklist }}" data-acknowledgment="{{ t.l_todo_acknowledgment }}"{% if standing %} data-n="{{ standing.done }}" data-total="{{ standing.total }}"{% if enrollment.completed_at %} data-complete{% endif %}{% endif %}{% if links.summary %} data-summary="{{ links.summary }}"{% endif %}></div>
+    <nav class="onward" aria-label="{{ position }}">
+      {% if previous %}<a rel="prev" href="{{ previous.url }}">{{ t.l_previous }}</a>{% endif %}
+      {% if next %}<a rel="next" class="onward__next" href="{{ next.url }}"><span class="button">{{ t.l_next }}</span><span class="onward__title">{{ next.title }}</span></a>{% elif links.summary %}<a class="onward__next" href="{{ links.summary }}"><span class="button">{{ t.l_summary }}</span></a>{% else %}<div><p>{{ t.l_end }}</p><a href="{{ links.cover }}">{{ t.l_to_cover }}</a></div>{% endif %}
+    </nav>
+    <details class="fold"><summary>{{ t.l_contents }}</summary><div class="contents">{% include "courses/learner/contents.html" %}</div></details>
+  </main>
+</div>
+{% endblock %}

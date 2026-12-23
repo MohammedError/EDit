@@ -1,0 +1,31 @@
+{% extends "manage/base_manage.html" %}{% load i18n %}
+{% block title %}{% translate "Certificates" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% translate "Certificates" %}</h1><p>{% translate "Certificates are issued automatically when an employee passes the final quiz. Revoke or reissue them here; every change is kept in the history." %}</p></div></div>
+<div class="grid grid--2 mb-5">
+  <div class="stat"><div class="stat__value">{{ counts.valid }}</div><div class="stat__label">{% translate "Valid" %}</div></div>
+  <div class="stat"><div class="stat__value">{{ counts.revoked }}</div><div class="stat__label">{% translate "Revoked" %}</div></div>
+</div>
+<form method="get" class="filters filters--compact" role="search">
+  <div class="field"><label for="f-q">{% translate "Name, email or certificate ID" %}</label><input type="search" id="f-q" name="q" value="{{ q }}"></div>
+  <div class="field"><label for="f-status">{% translate "Status" %}</label>
+    <select id="f-status" name="status"><option value="">{% translate "All" %}</option>{% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><button class="btn btn--secondary" type="submit">{% translate "Filter" %}</button></div>
+</form>
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>{% translate "Certificate ID" %}</th><th>{% translate "Name" %}</th><th>{% translate "Program" %}</th><th>{% translate "Score" %}</th><th>{% translate "Completed" %}</th><th>{% translate "Status" %}</th></tr></thead>
+  <tbody>{% for c in page %}<tr>
+    <td><a class="mono ltr" href="{% url 'certificates_manage:detail' c.code %}">{{ c.code }}</a></td>
+    <td>{{ c.holder_name }}<span class="cell-sub ltr">{{ c.user.email }}</span></td>
+    <td>{{ c.program_title }}</td>
+    <td>{{ c.score }}%</td>
+    <td>{{ c.completed_at|date:"Y-m-d" }}</td>
+    <td>{% if c.is_valid %}<span class="badge badge--success">{% translate "Valid" %}</span>{% else %}<span class="badge badge--danger">{% translate "Revoked" %}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% else %}
+<div class="card"><div class="empty"><div class="empty__title">{% translate "No certificates yet" %}</div><p>{% translate "They will appear here as employees pass the final quiz." %}</p></div></div>
+{% endif %}
+{% endblock %}

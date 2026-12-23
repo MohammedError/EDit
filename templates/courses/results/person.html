@@ -1,0 +1,41 @@
+{% extends "manage/base_manage.html" %}{% load i18n plain %}
+{% block title %}{{ enrollment.employee.full_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'course_results:course' enrollment.course_id %}"><bdi>{{ enrollment.course.title }}</bdi></a></p>
+<div class="page-head"><h1><bdi>{{ enrollment.employee.full_name }}</bdi></h1></div>
+<dl class="result-facts">
+  <div><dt>{{ t.col_state }}</dt><dd>{% if enrollment.passed_at %}{{ t.state_passed }}{% elif enrollment.completed_at %}<span class="needs">{{ t.state_below }}</span>{% else %}{{ t.state_learning }}<span class="sep"></span>{{ standing.done }} {% translate "of" %} {{ standing.total }}{% endif %}</dd></div>
+  {% if enrollment.score is not None %}<div><dt>{{ t.col_score }}</dt><dd><bdi dir="ltr">{{ enrollment.score|percent }}</bdi></dd></div>{% endif %}
+  {% if enrollment.completed_at %}<div><dt>{{ t.col_date }}</dt><dd>{{ enrollment.completed_at|date:"j F Y" }}</dd></div>{% endif %}
+  {% if enrollment.employee.department %}<div><dt>{{ t.col_department }}</dt><dd>{{ enrollment.employee.department.name }}</dd></div>{% endif %}
+</dl>
+{% if questions %}
+<h2>{{ t.result_questions }}</h2>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">{{ t.col_question }}</th><th scope="col">{{ t.col_state }}</th><th scope="col">{{ t.col_tries }}</th></tr></thead>
+  <tbody>{% for q in questions %}<tr>
+    <th scope="row"><bdi>{{ q.prompt }}</bdi><br><span class="muted small"><bdi>{{ q.lesson }}</bdi></span></th>
+    <td>{% if q.tries and not q.passed %}<span class="needs">{{ q.state }}</span>{% else %}{{ q.state }}{% endif %}</td>
+    <td>{{ q.tries }}{% if q.stuck and may_change %}<form method="post" action="{% url 'course_results:grant' enrollment.course_id enrollment.pk %}">{% csrf_token %}<button class="btn btn--secondary btn--sm" name="question" value="{{ q.id }}" aria-label="{{ t.result_grant }} {{ q.prompt }}">{{ t.result_grant }}</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% if certificates %}
+<h2>{{ t.result_certificates }}</h2>
+{% for c in certificates %}
+<section class="certificate-row" aria-label="{{ c.shown_id }}">
+  <p><strong><bdi dir="ltr">{{ c.shown_id }}</bdi></strong> {% if c.status == "valid" %}{{ t.certificate_valid }}{% else %}<span class="needs">{{ t.certificate_revoked }}</span>{% endif %}</p>
+  <p class="muted"><bdi>{{ c.holder_name }}</bdi>{% if c.revoke_reason %}<br><bdi>{{ c.revoke_reason }}</bdi>{% endif %}</p>
+  {% if c.status == "valid" %}
+  <p><a href="{% url 'course_results:certificate_pdf' enrollment.course_id enrollment.pk c.public_id %}">{{ t.certificate_download }}</a></p>
+  {% if may_change %}<details><summary>{{ t.certificate_correct }}</summary>
+    <form method="post" action="{% url 'course_results:certificate' enrollment.course_id enrollment.pk c.public_id %}" class="certificate-form">{% csrf_token %}
+      <div class="field"><label for="name-{{ c.pk }}">{{ t.certificate_name }}</label><input type="text" id="name-{{ c.pk }}" name="name" value="{{ c.holder_name }}" maxlength="200"></div>
+      <div class="field"><label for="reason-{{ c.pk }}">{{ t.certificate_reason }}</label><input type="text" id="reason-{{ c.pk }}" name="reason" maxlength="300" required></div>
+      <button class="btn btn--primary" name="action" value="reissue">{{ t.certificate_reissue }}</button> <button class="btn btn--danger" name="action" value="revoke">{{ t.certificate_revoke }}</button>
+    </form></details>{% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

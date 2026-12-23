@@ -1,0 +1,10 @@
+// EVES ARTS Academy at https://academy.fanoun.workers.dev (Cloudflare Worker "academy", account subdomain "fanoun").
+//
+// Browser -> this Worker (HTTPS by Cloudflare) -> VPC Service binding ACADEMY (Workers VPC, beta; service "academy-web",
+// host "caddy") -> remotely managed tunnel "academy-vpc" (container tunnel-vpc, QUIC, outbound only) -> caddy:80 -> Django.
+//
+// This is the exact code deployed on 2026-12-23 (typed into the dashboard editor on one line, with the binding added in
+// Worker settings > Bindings). It forwards method, path, query, headers and body unchanged and keeps the original host,
+// so Django writes links, cookies and redirects for this address; responses come back untouched. When the computer
+// cannot be reached it answers 503 with a short bilingual page.
+const D=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>أكاديمية فنون حواء</title></head><body style="margin:0;font-family:Tahoma,Arial,sans-serif;text-align:center;padding:48px 20px;background:#f2f5f8;color:#10263d"><h1>أكاديمية فنون حواء</h1><p>الأكاديمية لا تستجيب الآن<br>جرب بعد دقائق</p><p dir="ltr" lang="en" style="color:#4a5d72">EVES ARTS Academy is not answering right now<br>Please try again in a few minutes</p></body></html>`;export default{async fetch(request,env){const url=new URL(request.url);const headers=new Headers(request.headers);headers.set("X-Forwarded-Proto","https");headers.set("X-Forwarded-Host",url.host);headers.set("X-Academy-Client-IP",request.headers.get("CF-Connecting-IP")||"");const init={method:request.method,headers:headers,redirect:"manual"};if(request.method!=="GET"&&request.method!=="HEAD"){init.body=request.body}try{return await env.ACADEMY.fetch("http://"+url.host+url.pathname+url.search,init)}catch(error){return new Response(D,{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60","cache-control":"no-store"}})}}};

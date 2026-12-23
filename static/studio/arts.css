@@ -1,0 +1,11 @@
+/* Written by scripts/build_covers.py from apps/courses/covers.py. */
+.art--horizon { --sheet: #d5e3ef; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--gate { --sheet: #be202f; --on: #ffffff; --on-soft: #f3d9db; --act: #ffffff; --act-label: #be202f; }
+.art--current { --sheet: #0d4170; --on: #ffffff; --on-soft: #c5d8e8; --act: #ffffff; --act-label: #0d4170; }
+.art--summit { --sheet: #edf2f6; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--compass { --sheet: #082c4d; --on: #ffffff; --on-soft: #c5d8e8; --act: #ffffff; --act-label: #082c4d; }
+.art--bridge { --sheet: #f3d9db; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--leaf { --sheet: #ffffff; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--spiral { --sheet: #d5e3ef; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--mosaic { --sheet: #edf2f6; --on: #10263d; --on-soft: #4a5d72; --act: #0d4170; --act-label: #ffffff; }
+.art--relay { --sheet: #0d4170; --on: #ffffff; --on-soft: #c5d8e8; --act: #ffffff; --act-label: #0d4170; }

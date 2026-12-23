@@ -1,0 +1,6 @@
+{% for module in modules %}
+{% if module.title %}<h3>{{ module.title }}</h3>{% endif %}
+<ol>
+  {% for item in module.lessons %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}><span>{{ item.number }}</span> <b>{{ item.title }}</b>{% if item.state %}<em><i class="mark" data-state="{{ item.state }}"></i>{{ item.state_text }}</em>{% endif %}</a></li>{% endfor %}
+</ol>
+{% empty %}<p>{{ t.l_no_lessons }}</p>{% endfor %}

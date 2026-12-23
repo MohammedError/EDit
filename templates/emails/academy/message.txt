@@ -1,0 +1,32 @@
+{% autoescape off %}{{ academy }}
+{{ tagline }}
+
+{{ kicker }}
+
+{% if hello %}{{ hello }}
+
+{% endif %}{{ heading }}
+
+{% if lead %}{{ lead }}
+{% endif %}{% for line in body %}{{ line }}
+{% endfor %}{% if steps %}
+{{ steps_title }}
+{% for step in steps %}  {{ step }}
+{% endfor %}{% endif %}{% if facts %}
+{% for label, value, direction in facts %}{{ label }} {{ value }}
+{% endfor %}{% endif %}
+{{ button }}
+{{ link_note }}
+{{ url }}
+{% if expires %}
+{{ expires }}
+{% endif %}{% if after %}
+{{ after }}
+{% endif %}{% if safety %}
+{{ safety }}
+{% endif %}
+{{ sign }}
+{{ contact }}
+
+{{ why }}
+{% endautoescape %}

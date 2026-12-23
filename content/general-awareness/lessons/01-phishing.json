@@ -1,0 +1,93 @@
+{
+  "slug": "spotting-fake-messages",
+  "order": 1,
+  "minutes": 6,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "CISA", "title": "Recognize and Report Phishing", "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"},
+    {"publisher": "NIST", "title": "Small Business Cybersecurity Corner: Phishing", "url": "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/phishing"},
+    {"publisher": "UK NCSC", "title": "Phishing attacks: defending your organisation", "url": "https://www.ncsc.gov.uk/guidance/phishing"}
+  ],
+  "ar": {
+    "title": "كيف تكتشف الرسالة الاحتيالية؟",
+    "objectives": [
+      "تعرف ما هو «التصيّد الاحتيالي» بكلمات بسيطة.",
+      "تميّز أهم العلامات التي تكشف الرسالة المزيفة.",
+      "تعرف ماذا تفعل عندما تشك في رسالة."
+    ],
+    "explanation": [
+      "**التصيّد الاحتيالي** رسالة مزيفة تتظاهر بأنها من جهة تثق بها، مثل بنك أو مدير أو شركة توصيل، والهدف منها أن تجعلك تضغط على رابط أو تفتح مرفقاً أو تعطي معلومات مثل كلمة المرور.",
+      "قد تصل هذه الرسائل عبر البريد الإلكتروني أو الرسائل النصية أو تطبيقات المحادثة. المحتال لا يحتاج إلى اختراق جهازك إذا استطاع إقناعك بأن تفتح له الباب بنفسك.",
+      "معظم الرسائل الاحتيالية تعتمد على الضغط النفسي: الاستعجال، أو الخوف، أو إغراء بمكافأة. عندما تشعر أن الرسالة تدفعك للتصرف بسرعة، توقف لحظة."
+    ],
+    "terms": [
+      {"term": "الرابط", "meaning": "نص أو زر تضغط عليه فيفتح صفحة إنترنت. قد يكون مكتوباً بشكل يبدو سليماً لكنه يأخذك إلى موقع آخر."},
+      {"term": "المرفق", "meaning": "ملف مُرسل مع الرسالة، مثل PDF أو ملف Excel."}
+    ],
+    "example": "تصلك رسالة نصية: «تعذّر توصيل شحنتك. ادفع 5 ريالات خلال ساعتين عبر هذا الرابط وإلا ستُعاد الشحنة». أنت لا تنتظر أي شحنة، والرابط لا يشبه موقع شركة التوصيل الرسمي. هذه علامات احتيال واضحة: استعجال، ومبلغ صغير لإغرائك، ورابط غريب.",
+    "scenario": "في صباح يوم مزدحم يصلك بريد يبدو من مديرك: «أنا في اجتماع ولا أستطيع الاتصال. أحتاج منك شراء بطاقات هدايا للعملاء فوراً وإرسال الأرقام لي». عنوان البريد يختلف بحرف واحد عن بريد مديرك الحقيقي.",
+    "steps": [
+      "لا تضغط على أي رابط ولا تفتح أي مرفق في الرسالة.",
+      "تحقق من عنوان المرسل بدقة، ولا تكتفِ بالاسم الظاهر.",
+      "تواصل مع الشخص أو الجهة بطريقة تعرفها أنت مسبقاً، مثل رقم هاتفه المحفوظ لديك، وليس عبر الرد على الرسالة نفسها.",
+      "أبلغ {{report_contact}} عن الرسالة المشبوهة.",
+      "إذا كنت قد ضغطت على الرابط أو أدخلت كلمة مرور، أبلغ فوراً؛ السرعة تقلل الضرر، ولن تُلام على الإبلاغ."
+    ],
+    "check": {
+      "question": "وصلك بريد من «قسم الحسابات» يطلب تحديث بيانات حسابك البنكي خلال ساعة عبر رابط، وإلا سيتأخر راتبك. ما التصرف الصحيح؟",
+      "options": [
+        "أضغط على الرابط بسرعة حتى لا يتأخر راتبي.",
+        "أرد على البريد وأسأل إن كان حقيقياً.",
+        "لا أضغط على الرابط، وأتحقق من قسم الحسابات بطريقة أعرفها، وأبلغ عن الرسالة."
+      ],
+      "answer": 2,
+      "explain": "الاستعجال والتهديد وطلب بيانات مالية عبر رابط من أشهر علامات الاحتيال. الرد على الرسالة نفسها قد يوصلك إلى المحتال، لذلك تحقق بطريقة مستقلة وأبلغ عن الرسالة."
+    },
+    "summary": [
+      "الاستعجال والخوف والإغراء علامات تحذير.",
+      "تحقق من المرسل بطريقة مستقلة، وليس بالرد على الرسالة.",
+      "أبلغ عن أي رسالة مشبوهة، وأبلغ فوراً إذا ضغطت على رابط بالخطأ."
+    ]
+  },
+  "en": {
+    "title": "How to spot a fake message",
+    "objectives": [
+      "Understand what “phishing” means, in plain words.",
+      "Recognise the main signs of a fake message.",
+      "Know what to do when a message looks suspicious."
+    ],
+    "explanation": [
+      "**Phishing** is a fake message that pretends to come from someone you trust — a bank, your manager, a delivery company. Its goal is to get you to click a link, open an attachment, or hand over information such as a password.",
+      "These messages can arrive by email, text message or chat apps. A scammer doesn't need to break into your device if they can persuade you to open the door yourself.",
+      "Most fake messages rely on pressure: urgency, fear, or a tempting reward. When a message pushes you to act fast, that's your cue to pause."
+    ],
+    "terms": [
+      {"term": "Link", "meaning": "Text or a button that opens a web page when you tap it. It can look harmless but take you somewhere else."},
+      {"term": "Attachment", "meaning": "A file sent with a message, such as a PDF or an Excel sheet."}
+    ],
+    "example": "You get a text: “We couldn't deliver your parcel. Pay a small fee within 2 hours using this link or it will be returned.” You aren't expecting a parcel, and the link doesn't match the courier's real website. Urgency, a small payment to lower your guard, and an odd link: classic warning signs.",
+    "scenario": "On a busy morning, an email that looks like it's from your manager says: “I'm in a meeting and can't call. Please buy gift cards for a client right away and send me the codes.” The sender address differs from your manager's real address by a single letter.",
+    "steps": [
+      "Don't click any links or open any attachments in the message.",
+      "Check the sender's actual address carefully, not just the display name.",
+      "Contact the person or organisation using details you already know — for example a phone number you have saved — not by replying to the message.",
+      "Report the suspicious message to {{report_contact}}.",
+      "If you already clicked or typed a password, report it straight away. Speed limits the damage, and you won't be blamed for reporting."
+    ],
+    "check": {
+      "question": "An email from “Accounts” asks you to update your bank details within one hour using a link, or your salary will be delayed. What should you do?",
+      "options": [
+        "Click the link quickly so my salary isn't delayed.",
+        "Reply to the email and ask whether it's genuine.",
+        "Don't click; check with the accounts team using contact details I already know, and report the message."
+      ],
+      "answer": 2,
+      "explain": "Urgency, a threat, and a request for financial details through a link are classic phishing signs. Replying may put you in touch with the scammer, so verify independently and report it."
+    },
+    "summary": [
+      "Urgency, fear and tempting offers are warning signs.",
+      "Verify the sender another way — never by replying to the message.",
+      "Report anything suspicious, and report straight away if you clicked by mistake."
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{% extends "courses/learner/base.html" %}{% load static studio %}
+{% block title %}{% if done %}{{ t.l_summary }}{% else %}{{ t.l_left_title }}{% endif %}{% endblock %}
+{% block learner %}
+<main class="summary" id="main">
+  {% if done and passed %}
+  <section class="finale sheet art--{{ art }}">
+    <div class="finale__art art" data-art-of="{{ course.id }}" aria-hidden="true" data-finale="{{ certificate.number|default:course.id }}">{% artwork art 1 live=True %}</div>
+    <div class="finale__text">
+      <p><a href="{{ links.cover }}">{{ course.title }}</a></p>
+      <h1>{% if score is None %}{{ t.l_done_title }}{% else %}{{ t.l_passed_title }}{% endif %}</h1>
+      {% if score is not None %}<p>{{ score_line }}</p>{% endif %}
+      <p>{{ t.l_completed_on }} {{ when }}</p>
+    </div>
+  </section>
+  {% if certificate %}
+  <section class="award column" aria-labelledby="award">
+    <a class="award__sheet" href="{{ certificate.url }}"><img src="{{ certificate.image }}" width="1403" height="992" alt="{{ certificate.alt }}"></a>
+    <h2 id="award">{{ t.l_certificate }}</h2>
+    <p>{{ certificate.line }}</p>
+    <p class="award__actions"><a class="button button--big" href="{{ certificate.url }}">{{ t.l_certificate_get }}</a><a href="{{ certificate.url }}?lang={{ certificate.other }}">{{ t.l_certificate_other }}</a><a href="{{ certificate.url }}?paper=letter">{{ t.l_certificate_letter }}</a><a href="{{ certificate.check }}">{{ t.l_certificate_check }}</a></p>
+  </section>
+  {% endif %}
+  {% else %}
+  <div class="column standing">
+    <div class="standing__art art" role="img" aria-label="{{ art_text }}" data-art-of="{{ course.id }}">{% artwork art painted %}</div>
+    <div><p><a href="{{ links.cover }}">{{ course.title }}</a></p>
+      <h1>{% if done %}{{ t.l_not_passed_title }}{% else %}{{ t.l_left_title }}{% endif %}</h1>
+      {% if done %}<p class="standing__score">{{ score_line }}</p><p>{% if again %}{{ t.l_not_passed_again }}{% else %}{{ t.l_not_passed_end }}{% endif %}</p>{% endif %}</div>
+  </div>
+  {% endif %}
+  <div class="column">
+    {% for group in left|default:again %}
+    <section class="left"><h2>{{ group.title }}</h2><ul>{% for row in group.rows %}<li><a href="{{ row.url }}">{{ row.text }}</a>{% if row.detail %}<span>{{ row.detail }}</span>{% endif %}</li>{% endfor %}</ul></section>
+    {% endfor %}
+    <section class="contents"><h2>{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
+  </div>
+</main>
+{% endblock %}

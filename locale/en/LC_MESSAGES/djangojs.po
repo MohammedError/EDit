@@ -1,0 +1,84 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, javascript-format
+msgid ""
+"This is the list of available %s. You may choose some by selecting them in "
+"the box below and then clicking the \"Choose\" arrow between the two boxes."
+msgstr ""
+"This is the list of available %s\n"
+"You may choose some by selecting them in the box below and then clicking the Choose arrow between the two boxes"
+
+#, javascript-format
+msgid "Type into this box to filter down the list of available %s."
+msgstr "Type into this box to filter down the list of available %s"
+
+#, javascript-format
+msgid "Click to choose all %s at once."
+msgstr "Click to choose all %s at once"
+
+#, javascript-format
+msgid ""
+"This is the list of chosen %s. You may remove some by selecting them in the "
+"box below and then clicking the \"Remove\" arrow between the two boxes."
+msgstr ""
+"This is the list of chosen %s\n"
+"You may remove some by selecting them in the box below and then clicking the Remove arrow between the two boxes"
+
+#, javascript-format
+msgid "Click to remove all chosen %s at once."
+msgstr "Click to remove all chosen %s at once"
+
+msgid ""
+"You have unsaved changes on individual editable fields. If you run an "
+"action, your unsaved changes will be lost."
+msgstr ""
+"You have unsaved changes on individual editable fields\n"
+"If you run an action your unsaved changes will be lost"
+
+msgid ""
+"You have selected an action, but you haven’t saved your changes to "
+"individual fields yet. Please click OK to save. You’ll need to re-run the "
+"action."
+msgstr ""
+"You have selected an action but you have not saved your changes to individual fields yet\n"
+"Please click OK to save\n"
+"You will need to re run the action"
+
+msgid ""
+"You have selected an action, and you haven’t made any changes on individual "
+"fields. You’re probably looking for the Go button rather than the Save "
+"button."
+msgstr ""
+"You have selected an action and you have not made any changes on individual fields\n"
+"You are probably looking for the Go button rather than the Save button"
+
+msgid "6 a.m."
+msgstr "6 a.m"
+
+msgid "6 p.m."
+msgstr "6 p.m"
+
+#, javascript-format
+msgid "Note: You are %s hour ahead of server time."
+msgid_plural "Note: You are %s hours ahead of server time."
+msgstr[0] ""
+"Note\n"
+"You are %s hour ahead of server time"
+msgstr[1] ""
+"Note\n"
+"You are %s hours ahead of server time"
+
+#, javascript-format
+msgid "Note: You are %s hour behind server time."
+msgid_plural "Note: You are %s hours behind server time."
+msgstr[0] ""
+"Note\n"
+"You are %s hour behind server time"
+msgstr[1] ""
+"Note\n"
+"You are %s hours behind server time"

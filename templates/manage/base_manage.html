@@ -1,12 +1,18 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}
-{% if EMAIL_TEST_MODE %}<div class="banner-test" role="note">{% translate "Test mode: emails go to the test mailbox only. No real employee receives anything." %}</div>{% endif %}
+{% if EMAIL_TEST_MODE %}<div class="banner-test" role="region" aria-label="{% translate 'Test mode (sandbox)' %}">{% translate "Test mode: emails go to the test mailbox only. No real employee receives anything." %}</div>{% endif %}
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{% translate 'Administration' %}">
     {% include "includes/wordmark.html" %}
     <nav class="nav">
       {% with url_name=request.resolver_match.view_name %}
       <a href="{% url 'manage:dashboard' %}" {% if url_name == 'manage:dashboard' %}aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+      {% if perms.courses.author_course or perms.courses.view_course_results %}
+      <div class="nav__label">{% translate "Courses" %}</div>
+      {% if perms.courses.view_course_results %}<a href="{% url 'assignments:overview' %}"{% if 'assignments:' in url_name %} aria-current="page"{% endif %}>{% translate "Training across the company" %}</a>{% endif %}
+      {% if perms.courses.author_course %}<a href="{% url 'studio:index' %}">{% translate "Course studio" %}</a>{% endif %}
+      {% if perms.courses.view_course_results %}<a href="{% url 'course_results:index' %}"{% if 'course_results:' in url_name %} aria-current="page"{% endif %}>{% translate "Course results" %}</a>{% endif %}
+      {% endif %}
       {% if perms.people.view_employee %}
       <div class="nav__label">{% translate "People" %}</div>
       <a href="{% url 'people:list' %}" {% if url_name == 'people:list' or url_name == 'people:edit' or url_name == 'people:create' %}aria-current="page"{% endif %}>{% translate "Employees" %}</a>
@@ -15,11 +21,22 @@
       {% if perms.people.view_department %}
       <a href="{% url 'people:organisation' %}" {% if url_name == 'people:organisation' %}aria-current="page"{% endif %}>{% translate "Departments & branches" %}</a>
       {% endif %}
-      {% if perms.campaigns.view_campaign %}
-      <div class="nav__label">{% translate "Communication" %}</div>
-      <a href="{% url 'campaigns:list' %}" {% if 'campaigns:' in url_name %}aria-current="page"{% endif %}>{% translate "Email Campaign Manager" %}</a>
-      {% if perms.campaigns.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
+      {% if LEGACY %}{% if perms.awareness.view_results or perms.awareness.view_awarenesscertificate %}
+      <div class="nav__label">{% translate "Awareness" %}</div>
+      {% if perms.awareness.view_results %}<a href="{% url 'awareness_manage:results' %}" {% if url_name == 'awareness_manage:results' or url_name == 'awareness_manage:participant' %}aria-current="page"{% endif %}>{% translate "Results" %}</a>{% endif %}
+      {% if perms.awareness.view_awarenesscertificate %}<a href="{% url 'awareness_manage:certificates' %}" {% if url_name == 'awareness_manage:certificates' %}aria-current="page"{% endif %}>{% translate "Awareness certificates" %}</a>{% endif %}
       {% endif %}
+      {% endif %}
+      {% if perms.outbox.view_email_log or perms.outbox.verify_email_provider %}
+      <div class="nav__label">{% translate "Email" %}</div>
+      {% if perms.outbox.view_email_log %}<a href="{% url 'email_log' %}" {% if url_name == 'email_log' %}aria-current="page"{% endif %}>{% translate "Email log" %}</a>{% endif %}
+      {% if perms.outbox.verify_email_provider %}<a href="{% url 'manage:provider_status' %}" {% if url_name == 'manage:provider_status' %}aria-current="page"{% endif %}>{% translate "Email provider" %}</a>{% endif %}
+      {% endif %}
+      {% if LEGACY %}{% if perms.learning.view_program or perms.certificates.view_certificate %}
+      <div class="nav__label">{% translate "Learning" %}</div>
+      {% if perms.learning.view_program %}<a href="{% url 'learning_manage:programs' %}" {% if 'learning_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Programs & reports" %}</a>{% endif %}
+      {% if perms.certificates.view_certificate %}<a href="{% url 'certificates_manage:list' %}" {% if 'certificates_manage:' in url_name %}aria-current="page"{% endif %}>{% translate "Certificates" %}</a>{% endif %}
+      {% endif %}{% endif %}
       {% if perms.core.view_auditlog %}
       <div class="nav__label">{% translate "Security" %}</div>
       <a href="{% url 'manage:audit_log' %}" {% if url_name == 'manage:audit_log' %}aria-current="page"{% endif %}>{% translate "Audit log" %}</a>
@@ -34,7 +51,7 @@
       <span></span>
       <div class="topbar__user">
         {% include "includes/language_switch.html" %}
-        <span class="user-email ltr">{{ request.user.email }}</span>
+        <a class="user-email" href="{% url 'account' %}">{{ request.user.get_full_name|default:request.user.get_short_name }}</a>
         <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Sign out" %}</button></form>
       </div>
     </header>

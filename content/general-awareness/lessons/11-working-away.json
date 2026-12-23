@@ -1,0 +1,92 @@
+{
+  "slug": "working-away-from-the-office",
+  "order": 2,
+  "minutes": 5,
+  "reviewed_on": "2026-12-03",
+  "sources": [
+    {"publisher": "UK NCSC", "title": "Device Security Guidance", "url": "https://www.ncsc.gov.uk/collection/device-security-guidance"},
+    {"publisher": "CISA", "title": "Secure Our World", "url": "https://www.cisa.gov/secure-our-world"}
+  ],
+  "ar": {
+    "title": "العمل خارج المكتب بأمان",
+    "objectives": [
+      "تعرف مخاطر شبكات الواي فاي العامة.",
+      "تحمي شاشتك ومكالماتك في الأماكن العامة.",
+      "تتصرف بسرعة إذا فقدت جهازاً."
+    ],
+    "explanation": [
+      "عندما تعمل من مقهى أو مطار أو فندق، يصبح من حولك جزءاً من بيئة عملك. أي شخص قد يرى شاشتك أو يسمع مكالمتك.",
+      "**شبكات الواي فاي العامة** قد لا تكون محمية، وقد ينشئ محتال شبكة باسم يشبه اسم المقهى. إذا وفرت الشركة طريقة آمنة للاتصال من الخارج فاستخدمها، وإلا فنقطة الاتصال من جوالك غالباً خيار أفضل من شبكة لا تعرفها.",
+      "**التلصص على الشاشة** أبسط مما تتخيل: شخص يقف خلفك في طابور، أو يجلس بجانبك في الطائرة.",
+      "الأجهزة المحمولة تُفقد وتُسرق بسهولة. القفل برمز وتفعيل التحديثات يقللان الضرر، والإبلاغ السريع يسمح بحماية الحسابات."
+    ],
+    "terms": [
+      {"term": "نقطة الاتصال (Hotspot)", "meaning": "تشغيل الإنترنت من جوالك ليتصل به حاسبك، بدلاً من شبكة عامة."}
+    ],
+    "example": "موظف في صالة المطار راجع على حاسبه عرض أسعار لعميل جديد، وناقش تفاصيله بصوت مرتفع في مكالمة. كان بجانبه شخص يعمل لدى شركة منافسة.",
+    "scenario": "تعمل من مقهى، وترى شبكتين بأسماء متقاربة: «Cafe_Free_WiFi» و«Cafe-Guest». لا تعرف أيهما شبكة المقهى الحقيقية، وتحتاج إلى فتح بريد العمل.",
+    "steps": [
+      "اجلس بحيث يكون ظهرك إلى الجدار إن أمكن، ولا تعرض معلومات حساسة على الشاشة في الأماكن المزدحمة.",
+      "لا تناقش تفاصيل العمل الحساسة في مكالمات بصوت مرتفع في الأماكن العامة.",
+      "تجنب الشبكات العامة التي لا تعرفها، واستخدم الطريقة الآمنة التي توفرها الشركة أو نقطة اتصال جوالك.",
+      "لا تترك حاسبك أو جوالك بلا رقابة، ولو لدقيقة.",
+      "إذا فقدت جهاز عمل أو سُرق، أبلغ {{report_contact}} فوراً، حتى لو لم تكن متأكداً."
+    ],
+    "check": {
+      "question": "فقدت جوالاً عليه بريد العمل أثناء سفرك. ما أول ما تفعله؟",
+      "options": [
+        "أنتظر بضعة أيام، فربما أجده.",
+        "أبلغ {{report_contact}} فوراً حتى يمكن حماية الحسابات.",
+        "أشتري جوالاً جديداً وأكمل عملي."
+      ],
+      "answer": 1,
+      "explain": "الإبلاغ السريع يسمح بحماية حسابات العمل، مثل تسجيل الخروج من الجهاز المفقود أو تغيير كلمات المرور، قبل أن يستغلها أحد. الانتظار يعطي من وجد الجهاز وقتاً أطول."
+    },
+    "summary": [
+      "في الأماكن العامة، انتبه لما يُرى على شاشتك وما يُسمع من مكالماتك.",
+      "تجنب الواي فاي العام المجهول.",
+      "أبلغ فوراً عن أي جهاز مفقود."
+    ]
+  },
+  "en": {
+    "title": "Working safely away from the office",
+    "objectives": [
+      "Understand the risks of public Wi-Fi.",
+      "Protect your screen and calls in public places.",
+      "Act quickly if you lose a device."
+    ],
+    "explanation": [
+      "When you work from a café, an airport or a hotel, the people around you become part of your workplace. Anyone might see your screen or hear your call.",
+      "**Public Wi-Fi** may not be protected, and a scammer can set up a network with a name similar to the café's. If the company provides a secure way to connect from outside, use it; otherwise, your phone's hotspot is usually a better choice than a network you don't know.",
+      "**Shoulder surfing** is easier than you think: someone standing behind you in a queue, or sitting next to you on a plane.",
+      "Laptops and phones are easily lost or stolen. A PIN lock and up-to-date software limit the damage, and reporting quickly lets accounts be protected."
+    ],
+    "terms": [
+      {"term": "Hotspot", "meaning": "Sharing your phone's internet connection with your laptop, instead of using a public network."}
+    ],
+    "example": "In an airport lounge, an employee reviewed a quotation for a new client on their laptop and discussed it loudly on a call. The person sitting next to them worked for a competitor.",
+    "scenario": "You're working from a café and see two networks with similar names: “Cafe_Free_WiFi” and “Cafe-Guest”. You don't know which one is the café's real network, and you need to open your work email.",
+    "steps": [
+      "Sit with your back to a wall where you can, and don't display sensitive information in crowded places.",
+      "Don't discuss sensitive work details loudly on calls in public.",
+      "Avoid public networks you don't know; use the company's secure connection or your phone's hotspot.",
+      "Never leave your laptop or phone unattended, even for a minute.",
+      "If a work device is lost or stolen, tell {{report_contact}} straight away — even if you're not sure."
+    ],
+    "check": {
+      "question": "You lose a phone with your work email on it while travelling. What's the first thing you do?",
+      "options": [
+        "Wait a few days — it might turn up.",
+        "Tell {{report_contact}} straight away so the accounts can be protected.",
+        "Buy a new phone and carry on working."
+      ],
+      "answer": 1,
+      "explain": "Reporting quickly means work accounts can be protected — for example by signing the lost device out or changing passwords — before anyone misuses them. Waiting gives whoever has the phone more time."
+    },
+    "summary": [
+      "In public, watch what's on your screen and what people can hear.",
+      "Avoid unknown public Wi-Fi.",
+      "Report a lost device immediately."
+    ]
+  }
+}

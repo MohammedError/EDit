@@ -1,0 +1,5 @@
+{
+  "description": "Public preview on GitHub Pages at /EDit/preview/. The API runs on the owner's PC behind a Cloudflare quick tunnel; its current https://*.trycloudflare.com address is read from ./api.json (published by `academy.cmd tunnel-sync`) every time the page loads.",
+  "api_base": "runtime",
+  "robots": "noindex, nofollow"
+}

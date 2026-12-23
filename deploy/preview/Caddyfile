@@ -1,0 +1,28 @@
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	header X-Robots-Tag "noindex, nofollow"
+	header -Server
+
+	# Not part of the preview: the low-level admin, provider webhooks and the other product's public API.
+	# As a `handle`, because Caddy runs `handle` blocks before a bare `respond`, whatever the order written here.
+	@closed path /system-admin* /webhooks* /api/v1*
+	handle @closed {
+		respond 404
+	}
+
+	handle /mailbox* {
+		reverse_proxy mail:8025
+	}
+	handle {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy web:8000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

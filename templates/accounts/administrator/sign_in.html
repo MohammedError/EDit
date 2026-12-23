@@ -1,0 +1,19 @@
+{% extends "accounts/frame.html" %}{% load studio %}
+{% block title %}{% studio_strings as s %}{{ s.ad_title }}{% endblock %}
+{% block form %}{% studio_strings as s %}
+<h1>{{ s.ad_title }}</h1>
+{% if done == "activated" %}<p class="hint" role="status">{{ s.ad_done_activated|linebreaksbr }}</p>{% elif done == "reset" %}<p class="hint" role="status">{{ s.ad_done_reset|linebreaksbr }}</p>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  {% if locked %}<p class="wrong" role="alert" id="ad-error">{{ s.ad_locked|linebreaksbr }}</p>{% elif problem %}<p class="wrong" role="alert" id="ad-error">{{ s.ad_error }}</p>{% endif %}
+  <div class="field">
+    <label for="id_username">{{ s.ad_username }}</label>
+    <input class="input" type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" spellcheck="false" required dir="ltr" value="{{ username }}"{% if problem %} aria-invalid="true" aria-describedby="ad-error"{% endif %} autofocus>
+  </div>
+  <div class="field">
+    <label for="id_password">{{ s.signin_password }}</label>
+    <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required dir="ltr"{% if problem %} aria-invalid="true" aria-describedby="ad-error"{% endif %}>
+    <p class="field__after"><a href="{% url 'admin_recover' %}">{{ s.ad_forgot }}</a></p>
+  </div>
+  <button class="button" type="submit">{{ s.ad_submit }}</button>
+</form>
+{% endblock %}

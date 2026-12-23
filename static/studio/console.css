@@ -1,0 +1,353 @@
+/* The Administrator's console: the authoring center and the courses. Built on tokens.css.
+   One bar with the academy's lockup and the two sections; below it, one large working surface. */
+
+/* ---- The bar ---- */
+.console {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s6);
+  padding: var(--s3) clamp(var(--s4), 4vw, var(--s7));
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--rule);
+}
+.console__nav {
+  display: flex;
+  gap: var(--s2);
+  justify-self: center;
+}
+.console__nav a {
+  position: relative;
+  padding: var(--s3) var(--s4);
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.console__nav a:hover {
+  color: var(--ink);
+  background: var(--wash);
+}
+.console__nav a[aria-current="page"] {
+  color: var(--navy);
+  font-weight: var(--bold);
+}
+.console__nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--s4);
+  bottom: calc(-1 * var(--s3) - 1px);
+  height: 3px;
+  background: var(--navy);
+  border-radius: 3px 3px 0 0;
+}
+.console__me {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.console__me form {
+  margin: 0;
+}
+
+/* ---- Create a course: one quiet surface, the name of the course and one action ---- */
+.start-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(var(--s7), 12vh, 140px) clamp(var(--s4), 4vw, var(--s6)) var(--s8);
+  display: grid;
+  gap: var(--s8);
+}
+.begin {
+  display: grid;
+  gap: var(--s3);
+  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.begin__title {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: var(--heavy);
+  line-height: 1.15;
+}
+.begin__lead {
+  margin: 0 0 var(--s4);
+  color: var(--ink-soft);
+}
+.begin__field {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  padding: var(--s2);
+  background: var(--paper);
+  border: 1px solid var(--line-control);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -30px rgb(16 38 61 / 0.45);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.begin__field:focus-within {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px var(--wash-strong), 0 18px 40px -30px rgb(16 38 61 / 0.45);
+}
+.begin__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s3) var(--s4);
+  font: inherit;
+  font-size: var(--text-lg);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.begin__go {
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.resume__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: var(--s3);
+}
+.resume h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+  color: var(--ink-soft);
+}
+.resume__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule);
+}
+.resume__list li::before {
+  content: none !important;
+}
+.resume__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(120px, auto);
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s4) var(--s2);
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: var(--rule);
+  transition: background-color 160ms ease;
+}
+.resume__row:hover,
+.resume__row:focus-visible {
+  background: var(--wash);
+}
+.resume__name {
+  font-weight: var(--medium);
+}
+.resume__next {
+  color: var(--navy);
+  font-size: var(--text-sm);
+  text-align: end;
+}
+.meter {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+}
+.meter__step {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--wash-strong);
+}
+.meter__step.is-done {
+  background: var(--navy);
+}
+.meter__step.is-here {
+  background: var(--line-control);
+}
+
+/* ---- The courses ---- */
+.shelf {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(var(--s6), 5vw, var(--s8)) clamp(var(--s4), 4vw, var(--s7)) var(--s8);
+}
+.shelf__head h1 {
+  margin: 0 0 var(--s3);
+  font-size: var(--text-3xl);
+  font-weight: var(--heavy);
+  line-height: 1.05;
+}
+.shelf__head p {
+  margin: 0 0 var(--s6);
+  color: var(--ink-soft);
+  line-height: var(--leading-read);
+}
+.shelf__list {
+  list-style: none;
+  margin: var(--s5) 0 0;
+  padding: 0;
+  border-top: var(--rule);
+}
+.shelf__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: var(--s5);
+  align-items: center;
+  padding: var(--s5) 0;
+  border-bottom: var(--rule);
+}
+.shelf__art {
+  width: 96px;
+  height: 72px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--wash);
+}
+.shelf__art svg {
+  width: 100%;
+  height: 100%;
+}
+.shelf__what h2 {
+  margin: 0 0 var(--s1);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+.shelf__what h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.shelf__what h2 a:hover {
+  text-decoration: underline;
+}
+.shelf__what p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.shelf__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2) !important;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--s3);
+  font-size: var(--text-xs);
+  font-weight: var(--medium);
+  color: var(--ink-soft);
+  background: var(--wash);
+  border-radius: 99px;
+}
+.tag--on {
+  color: var(--navy);
+  background: var(--wash-strong);
+}
+.tag--open {
+  color: var(--on-navy);
+  background: var(--navy);
+}
+.tag--due {
+  color: var(--attention);
+  background: var(--attention-wash);
+}
+.shelf__do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s3) var(--s4);
+}
+.shelf__do form {
+  margin: 0;
+}
+.blank--lead {
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+  padding: var(--s7) 0;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .begin { animation: none; }
+}
+
+@media (max-width: 860px) {
+  .console {
+    grid-template-columns: 1fr auto;
+    gap: var(--s3);
+  }
+  .console__nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+  .console__nav a {
+    flex: 1;
+    text-align: center;
+  }
+  .lockup__words span {
+    display: none;
+  }
+  .begin__field {
+    flex-direction: column;
+  }
+  .resume__row {
+    grid-template-columns: 1fr;
+    gap: var(--s2);
+  }
+  .resume__next {
+    text-align: start;
+  }
+  .shelf__row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .shelf__art {
+    width: 72px;
+    height: 54px;
+  }
+  .shelf__do {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* On a phone the bar keeps to the screen: the symbol alone, the other language one tap away, the two sections below */
+@media (max-width: 560px) {
+  .console {
+    padding-inline: var(--s4);
+  }
+  .console .lockup__words {
+    display: none;
+  }
+  .console__me {
+    gap: var(--s3);
+  }
+  .console .lang {
+    border: 0;
+    padding: 0;
+  }
+  .console .lang__now {
+    display: none;
+  }
+  .console .lang__go {
+    min-height: 44px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .console__me .plain {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}

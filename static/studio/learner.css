@@ -1,0 +1,2008 @@
+/* What the employee reads. Sized by its container, not the window, so the phone-width preview is the real layout. */
+
+.preview-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s5);
+  min-height: 56px;
+  padding: var(--s1) var(--s5);
+  border-block-end: 2px solid var(--ink);
+  background: var(--paper);
+  font-size: var(--text-sm);
+}
+
+.preview-bar strong {
+  font-weight: var(--bold);
+}
+
+.preview-bar p {
+  color: var(--ink-soft);
+}
+
+.preview-bar fieldset {
+  display: flex;
+  gap: var(--s4);
+  margin-inline-start: auto;
+}
+
+.preview-bar label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.preview-bar input {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .preview-bar fieldset {
+    display: none;
+  }
+
+  .preview-bar {
+    padding-inline: var(--s4);
+  }
+}
+
+.stage {
+  background: var(--paper);
+}
+
+.stage[data-width="phone"] {
+  padding: var(--s5) var(--s4);
+  background: var(--wash-strong);
+}
+
+.learner {
+  min-height: calc(100vh - 60px);
+  background: var(--paper);
+  container: learner / inline-size;
+}
+
+.stage[data-width="phone"] .learner {
+  max-width: 390px;
+  margin-inline: auto;
+  border: var(--edge);
+}
+
+.column {
+  width: 100%;
+  max-width: calc(var(--measure) + 48px);
+  margin-inline: auto;
+  padding-inline: var(--s5);
+}
+
+.contents {
+  padding-block: var(--s7) var(--s8);
+}
+
+.contents h2 {
+  font-size: var(--text-xl);
+}
+
+.contents h3 {
+  margin-block: var(--s6) var(--s2);
+  font-size: var(--text-md);
+}
+
+.contents ol {
+  list-style: none;
+}
+
+.contents h2 + ol {
+  margin-block-start: var(--s4);
+}
+
+.contents li {
+  border-block-start: var(--rule);
+}
+
+.contents li:last-child {
+  border-block-end: var(--rule);
+}
+
+.contents a {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  gap: var(--s2);
+  padding-block: var(--s3);
+  color: var(--ink);
+  font-size: var(--text-read);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contents a span {
+  color: var(--navy);
+  font-weight: var(--bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.contents a:hover {
+  text-decoration: underline;
+}
+
+.contents a[aria-current] {
+  font-weight: var(--medium);
+}
+
+/* ---- Lesson ---- */
+.course-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s5);
+  padding-block: var(--s4) var(--s3);
+  font-size: var(--text-sm);
+}
+
+.course-line span {
+  color: var(--ink-soft);
+}
+
+.track {
+  display: flex;
+}
+
+.track i {
+  flex: 1;
+  height: 5px;
+  background: var(--line);
+}
+
+.track i.is-here,
+.track i.is-before {
+  background: var(--navy);
+}
+
+.lesson-title {
+  padding-block: var(--s7) var(--s6);
+}
+
+.lesson-title p {
+  margin-block-end: var(--s2);
+  color: var(--ink-soft);
+}
+
+.lesson-title h1 {
+  font-size: clamp(1.75rem, 1.3rem + 2cqi, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.flow > * + * {
+  margin-block-start: var(--s6);
+}
+
+.prose {
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  overflow-wrap: anywhere;
+}
+
+.prose > * + * {
+  margin-block-start: 0.9em;
+}
+
+.prose h3 {
+  margin-block-start: 1.6em;
+  font-size: var(--text-lg);
+}
+
+.prose h3:first-child {
+  margin-block-start: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.5em;
+}
+
+.prose li + li {
+  margin-block-start: 0.35em;
+}
+
+.prose strong {
+  font-weight: var(--bold);
+}
+
+.unfinished {
+  padding-block: var(--s3);
+  border-block: 1px solid var(--attention);
+  color: var(--attention);
+}
+
+.figure img {
+  width: auto;
+  margin-inline: auto;
+}
+
+.figure figcaption {
+  padding-block-start: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-block: var(--rule);
+}
+
+.download div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.download span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.notice {
+  padding: var(--s5);
+  background: var(--wash);
+}
+
+.notice h2 {
+  margin-block-end: var(--s1);
+  color: var(--navy);
+  font-size: var(--text-md);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block-end: var(--s5);
+  font-size: var(--text-read);
+  line-height: 1.7;
+  counter-increment: step;
+  white-space: pre-line;
+}
+
+.steps li::before {
+  color: var(--navy);
+  content: counter(step);
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+  line-height: 1;
+}
+
+.steps li:last-child {
+  padding-block-end: 0;
+}
+
+.unfold details {
+  border-block-start: var(--rule);
+}
+
+.unfold details:last-child {
+  border-block-end: var(--rule);
+}
+
+.unfold summary {
+  padding-block: var(--s4);
+  font-size: var(--text-read);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.unfold summary::marker {
+  color: var(--navy);
+}
+
+.unfold .prose {
+  padding-block-end: var(--s5);
+}
+
+.divide {
+  height: 1px;
+  margin-block: var(--s7);
+  border: 0;
+  background: var(--line);
+}
+
+/* ---- Activities: set apart from reading by a strong rule above, not by a card ---- */
+.activity {
+  padding-block: var(--s5);
+  border-block: 2px solid var(--navy);
+}
+
+.activity + .activity {
+  border-block-start: 0;
+  margin-block-start: 0;
+}
+
+.activity__situation {
+  margin-block-end: var(--s5);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  white-space: pre-line;
+}
+
+.activity legend,
+.activity__prompt {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+  line-height: 1.5;
+}
+
+.activity__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-block: var(--s1) var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s2);
+  border-block-start: var(--rule);
+  font-size: var(--text-read);
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--wash);
+}
+
+.choice:has(input:checked) {
+  background: var(--wash-strong);
+}
+
+.choice input {
+  margin-block-start: 4px;
+}
+
+.choice span {
+  overflow-wrap: anywhere;
+}
+
+.activity .button {
+  margin-block-start: var(--s4);
+}
+
+.result {
+  margin-block-start: var(--s4);
+  font-size: var(--text-read);
+  line-height: 1.7;
+  white-space: pre-line; /* feedback is written as short lines, not punctuated sentences */
+}
+
+.result:empty {
+  display: none;
+}
+
+.result p + p {
+  margin-block-start: var(--s2);
+}
+
+.result strong {
+  font-weight: var(--bold);
+}
+
+.result[data-passed="true"] strong {
+  color: var(--navy);
+}
+
+.result[data-passed="false"] strong,
+.result .wrong {
+  color: var(--attention);
+}
+
+.fold {
+  margin-block-end: var(--s7);
+}
+
+.fold > summary {
+  padding-block: var(--s3);
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.fold .contents {
+  padding-block: 0;
+}
+
+.fold .contents a {
+  font-size: var(--text-md);
+}
+
+@container learner (max-width: 560px) {
+  .column {
+    padding-inline: var(--s4);
+  }
+
+  .brandline img {
+    width: 68px;
+    height: 68px;
+  }
+
+  .lesson-title {
+    padding-block: var(--s6) var(--s5);
+  }
+}
+
+
+.contents a b {
+  font-weight: inherit;
+}
+
+.contents a:has(em) {
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+}
+
+.contents em {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-style: normal;
+}
+
+.results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s7);
+  margin-block-end: var(--s5);
+  padding-block: var(--s5);
+  border-block: 2px solid var(--navy);
+}
+
+.results dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.results dd {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.left {
+  padding-block: var(--s4);
+  border-block-start: var(--rule);
+}
+
+.left h2 {
+  font-size: var(--text-md);
+}
+
+.left ul {
+  list-style: none;
+}
+
+.left li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s4);
+}
+
+.left a {
+  padding-block: var(--s2);
+  color: var(--attention);
+}
+
+.left span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.activity .wrong:empty {
+  display: none;
+}
+
+@container learner (max-width: 560px) {
+  .contents a:has(em) {
+    grid-template-columns: 2.2em minmax(0, 1fr);
+  }
+
+  .contents em {
+    grid-column: 2;
+  }
+}
+
+/* Beside the text on wide screens, a list of lessons stays in view; on narrow ones it is the fold below the lesson. */
+.rail {
+  display: none;
+}
+
+@container learner (min-width: 1120px) {
+  .reading {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr) 120px;
+  }
+
+  .rail {
+    position: sticky;
+    inset-block-start: 0;
+    display: block;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: var(--s5) var(--s5) var(--s6);
+    font-size: var(--text-sm);
+  }
+
+  .reading .fold,
+  .reading .course-line a {
+    display: none;
+  }
+
+  .reading .course-line {
+    justify-content: flex-end;
+  }
+}
+
+.rail__course {
+  display: block;
+  margin-block-end: var(--s4);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+  text-decoration: none;
+}
+
+.rail__course:hover {
+  text-decoration: underline;
+}
+
+.rail p {
+  margin-block: var(--s4) var(--s1);
+  color: var(--ink-soft);
+}
+
+.rail ol {
+  list-style: none;
+}
+
+.rail li a {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  padding-block: var(--s2);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.rail li a:hover span {
+  text-decoration: underline;
+}
+
+.rail li b {
+  color: var(--navy);
+}
+
+.rail .mark {
+  margin-block-start: 4px;
+}
+
+.rail a[aria-current] {
+  font-weight: var(--bold);
+}
+
+.embedded .learner {
+  min-height: 100vh;
+}
+
+/* ---- A sheet: a full-width area in the colour of the course's artwork (arts.css holds the pairs, checked for contrast) ---- */
+.sheet {
+  background: var(--sheet);
+  color: var(--on);
+}
+
+.sheet a:not(.button) {
+  color: inherit;
+}
+
+.sheet .button {
+  border-color: var(--act);
+  background: var(--act);
+  color: var(--act-label);
+}
+
+.sheet :focus-visible {
+  outline-color: var(--on);
+}
+
+/* ---- Home ---- */
+
+.home-title {
+  padding-block: var(--s4) var(--s6);
+}
+
+.home-title h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+}
+
+.home-title p {
+  margin-block-start: var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--text-read);
+}
+
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.focus__art {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  min-height: 460px;
+  overflow: hidden;
+}
+
+.focus__art svg,
+.cover__art svg,
+.finale__art svg {
+  position: absolute;
+  inset: 0;
+}
+
+.focus__art,
+.cover__art,
+.finale__art {
+  position: relative;
+}
+
+.focus__text {
+  align-self: center;
+  width: 100%;
+  max-width: calc(var(--page) / 2);
+  margin-inline-start: auto;
+  padding: var(--s7) var(--s5);
+}
+
+.focus h2 {
+  font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3.25rem);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.focus h2 a {
+  text-decoration: none;
+}
+
+.focus h2 a:hover {
+  text-decoration: underline;
+}
+
+.focus__lesson {
+  margin-block: var(--s3) var(--s5);
+  font-size: var(--text-lg);
+}
+
+.focus__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin-block-start: var(--s5);
+  color: var(--on-soft);
+}
+
+.focus__state .is-due {
+  color: var(--on);
+  font-weight: var(--bold);
+}
+
+.home {
+  padding-block-end: var(--s8);
+}
+
+.home section {
+  margin-block-start: var(--s7);
+}
+
+.home section > h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+}
+
+.home ul {
+  list-style: none;
+}
+
+.home h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.home h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home h3 a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.home li p {
+  color: var(--ink-soft);
+}
+
+.home li .is-passed {
+  color: var(--navy);
+  font-weight: var(--medium);
+}
+
+.home li .is-late {
+  color: var(--attention);
+}
+
+.shelf > li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--s2) var(--s5);
+  align-items: center;
+  padding-block: var(--s4);
+  border-block-end: var(--rule);
+}
+
+.shelf__art,
+.gallery__art {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.shelf__art svg,
+.gallery__art svg {
+  transition: scale var(--move) var(--glide);
+}
+
+.shelf > li:hover .shelf__art svg,
+.gallery > li:hover .gallery__art svg {
+  scale: 1.04;
+}
+
+/* Completed courses hang together, as finished pictures do. */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s6) var(--s5);
+  margin-block-start: var(--s4);
+}
+
+.gallery h3 {
+  margin-block: var(--s3) var(--s1);
+}
+
+/* ---- The course's own page ---- */
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.cover__art {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: min(640px, 78vh);
+  overflow: hidden;
+}
+
+.cover__text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s4);
+  width: 100%;
+  max-width: 680px;
+  margin-inline-start: auto;
+  padding: var(--s7) var(--s6);
+}
+
+.cover h1 {
+  font-size: clamp(2.25rem, 1rem + 4.4cqi, 4.25rem);
+  font-weight: var(--heavy);
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.cover__about {
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.cover__goal {
+  color: var(--on);
+  font-size: var(--text-read);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.cover__goal span {
+  display: block;
+  color: var(--on-soft);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s6);
+}
+
+.facts dt {
+  color: var(--on-soft);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  font-weight: var(--medium);
+}
+
+.cover__note {
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--on);
+  border-radius: var(--radius);
+}
+
+.cover__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-block-start: var(--s3);
+}
+
+.cover__go p {
+  color: var(--on-soft);
+}
+
+.cover + .contents h2 {
+  font-weight: var(--heavy);
+}
+
+/* ---- Beside and below the lesson ---- */
+.rail__art {
+  display: block;
+  margin-block-end: var(--s4);
+  overflow: hidden;
+}
+
+.course-line {
+  align-items: center;
+}
+
+.course-line__art {
+  width: 56px;
+  height: 42px;
+  overflow: hidden;
+}
+
+.course-line > a {
+  flex: 1;
+}
+
+.lesson-title h1 {
+  font-weight: var(--heavy);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+#resume {
+  margin-block-start: var(--s3);
+}
+
+.here {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-block-start: var(--s7);
+  font-size: var(--text-read);
+}
+
+.here:empty {
+  display: none;
+}
+
+.choice > span:not([class]) {
+  flex: 1;
+}
+
+.choice {
+  flex-wrap: wrap;
+  transition: background-color var(--quick);
+}
+
+.choice.choice[data-mark="right"] {
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.choice.choice[data-mark="wrong"] {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 2px var(--attention);
+}
+
+.choice[data-mark] input:disabled {
+  opacity: 1;
+}
+
+.choice__why {
+  flex-basis: 100%;
+  white-space: pre-line;
+  padding-inline-start: calc(20px + var(--s3));
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-block-start: var(--s5);
+  padding-block: var(--s5);
+  border-block-start: var(--rule);
+}
+
+.onward > :only-child {
+  margin-inline-start: auto;
+}
+
+.onward__next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s2);
+  margin-inline-start: auto;
+  text-decoration: none;
+}
+
+.onward__next .button {
+  min-height: 54px;
+  padding-inline: var(--s6);
+  font-size: var(--text-read);
+}
+
+.onward__title {
+  max-width: 320px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: end;
+}
+
+/* A legend ignores the padding of its fieldset unless it floats. */
+fieldset.activity > legend:not(.sr-only) {
+  float: inline-start;
+  width: 100%;
+}
+
+fieldset.activity > legend + * {
+  clear: both;
+}
+
+/* ---- The end: passed, or what is left ---- */
+.finale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.finale__art {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 420px;
+  overflow: hidden;
+}
+
+.finale__text {
+  display: grid;
+  align-content: center;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 680px;
+  margin-inline-start: auto;
+  padding: var(--s7) var(--s6);
+}
+
+.finale h1 {
+  margin-block-end: var(--s3);
+  font-size: clamp(2.5rem, 1rem + 5.4cqi, 5rem);
+  font-weight: var(--heavy);
+  line-height: 1.1;
+}
+
+.finale p {
+  color: var(--on-soft);
+}
+
+.award {
+  display: grid;
+  gap: var(--s3);
+  padding-block: var(--s6) var(--s5);
+}
+
+.award__sheet {
+  display: block;
+  margin-block-end: var(--s4);
+  border: 1px solid var(--line);
+  background: var(--wash);
+}
+
+.award__sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.award h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+}
+
+.award__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  margin-block-start: var(--s3);
+}
+
+.standing {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+  padding-block: var(--s7) var(--s5);
+}
+
+.standing__art {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.standing h1 {
+  margin-block: var(--s1) var(--s3);
+  font-size: clamp(1.75rem, 1.2rem + 2.4cqi, 2.75rem);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+}
+
+.standing__score {
+  font-size: var(--text-read);
+  font-weight: var(--medium);
+}
+
+/* ---- A person's own page ---- */
+.account {
+  display: grid;
+  gap: var(--s6);
+  max-width: 820px;
+  margin-inline: auto;
+  padding: var(--s5) var(--s5) var(--s8);
+}
+
+.account h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.account__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s7);
+}
+
+.account__facts dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.account__said {
+  padding: var(--s3) var(--s4);
+  background: var(--wash);
+}
+
+.account__set {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+  padding-block-start: var(--s5);
+  border-block-start: 3px solid var(--ink);
+}
+
+.account__set legend {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.account__try {
+  width: 180px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.account .home {
+  width: 100%;
+  padding: 0;
+}
+
+.account .home h2 {
+  font-size: var(--text-lg);
+}
+
+/* ---- Checking a certificate ---- */
+.checking {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--s5) var(--s5) var(--s8);
+}
+
+.checking h1 {
+  margin-block-end: var(--s5);
+  font-size: var(--text-3xl);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+}
+
+.checking:has(.is-revoked) h1 {
+  color: var(--attention);
+}
+
+.check__sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  margin-block-end: var(--s5);
+}
+
+.check__art {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+}
+
+.check__art svg {
+  position: absolute;
+  inset: 0;
+}
+
+.checking dl {
+  padding: var(--s5);
+}
+
+.checking dl div {
+  padding-block: var(--s3);
+}
+
+.checking dt {
+  color: var(--on-soft);
+  font-size: var(--text-sm);
+}
+
+.checking dd {
+  font-size: var(--text-read);
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+
+.check__sheet.is-revoked {
+  border: 2px solid var(--attention);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.check__sheet.is-revoked dt {
+  color: var(--ink-soft);
+}
+
+.check__form {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) auto;
+  justify-content: start;
+  align-items: start;
+  gap: var(--s3);
+}
+
+.check__form .input,
+.check__form .button {
+  min-height: 54px;
+}
+
+.check__form .button {
+  margin-block-start: 32px;
+}
+
+.check__form > .wrong {
+  grid-column: 1 / -1;
+}
+
+/* ---- Narrow: sized by the container, so the phone preview is the real layout ---- */
+@container learner (min-width: 1120px) {
+  .reading .course-line__art {
+    display: none;
+  }
+}
+
+@container learner (max-width: 820px) {
+  .cover,
+  .finale {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cover__art,
+  .finale__art {
+    grid-column: 1;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 52vh;
+    width: 100%;
+  }
+
+  .cover__text,
+  .finale__text {
+    grid-row: 2;
+    margin-inline: auto;
+    padding: var(--s5) var(--s5) var(--s6);
+  }
+}
+
+@container learner (max-width: 560px) {
+  .cover__text,
+  .finale__text {
+    padding-inline: var(--s4);
+  }
+
+  .cover__go .button,
+  .award .button {
+    width: 100%;
+  }
+
+  .standing {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: var(--s5);
+  }
+
+  .standing__art {
+    width: 140px;
+  }
+
+  .onward {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .onward__next {
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+  }
+
+  .onward__title {
+    max-width: none;
+    text-align: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .home {
+    padding-inline: var(--s4);
+  }
+
+  .focus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .focus__art {
+    grid-column: 1;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .focus__text {
+    grid-row: 2;
+    padding: var(--s5) var(--s4) var(--s6);
+  }
+
+  .focus .button {
+    width: 100%;
+  }
+
+  .shelf > li {
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .shelf__art {
+    grid-row: 1 / span 2;
+  }
+
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .gallery h3 {
+    font-size: var(--text-read);
+  }
+
+  .check__sheet,
+  .check__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check__form .button {
+    margin: 0;
+  }
+}
+
+/* A list without marks: each item stands on its own by its indent and the space around it. */
+.prose ul {
+  list-style: none;
+}
+
+.prose ul li + li {
+  margin-block-start: 0.7em;
+}
+
+
+/* What an assignment says on the employee's home: required or available, and why it reached them. */
+.focus__kind { margin: 0 0 var(--s2); color: var(--on); font-size: var(--text-sm); font-weight: var(--medium); }
+.focus__note { margin: var(--s3) 0; padding: var(--s2) var(--s3); border-inline-start: 3px solid var(--on); color: var(--on); font-size: var(--text-sm); }
+.shelf__why { margin: var(--s1) 0 0; color: var(--ink-soft); font-size: var(--text-sm); }
+.home .muted { color: var(--ink-soft); margin: 0 0 var(--s3); }
+.reading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s3) 0; font-size: var(--text-sm); color: var(--ink-soft); }
+.reading button { min-block-size: 2.25rem; padding: 0 var(--s3); border: 1px solid var(--line-control); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.reading button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); cursor: default; }
+.reading button:focus-visible { outline: var(--focus-ring) solid var(--navy); outline-offset: 2px; }
+
+/* Interface text carries no punctuation: separate sentences are written as separate lines, so a line break in the
+   text shows as one. Zero specificity, so any element that sets its own white-space keeps it. */
+:where(p, dd, dt, small, label, legend, figcaption, h1, h2, h3, h4, summary, [role="alert"], [role="status"]) {
+  white-space: pre-line;
+}
+
+.ProseMirror,
+.ProseMirror * {
+  white-space: pre-wrap; /* the editor keeps every space as typed */
+}
+
+/* No symbols in what people read: the browser draws a triangle for details and bullets or "1." for lists. A drawn
+   chevron and a plain number take their place. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ""; }
+summary::after {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-inline-start: 0.6em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  vertical-align: 0.2em;
+}
+details[open] > summary::after { transform: rotate(-135deg); vertical-align: -0.05em; }
+ul:not([class]) { list-style: none; }
+/* Only lists written inside lesson text get a plain number: a navigation list such as the course contents keeps its own
+   numbers and must not gain a second one (product-experience-audit.md A1). */
+:is(.prose, .ProseMirror) ol { list-style: none; counter-reset: item; padding-inline-start: 0; }
+:is(.prose, .ProseMirror) ol > li { counter-increment: item; }
+:is(.prose, .ProseMirror) ol > li::before { content: counter(item); display: inline-block; min-width: 1.8em; font-weight: 700; }
+ol:not([class]) { list-style: none; }
+
+/* The language switch: both languages in their own script, the current one marked, the other one press away. */
+.lang { display: inline-flex; align-items: stretch; border: 1px solid var(--line, #cbd6e0); border-radius: 999px; padding: 2px; gap: 2px; font-size: 0.9rem; line-height: 1; }
+.lang__now, .lang__go { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.9em; border-radius: 999px; font: inherit; }
+.lang__now { background: var(--navy, #0d4170); color: #fff; font-weight: 600; }
+.lang__go { background: none; border: 0; color: inherit; cursor: pointer; }
+.lang__go:hover { background: var(--wash, #edf2f6); }
+.lang__go:focus-visible { outline: 2px solid var(--navy, #0d4170); outline-offset: 2px; }
+
+[dir="rtl"] .volume__state { letter-spacing: 0; }
+
+/* While an answer is on its way the button says so: a second press is ignored, and the person can see why. */
+.activity .button[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+
+/* A right answer is painted in, from the side its sentence starts, like the course picture (tokens.css, Paint). */
+@keyframes paint-in {
+  from { background-size: 0% 100%; color: var(--ink); }
+  49% { color: var(--ink); }
+  51% { color: var(--on-navy); }
+  to { background-size: 100% 100%; color: var(--on-navy); }
+}
+
+.choice.choice[data-mark="right"] {
+  background: linear-gradient(var(--navy), var(--navy)) no-repeat left / 100% 100%, var(--wash);
+  /* An even fill, so the words turn light exactly when half the row is navy and stay readable throughout. */
+  animation: paint-in var(--scene) linear both;
+}
+
+[dir="rtl"] .choice.choice[data-mark="right"] {
+  background-position: right, 0 0;
+}
+
+/* Sources at the end of a lesson: who published it, the reference, and when */
+/* Sources at the end of a lesson: one quiet row the employee opens when they want them (owner request of
+   23 December 2026), then who published each reference, the reference, and when. A native details element, so it
+   opens with a tap, a click or the keyboard and needs no script. */
+.cited {
+  margin-block-start: var(--s7);
+  border-block: var(--rule);
+}
+.cited__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding-block: var(--s2);
+  color: var(--navy);
+  font-size: var(--text-md);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+.cited__toggle:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.cited__toggle::after {
+  margin-inline-start: auto; /* the chevron sits at the far end of the row */
+  transition: transform var(--move) var(--glide);
+}
+.cited__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding-inline: 0.4em;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: var(--text-xs);
+  font-weight: var(--bold);
+}
+.cited__list {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: var(--s2) 0 var(--s5);
+  list-style: none;
+  counter-reset: cited;
+}
+.cited[open] .cited__list {
+  animation: cited-open var(--move) var(--glide);
+}
+@keyframes cited-open {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.cited__list li {
+  display: grid;
+  gap: 2px;
+  padding-inline-start: var(--s6);
+  position: relative;
+  counter-increment: cited;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.cited__list li::before {
+  content: counter(cited);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: var(--text-xs);
+  font-weight: var(--bold);
+  display: grid;
+  place-items: center;
+}
+.cited__who {
+  color: var(--ink-soft);
+}
+.cited__ref {
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+.cited__when {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+/* ==== Employee pages (docs/academy/design-direction.md) ==========================================================
+   One header for every employee page, a home that lists each course once, a library of cards that can be compared at
+   a glance, and a course page whose action is in the first screen. Spacing and type come from tokens.css only. */
+
+/* The header: the Academy's lockup leads home; the person's links and the language switch at the other end. */
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 64px;
+  padding: var(--s2) clamp(var(--s4), 4vw, var(--s6));
+  border-block-end: var(--rule);
+  background: var(--paper);
+}
+
+.app-bar__home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.app-bar__label {
+  padding-inline-start: var(--s4);
+  border-inline-start: var(--rule);
+  color: var(--navy);
+  font-weight: var(--medium);
+}
+
+.app-bar__home:hover .app-bar__label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.app-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+}
+
+.app-bar__end > a,
+.app-bar__end .plain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.app-bar .lockup__mark {
+  width: 36px;
+  height: 36px;
+}
+
+@media (max-width: 640px) {
+  /* On a phone the symbol alone leads home, so the person's links keep to one line beside it */
+  .app-bar .lockup__words {
+    display: none;
+  }
+
+  /* Hidden from sight only: it stays the link's name for screen readers */
+  .app-bar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-bar__end {
+    gap: var(--s3);
+  }
+
+  /* The language switch shows the other language only: one tap away, and half the width */
+  .app-bar .lang {
+    border: 0;
+    padding: 0;
+  }
+
+  .app-bar .lang__now {
+    display: none;
+  }
+
+  .app-bar .lang__go {
+    min-height: 44px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* Home */
+.home {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 0 var(--s5) var(--s8);
+}
+
+.home-title {
+  padding-block: var(--s6) var(--s5);
+}
+
+.home-title h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, var(--text-2xl));
+  font-weight: var(--heavy);
+  line-height: var(--leading-tight);
+}
+
+.home-title p {
+  margin-block-start: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-read);
+}
+
+/* What to do next: the course it is most useful to open, with its picture */
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.focus__art {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 320px;
+}
+
+.focus__text {
+  align-self: center;
+  max-width: none;
+  margin: 0;
+  padding: var(--s6);
+}
+
+.focus h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+}
+
+.focus__lesson {
+  margin-block: var(--s2) var(--s5);
+  font-size: var(--text-read);
+}
+
+.focus__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+}
+
+.focus__state {
+  margin: 0;
+}
+
+.home-part {
+  margin-block-start: var(--s7);
+}
+
+.home-part > h2 {
+  margin-block-end: var(--s4);
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+}
+
+/* The library: equal cards, so four or forty courses can be compared side by side */
+.library__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--s6) var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.volume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.volume__art {
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.volume__art svg {
+  transition: scale var(--move) var(--glide);
+}
+
+.volume:hover .volume__art svg {
+  scale: 1.03;
+}
+
+.volume__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.volume__state {
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.volume.is-done .volume__state {
+  color: var(--ink-soft);
+}
+
+.volume h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+}
+
+.volume h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.volume h3 a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Shown whole: a clamp would end the text with an ellipsis, a sign the interface does not use */
+.volume__about {
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.volume__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.volume__facts span + span {
+  padding-inline-start: var(--s3);
+  border-inline-start: var(--rule);
+}
+
+.volume .button {
+  margin-block-start: auto;
+}
+
+.volume__facts + .button {
+  margin-block-start: var(--s2);
+}
+
+.home .empty p {
+  color: var(--ink-soft);
+}
+
+/* The course page: what it is and what to do first, then the contents beside the details */
+.course-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-areas: "text art";
+}
+
+.course-head__art {
+  grid-area: art;
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.course-head__art svg {
+  position: absolute;
+  inset: 0;
+}
+
+.course-head__text {
+  grid-area: text;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s4);
+  width: 100%;
+  max-width: 640px;
+  margin-inline-start: auto;
+  padding: var(--s7) var(--s6);
+}
+
+.course-head h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.course-head__about {
+  max-width: 34em;
+  font-size: var(--text-read);
+  line-height: 1.6;
+}
+
+.course-head__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-block-start: var(--s2);
+}
+
+.course-head__go p {
+  color: var(--on-soft);
+  font-size: var(--text-sm);
+}
+
+.course-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+  gap: var(--s7);
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: var(--s6) var(--s5) var(--s8);
+}
+
+.course-body .contents {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.course-body .contents > h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--heavy);
+}
+
+.course-about {
+  display: grid;
+  align-content: start;
+  gap: var(--s5);
+  padding-block-start: var(--s2);
+  color: var(--ink);
+}
+
+.course-about h2 {
+  margin-block-end: var(--s2);
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+}
+
+.course-about p {
+  line-height: 1.7;
+}
+
+.course-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4) var(--s5);
+  padding-block: var(--s4);
+  border-block: var(--rule);
+}
+
+/* Who the course is for is a sentence, not a figure: it takes the whole row */
+.course-facts > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.course-facts dt {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.course-facts dd {
+  font-weight: var(--medium);
+}
+
+.course-about__rule {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.course-about .reading {
+  margin: 0;
+}
+
+.reading__options {
+  display: inline-flex;
+  gap: var(--s2);
+}
+
+.lesson-title h1 {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .home {
+    padding-inline: var(--s4);
+  }
+
+  .focus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .focus__art {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    aspect-ratio: 16 / 7;
+  }
+
+  .focus__text {
+    grid-row: 2;
+    padding: var(--s5) var(--s4);
+  }
+
+  .course-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "art" "text";
+  }
+
+  .course-head__art {
+    min-height: 0;
+    aspect-ratio: 16 / 6;
+  }
+
+  .course-head__text {
+    padding: var(--s5) var(--s4) var(--s6);
+  }
+
+  .course-head .button {
+    width: 100%;
+  }
+
+  .course-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+    padding: var(--s5) var(--s4) var(--s7);
+  }
+
+  /* The details answer "how long and what will I get" before the list of lessons */
+  .course-about {
+    order: -1;
+  }
+}
+
+/* The way back from a preview is a 44px target, not a 23px line of text (docs/academy/mobile-audit.md M6) */
+.preview-bar > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The course link beside a lesson meets the 24px minimum target (docs/academy/mobile-audit.md M7) */
+.course-line > a {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 1px;
+}

@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}{% load i18n %}
+{% block content %}
+<div id="content-main">
+  <p>{{ person.full_name|default:person.email }}</p>
+  <p>{{ person.email }}</p>
+  <p><input type="text" readonly value="{{ link }}" style="width:100%;direction:ltr" onclick="this.select()"></p>
+  <p>{% blocktranslate %}Give this link only to this person through a channel you trust{% endblocktranslate %}</p>
+  <p>{% blocktranslate %}It works once and expires after {{ minutes }} minutes{% endblocktranslate %}</p>
+  <p>{% blocktranslate %}It is shown only now and is not saved{% endblocktranslate %}</p>
+  <p><a href="{% url 'admin:accounts_user_changelist' %}">{% translate "Back to accounts" %}</a></p>
+</div>
+{% endblock %}

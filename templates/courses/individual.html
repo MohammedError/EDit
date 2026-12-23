@@ -1,0 +1,38 @@
+{% extends "courses/base.html" %}{% load static %}
+{% block title %}{{ t.individual_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}"><link rel="stylesheet" href="{% static 'studio/console.css' %}">{% endblock %}
+{% block body %}
+{% include "courses/console/bar.html" %}
+<main class="start-page individual" id="main">
+  <form class="begin individual__form" method="post" action="{% url 'studio:individual' %}" novalidate>{% csrf_token %}
+    <h1 class="begin__title">{{ t.individual_title }}</h1>
+    <p class="begin__lead">{{ t.individual_lead }}</p>
+    {% if problem %}<p class="wrong" role="alert" id="individual-error">{{ problem }}</p>{% endif %}
+    <div class="field">
+      <label for="recipient-name">{{ t.individual_name }}</label>
+      <input class="input" id="recipient-name" name="name" maxlength="200" required autocomplete="off" value="{{ name }}"{% if problem %} aria-describedby="individual-error"{% endif %} autofocus>
+    </div>
+    <div class="field">
+      <label for="recipient-email">{{ t.individual_email }}</label>
+      <input class="input" id="recipient-email" name="email" type="email" inputmode="email" required dir="ltr" autocomplete="off" spellcheck="false" autocapitalize="none" value="{{ email }}"{% if problem %} aria-describedby="individual-error"{% endif %}>
+    </div>
+    <div><button class="button button--big">{{ t.individual_start }}</button></div>
+  </form>
+  {% if trainings %}
+  <section class="resume" aria-labelledby="individual-list">
+    <div class="resume__head"><h2 id="individual-list">{{ t.individual_list }}</h2></div>
+    <ol class="resume__list">
+      {% for row in trainings %}
+      <li>
+        <a class="resume__row individual__row" href="{% url 'studio:editor' row.course.pk %}#{{ row.step }}">
+          <span class="resume__name" lang="{{ row.course.language }}"><bdi>{{ row.course.title }}</bdi></span>
+          <span class="individual__who"><bdi>{{ row.course.recipient_name }}</bdi> <bdi dir="ltr">{{ row.course.recipient_email }}</bdi></span>
+          <span class="resume__next">{{ row.state }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

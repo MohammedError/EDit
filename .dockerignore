@@ -2,9 +2,30 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 __pycache__
 *.pyc
 .pytest_cache
 staticfiles
 media
 backups
+local.sqlite3
+x.sqlite3
+*.sqlite3
+docs
+
+# Static GitHub Pages edition (not part of the Django image)
+site/
+
+# Local tooling and build output (never part of the server image)
+.venv
+venv
+build
+node_modules
+.claude
+
+# Server configuration, mail keys and scripts: mounted where needed, never part of an image.
+deploy
+tests
+e2e
+.git*
