@@ -88,8 +88,53 @@ No paid subscription was started, and no payment method was added.
 - **Roll back to the earlier setup:** remove `STABLE_SITE_URL` from `.env.academy` and stop `tunnel-vpc`. The watcher
   returns email links and the entry page to the quick tunnels within a minute.
 
-## 6. Test accounts left on the live database
+## 6. Handover checks (2026-12-23)
 
-The journeys created accounts on the owner's own Gmail "+" aliases, named "تجربة الرحلة" and "Journey Test", with
-certificates. They are real records of tests. They can be removed before employees start if a clean results list is
-wanted. The temporary upload author and its draft course were removed automatically.
+| Check | Result |
+|---|---|
+| Final employee journey at `https://academy.fanoun.workers.dev` (Arabic) | Passed. Sign-up, activation, automatic welcome, 11 lessons and 20 activities, certificate PDF and email, check page "valid", password reset, sign-out. Admin pages refused. |
+| Test accounts | After a backup (`academy-manual-20261223-005045.dump`), one transaction removed only the accounts named "تجربة الرحلة" or "Journey Test" on the owner's `+journey` aliases: 8 accounts, 7 employee records, 7 certificates, 7 enrolments, 150 attempts, 152 activity records, 85 lesson visits and 7 email log rows. The Administrator and the 5 other accounts are untouched. Audit log entries stay as history. |
+| Live Worker code vs `deploy/academy/worker/index.js` | Identical: 1,227 characters, SHA-256 `0afde637e8d3ab5dc45393095c9f77c12b9c8ceafffb6a424dd1024ae1c427fd`. The binding is `ACADEMY` → `academy-web`. |
+| Secrets in Git | All 63 commits on every local and public branch were searched for the real values in `.env.academy` and the backup key: none found. No `.env` file, key file, dump or access file was ever committed. The only hits were placeholder development values in an old `.env.example`, which are not used by the live Academy. |
+
+## 7. Keep the backup key off this computer
+
+`build/backup-key.txt` holds the only key that can open the encrypted backup copies in the mailbox. If this computer
+is lost, the copies are useless without it. Do this once:
+
+1. On this computer, open the file: press Windows+R, type `notepad C:\Projects\EDit\build\backup-key.txt` and press
+   Enter.
+2. Copy the whole line that starts with `OFFSITE_BACKUP_KEY=`.
+3. Paste it into **one** of these, then close Notepad **without saving changes**:
+   - a password manager entry named "EVES ARTS Academy backup key" (Bitwarden, 1Password, the phone's password
+     manager), or
+   - a sheet of paper, written carefully and kept locked away from the computer, or
+   - a USB stick kept somewhere other than the computer (copy the whole file to it).
+4. Never put it in the Gmail account that holds the copies, a chat, an email, a screenshot or an unencrypted cloud
+   folder. Key and copies in the same place would make the encryption pointless.
+5. To prove it works, a copy can be restored on any computer with
+   `python scripts/decrypt_backup.py <copy>.dump.enc --key-file <file with the key line>` (doc 18, section 5).
+
+## 8. Windows restarts: the limitation and the safest unattended recovery
+
+**Limitation.** Docker Desktop runs only inside a signed-in Windows session, and automatic sign-in is off on this
+computer. After a restart (Windows Update, power loss, crash), the Academy stays down until someone signs in.
+Meanwhile visitors see the Worker's bilingual "not answering" page, and no data is lost. After a sign-in, the
+"EVES ARTS Academy" task starts Docker Desktop and every service. Tested equivalent: all services stopped, back in
+202 s.
+
+**Safest unattended option (owner, about 10 minutes, needs the Windows password):**
+
+1. Turn on automatic sign-in with Microsoft's own **Sysinternals Autologon** (download it only from
+   learn.microsoft.com/sysinternals). It stores the password encrypted as a Windows LSA secret, not in plain text.
+   Enter the user name and password, then press Enable.
+2. Lock the screen straight after that automatic sign-in, so the desktop is never left open. Add a Task Scheduler task:
+   trigger "At log on" for this user, action `rundll32.exe user32.dll,LockWorkStation`. The Academy keeps running
+   behind the lock screen.
+3. Keep BitLocker (Device Encryption) on, so a stolen laptop does not expose the stored sign-in.
+4. Keep the laptop on mains power. The battery covers short power cuts, but a laptop that shuts down fully needs
+   someone to press the power button.
+5. Set Windows Update active hours to working hours, so updates restart it outside them.
+
+Not chosen: running the Docker engine as a Windows service without Docker Desktop. It also needs the password stored
+for a boot task, and it is a larger change to a working setup.
