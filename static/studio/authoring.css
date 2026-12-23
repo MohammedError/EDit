@@ -337,3 +337,54 @@ body {
   display: grid;
   gap: var(--s3);
 }
+
+/* Progressive disclosure: one level, a summary that says what is inside */
+.disclose {
+  border: var(--rule);
+  border-radius: 6px;
+  padding: var(--s4) var(--s5);
+}
+.disclose > summary {
+  display: grid;
+  gap: var(--s1);
+  cursor: pointer;
+}
+.disclose > summary .hint {
+  white-space: pre-line;
+}
+.disclose[open] > summary {
+  margin-block-end: var(--s5);
+}
+.duration {
+  display: grid;
+  gap: var(--s1);
+  justify-items: start;
+}
+.duration__line {
+  margin: 0;
+  font-weight: var(--medium);
+}
+/* Notes that do not stop publishing */
+.notes__list {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) var(--s4);
+  border: var(--rule);
+  border-inline-start: 4px solid var(--navy);
+  border-radius: 6px;
+}
+.notes--suggestion .notes__list li {
+  border-inline-start-color: var(--wash-strong);
+}
+.notes__list p {
+  margin: var(--s1) 0 0;
+}

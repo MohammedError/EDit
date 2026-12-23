@@ -163,7 +163,8 @@ def _home_row(raw, standing, t, code):
     course = snap["course"]
     facts = [count(t["count_lessons"], standing.total)]
     if course["minutes"]:
-        facts.append(count(t["count_minutes"], course["minutes"]))
+        time = count(t["count_minutes"], course["minutes"])
+        facts.append(t["l_about_time"].replace("{time}", time) if course.get("minutes_estimated") else time)
     return {
         "id": course["id"], "art": covers.of(course), "painted": standing.done / max(standing.total, 1), "title": course["title"], "language": course["language"], "goal": course["goal"],
         "url": reverse("learn:course", args=[course["id"]]), "facts": facts, "lessons": {x["id"]: x for x in learning.lessons_of(snap)},

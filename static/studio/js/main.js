@@ -114,7 +114,10 @@ function inserter(index, lessonId) {
   return box;
 }
 
-const issuesOf = (blockId) => store.state.issues.filter((i) => i.at === "block" && i.id === blockId).map((i) => t(`issue_${i.code}`)).join(listJoin());
+const issuesOf = (blockId) => {
+  const blocking = store.state.issues.filter((i) => i.at === "block" && i.id === blockId).map((i) => t(`issue_${i.code}`)).join(listJoin());
+  return blocking || store.state.notes.filter((n) => n.at === "block" && n.id === blockId).map((n) => t(n.code).split("\n")[0]).join(listJoin());
+};
 
 async function moveBlock(block, index) {
   const name = t(`kind_${block.kind}`);
@@ -323,17 +326,30 @@ function aboutView() {
     return h("div", { class: "identity" }, h("div", { class: "identity__form" },
       h("p", { class: "banner banner--calm" }, t("writing_in", { lang: t(`language_${course.editing}`), first: t(`language_${course.language}`) })), wrong, ...words), shown);
   }
-  const minutes = numberInput(course.minutes, set("minutes"), { min: 1, max: 6000 });
-  const estimate = readingMinutes();
-  const minutesField = field(t("field_minutes"), minutes);
-  if (lessons().length && estimate !== course.minutes) {
-    const use = h("button", { type: "button", class: "plain", onclick: () => { minutes.value = estimate; set("minutes")(estimate); use.remove(); minutes.focus(); } }, t("minutes_use", { time: plural("count_minutes", estimate) }));
-    minutesField.append(use);
-  }
   return h("div", { class: "stack stack--wide" },
-    h("div", { class: "identity" }, h("div", { class: "identity__form" }, wrong, ...words, minutesField), shown),
-    coverPicker(course.cover, (name) => { saveDetails({ cover: name }); shown.wear(name, 0.4); drawJourney(view.page); }),
-    languagesPanel());
+    h("div", { class: "identity" }, h("div", { class: "identity__form" }, wrong, ...words, durationLine()), shown),
+    h("details", { class: "disclose", open: course.languages.length > 1 }, h("summary", {}, h("strong", {}, t("appearance")), h("span", { class: "hint" }, t("appearance_hint"))),
+      h("div", { class: "stack" }, coverPicker(course.cover, (name) => { saveDetails({ cover: name }); shown.wear(name, 0.4); drawJourney(view.page); }), languagesPanel())));
+}
+
+// The duration is worked out from the lessons. The author may set it, and may go back to the estimate at any time.
+function durationLine() {
+  const { course, estimate } = store.state;
+  const box = h("div", { class: "duration" });
+  const draw = () => {
+    const own = store.state.course.minutes;
+    if (own) {
+      const input = numberInput(own, (v) => saveDetails({ minutes: v }), { min: 1, max: 6000 });
+      box.replaceChildren(field(t("field_minutes"), input), h("button", { type: "button", class: "plain", onclick: () => { saveDetails({ minutes: null }); store.state.course.minutes = null; draw(); } }, t("estimate_auto")));
+      return;
+    }
+    box.replaceChildren(
+      h("p", { class: "duration__line" }, estimate ? t("estimate_line", { time: plural("count_minutes", estimate) }) : t("estimate_none")),
+      estimate ? h("p", { class: "hint" }, t("estimate_from")) : null,
+      h("button", { type: "button", class: "plain", onclick: () => { const v = estimate ?? 10; saveDetails({ minutes: v }); store.state.course.minutes = v; draw(); box.querySelector("input")?.focus(); } }, t("estimate_set")));
+  };
+  draw();
+  return box;
 }
 
 // ---- Stage 2, aim: what the employee will be able to do afterwards, who it is for, and what kind of training it is ----
@@ -484,6 +500,30 @@ function reviewList() {
       h("span", {}, t(`check_${key}`)))))));
 }
 
+// Notes that do not stop publishing, in two levels, each with why it matters and a way straight to the place.
+const NOTE_STAGE = { note_summary: "#about", note_audience: "#aim", note_no_activity: "#content" };
+function noteHref(note) {
+  if (note.at === "course") return NOTE_STAGE[note.code] ?? "#content";
+  if (note.at === "lesson") return `#lesson/${note.lesson}`;
+  return `#lesson/${note.lesson}/${note.id}`;
+}
+function notesPanel() {
+  const { notes } = store.state;
+  const group = (level) => {
+    const rows = notes.filter((n) => n.level === level);
+    if (!rows.length) return null;
+    return h("section", { class: `notes notes--${level}` }, h("h3", {}, t(`notes_${level}`)), h("p", { class: "hint" }, t(`notes_${level}_hint`)),
+      h("ul", { class: "notes__list" }, rows.map((n) => {
+        const [what, why] = t(n.code).split("\n");
+        const place = n.lesson ? lessonName(find("lesson", n.lesson)) : "";
+        return h("li", {}, h("div", {}, h("strong", {}, what), place ? h("span", { class: "hint" }, ` ${t("assess_in", { name: place })}`) : null, why ? h("p", { class: "hint" }, why) : null),
+          h("a", { class: "button button--line", href: noteHref(n) }, t("note_fix")));
+      })));
+  };
+  const parts = [group("quality"), group("suggestion")].filter(Boolean);
+  return parts.length ? h("div", { class: "stack" }, ...parts) : h("p", { class: "hint" }, t("notes_none"));
+}
+
 function sourcesView() {
   const all = lessons();
   if (!all.length) return h("p", { class: "hint" }, t("review_look_empty"));
@@ -504,7 +544,7 @@ function sourcesView() {
   });
   return h("div", { class: "stack stack--wide" },
     h("section", { class: "stack" }, h("h3", {}, t("sources_heading")), h("p", { class: "hint" }, t("sources_hint")), h("ol", { class: "sourced" }, rows)),
-    linkChecker(), reviewList());
+    linkChecker(), notesPanel(), reviewList());
 }
 
 // ---- Stage 7, preview: the course as an employee will see it, on a phone or a computer ----
@@ -644,6 +684,7 @@ function publishView() {
     panel.append(h("section", { class: "todo-steps" }, h("h3", {}, t("review_by_step")), h("ul", { class: "todo" }, progress().filter((s) => s.left.length || (s.name === "content" && !lessons().length)).map(({ name, left }) => h("li", {},
       h("h4", {}, t(`step_${name}`)), h("ul", {}, (left.length ? left : issues.filter((i) => i.at === "outline")).map((issue) => { const [href, place] = where(issue); return h("li", {}, h("a", { href }, whatIsLeft(issue)), issue.lesson || issue.at === "module" ? h("span", {}, ` ${t("assess_in", { name: place })}`) : null); })))))));
   }
+  if (store.state.notes.length) panel.append(notesPanel());
   if (issues.length) {
     panel.append(h("p", { class: "review__wait" }, t("review_wait", { count: plural("count_left", issues.length) })));
   } else if (!changed) {

@@ -4,6 +4,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import uuid
 import zipfile
 
@@ -118,6 +119,56 @@ def review(course, draft=None, assets=None):
     return issues
 
 
+def estimated_minutes(draft):
+    """An unhurried reading pace (180 words a minute) plus half a minute for each activity. Only an estimate: the author
+    may set the real duration, and the learner is told it is approximate when it was not set."""
+    import re
+
+    words = activities = 0
+    for _, lessons in draft:
+        for _, rows in lessons:
+            for block in rows:
+                if block.kind in blocks.ACTIVITY_KINDS:
+                    activities += 1
+                text = re.sub(r"<[^>]+>", " ", json.dumps(block.data, ensure_ascii=False))
+                words += sum(1 for w in re.split(r"[\s\"{}\[\],:]+", text) if any(ch.isalpha() for ch in w))
+    return max(1, round(words / 180 + activities / 2)) if (words or activities) else None
+
+
+def notes(course, draft=None):
+    """What does not stop publishing but deserves a look, each with its level, reason and place:
+    "quality" is worth fixing before publishing, "suggestion" is optional. Never content: only facts about the draft."""
+    draft = tree(course) if draft is None else draft
+    found = []
+
+    def add(level, code, kind, item=None, lesson=None):
+        found.append({"level": level, "code": code, "at": kind, "id": str(item.pk) if item else None,
+                      "lesson": str(lesson.pk) if lesson else None})
+
+    rows_all = [(lesson, rows) for _, lessons in draft for lesson, rows in lessons]
+    if rows_all and not course.summary.strip():
+        add("quality", "note_summary", "course")
+    if rows_all and not any(b.kind in blocks.ACTIVITY_KINDS for _, rows in rows_all for b in rows):
+        add("quality", "note_no_activity", "course")
+    for lesson, rows in rows_all:
+        for block in rows:
+            if block.kind == "sources":
+                items = [i for i in block.data["items"] if i["title"].strip()]
+                if any(not i["url"] for i in items):
+                    add("quality", "note_source_link", "block", block, lesson)
+                elif items and any(not i["date"].strip() for i in items):
+                    add("suggestion", "note_source_date", "block", block, lesson)
+            if block.kind == "question" and block.data["required"] and not block.data["explanation"].strip() \
+                    and not any(o.get("feedback", "").strip() for o in block.data["options"]):
+                add("quality", "note_question_why", "block", block, lesson)
+        words = sum(len(re.sub(r"<[^>]+>", " ", b.data.get("html", "")).split()) for b in rows if b.kind == "text")
+        if words > 1200:
+            add("suggestion", "note_lesson_long", "lesson", lesson, lesson)
+    if rows_all and not course.audience.strip():
+        add("suggestion", "note_audience", "course")
+    return found
+
+
 REVIEW_CHECKS = ("goal_clear", "fits_audience", "facts_sourced", "language_checked", "assessment_clear", "looks_right")
 
 
@@ -196,7 +247,8 @@ def snapshot(course, draft=None):
         "schema": 1,
         "course": {
             "id": str(course.pk), "title": course.title, "summary": course.summary, "goal": course.goal, "audience": course.audience,
-            "language": course.language, "minutes": course.minutes, "pass_mark": course.pass_mark if course.scored is not False else None,
+            "language": course.language, "minutes": course.minutes or estimated_minutes(draft),
+            "minutes_estimated": course.minutes is None, "pass_mark": course.pass_mark if course.scored is not False else None,
             "cover": covers.known(course.cover) or covers.default_for(course.pk), "certificate": course.certificate,
         },
         "modules": [
@@ -287,6 +339,8 @@ def state(course, user, code=None):
         ],
         "assets": {str(a.pk): asset_info(a) for a in assets},
         "issues": issues,
+        "notes": notes(course, draft),
+        "estimate": estimated_minutes(draft),
         "review": {"checks": list(REVIEW_CHECKS),
                    "confirmed": (course.checks or {}).get("keys", []) if review_confirmed(course, draft) else [],
                    "required": getattr(settings, "COURSE_REQUIRE_REVIEW", True)},
@@ -754,6 +808,8 @@ def _load(course, user, snap):
         Module.objects.create(course=course)
     for name in ("title", "goal", "audience", "language", "minutes", "pass_mark"):
         setattr(course, name, data[name])
+    if data.get("minutes_estimated"):  # the version showed an estimate, not a duration the author set
+        course.minutes = None
     course.summary = data.get("summary", "")  # versions from before the field existed have none
     course.cover, course.certificate = data.get("cover", course.cover), data.get("certificate", course.certificate)
     course.languages = snap.get("languages", [course.language])
