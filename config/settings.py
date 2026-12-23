@@ -328,6 +328,11 @@ GRAPH_SENDER = env("GRAPH_SENDER", "")
 GRAPH_AUTHORITY = env("GRAPH_AUTHORITY", "https://login.microsoftonline.com/consumers")
 GRAPH_TOKEN_KEY = env("GRAPH_TOKEN_KEY", "")
 GRAPH_SENDER_NAME = env("GRAPH_SENDER_NAME", "")
+# A second sending route, used only when the main one refuses (apps/core/mail_relay.py, Google Apps Script MailApp):
+#   EMAIL_FALLBACK_BACKEND=apps.core.mail_relay.AppsScriptBackend
+RELAY_URL = env("RELAY_URL", "")
+RELAY_KEY = env("RELAY_KEY", "")  # shared with the script property RELAY_KEY; env file only
+EMAIL_FALLBACK_BACKEND = env("EMAIL_FALLBACK_BACKEND", "")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVES ARTS Academy <academy@example.com>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 

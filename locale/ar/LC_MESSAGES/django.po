@@ -5922,3 +5922,36 @@ msgstr "سجل بنفسه في الأكاديمية"
 
 msgid "Broadcasts"
 msgstr "رسائل جماعية"
+
+msgid "Choose exactly one account"
+msgstr "اختر حسابا واحدا فقط"
+
+msgid "Issue a confirmation link without email"
+msgstr "إصدار رابط تأكيد بدون بريد"
+
+msgid "Issue a password link without email"
+msgstr "إصدار رابط كلمة مرور بدون بريد"
+
+msgid "This account is not waiting for confirmation"
+msgstr "هذا الحساب لا ينتظر التأكيد"
+
+msgid "This account cannot receive a password link"
+msgstr "هذا الحساب لا يمكن أن يستلم رابط كلمة مرور"
+
+msgid "Confirmation link"
+msgstr "رابط التأكيد"
+
+msgid "Password link"
+msgstr "رابط كلمة المرور"
+
+msgid "Give this link only to this person through a channel you trust"
+msgstr "سلم هذا الرابط لصاحب الحساب فقط عبر وسيلة تثق بها"
+
+msgid "It works once and expires after %(minutes)s minutes"
+msgstr "يعمل مرة واحدة وينتهي بعد %(minutes)s دقيقة"
+
+msgid "It is shown only now and is not saved"
+msgstr "يظهر الآن فقط ولا يحفظ"
+
+msgid "Back to accounts"
+msgstr "العودة إلى الحسابات"

@@ -41,6 +41,8 @@ def provider_fingerprint():
     raw = "|".join(
         [settings.EMAIL_BACKEND, settings.EMAIL_HOST, str(settings.EMAIL_PORT), settings.EMAIL_HOST_USER, settings.DEFAULT_FROM_EMAIL,
          settings.GRAPH_TENANT_ID, settings.GRAPH_CLIENT_ID, settings.GRAPH_SENDER]
+        # A second route is part of the configuration only when one is set, so adding none changes nothing.
+        + ([settings.EMAIL_FALLBACK_BACKEND, settings.RELAY_URL] if settings.EMAIL_FALLBACK_BACKEND else [])
     )
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -140,22 +142,44 @@ def _paced():
     return used <= limit
 
 
+# Failures where the first route certainly accepted nothing, so trying the second route cannot send a message twice:
+# the server refused in words (an SMTP reply code), sign-in failed, or the connection never opened.
+_SAFE_TO_FAIL_OVER = ("smtp_", "connect_refused", "provider_config", "relay_")
+
+
 def send(msg, message_id, connection=None):
-    """Hand one message to the mail server and report exactly what happened."""
+    """Hand one message to the mail server and report exactly what happened. When the main route refuses and
+    EMAIL_FALLBACK_BACKEND is set, the message goes once through that second route instead."""
+    if not _paced():
+        return SendResult(False, temporary=True, error_code="paced", error="Hourly sending limit reached; retried later")
+    result = _send_once(msg, message_id, connection or open_connection())
+    fallback = settings.EMAIL_FALLBACK_BACKEND
+    if (not result.ok and fallback and not settings.EMAIL_TEST_MODE and connection is None
+            and result.error_code.startswith(_SAFE_TO_FAIL_OVER)):
+        second = _send_once(msg, message_id, get_connection(fallback, fail_silently=False))
+        if second.ok:
+            return second
+        second.error = f"main route {result.error_code}; second route {second.error}"[:2000]
+        return second
+    return result
+
+
+def _send_once(msg, message_id, connection):
     from anymail.exceptions import AnymailAPIError, AnymailError, AnymailInvalidAddress, AnymailRecipientsRefused
 
     from apps.core.mail_graph import GraphError
+    from apps.core.mail_relay import RelayError
 
-    if not _paced():
-        return SendResult(False, temporary=True, error_code="paced", error="Hourly sending limit reached; retried later")
     try:
-        msg.connection = connection or open_connection()
+        msg.connection = connection
         sent = msg.send()
     except smtplib.SMTPRecipientsRefused as exc:
         codes = [code for code, _ in exc.recipients.values()]
         temporary = all(400 <= code < 500 for code in codes)
         return SendResult(False, temporary=temporary, error_code="recipient_refused", error=str(exc)[:2000])
-    except (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError, socket.timeout, ConnectionError) as exc:
+    except (smtplib.SMTPConnectError, ConnectionRefusedError) as exc:
+        return SendResult(False, temporary=True, error_code="connect_refused", error=str(exc)[:2000])
+    except (smtplib.SMTPServerDisconnected, socket.timeout, ConnectionError) as exc:
         return SendResult(False, temporary=True, error_code="connection", error=str(exc)[:2000])
     except smtplib.SMTPResponseException as exc:
         return SendResult(False, temporary=400 <= exc.smtp_code < 500, error_code=f"smtp_{exc.smtp_code}", error=str(exc)[:2000])
@@ -170,6 +194,10 @@ def send(msg, message_id, connection=None):
             return SendResult(False, temporary=False, error_code="recipient_refused", error=str(exc)[:2000])
         code = f"graph_{exc.status or 'network'}"
         return SendResult(False, temporary=exc.temporary, error_code=code, error=str(exc)[:2000])
+    except RelayError as exc:
+        if exc.code == "recipient_refused":
+            return SendResult(False, temporary=False, error_code="recipient_refused", error=str(exc)[:2000])
+        return SendResult(False, temporary=exc.temporary, error_code=f"relay_{exc.code}", error=str(exc)[:2000])
     except AnymailError as exc:
         return SendResult(False, temporary=False, error_code="provider_config", error=str(exc)[:2000])
     except OSError as exc:
