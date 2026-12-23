@@ -1555,3 +1555,59 @@ ol:not([class]) > li::before { content: counter(item); display: inline-block; mi
 [dir="rtl"] .choice.choice[data-mark="right"] {
   background-position: right, 0 0;
 }
+
+/* Sources at the end of a lesson: who published it, the reference, and when */
+.cited {
+  margin-block-start: var(--s7);
+  padding-block-start: var(--s5);
+  border-block-start: var(--rule);
+}
+.cited__title {
+  margin: 0 0 var(--s4);
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+  color: var(--ink-soft);
+}
+.cited__list {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cited;
+}
+.cited__list li {
+  display: grid;
+  gap: 2px;
+  padding-inline-start: var(--s6);
+  position: relative;
+  counter-increment: cited;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.cited__list li::before {
+  content: counter(cited);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: var(--text-xs);
+  font-weight: var(--bold);
+  display: grid;
+  place-items: center;
+}
+.cited__who {
+  color: var(--ink-soft);
+}
+.cited__ref {
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+.cited__when {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
