@@ -1,4 +1,10 @@
-"""Django email backend for Microsoft 365 through Microsoft Graph (no mailbox password).
+"""Django email backends for Microsoft Graph (no mailbox password).
+
+GraphDelegatedBackend (below) sends from a personal Outlook.com mailbox with delegated OAuth 2.0: a public client app
+registration, the Mail.Send permission only, one interactive sign-in (`manage.py graph_connect`, device code flow)
+and an encrypted token cache that MSAL refreshes by itself.
+
+GraphEmailBackend sends from a Microsoft 365 mailbox with an app registration and client credentials:
 
 Exchange Online is retiring Basic authentication for SMTP AUTH, so the platform sends through Graph with an app
 registration instead (OAuth 2.0 client credentials):
@@ -33,15 +39,19 @@ _token_cache = {}
 
 
 class GraphError(Exception):
-    """A Graph or sign-in failure. `status` is the HTTP status (None for network errors)."""
+    """A Graph or sign-in failure. `status` is the HTTP status (None for network errors). `unknown` marks a request that
+    may have reached Graph (a read timeout): it is never retried, so a message is not sent twice."""
 
-    def __init__(self, message, *, status=None, code=""):
+    def __init__(self, message, *, status=None, code="", unknown=False):
         super().__init__(message)
         self.status = status
         self.code = code
+        self.unknown = unknown
 
     @property
     def temporary(self):
+        if self.unknown:
+            return False
         return self.status is None or self.status == 429 or self.status >= 500
 
 
@@ -118,19 +128,24 @@ def graph_payload(message):
         payload["internetMessageHeaders"] = headers
     attachments = []
     for attachment in message.attachments:
+        content_id = ""
         if isinstance(attachment, tuple):
             filename, content, mimetype = attachment
         else:  # MIMEBase
             filename = attachment.get_filename() or "attachment"
             content, mimetype = attachment.get_payload(decode=True), attachment.get_content_type()
+            content_id = (attachment.get("Content-ID") or "").strip("<> ")
         if isinstance(content, str):
             content = content.encode("utf-8")
-        attachments.append({
+        entry = {
             "@odata.type": "#microsoft.graph.fileAttachment",
             "name": filename,
             "contentType": mimetype or "application/octet-stream",
             "contentBytes": base64.b64encode(content).decode("ascii"),
-        })
+        }
+        if content_id:  # a picture the HTML shows with cid: (the logo, the course artwork)
+            entry.update({"contentId": content_id, "isInline": True})
+        attachments.append(entry)
     if attachments:
         payload["attachments"] = attachments
     return {"message": payload, "saveToSentItems": False}
@@ -168,6 +183,130 @@ class GraphEmailBackend(BaseEmailBackend):
                 return
             if response.status_code == 401 and attempt == 1:
                 _token_cache.clear()  # expired or revoked token: get a new one once
+                continue
+            code = _error_code(response)
+            raise GraphError(f"sendMail rejected ({response.status_code} {code})", status=response.status_code, code=code)
+
+
+
+# ---- Personal Outlook.com mailbox: delegated OAuth 2.0 ----------------------------------------------------------------
+
+DELEGATED_SCOPES = ["Mail.Send"]
+ME_SEND_URL = "https://graph.microsoft.com/v1.0/me/sendMail"
+CACHE_NAME = "graph-delegated"
+_AAD = b"academy-graph-token-cache"
+_MAX_RETRIES = 3
+
+
+def _key():
+    raw = (getattr(settings, "GRAPH_TOKEN_KEY", "") or "").strip()
+    value = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)) if raw else b""
+    if len(value) != 32:
+        raise GraphError("GRAPH_TOKEN_KEY is not configured", status=400, code="config")
+    return value
+
+
+def load_cache():
+    """The MSAL token cache, decrypted from the database (empty if nobody has signed in yet)."""
+    import msal
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    from apps.outbox.models import GraphTokenCache
+
+    cache = msal.SerializableTokenCache()
+    row = GraphTokenCache.objects.filter(name=CACHE_NAME).first()
+    if row is not None:
+        blob = bytes(row.ciphertext)
+        cache.deserialize(AESGCM(_key()).decrypt(blob[:12], blob[12:], _AAD).decode("utf-8"))
+    return cache
+
+
+def save_cache(cache, force=False):
+    import os
+
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    from apps.outbox.models import GraphTokenCache
+
+    if not (force or cache.has_state_changed):
+        return
+    nonce = os.urandom(12)
+    blob = nonce + AESGCM(_key()).encrypt(nonce, cache.serialize().encode("utf-8"), _AAD)
+    GraphTokenCache.objects.update_or_create(name=CACHE_NAME, defaults={"ciphertext": blob})
+
+
+def public_app(cache):
+    import msal
+
+    return msal.PublicClientApplication(_setting("GRAPH_CLIENT_ID"), authority=settings.GRAPH_AUTHORITY, token_cache=cache)
+
+
+def delegated_token():
+    """A valid access token for the signed-in mailbox, refreshed by MSAL when needed. Raises GraphError("not_connected")
+    when nobody has signed in (run manage.py graph_connect) or the sign-in was revoked."""
+    with _token_lock:
+        cache = load_cache()
+        app = public_app(cache)
+        sender = _setting("GRAPH_SENDER").lower()
+        account = next((a for a in app.get_accounts() if (a.get("username") or "").lower() == sender), None)
+        if account is None:
+            raise GraphError("the sending mailbox is not signed in (manage.py graph_connect)", status=401, code="not_connected")
+        result = app.acquire_token_silent(DELEGATED_SCOPES, account=account)
+        save_cache(cache)
+        if not result or "access_token" not in result:
+            code = (result or {}).get("error", "not_connected")
+            raise GraphError(f"token refresh failed ({code})", status=401, code=str(code)[:60])
+        return result["access_token"]
+
+
+class GraphDelegatedBackend(BaseEmailBackend):
+    """Sends as the one signed-in Outlook.com mailbox (POST /me/sendMail). The From name comes from GRAPH_SENDER_NAME.
+    Throttling (429) and server errors (5xx) are retried here with the Retry-After delay; connection failures before the
+    request left are retried; a timeout after it left is reported as outcome unknown and never retried (no duplicate)."""
+
+    def send_messages(self, email_messages):
+        sent = 0
+        for message in email_messages:
+            if not message.recipients():
+                continue
+            try:
+                self._send(message)
+            except GraphError:
+                if not self.fail_silently:
+                    raise
+                continue
+            sent += 1
+        return sent
+
+    def _send(self, message):
+        payload = graph_payload(message)
+        name = getattr(settings, "GRAPH_SENDER_NAME", "")
+        if name:
+            payload["message"]["from"] = {"emailAddress": {"name": name, "address": _setting("GRAPH_SENDER")}}
+        refreshed = False
+        for attempt in range(1, _MAX_RETRIES + 1):
+            token = delegated_token()
+            try:
+                response = requests.post(ME_SEND_URL, json=payload, headers={"Authorization": f"Bearer {token}"},
+                                         timeout=(10, 30))
+            except requests.ConnectionError as exc:
+                if attempt == _MAX_RETRIES:
+                    raise GraphError(f"sendMail could not connect: {exc.__class__.__name__}") from None
+                time.sleep(2 ** attempt)
+                continue
+            except requests.Timeout:
+                raise GraphError("sendMail timed out after the request was sent", code="outcome_unknown", unknown=True) from None
+            if response.status_code == 202:
+                return
+            if response.status_code == 401 and not refreshed:
+                refreshed = True
+                continue
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < _MAX_RETRIES:
+                try:
+                    wait = min(int(response.headers.get("Retry-After", "0")), 60)
+                except ValueError:
+                    wait = 0
+                time.sleep(wait or 2 ** attempt)
                 continue
             code = _error_code(response)
             raise GraphError(f"sendMail rejected ({response.status_code} {code})", status=response.status_code, code=code)

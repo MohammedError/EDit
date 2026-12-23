@@ -15,3 +15,4 @@ django-cors-headers>=4.4,<5
 pypdfium2>=4.30,<6
 requests>=2.32,<3
 cryptography>=43,<47
+msal>=1.31,<2

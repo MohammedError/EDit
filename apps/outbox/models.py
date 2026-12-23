@@ -132,3 +132,12 @@ class ProviderVerification(models.Model):
 
 def retention_days():
     return settings.OUTBOX_RETENTION_DAYS
+
+
+class GraphTokenCache(models.Model):
+    """The Microsoft sign-in (MSAL token cache) for the sending mailbox, encrypted with AES-256-GCM under GRAPH_TOKEN_KEY.
+    It holds a refresh token, so it never leaves the database in clear: not in logs, files, Git or responses."""
+
+    name = models.CharField(max_length=40, unique=True)
+    ciphertext = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)

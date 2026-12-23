@@ -322,6 +322,12 @@ GRAPH_TENANT_ID = env("GRAPH_TENANT_ID", "")
 GRAPH_CLIENT_ID = env("GRAPH_CLIENT_ID", "")
 GRAPH_CLIENT_SECRET = env("GRAPH_CLIENT_SECRET", "")
 GRAPH_SENDER = env("GRAPH_SENDER", "")
+# Personal Outlook.com mailbox through Graph with delegated OAuth (EMAIL_BACKEND=apps.core.mail_graph.GraphDelegatedBackend):
+# a public client app registration (no secret), Mail.Send only, signed in once with `manage.py graph_connect`. The
+# token cache is kept encrypted in the database with GRAPH_TOKEN_KEY (32 random bytes, base64url, env file only).
+GRAPH_AUTHORITY = env("GRAPH_AUTHORITY", "https://login.microsoftonline.com/consumers")
+GRAPH_TOKEN_KEY = env("GRAPH_TOKEN_KEY", "")
+GRAPH_SENDER_NAME = env("GRAPH_SENDER_NAME", "")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "EVES ARTS Academy <academy@example.com>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
@@ -331,6 +337,8 @@ EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")
 OUTBOX_DAILY_LIMIT = int(env("OUTBOX_DAILY_LIMIT", "2000"))
 # Gmail allows a personal account about 500 messages a day (support.google.com/mail/answer/22839); the Academy's live
 # configuration sets the cap below that, so a fault can never get the sending account suspended.
+# At most this many messages in any clock hour (0 = no limit): a steady pace the mail server never reads as a burst.
+EMAIL_HOURLY_LIMIT = int(env("EMAIL_HOURLY_LIMIT", "12"))
 OUTBOX_RETENTION_DAYS = int(env("OUTBOX_RETENTION_DAYS", "90"))
 OUTBOX_MAX_ATTEMPTS = int(env("OUTBOX_MAX_ATTEMPTS", "6"))
 # Postal delivery webhooks: the server's public signing key (base64 DER, from Postal), checked on every call.

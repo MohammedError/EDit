@@ -119,12 +119,35 @@ def attach_inline(msg, images):
         msg.attach(part)
 
 
+def _paced():
+    """A steady pace for the mail server, so the Academy never sends in bursts: at most EMAIL_HOURLY_LIMIT messages in
+    any clock hour. Gmail restricted the sending account on 2026-12-23 after test bursts of 16 and 17 messages an hour.
+    Over the limit a message is refused as temporary: the outbox retries it later, and account emails can be requested
+    again."""
+    from django.core.cache import cache
+    from django.utils import timezone
+
+    limit = int(getattr(settings, "EMAIL_HOURLY_LIMIT", 0) or 0)
+    if not limit or settings.EMAIL_TEST_MODE:
+        return True
+    key = "mail-hour:" + timezone.now().strftime("%Y%m%d%H")
+    cache.add(key, 0, 3700)
+    try:
+        used = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, 3700)
+        used = 1
+    return used <= limit
+
+
 def send(msg, message_id, connection=None):
     """Hand one message to the mail server and report exactly what happened."""
     from anymail.exceptions import AnymailAPIError, AnymailError, AnymailInvalidAddress, AnymailRecipientsRefused
 
     from apps.core.mail_graph import GraphError
 
+    if not _paced():
+        return SendResult(False, temporary=True, error_code="paced", error="Hourly sending limit reached; retried later")
     try:
         msg.connection = connection or open_connection()
         sent = msg.send()

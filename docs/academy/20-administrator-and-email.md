@@ -76,3 +76,23 @@ the "sign in with a link sent to your email" option. While the earlier portal is
 sign-in page.
 
 Not added, by decision: campaigns, broadcasts, announcements, reminders, recipient lists.
+
+## 4. Moving off Gmail to Outlook: what Microsoft allows (2026-12-23)
+
+- **Microsoft Graph with a personal account:** the Entra admin center refuses to register an application for a
+  personal account: *"The ability to create applications outside of a directory has been deprecated"*. It offers the
+  Microsoft 365 Developer Program or an Azure sign-up, and Azure needs a bank card. Without an app registration there
+  is no delegated OAuth for Graph, so this route is closed without payment. The delegated transport was built and
+  tested anyway (`apps/core/mail_graph.py` `GraphDelegatedBackend`, `manage.py graph_connect` and `graph_status`,
+  token cache encrypted in `outbox.GraphTokenCache`). It works with any account that can register an app.
+- **Outlook.com SMTP:** `smtp-mail.outlook.com` advertises `AUTH LOGIN XOAUTH2`, but personal accounts lost password
+  and app-password sign-in on 16 September 2024. XOAUTH2 again needs an app registration.
+- **Other free relays (Brevo, Mailjet and similar):** they could send as an `outlook.sa` or `outlook.com` address
+  (DMARC `p=none`), but the messages would fail alignment and tend to land in spam. Proper authentication needs a
+  domain the owner controls.
+- **Decision:** keep Gmail. It is free, already verified, and signed for its own domain, so it has the best
+  authentication available. Its restriction lifts by itself within 24 hours of 09:17 UTC. To stop the burst that
+  caused it, `EMAIL_HOURLY_LIMIT` (12 by default) now caps sending in any clock hour; anything over is retried later.
+- **Administrator activation without email:** `manage.py administrator_link` issues the same single-use, 24-hour
+  link and writes only the link to standard output. On 23 December it was written to `build/admin-activation-link.txt`
+  on the hosting computer (git-ignored, never shown in any conversation or log).
