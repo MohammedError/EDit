@@ -33,6 +33,9 @@ export async function scene(kind, change) {
   if (calm() || !document.startViewTransition || document.visibilityState === "hidden") { change(); return; }
   root.dataset.scene = kind;
   const transition = document.startViewTransition(change);
-  await transition.updateCallbackDone;
+  // A transition the browser cancels (another one starts, the page is hidden) rejects `ready`: the change is still made,
+  // so a cancelled animation is not an error and must not reach the console.
+  transition.ready.catch(() => {});
+  await transition.updateCallbackDone; // a real error in the change itself still surfaces
   transition.finished.catch(() => {}).finally(() => { if (root.dataset.scene === kind) delete root.dataset.scene; });
 }
