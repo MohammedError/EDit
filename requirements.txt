@@ -14,5 +14,5 @@ segno>=1.6,<2
 django-cors-headers>=4.4,<5
 pypdfium2>=4.30,<6
 requests>=2.32,<3
-cryptography>=43,<47
+cryptography>=51.0.1,<52  # 46.x had known vulnerabilities (OSV, 23 December 2026)
 msal>=1.31,<2
