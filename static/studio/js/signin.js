@@ -64,3 +64,23 @@ document.querySelectorAll(".field.password").forEach((field) => {
   });
   if (input.value) check();
 });
+
+// A form is sent once: a second tap while the page is on its way sends nothing more. On 24 December 2026 a double tap
+// sent the sign up form twice, so two codes went out a second apart. Runs after the checks above, which may stop it.
+document.querySelectorAll('.signin form[method="post"]').forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) return;
+    if (form.dataset.sending) { event.preventDefault(); return; }
+    form.dataset.sending = "1";
+    form.setAttribute("aria-busy", "true");
+    // Open again after a while, in case the answer never came (a lost connection), so the person can try again.
+    setTimeout(() => { delete form.dataset.sending; form.removeAttribute("aria-busy"); }, 8000);
+  });
+});
+// A page brought back with the browser's back button is ready to send again.
+window.addEventListener("pageshow", () => {
+  document.querySelectorAll(".signin form[data-sending]").forEach((form) => {
+    delete form.dataset.sending;
+    form.removeAttribute("aria-busy");
+  });
+});

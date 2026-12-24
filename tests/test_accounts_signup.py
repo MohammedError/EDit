@@ -174,19 +174,40 @@ def test_weak_or_mismatched_passwords_and_missing_names_are_refused_on_the_form(
     assert not User.objects.filter(email="person@example.com").exists()
 
 
-def test_codes_expire_are_replaced_by_newer_ones_and_wrong_ones_fail(client):
+def test_a_double_tap_sends_one_code(client):
+    """24 December 2026: the form went twice a second apart, the second code cancelled the first, and the first email's
+    code was refused. Now the second send is skipped, and an earlier code would still work anyway."""
     sign_up(client)
-    first = code_in(mail.outbox[-1])
-    assert registration.resend("person@example.com", ip="203.0.113.5") == registration.Outcome.SENT
+    sign_up(client)
+    codes_sent = [m for m in mail.outbox if m.to == ["person@example.com"]]
+    assert len(codes_sent) == 1 and EmailVerification.objects.exclude(code_hash="").count() == 1
+
+
+def test_earlier_codes_keep_working_until_they_expire(client):
+    sign_up(client)
+    code_in(mail.outbox[-1])  # the first email: a code and no link
     assert registration.resend("person@example.com", ip="203.0.113.5") == registration.Outcome.LIMITED  # one minute apart
-    second = code_in(mail.outbox[-1])
+    cache_clear()
+    assert registration.resend("person@example.com", ip="203.0.113.5") == registration.Outcome.SENT
     assert mail.outbox[-1].subject == "Your new activation code"
-    if first != second:
-        assert client.post(reverse("sign_up_sent"), {"code": first}).status_code == 400  # replaced
-    EmailVerification.objects.filter(revoked_at=None).update(expires_at=timezone.now() - datetime.timedelta(seconds=1))
-    assert client.post(reverse("sign_up_sent"), {"code": second}).status_code == 400  # expired
+    cache_clear()
+    registration.resend("person@example.com", ip="203.0.113.5")
+    cache_clear()
+    registration.resend("person@example.com", ip="203.0.113.5")  # a fourth code: only the three newest stay good
+    assert EmailVerification.objects.exclude(code_hash="").filter(revoked_at=None).count() == 3
+    second = code_in(mail.outbox[-3])
+    assert client.post(reverse("sign_up_sent"), {"code": second}).status_code == 302  # an earlier email's code works
+    assert User.objects.get(email="person@example.com").is_active
+    assert not EmailVerification.objects.exclude(code_hash="").filter(used_at=None, revoked_at=None).exists()  # all used up
+
+
+def test_codes_expire(client):
+    sign_up(client)
+    code = code_in(mail.outbox[-1])
+    EmailVerification.objects.update(expires_at=timezone.now() - datetime.timedelta(seconds=1))
+    assert client.post(reverse("sign_up_sent"), {"code": code}).status_code == 400
     assert not User.objects.get(email="person@example.com").is_active
-    assert not EmailVerification.objects.filter(code_hash__contains=second).exists()  # never stored as it is
+    assert not EmailVerification.objects.filter(code_hash__contains=code).exists()  # never stored as it is
 
 
 def test_five_wrong_codes_cancel_the_code_and_guessing_is_stopped(client):
@@ -194,9 +215,14 @@ def test_five_wrong_codes_cancel_the_code_and_guessing_is_stopped(client):
 
     sign_up(client)
     code = code_in(mail.outbox[-1])
+    cache_clear()
+    registration.resend("person@example.com", ip="203.0.113.5")
+    newer = code_in(mail.outbox[-1])
+    wrong = next(c for c in ("000000", "111111", "222222") if c not in (code, newer))
     for _ in range(codes.ATTEMPTS):
-        assert client.post(reverse("sign_up_sent"), {"code": other_than(code)}).status_code == 400
-    assert client.post(reverse("sign_up_sent"), {"code": code}).status_code == 400  # cancelled after five wrong tries
+        assert client.post(reverse("sign_up_sent"), {"code": wrong}).status_code == 400
+    for good in (code, newer):  # five wrong tries in all cancel every code that was still good
+        assert client.post(reverse("sign_up_sent"), {"code": good}).status_code == 400
     cache_clear()
     for n in range(registration.CONFIRM_FAILURES.count):
         registration.confirm_code("nobody@example.com", f"{n:06d}", ip="203.0.113.9")

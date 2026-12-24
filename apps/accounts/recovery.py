@@ -1,8 +1,9 @@
 """Choosing a new password with a code sent to the account's own address.
 
 - The email carries a six-digit code (apps/accounts/codes.py), typed on the page shown after asking, together with the
-  new password. Only an HMAC of the code is stored; it lasts 30 minutes, works once, a newer one cancels it, and 5 wrong
-  tries cancel it too. A code that is right but comes with a password that misses the rules is not used up.
+  new password. Only an HMAC of the code is stored; it lasts 30 minutes and works once, the three newest stay good
+  together, and 5 wrong tries in all cancel them. A code that is right but comes with a password that misses the rules
+  is not used up.
 - Email never carries a link: the mail provider routes every link through its click tracker, which failed on
   24 December 2026. The Administrator can still hand someone a reset link directly (accounts admin action): Django's
   signed token, tied to the current password hash, so it stops working once the password changes.
@@ -107,12 +108,13 @@ def _open_codes(user):
 
 
 def issue_code(user):
-    """A new code for the reset email. Older codes stop working. Returns the code, which is never stored."""
+    """A new code for the reset email; the two newest earlier codes stay good. Returns the code, never stored."""
     from . import codes
 
     code, salt, now = codes.new(), codes.salt(), timezone.now()
-    _open_codes(user).update(revoked_at=now)
-    EmailVerification.objects.create(user=user, purpose=EmailVerification.Purpose.RESET, token_hash=salt,
+    with transaction.atomic():
+        codes.make_room(_open_codes(user).filter(expires_at__gt=now), now)
+        EmailVerification.objects.create(user=user, purpose=EmailVerification.Purpose.RESET, token_hash=salt,
                                      code_hash=codes.digest(salt, code), expires_at=now + CODE_TTL)
     return code
 
@@ -127,15 +129,14 @@ def reset_with_code(email, code, password, again=None, *, ip):
         return None, "limited", []
     now = timezone.now()
     email = (email or "").strip().lower()
-    found = (EmailVerification.objects.select_for_update().select_related("user")
-             .filter(user__email__iexact=email, purpose=EmailVerification.Purpose.RESET, used_at=None, revoked_at=None,
-                     expires_at__gt=now)
-             .exclude(code_hash="").order_by("-created_at").first()) if email else None
-    if found is None or not may_reset(found.user) or not codes.matches(found, code):
+    user = User.objects.filter(email__iexact=email).first() if email else None
+    live = _open_codes(user).filter(expires_at__gt=now).exclude(code_hash="").select_related("user") if may_reset(user) else None
+    found, rows = codes.find(live, code) if live is not None else (None, [])
+    if found is None:
         ratelimit.hit(f"reset:fail:{ip}", FAILURES)
-        if found is not None:
-            codes.count_wrong(found, now)
-        audit.record("auth.password_reset_failed", details={}, actor=found.user if found else None)
+        if rows:
+            codes.count_wrong(rows, now)
+        audit.record("auth.password_reset_failed", details={}, actor=user if rows else None)
         return None, "wrong", []
     problems = set_password(found.user, password, again)
     if problems:

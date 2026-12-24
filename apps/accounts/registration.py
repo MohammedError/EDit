@@ -11,9 +11,10 @@ The page says the same thing for every address, so nobody can learn from it whet
 
 The confirmation code (apps/accounts/codes.py), sent by email and typed on the page shown after signing up:
 - 6 random digits; only an HMAC of it is stored, the code itself exists only in the email;
-- valid for 30 minutes, usable once, and a new code revokes the older ones;
-- 5 wrong tries cancel it; wrong tries are also counted per network address and stopped after 20 in 10 minutes;
-- at most one new code a minute per address, 5 an hour per address and 20 an hour per network address;
+- valid for 30 minutes and once; the three newest codes stay good together (emails can arrive late or out of order);
+- 5 wrong tries in all cancel them; wrong tries are also counted per network address and stopped after 20 in 10 minutes;
+- at most one new code a minute per address (a second press of the button sends nothing), 5 an hour per address and
+  20 an hour per network address;
 - every step is in the audit log, never the code or the password.
 
 Email never carries a link: the mail provider routes every link through its click tracker, which failed on
@@ -111,7 +112,9 @@ def register(email, password, language, *, ip, full_name=""):
         employee.user = user
         employee.save(update_fields=["user", "updated_at"])
     audit.record("auth.signup", actor=user, target=employee)
-    send_verification.delay(user.pk)
+    # The same form sent twice (a double tap) sends one code: on 24 December 2026 two codes went out a second apart.
+    if not ratelimit.remaining_cooldown(f"signup:resend:{_hash(email)}", RESEND_COOLDOWN):
+        send_verification.delay(user.pk)
     return Outcome.SENT, []
 
 
@@ -130,13 +133,18 @@ def issue(user):
     return token
 
 
+def _live_codes(user, now):
+    return _pending(user).exclude(code_hash="").filter(expires_at__gt=now)
+
+
 def issue_code(user):
-    """A new code for the confirmation email. Older codes and links stop working. Returns the code, never stored."""
+    """A new code for the confirmation email; the two newest earlier codes stay good. Returns the code, never stored."""
     from . import codes
 
     code, salt, now = codes.new(), codes.salt(), timezone.now()
-    _pending(user).update(revoked_at=now)
-    EmailVerification.objects.create(user=user, token_hash=salt, code_hash=codes.digest(salt, code), expires_at=now + TOKEN_TTL)
+    with transaction.atomic():
+        codes.make_room(_live_codes(user, now), now)
+        EmailVerification.objects.create(user=user, token_hash=salt, code_hash=codes.digest(salt, code), expires_at=now + TOKEN_TTL)
     return code
 
 
@@ -201,15 +209,13 @@ def confirm_code(email, code, *, ip):
         return None, "limited"
     now = timezone.now()
     email = (email or "").strip().lower()
-    found = (EmailVerification.objects.select_for_update().select_related("user")
-             .filter(user__email__iexact=email, user__is_active=False, purpose=EmailVerification.Purpose.VERIFY,
-                     used_at=None, revoked_at=None, expires_at__gt=now)
-             .exclude(code_hash="").order_by("-created_at").first()) if email else None
-    if found is None or not codes.matches(found, code):
+    user = User.objects.filter(email__iexact=email, is_active=False).first() if email else None
+    found, rows = codes.find(_live_codes(user, now).select_related("user"), code) if user else (None, [])
+    if found is None:
         ratelimit.hit(f"signup:confirm:{ip}", CONFIRM_FAILURES)
-        if found is not None:
-            codes.count_wrong(found, now)
-        audit.record("auth.verification_failed", details={"state": "wrong_code"}, actor=found.user if found else None)
+        if rows:
+            codes.count_wrong(rows, now)
+        audit.record("auth.verification_failed", details={"state": "wrong_code"}, actor=user)
         return None, "wrong"
     user, state = _activate(found)
     return (user, state) if user is not None else (None, "wrong")

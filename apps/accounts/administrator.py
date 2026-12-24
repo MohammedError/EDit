@@ -9,7 +9,8 @@
 - Recovery starts on the administrator page with the username or the address. The page answers the same whatever is
   typed, and is rate limited per network address. The email carries a six-digit code (apps/accounts/codes.py), typed
   on the next page with the new password, never a link: the mail provider routes every link through its click
-  tracker, which failed on 24 December 2026. The code lasts RECOVER_TTL, works once, and 5 wrong tries cancel it.
+  tracker, which failed on 24 December 2026. The code lasts RECOVER_TTL and works once; the three newest stay good
+  together and 5 wrong tries in all cancel them (apps/accounts/codes.py).
 - Every step is in the audit log (never the token or the password), and the Administrator's address receives a short
   security notice whenever the username or password is set.
 """
@@ -77,7 +78,9 @@ def _issue_code(user):
     from . import codes
 
     now = timezone.now()
-    AdminLink.objects.filter(user=user, used_at=None, revoked_at=None).update(revoked_at=now)
+    open_links = AdminLink.objects.filter(user=user, used_at=None, revoked_at=None)
+    open_links.filter(code_hash="").update(revoked_at=now)  # an older invitation or recovery link stops working
+    codes.make_room(open_links.exclude(code_hash="").filter(expires_at__gt=now), now)
     code, salt = codes.new(), codes.salt()
     AdminLink.objects.create(user=user, purpose=AdminLink.Purpose.RECOVER, token_hash=salt,
                              code_hash=codes.digest(salt, code), expires_at=now + RECOVER_TTL)
@@ -135,13 +138,14 @@ def complete_code(code, *, password, password_again, ip):
     now = timezone.now()
     user = administrator()
     with transaction.atomic():
-        link = (AdminLink.objects.select_for_update().select_related("user")
+        live = (AdminLink.objects.select_related("user")
                 .filter(user=user, purpose=AdminLink.Purpose.RECOVER, used_at=None, revoked_at=None, expires_at__gt=now)
-                .exclude(code_hash="").order_by("-created_at").first()) if user is not None and user.is_active else None
-        if link is None or not codes.matches(link, code):
+                .exclude(code_hash="")) if user is not None and user.is_active else None
+        link, rows = codes.find(live, code) if live is not None else (None, [])
+        if link is None:
             ratelimit.hit(f"admin-link-fail:{ip}", LINK_FAILURES)
-            if link is not None:
-                codes.count_wrong(link, now)
+            if rows:
+                codes.count_wrong(rows, now)
             audit.record("admin.recovery_code_failed", details={})
             return None, ["wrong"]
     return _finish(link, username="", password=password, password_again=password_again)

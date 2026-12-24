@@ -30,8 +30,12 @@ instead of the generic refusal, because people otherwise think their password is
 
 - 6 digits from `secrets`, stored only as HMAC-SHA-256 under the secret key, salted with a random value per row
   (`apps/accounts/codes.py`).
-- 30 minutes, single use, and a newer code cancels the older ones.
-- 5 wrong tries cancel a code. Wrong tries are also counted per network address (20 in 10 minutes), as before.
+- 30 minutes and single use. A newer code does not cancel the older ones: the three newest stay good together,
+  because emails can arrive late or out of order. Using one uses them all.
+- 5 wrong tries in all cancel every code still good. Wrong tries are also counted per network address (20 in 10
+  minutes), as before.
+- The same form sent twice within a minute (a double tap) sends one code, and the page itself ignores a second tap
+  while it is sending.
 - A wrong address, a wrong code, an old code and a used code all give the same answer, so the page reveals nothing
   about the address.
 - A right reset code with a password that misses the rules is not used up.
@@ -54,3 +58,10 @@ instead of the generic refusal, because people otherwise think their password is
   then `docker tag academy-app:before-codes-20261224 academy-app:current` and `up -d --no-deps web worker`. The old code
   cannot write to the new columns, so the image alone is not enough.
 - The image build now leaves the local `campaign` folder out (.dockerignore): at 1.1 GB it broke the build context.
+
+## Second fix, the same morning
+
+The first live sign up with a code failed. The form had gone to the server twice, a second apart (a double tap), so two
+codes were emailed and the second cancelled the first. The owner typed the code of the first email, which the server
+confirmed was the cancelled one, and five tries then cancelled the second code too. Three changes closed it: one code
+per minute from the sign up form, a page that sends a form once, and earlier codes that stay good (above).
