@@ -19,6 +19,8 @@ CISA_UPDATES = ("Keep your devices up to date", "وكالة الأمن السي�
 NCSC_DEVICES = ("Protect your devices", "المركز الوطني للأمن السيبراني البريطاني NCSC", "UK National Cyber Security Centre NCSC",
                 "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
                 "نشر 1 ديسمبر 2026 واطلع عليه 23 ديسمبر 2026", "Published 1 December 2026 and accessed 23 December 2026")
+NCSC_END_USERS = ("Advice for end users", "المركز الوطني للأمن السيبراني البريطاني NCSC", "UK National Cyber Security Centre NCSC",
+                  "https://www.ncsc.gov.uk/guidance/end-user-devices-advice-end-users", "نشر وروجع 24 سبتمبر 2016 واطلع عليه 24 ديسمبر 2026", "Published and reviewed 24 September 2016 and accessed 24 December 2026")
 NCSC_TIPS = ("Top tips for staying secure online", "المركز الوطني للأمن السيبراني البريطاني NCSC", "UK National Cyber Security Centre NCSC",
              "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online",
              "نشر 1 ديسمبر 2026 واطلع عليه 23 ديسمبر 2026", "Published 1 December 2026 and accessed 23 December 2026")
@@ -208,34 +210,42 @@ Keep in mind that older devices stop receiving security updates"""),
             ),
             lesson(T("إذا فقد الجهاز أو سرق", "If a device is lost or stolen"),
                 text("""الاستعداد قبل الفقد يقلل الضرر بعده
-النسخ الاحتياطي المنتظم يحفظ بياناتك وميزات قفل الجهاز أو مسحه عن بعد تحمي ما عليه""",
+النسخ الاحتياطي المنتظم يحفظ بيانات العمل
+وميزات قفل الجهاز أو مسحه عن بعد تحمي ما عليه""",
                      """Being prepared before a loss limits the harm after it
-Regular backups keep your data and features to lock or erase a device remotely protect what is on it"""),
-                steps("""انسخ بياناتك المهمة احتياطيا بانتظام
-فعل ميزات تحديد موقع الجهاز وقفله أو مسحه عن بعد
+Regular backups mean work data is not lost with the device
+Features to lock or erase a device remotely protect what is on it"""),
+                steps("""انسخ بيانات العمل احتياطيا بانتظام بالطريقة التي تعتمدها شركتك
+تأكد أن ميزة تحديد موقع جهاز العمل وقفله ومسحه عن بعد تعمل بالطريقة التي تعتمدها شركتك
+اعرف الآن كيف تبلغ شركتك عن فقد جهاز العمل
+إن لم تعرف شيئا من ذلك فاسأل مديرك
 احتفظ بقائمة الحسابات المفتوحة على الجهاز تلقائيا مثل البريد وتطبيقات الرسائل
-إذا فقد الجهاز فغير كلمات مرور تلك الحسابات فورا""",
-                      """Back up important data regularly
-Turn on features to find and lock or erase the device remotely
+إذا فقد الجهاز فغير كلمات مرور تلك الحسابات فورا
+أبلغ شركتك بفقد الجهاز فورا بالطريقة التي تعتمدها""",
+                      """Back up work data regularly in the way your company approves
+Check that finding and locking and erasing your work device remotely works in the way your company approves
+Find out now how to report a lost work device to your company
+If you do not know any of this ask your manager
 Keep a list of the accounts that stay signed in on the device such as email and messaging
-If the device is lost change the passwords of those accounts straight away"""),
+If the device is lost change the passwords of those accounts straight away
+Report the lost device to your company straight away in the way it approves"""),
                 practice(T("ما الخطوة العاجلة", "What is the urgent step"), [
-                    option("أغير كلمة مرور البريد والحسابات المفتوحة فورا", "Change the email password and those of other signed in accounts at once",
-                           "هذا يمنع من يجد الهاتف من الوصول إلى حساباتك", "This stops whoever finds the phone from reaching your accounts", correct=True),
+                    option("أغير كلمات مرور الحسابات المفتوحة فورا وأبلغ شركتي", "Change the passwords of the signed in accounts at once and tell my company",
+                           "تغيير كلمات المرور يساعد على منع من يجد الهاتف من دخول حساباتك كما أن إبلاغ شركتك سريعا يتيح لها أن تفعل أكثر لحماية بيانات العمل", "Changing the passwords helps keep whoever finds the phone out of your accounts while telling your company quickly lets it do more to protect work data", correct=True),
                     option("أنتظر يوما لعل الهاتف يعود", "Wait a day in case it turns up",
                            "الانتظار يعطي فرصة للوصول إلى البيانات", "Waiting gives someone time to reach the data"),
                     option("لا أفعل شيئا لأن الهاتف مقفل", "Do nothing because the phone is locked",
                            "قد ينجح شخص في تجاوز القفل", "Someone may get past the lock"),
                 ], situation=S("اكتشفت أن هاتف العمل فقد وعليه بريدك مفتوح", "You find your work phone is lost and your email is signed in on it")),
-                sources(CISA_PHYSICAL, NCSC_DEVICES, NCSC_TIPS),
+                sources(CISA_PHYSICAL, NCSC_DEVICES, NCSC_TIPS, NCSC_END_USERS),
             ),
         ),
         module(T("التقييم الختامي", "Final assessment"),
             lesson(T("مواقف من يوم العمل", "Situations from the working day"),
                 text("""أربعة مواقف من الدروس السابقة
-تحتاج إلى ثلاث إجابات صحيحة لإكمال الدورة""",
+تحتاج إلى ثلاث إجابات صحيحة للنجاح في الدورة""",
                      """Four situations from the lessons
-You need three right answers to complete the course"""),
+You need three right answers to pass the course"""),
                 question(T("أين يكون أعلى الشاشة", "Where should the top of the screen be"), [
                     option("في مستوى العينين", "Level with your eyes", "هذا ما توصي به الإرشادات مع مسافة طول ذراع تقريبا", "That is the guidance with about an arm length of distance", correct=True),
                     option("أعلى من الرأس", "Above your head", "الشاشة المرتفعة ترفع الرأس وتجهد الرقبة", "A screen that high tilts your head back and strains the neck"),

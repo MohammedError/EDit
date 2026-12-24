@@ -5,8 +5,9 @@ what an author would have typed: first language Arabic, English beside it in the
 nothing assigned. Run it from the project root with:
 
     PROGRAM=ai_at_work OWNER=<author email> python manage.py shell -c "exec(open('docs/academy/programs/build.py', encoding='utf-8').read())"
- A draft of the same title that was never published is replaced; a course
-that has ever been published is left alone.
+A draft of the same title that was never published is replaced; a course that has ever been published is left alone.
+To prepare the next version of a published course, add NEXT_VERSION=1: its draft is rebuilt in place and the owner
+publishes it from the Studio, while the published versions and everyone's progress stay as they are.
 """
 import html as _html
 import os
@@ -191,7 +192,11 @@ def balance(program, seed="academy"):
 
 # ---- Building ---------------------------------------------------------------------------------------------------
 
-def build(program, owner_email):
+def build(program, owner_email, next_version=False):
+    """Build the program as a draft. A never-published draft of the same title is replaced; a published course is left
+    alone unless `next_version` is set (NEXT_VERSION=1): then its draft is rebuilt in place, inside the same course, so
+    the owner can review it and publish the next version from the Studio. Published versions, enrolments, attempts and
+    certificates are never touched, and learners stay on the version they began until someone moves them."""
     from django.contrib.auth import get_user_model
     from django.db import transaction
 
@@ -205,15 +210,26 @@ def build(program, owner_email):
         raise SystemExit("Punctuation or symbols in visible text:\n" + "\n".join(map(str, found[:40])))
     title_ar = program["title"]["ar"]
     with transaction.atomic():
-        for old in Course.objects.filter(title=title_ar):
-            if old.versions.exists():
-                raise SystemExit(f"{title_ar} has been published before; it is left as it is")
-            old.delete()
-        course = services.create_course(owner, title_ar, purpose="", fallback="ar")
+        if next_version:
+            published = [c for c in Course.objects.filter(title=title_ar, archived_at=None) if c.versions.exists()]
+            if len(published) != 1:
+                raise SystemExit(f"NEXT_VERSION needs exactly one published course titled {title_ar}, found {len(published)}")
+            course = published[0]
+        else:
+            for old in Course.objects.filter(title=title_ar):
+                if old.versions.exists():
+                    raise SystemExit(f"{title_ar} has been published before; it is left as it is. "
+                                     "Build with NEXT_VERSION=1 to prepare its next version as a draft")
+                old.delete()
+            course = services.create_course(owner, title_ar, purpose="", fallback="ar")
         cid = course.pk
 
         def run(op, payload):
             return services.apply(owner, cid, op, payload)
+
+        if next_version:  # clear the draft through the Studio itself; deleted items stay restorable
+            for old in Course.objects.get(pk=cid).modules.filter(deleted_at=None).order_by("position"):
+                run("module.delete", {"id": str(old.pk)})
 
         def details_revision():
             return Course.objects.get(pk=cid).details_revision
@@ -248,6 +264,6 @@ if os.environ.get("PROGRAM"):
     here = os.environ.get("PROGRAMS_DIR", "docs/academy/programs")
     namespace = dict(globals())
     exec(open(os.path.join(here, os.environ["PROGRAM"] + ".py"), encoding="utf-8").read(), namespace)
-    course, counts, problems = build(namespace["PROGRAM"], os.environ["OWNER"])
+    course, counts, problems = build(namespace["PROGRAM"], os.environ["OWNER"], next_version=os.environ.get("NEXT_VERSION") == "1")
     print("built", course.pk, counts)
     print("review", problems)

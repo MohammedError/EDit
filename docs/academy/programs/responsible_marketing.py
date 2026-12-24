@@ -130,18 +130,20 @@ Do not show only the positive reviews in a way that misleads"""),
         ),
         module(T("الرسائل والنتائج", "Messages and results"),
             lesson(T("رسائل التسويق والموافقة", "Marketing messages and consent"),
-                text("""تشترط قواعد الإعلان البريطانية مثلا موافقة مسبقة قبل إرسال رسائل التسويق بالبريد أو الرسائل النصية مع استثناءات محدودة
+                text("""تشترط قواعد الإعلان البريطانية مثلا موافقة مسبقة قبل إرسال رسائل التسويق بالبريد الإلكتروني أو الرسائل النصية مع استثناءات محدودة
 وفي المملكة العربية السعودية يحمي نظام حماية البيانات الشخصية الصادر عام 2021 البيانات الشخصية ويضع التزامات على من يجمعها ويعالجها
 وما تسمح به الشركة في رسائلها التسويقية قرار تحدده سياستها""",
                      """UK advertising rules for example require prior consent before sending marketing by email or text with limited exceptions
 In Saudi Arabia the Personal Data Protection Law issued in 2021 protects personal data and places duties on those who collect and process it
 What the company allows in its marketing messages is a decision for its own policy"""),
-                steps("""أرسل رسائل التسويق لمن وافق على استقبالها
+                steps("""أرسل رسائل التسويق لمن وافق على استقبالها فقط
+إن لم تعرف هل وافق أو ظننت أن حالته مستثناة فاسأل مديرك قبل الإرسال
 اجعل إلغاء الاشتراك بسيطا وفي كل رسالة
 اجعل سحب الموافقة سهلا كسهولة إعطائها
 عرف بالجهة المرسلة بوضوح
 لا ترسل رسائل متكررة غير مرغوب فيها""",
                       """Send marketing messages only to people who agreed to receive them
+If you do not know whether someone agreed or think a case may be an exception ask your manager before sending
 Make unsubscribing simple and offer it in every message
 Make withdrawing consent as easy as giving it
 Say clearly who the message is from
@@ -176,9 +178,9 @@ Review the marketing plan at least once a year"""),
         module(T("التقييم الختامي", "Final assessment"),
             lesson(T("مواقف من العمل", "Situations at work"),
                 text("""أربعة مواقف من الدروس السابقة
-تحتاج إلى ثلاث إجابات صحيحة لإكمال الدورة""",
+تحتاج إلى ثلاث إجابات صحيحة للنجاح في الدورة""",
                      """Four situations from the lessons
-You need three right answers to complete the course"""),
+You need three right answers to pass the course"""),
                 question(T("متى يجب أن يتوفر دليل الادعاء الإعلاني", "When must the evidence for an advertising claim exist"), [
                     option("قبل نشر الإعلان", "Before the ad runs", "الدليل يسبق النشر", "Evidence comes before publishing", correct=True),
                     option("بعد أن يسأل أحد", "After someone asks", "البحث عن الدليل بعد النشر متأخر", "Looking for evidence afterwards is too late"),

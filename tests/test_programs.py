@@ -17,7 +17,7 @@ from apps.people.models import Employee
 
 pytestmark = pytest.mark.django_db
 HERE = Path(__file__).resolve().parents[1] / "docs" / "academy" / "programs"
-NAMES = ("ai_at_work", "workplace_devices", "security_awareness", "responsible_marketing")
+NAMES = ("ai_at_work", "workplace_devices", "security_awareness", "responsible_marketing", "security_awareness_v2")
 
 
 def load(name):
@@ -118,6 +118,44 @@ def test_building_again_replaces_a_draft_but_never_a_published_course(author):
     with pytest.raises(SystemExit):
         build("customer_service", author)
     assert Course.objects.filter(pk=second.pk).exists()
+
+
+def test_next_version_rebuilds_the_draft_and_keeps_what_was_published(author, client):
+    """Fixing a published course: the next version is built into the same course as a draft. The published version, the
+    people who began it and their results stay exactly as they were until the owner publishes and decides to move them."""
+    helpers, program, course, *_ = build("security_awareness", author)
+    course.refresh_from_db()
+    first, _ = services.publish(author, course.pk, course.revision)
+    user = User.objects.create_user(email="began-v1@example.test", full_name="Began Version One")
+    employee = Employee.objects.create(full_name="Began Version One", email=user.email, user=user, preferred_language="ar")
+    assigning.assign(manager(), course.pk, {"rule": {"everyone": True}, "due_on": None, "remind": False, "language_policy": "fallback"})
+    take(client, employee, course)
+    began = Enrollment.objects.get(employee=employee, course=course)
+    assert began.version == first and began.passed_at
+
+    with pytest.raises(SystemExit):  # without NEXT_VERSION a published course is still left alone
+        build("security_awareness_v2", author)
+    _, nxt = load("security_awareness_v2")
+    again, counts, problems = helpers["build"](nxt, author.email, next_version=True)
+    assert again.pk == course.pk and problems == []
+    assert list(course.versions.values_list("number", flat=True)) == [1]
+    assert course.versions.get().digest == first.digest  # what was published did not change
+    titles = [lesson.title for _, lessons in services.tree(Course.objects.get(pk=course.pk)) for lesson, _ in lessons]
+    assert titles == [les["title"]["ar"] for m in nxt["modules"] for les in m["lessons"]]
+    began.refresh_from_db()
+    assert began.version == first and began.passed_at  # the learner keeps version one and the result
+
+    again.refresh_from_db()
+    second, _ = services.publish(author, again.pk, again.revision)
+    assert second.number == 2
+    began.refresh_from_db()
+    assert began.version == first  # nobody is moved to version two without an explicit decision
+
+
+def test_next_version_needs_a_published_course(author):
+    helpers, program = load("security_awareness_v2")
+    with pytest.raises(SystemExit):
+        helpers["build"](program, author.email, next_version=True)
 
 
 def take(client, employee, course, wrong_first=False):
