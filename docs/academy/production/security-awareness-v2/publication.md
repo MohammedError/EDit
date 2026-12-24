@@ -47,3 +47,5 @@ Rollback, if ever needed:
   before changing a password given to a scammer. NCSC "Recovering a hacked account" never says to wait for
   instructions, and FTC S26 says to change it right away. So the safe, sourced guidance stays.
 - The gaps are listed in `brief.md` and `../corrections.md`.
+
+| 5 | 24 December 2026 | Wrong-option feedback that names only its own flaw, after an independent review (`review-6-feedback.md`), and an accurate line about the retake. The one learner on version 4 who had not finished was moved, and no certificate exists. Backup `academy-manual-20261224-115821.dump`. Checked live in a rolled-back transaction: a newcomer gets version 5, nine scored questions, and the explanation stays hidden while the retake is undecided. |

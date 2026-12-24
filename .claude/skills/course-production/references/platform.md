@@ -41,6 +41,12 @@ ratings, hiding part of a lesson until a question is answered. All blocks of a l
 - Marking happens on the server; the page never knows the right answer beforehand.
 - After every answer the learner sees: right or wrong, the feedback of the options they chose, and **the explanation,
   even after a wrong answer**. With two attempts, the second attempt comes after reading the explanation.
+- **One-attempt scored questions** (since 24 December 2026, `docs/academy/production/retakes.md`): a wrong answer shows
+  the verdict and the feedback of the option chosen. The explanation stays hidden until every single-attempt scored
+  question has had its attempt. A learner then one question short of the pass mark may answer each missed question once
+  more, three days after its attempt, and sees its explanation after that; anyone further away sees the explanations at
+  once and gets no retake. The feedback of the wrong option stays on the page until the retake, so it must not give
+  away the right option.
 - Single and true-or-false questions keep only the first option marked correct. Multiple questions pass only when the
   chosen set equals the correct set.
 - Every attempt is stored and never changes. An administrator can grant one more attempt.

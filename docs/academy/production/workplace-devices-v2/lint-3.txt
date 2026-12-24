@@ -1,0 +1,25 @@
+
+workplace_devices_v2  الاستخدام المهني لأجهزة العمل والعناية بها
+  خطأ 0  تنبيه 0  ملاحظة 11
+  [ملاحظة] guess_pass  الدورة
+      احتمال بلوغ درجة النجاح بالتخمين وحده 8 بالمئة مع إعادة الأسئلة لمن يبعد عن النجاح سؤالا واحدا، والحد 10 بالمئة، قبل احتساب ما يكشفه الشرح بين المحاولتين
+  [ملاحظة] no_image  الدورة
+      لا صورة في الدورة. مسار البناء لا يحمل الصور اليوم
+  [ملاحظة] shared_phrases  الدورة
+      2 عبارة من ست كلمات مشتركة مع ai_at_work (ar)، منها: تحتاج الي ست اجابات صحيحه من و الي ست اجابات صحيحه من ثمان
+  [ملاحظة] shared_phrases  الدورة
+      1 عبارة من ست كلمات مشتركة مع ai_at_work (en)، منها: is for your company to decide
+  [ملاحظة] shared_phrases  الدورة
+      2 عبارة من ست كلمات مشتركة مع customer_service (ar)، منها: تحتاج الي ست اجابات صحيحه من و الي ست اجابات صحيحه من ثمان
+  [ملاحظة] shared_phrases  الدورة
+      1 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (ar)، منها: ما اخطات فيه بعد ثلاثه ايام
+  [ملاحظة] shared_phrases  الدورة
+      2 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (en)، منها: means stop now and not after و what do you do with the
+  [ملاحظة] shared_phrases  الدورة
+      10 عبارة من ست كلمات مشتركة مع security_awareness_v2 (en)، منها: it the way your company approves و approves and ask your manager if
+  [ملاحظة] shared_phrases  الدورة
+      13 عبارة من ست كلمات مشتركة مع workplace_devices (ar)، منها: في الرقبه والكتفين والظهر والذراعين والمعصمين و القصيره المتكرره افضل من الطويله المتباعده
+  [ملاحظة] shared_phrases  الدورة
+      51 عبارة من ست كلمات مشتركة مع workplace_devices (en)، منها: replacement choose a genuine product from و a replacement choose a genuine product
+  [ملاحظة] shared_phrases  الدورة
+      9 عبارة من ست كلمات مشتركة مع workplace_technology (en)، منها: cushion is a soft surface that و a cushion is a soft surface
