@@ -130,6 +130,17 @@ def test_reasons_only_on_wrong_options_are_flagged():
     assert "reason_cue" not in codes(lint.lint(plain, base=BASE))
 
 
+def test_other_ways_of_justifying_a_wrong_option_are_flagged():
+    def item(n):
+        return question(T(f"ما التصرف {n}", f"What to do {n}"), [
+            option("أسأل إدارتي أولا", "Ask my management first", "صحيح", "Right", correct=True),
+            option("أستعملها ما دام الزملاء يستعملونها", "Use it as long as colleagues do", "لا", "No"),
+            option("أرسله فالعميل لن يعرف", "Send it since the customer will not know", "لا", "No"),
+        ], attempts=1)
+    found = lint.lint(course(plain_lesson(*[item(n) for n in range(4)])), base=BASE)
+    assert "reason_cue" in codes(found, "warning")
+
+
 def test_same_opening_and_repeated_shape_are_flagged():
     program = course(*[plain_lesson(three(required=False), title=f"درس {n}") for n in range(4)], pass_mark=None)
     found = codes(lint.lint(program, base=BASE), "warning")

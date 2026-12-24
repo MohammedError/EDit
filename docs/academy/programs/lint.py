@@ -36,7 +36,11 @@ NEGATED = re.compile(r"(^|\s)(ليس|ليست|عدا|باستثناء)(\s|$)|\b(
 # A reason or purpose clause ("because", "so that") on wrong options but not on right ones lets a test-wise reader spot
 # the answer by its shape. Found by the reviewer in the Phase 4 pilot; thresholds set on 24 December 2026 (35 percent of
 # scored distractors against at most 10 percent of right options).
-REASON = re.compile(r"(^|\s)(لان|لانه|لانها|لانني|لانك|حتي|كي|لكي|لاتاكد|ليتاكد)(\s|$)|\b(because|so that|to make sure|in case|since)\b")
+# Widened on 24 December 2026 after the AI at work review: clauses with ما دام, لعل and a leading ف on a
+# reason (فالعميل, فالرقم), and the absolute أبدا or never, were the same cue in a form the first pattern missed.
+REASON = re.compile(r"(^|\s)(لان|لانه|لانها|لانني|لانك|حتي|كي|لكي|لاتاكد|ليتاكد|مادام|لعل|فلعل|لضيق|ابدا)(\s|$)|(^|\s)ما\s+دام(\s|$)"
+                    r"|(^|\s)ف(الاداه|العميل|الرقم|اللائحه|المكتب|التوقف|المنتج|البطاقه|الشركه|هم|هي|هو)(\s|$)"
+                    r"|\b(because|so that|to make sure|in case|since|as long as|never)\b")
 # "You need three right answers to complete the course": on the platform, right answers decide passing, not completing
 COMPLETE_FOR_PASS = re.compile(r"اجاب\w* صحيح\w*.{0,40}(لاكمال|لتكمل|لاتمام)|right answers?\b.{0,40}\bto (complete|finish)\b")
 STOP = {"في", "من", "على", "الي", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "او", "ثم", "لا", "ما",
