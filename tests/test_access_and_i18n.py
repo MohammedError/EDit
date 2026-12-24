@@ -7,9 +7,12 @@ from apps.core.models import AuditLog
 @pytest.mark.django_db
 class TestAccess:
     def test_anonymous_users_are_sent_to_login(self, client):
-        for url in ("/", reverse("manage:dashboard"), reverse("people:list"), reverse("email_log")):
+        for url in (reverse("manage:dashboard"), reverse("people:list"), reverse("email_log")):
             response = client.get(url)
             assert response.status_code == 302 and "/sign-in/" in response.url
+        # The home address welcomes visitors instead (docs/academy/experience/decisions.md D2), with nothing private
+        welcome = client.get("/")
+        assert welcome.status_code == 200 and b"welcome-hero" in welcome.content and b"/manage/" not in welcome.content
 
     def test_regular_employee_cannot_reach_administration(self, client, plain_user):
         client.force_login(plain_user)

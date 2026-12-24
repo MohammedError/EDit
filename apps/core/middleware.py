@@ -106,7 +106,7 @@ class LegacyPortalMiddleware:
 
         path = request.path
         if path == "/":
-            return None if request.user.is_authenticated else settings.AWARENESS_FRONTEND_URL
+            return None  # visitors get the welcome page (apps/core/views.welcome), people signed in their own home
         if path.startswith("/verify/"):
             code = path[len("/verify/"):].strip("/")
             base = settings.CERTIFICATE_VERIFY_BASE_URL

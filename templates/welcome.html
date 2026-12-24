@@ -1,0 +1,61 @@
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{{ s.w_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}">
+<link rel="stylesheet" href="{% static 'studio/welcome.css' %}">{% endblock %}
+{% block body %}{% studio_strings as s %}
+<header class="welcome-bar">
+  {% include "includes/lockup.html" %}
+  <div class="welcome-bar__end">{% include "courses/language.html" %}<a class="welcome-bar__signin" href="{% url 'login' %}">{{ s.w_signin }}</a></div>
+</header>
+<main id="main" class="welcome">
+  <section class="welcome-hero" aria-labelledby="welcome-title">
+    <div class="welcome-hero__text">
+      <h1 id="welcome-title">{{ s.w_title }}</h1>
+      <p class="welcome-hero__lead">{{ s.w_lead }}</p>
+      <div class="welcome-hero__go">
+        <a class="button button--big" href="{% url 'sign_up' %}">{{ s.w_join }}</a>
+        <p>{{ s.w_have }} <a href="{% url 'login' %}">{{ s.w_signin }}</a></p>
+      </div>
+    </div>
+    <figure class="welcome-arch">
+      <div class="welcome-arch__tiles" aria-hidden="true">
+        {% for p in portraits %}<span class="welcome-arch__tile welcome-arch__tile--person" style="--i: {{ forloop.counter0 }}"><img src="{{ p.url }}" alt="" width="240" height="300" decoding="async"></span>{% endfor %}
+        {% for name in tiles %}<span class="welcome-arch__tile" style="--i: {{ forloop.counter0 }}"><img src="{% static 'studio/covers/'|add:name|add:'.svg' %}" alt="" width="400" height="300" decoding="async"></span>{% endfor %}
+      </div>
+      <figcaption class="sr-only">{{ s.w_art }}</figcaption>
+    </figure>
+  </section>
+
+  <section class="welcome-how" aria-labelledby="welcome-how">
+    <h2 id="welcome-how">{{ s.w_how }}</h2>
+    <ol class="welcome-steps">
+      <li>{{ s.w_step_1 }}</li>
+      <li>{{ s.w_step_2 }}</li>
+      <li>{{ s.w_step_3 }}</li>
+    </ol>
+    <p class="welcome-after">{{ s.w_after }}</p>
+  </section>
+
+  {% if courses %}
+  <section class="welcome-library" aria-labelledby="welcome-library">
+    <h2 id="welcome-library">{{ s.w_library }}</h2>
+    <ol class="welcome-shelf">{% for c in courses %}
+      <li>
+        <span class="welcome-shelf__art art" aria-hidden="true">{% artwork c.art 1 %}</span>
+        <div lang="{{ c.language }}">
+          <p class="welcome-shelf__title"><bdi>{{ c.title }}</bdi></p>
+          <p class="welcome-shelf__facts">{% for f in c.facts %}<span>{{ f }}</span>{% endfor %}</p>
+        </div>
+      </li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if people %}<p class="welcome-people">{{ people }}</p>{% endif %}
+
+  <section class="welcome-end">
+    <a class="button button--big" href="{% url 'sign_up' %}">{{ s.w_join }}</a>
+    <p>{{ s.w_have }} <a href="{% url 'login' %}">{{ s.w_signin }}</a></p>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,107 @@
+# Experience decisions (24 December 2026)
+
+Kept short on purpose: each entry says what was decided, why, what was rejected, and the accessibility and
+performance points. The owner's directive gave the initiative full ownership. These decisions do not reopen what was
+settled before: the content structure, registration by personal email with a code, one Administrator, transactional
+email only, no AI inside the product, and no punctuation in visible text.
+
+## D1. What makes this academy different, and what that rules out
+
+The academy belongs to one company and its people, and it already has a visual signature that no other product has:
+each course has a painting built from the four shapes of the EVES ARTS mark, and it fills only with real progress. The
+experience grows from that signature and from real records, never from effects or invented content.
+- **Rejected:** card grids, dashboards of numbers, gradients, glass, decorative icons, stock or generated people,
+  slogans. The company already turned down work that looked machine made.
+
+## D2. The welcome before registration (`apps/core/views.welcome`, `templates/welcome.html`, `static/studio/welcome.css`)
+
+- **What:** the home address shows visitors a welcome instead of a bare sign-in page. It says what the academy is,
+  how to join in three steps, what happens after joining, and what is in the library now.
+- **The composition:** a gate in the shape of the dome in the mark, made of the ten course paintings. When an employee's
+  portrait is approved for this page it takes a place in the gate (D5), so the gate becomes the people and their
+  courses.
+- **Motion:** once per visit the gate paints itself in, tile by tile, the way a course picture fills. It is static with
+  reduced motion.
+- **Privacy:**
+  - Before sign-in only public facts are shown: course titles and paintings.
+  - How many people have joined is said only from 10 up, so a small number never points at anyone.
+  - No names, no addresses, and no match of a visitor to an employee.
+- **The old rule it replaces:** the redirect of visitors at `/` to the retired awareness site (LegacyPortalMiddleware).
+  Its other redirects stay.
+- **Rejected:**
+  - A full-screen video hero: no video, by the owner's rule and the upload link.
+  - A WebGL scene: no learning purpose and costly on phones.
+  - An employee directory: it is not what a first page is for, and it is a privacy risk.
+
+## D3. The personal journey (`apps/courses/journey.py`, `/learn/journey/`)
+
+- **What:** the learner's own dated milestones, read only from records the platform keeps:
+  - joining;
+  - starting, completing and passing a course (with the score it recorded);
+  - a valid certificate;
+  - coming back after at least 14 days away.
+- **Layout:** newest first, by month, on one continuous line. Each milestone wears the lesson state mark (empty,
+  half, full), and the course picture is shown as it was at that moment: a drawing when the course began, painted when
+  it was completed.
+- **Privacy:** only the person sees it. There is no route to anyone else's journey.
+- **Rejected:**
+  - Skills, levels, badges and streaks: nothing in the records supports them, and they would be invented.
+  - Rankings: competition between colleagues is not the goal.
+
+## D4. Presence without surveillance (`learning.presence`)
+
+- **What:** counts only, never who.
+  - "N of your colleagues are learning this week" on the learner's home.
+  - "N of your colleagues are taking this course" in the library.
+- **Threshold:** below 3 nothing is said, and the person asking is never counted.
+- **Rejected:** online status, last seen, live activity feeds, and anything before sign-in except the joined count (D2).
+
+## D5. Employee portraits (`apps/people/portraits.py`, `Portrait`, `prepare_portraits`)
+
+- **Snipe-IT:**
+  - The academy has no connection to Snipe-IT. None exists in the code, and project memory says the academy must not
+    connect to company systems.
+  - Photographs come only from a folder the Administrator provides, with a manifest that states each employee's
+    consent: hidden, academy or public.
+  - An address that does not match an employee record exactly is skipped, never guessed.
+- **Approval:** nothing is shown before the Administrator approves it in the admin, and a new photograph needs
+  approving again.
+- **The identity rule:**
+  - Only global, measured steps are allowed: white balance of at most 8 percent per channel, a bounded gamma, half a
+    levels stretch, light sharpening (never on heavy compression), the same 4 by 5 crop around a focus point, and
+    enlargement of at most one and a half times.
+  - No generated or restored faces, no AI upscaling, no smoothing and no reshaping.
+  - Every step is recorded with its values.
+- **Originals:** the original is stored exactly as received, and the derivatives can be made again (`--regenerate`).
+- **Fairness:** everyone gets the same frame and the same sizes. A photograph that cannot be improved is shown as it
+  is, inside the same frame.
+- **Serving:** images are served through a view that answers 404 to anyone not allowed. The original is never served.
+- **Still to do by the owner:** provide the authorized export and the consent manifest. Until then no portrait
+  exists, and the welcome gate is the course paintings alone.
+
+## D6. Motion (docs/academy/visual)
+
+- **What remains:** after an independent critique, Scenes keeps only moves no existing motion already makes:
+  - a still line for numbered steps;
+  - the sources' own open motion for unfolding items;
+  - the explanation rising after an answer.
+- **What was removed:** the frame names during the page turn (they would have moved most, because the old page is
+  usually scrolled), the reading line, the title rise and the dimming of options.
+- **Shared with the new pages:** the welcome's paint-in uses the same reduced-motion rules.
+- **Fixed on the way:** a live painting never stated its progress, so its arrival paint never played.
+- **Accessibility fixes found by the critique in the existing lesson pages:**
+  - a question's situation is now read with the question;
+  - focus is no longer lost when the answer button disappears.
+
+## D7. Evaluated and not built now
+
+| Idea | Decision | Why |
+|---|---|---|
+| Command palette, universal search | Later | With four courses in one library, search saves nothing yet. Revisit at about twenty courses. |
+| Notification inbox | No | Email stays transactional by an earlier decision, and there is nothing else to notify. |
+| Installable app and offline lessons | Later | Progress is recorded on the server per answer, and offline sync of attempts would weaken their integrity. |
+| AI assistance | No | No AI inside the product, by the owner's rule. |
+| 3D, WebGL, magnetic or physics interactions | No | No learning job, a cost on phones, and decoration under D1. |
+| Leaderboards, public achievements | No | Competition and exposure, not growth (D3 and D4). |
+| Comments on lessons | Later | They need moderation and a clear owner first. |
+| Painted cue: after a question, the words of the situation that should have decided it fill like a painting | Next | The independent critique's proposal. It is evidence-based (signaling, feedback on one's own answer) and carries the academy's own paint into the reasoning. It needs an optional `cues` field on questions, written by authors, so it starts with the course pipeline. |

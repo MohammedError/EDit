@@ -1,88 +1,33 @@
-/* Scenes: the motion layer of the learning pages (docs/academy/visual/README.md). Loaded only with ACADEMY_SCENES.
-   It adds to the signature motion in tokens.css (Arrival, Turn, Paint, Ring) and uses its tokens: --move, --scene,
-   --glide and --toward. Every move has one job: frame, position, order or reveal. Nothing hides content until it is
-   scrolled to (the removed scroll sketch, tokens.css section 2), and nothing moves with reduced motion: tokens.css
-   already stops every animation then, and the scroll timelines below are only declared when motion is welcome. */
+/* Scenes: the small motion layer of the learning pages (docs/academy/visual/README.md). Loaded only with
+   ACADEMY_SCENES. After an independent critique (docs/academy/visual/validation.md) it keeps only what has a job no
+   existing move already does, and it uses the motion tokens of tokens.css (--move, --scene, --glide):
+   - Order: numbered steps hang on one still line, ending at the last number.
+   - Reveal: an item the learner unfolds opens with the same motion as the sources (cited-open in learner.css).
+   The explanation after an answer is handled in scenes.js. Nothing moves with reduced motion: tokens.css stops every
+   animation then, and the motion below is only declared when motion is welcome. */
 
-/* ---- 1. Frame: while a lesson turns, what frames it stays where it is ----
-   The outline, the course line and the progress track get their own names, so the turn in tokens.css moves only the
-   lesson itself. The learner keeps their bearings, which is the case animation serves best (Tversky and others 2002). */
-html[data-scenes] .rail { view-transition-name: lesson-rail; }
-html[data-scenes] .course-line { view-transition-name: lesson-course; }
-html[data-scenes] .track { view-transition-name: lesson-track; }
-
-::view-transition-group(lesson-rail),
-::view-transition-group(lesson-course),
-::view-transition-group(lesson-track) {
-  animation-duration: var(--move);
-  animation-timing-function: var(--glide);
-}
-
-/* ---- 2. Position: the reading line ----
-   The track stays at the top while the lesson is read, and the lesson's own segment fills as the learner scrolls,
-   from the side the sentence starts. It moves only with the learner's own scroll. Without scroll timelines, or with
-   reduced motion, the segment is simply full, as before. */
-html[data-scenes] .track {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  padding-block-end: var(--s1);
-  background: var(--paper);
-}
-
-html[data-scenes] .track i.is-here {
-  position: relative;
-  overflow: hidden;
-  background: var(--wash-strong);
-}
-
-html[data-scenes] .track i.is-here::after {
-  position: absolute;
-  inset: 0;
-  background: var(--navy);
-  content: "";
-  transform-origin: left center;
-}
-
-html[data-scenes][dir="rtl"] .track i.is-here::after {
-  transform-origin: right center;
-}
-
-@keyframes reading-line {
-  from { transform: scaleX(0.06); }
-  to { transform: scaleX(1); }
-}
-
-/* ---- 3. Order: the stem ----
-   Numbered steps hang on one continuous line, never repeated short ones (the owner's visual rule). The reader's own
-   progress through the list draws it in navy, so the order is shown by the same move as the order of reading. The
-   numbers and words are always visible: only the line is drawn. */
+/* ---- Order: one still line carries the steps ---- */
 html[data-scenes] .steps {
   position: relative;
 }
 
-html[data-scenes] .steps::before,
-html[data-scenes] .steps::after {
+html[data-scenes] .steps::before {
   position: absolute;
-  inset-block: 0.9em 0.9em;
+  inset-block: 0.9em 0;
   inset-inline-start: 13px;
   inline-size: 2px;
-  content: "";
-}
-
-html[data-scenes] .steps::before {
-  background: var(--wash-strong);
-}
-
-html[data-scenes] .steps::after {
   background: var(--navy);
-  transform: scaleY(0);
-  transform-origin: top center;
+  content: "";
 }
 
 html[data-scenes] .steps li {
   position: relative;
   z-index: 1;
+}
+
+/* The line stops at the last number: the last step's own background covers what is below it. */
+html[data-scenes] .steps li:last-child {
+  background: var(--paper);
 }
 
 html[data-scenes] .steps li::before {
@@ -93,70 +38,9 @@ html[data-scenes] .steps li::before {
   text-align: center;
 }
 
-@keyframes stem-draw {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-
-/* ---- 4. Reveal: what is new rises from where it comes from ----
-   The same inset rise that fills a course picture (artwork.js). It answers the learner's own action: an item they
-   unfold, the explanation after their answer. The lesson title rises once when a lesson is opened directly; when it
-   arrives by a turn the turn is enough (scenes-boot.js sets data-reveal). */
-@keyframes rise {
-  from { clip-path: inset(100% 0 -12% 0); transform: translateY(10px); }
-  to { clip-path: inset(-12% 0 -12% 0); transform: none; }
-}
-
-@keyframes settle-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* ---- 5. Situation: the scene a question is set in reads as a moment, not as more text ---- */
-html[data-scenes] .activity__situation {
-  margin-block-end: var(--s5);
-  padding: var(--s4) var(--s5);
-  border-inline-start: 3px solid var(--navy);
-  background: var(--wash);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
-  white-space: pre-line;
-}
-
-/* ---- 6. Decision: after an answer the eye stays on the learner's own choice ----
-   The options they did not choose step back, so the verdict, their choice and what was said about it read as one
-   thing (focus). Those options are disabled by then, so the lower contrast is the contrast of inactive controls
-   (WCAG 1.4.3 exception). Trying again brings them back: learner.js removes data-passed. */
-html[data-scenes] form[data-activity="question"] .choice {
-  transition: opacity var(--move) var(--glide), background-color var(--quick);
-}
-
-html[data-scenes] form[data-activity="question"]:has(.result[data-passed]) .choice:not(:has(input:checked)) {
-  opacity: 0.6;
-}
-
-/* ---- Motion, only where it is welcome ---- */
+/* ---- Reveal: what the learner unfolds opens like the sources do ---- */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    html[data-scenes]:not([data-motion="less"]) .track i.is-here::after {
-      animation: reading-line linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    html[data-scenes]:not([data-motion="less"]) .steps::after {
-      animation: stem-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 60%;
-    }
-  }
-
-  html[data-scenes][data-reveal="load"]:not([data-motion="less"]) .lesson-title h1 {
-    animation: rise var(--scene) var(--glide) both;
-  }
-
-  html[data-scenes][data-reveal="load"]:not([data-motion="less"]) .lesson-title p {
-    animation: settle-in var(--scene) var(--glide) 60ms both;
+  html[data-scenes]:not([data-motion="less"]) .unfold details[open] > .prose {
+    animation: cited-open var(--move) var(--glide);
   }
 }

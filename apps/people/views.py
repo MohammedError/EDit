@@ -218,3 +218,25 @@ def organisation_add(request):
     else:
         messages.error(request, _("Please enter a name."))
     return redirect("people:organisation")
+
+
+def portrait(request, pk, size):
+    """One prepared portrait, only to someone allowed to see it (apps/people/portraits.visible). Everyone else gets a
+    plain 404, the same as for a portrait that does not exist."""
+    from django.http import Http404, HttpResponse
+    from django.shortcuts import get_object_or_404
+
+    from . import portraits
+    from .models import Portrait
+
+    if size not in portraits.SIZES:
+        raise Http404
+    found = get_object_or_404(Portrait.objects.select_related("employee"), pk=pk)
+    data = getattr(found, size)
+    if not data or not portraits.visible(found, request.user):
+        raise Http404
+    response = HttpResponse(bytes(data), content_type="image/webp")
+    public = found.visibility == Portrait.Visibility.PUBLIC and found.approved_at
+    response["Cache-Control"] = "public, max-age=3600" if public else "private, max-age=600"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response

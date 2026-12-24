@@ -175,8 +175,8 @@ def svg(name, progress=1, live=False):
     sheet, line, _, pieces = ARTS[name]
     # A live picture states its progress, so artwork.js paints on from the true value (without it the arrival paint
     # read NaN and never played: found on 24 December 2026, docs/academy/visual/validation.md).
-    known = f' data-progress="{max(0.0, min(1.0, float(progress))):.4f}"' if live else ""
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-art="{name}"{known}>'
+    stated = f' data-progress="{max(0.0, min(1.0, float(progress)))!r}"' if live else ""
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-art="{name}"{stated}>'
            f'<path fill="{sheet}" d="M0 0H{WIDTH}V{HEIGHT}H0z"/>']
     amounts = filled(name, progress)
     if live or progress < 1:

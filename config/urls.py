@@ -6,6 +6,7 @@ from apps.accounts import views as account_views
 from apps.accounts import admin_views as admin_account_views
 from apps.core import views as core_views
 from apps.outbox import views as outbox_views
+from apps.people import views as people_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
@@ -14,6 +15,7 @@ urlpatterns = [
     path("accounts/login/", account_views.SignInView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("account/", account_views.account, name="account"),
+    path("portraits/<uuid:pk>/<str:size>/", people_views.portrait, name="portrait"),
     path("sign-in/", account_views.sign_in, name="sign_in"),
     path("sign-in/sent/", account_views.sign_in_sent, name="sign_in_sent"),
     path("sign-in/link/<str:token>/", account_views.magic_link_view, name="magic_link"),

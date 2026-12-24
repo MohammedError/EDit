@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
@@ -162,3 +164,38 @@ class ImportBatch(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class Portrait(models.Model):
+    """An employee's photograph prepared for the Academy (apps/people/portraits.py, docs/academy/experience/decisions.md
+    D5). The original is kept exactly as received and never modified; what is shown is a derivative made from it by
+    recorded, global, identity-preserving steps, and can be made again at any time.
+
+    Nothing is shown until the Administrator approves it, and only where the employee agreed: inside the Academy for
+    signed-in employees, or also on the public welcome page. Photographs kept for IT administration are not assumed
+    to be approved for either."""
+
+    class Visibility(models.TextChoices):
+        HIDDEN = "hidden", "hidden"
+        ACADEMY = "academy", "academy"
+        PUBLIC = "public", "public"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    employee = models.OneToOneField(Employee, on_delete=models.CASCADE, related_name="portrait")
+    original = models.BinaryField()
+    original_sha256 = models.CharField(max_length=64)
+    original_name = models.CharField(max_length=200, blank=True)
+    received_at = models.DateTimeField(auto_now_add=True)
+    quality = models.JSONField(default=dict)
+    processing = models.JSONField(default=list)
+    focus_x = models.FloatField(default=0.5)
+    focus_y = models.FloatField(default=0.38)
+    derived = models.BinaryField(null=True, blank=True)
+    small = models.BinaryField(null=True, blank=True)
+    visibility = models.CharField(max_length=10, choices=Visibility.choices, default=Visibility.HIDDEN)
+    consent_note = models.CharField(max_length=300, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    def __str__(self):
+        return f"{self.employee} portrait"

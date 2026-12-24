@@ -43,3 +43,23 @@ live site.
   the whole site.
 - **Firefox:** its view timeline support is new (Firefox 159). Where a feature is missing the page stays still by
   design, but it was not opened in Firefox here.
+
+## After the independent critique (24 December 2026)
+
+A separate reviewer read the whole layer against its own rules and found one blocker and six important problems:
+- **The blocker:** naming the frame for the page turn would make the frame move most, because the old page is
+  usually scrolled. It was removed.
+- **Removed:**
+  - the reading line: navy means done, and it moved at the edge while the learner reads;
+  - the lesson title rise: decoration, and it added a blocking script;
+  - the dimming of the options not chosen: low contrast, and redundant with Paint;
+  - the stagger after an answer: now only the explanation moves.
+- **Simplified:**
+  - The step line is still, with no drawing, and ends at the last number.
+  - Unfolding uses the sources' own `cited-open` motion.
+  - The situation panel was dropped. The situation is now in the question's `aria-describedby`.
+- **Fixed in the existing pages:**
+  - Focus moves to the result when the answer button disappears.
+  - The painting now states its exact progress, so `learner.js` compares equal values as equal.
+- **Tests:** `tests/test_scenes.py` now checks that every animation in `scenes.css`, `journey.css` and `welcome.css`
+  waits for motion to be welcome (system and account), and that Scenes names no view transition.

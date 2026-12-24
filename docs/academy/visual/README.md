@@ -1,5 +1,7 @@
 # Scenes: the visual and motion system of the learning pages
 
+**Current scope after review:** the moves listed in `validation.md`, under "After the independent critique". The direction and the evidence below still hold. The earlier list of moves in section 2 is kept as the starting point it was.
+
 Branch `visual/motion-system`, started 24 December 2026, under the owner's direction for an advanced visual
 experience and motion design. Built on the identity and motion system already in the academy (`static/studio/js/motion.js`
 and `docs/design-rationale/`), not beside them. It is switched off unless `ACADEMY_SCENES=true`, so nothing on the live
