@@ -454,17 +454,19 @@ Now you doubt the call""")),
             lesson(T("التقييم", "Assessment"),
                 text("""تسعة مواقف لم ترد في الدروس
 لكل موقف محاولة واحدة
-تحتاج إلى سبع إجابات صحيحة للنجاح في الدورة""",
+تحتاج إلى سبع إجابات صحيحة للنجاح في الدورة
+ومن نقص عن النجاح بإجابة واحدة فله بعد ثلاثة أيام محاولة أخرى في كل موقف أخطأ فيه""",
                      """Nine situations that did not appear in the lessons
 Each has one attempt
-You need seven right answers to pass the course"""),
+You need seven right answers to pass the course
+If you are one right answer short you get one more attempt three days later at each situation you missed"""),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أغيرها في الحسابين إلى كلمة مرور جديدة واحدة أقوى", "Change it on both to one new stronger password",
-                           "صار للحسابين كلمة مرور واحدة من جديد فمن يحصل عليها من أحدهما قد يجربها في الآخر", "Both accounts share one password again so whoever gets it from one may try it on the other"),
+                           "صارت كلمة المرور الجديدة نفسها في الحسابين", "The same new password is now on both accounts"),
                     option("أغيرها في الحسابين وأجعل لكل حساب كلمة مرور مختلفة", "Change it on both and give each account a different password",
                            "غيرتها حيث استعملتها وصار لكل حساب مهم كلمة مختلفة", "You changed it wherever you used it and each important account now has its own password", correct=True),
-                    option("أراقب بريد العمل وأغيرها إن ظهر دخول غريب", "Watch my work email and change it if a strange sign in appears",
-                           "الانتظار يترك بريد العمل مفتوحا لمن حصل على كلمة المرور", "Waiting leaves your work email open to whoever got the password"),
+                    option("أغيرها في حساب المتجر لأن بياناته هي التي تسربت", "Change it on the shop account since that is where the leak was",
+                           "بقيت كلمة المرور التي تسربت في بريد العمل", "Your work email still has the password that leaked"),
                 ], explanation=S("""كل حساب مهم يحتاج كلمة مرور خاصة به
 فإن تسربت كلمة مرور استعملتها في أكثر من حساب فغيرها في كل حساب استعملتها فيه""",
                                  """Every important account needs its own password
@@ -475,9 +477,9 @@ So if a password you used on more than one account leaks change it on every acco
 Today the shop announced that its customer data leaked"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطلب منه أن يرسل لي رسالة نصية من رقم الشركة أولا", "Ask him to send me a text from the company number first",
-                           "الرسالة تأتي ممن يتصل بك فلا تثبت من هو", "The text comes from the caller himself so it does not prove who he is"),
+                           "قد تبدو الرسالة من الشركة وهي ليست منها", "A text can look like it is from the company when it is not"),
                     option("أؤكد بياناتي إن ذكر رقم هويتي بنفسه", "Confirm my details if he states my ID number himself",
-                           "رقم هويتك قد يكون وصل إليه بطريقة أخرى فمعرفته لا تثبت من هو", "Your ID number may have reached him another way so knowing it does not prove who he is"),
+                           "رقم هويتك قد يكون عنده من تسريب سابق", "He may already have your ID number from an earlier leak"),
                     option("أنهي المكالمة وأتصل بالشركة من رقمها الرسمي", "Hang up and call the company on its official number",
                            "قطعت المكالمة وتحققت عبر قناة تعرفها أنت", "You ended the call and checked through a channel you know", correct=True),
                 ], explanation=S("التهديد بإيقاف الخط وطلب البيانات الشخصية من علامات الاحتيال في هذه المكالمة", "The threat to cut the line and the request for personal details are signs of a scam in this call"),
@@ -487,11 +489,11 @@ Today the shop announced that its customer data leaked"""), attempts=1),
 He asks you to confirm your name and ID number and date of birth to update your line details before it is cut off today"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أنتظر يومين حتى أتأكد أن التحديث لا يسبب مشكلات", "Wait two days to be sure the update causes no problems",
-                           "انتظار يومين يترك ثغرة حرجة مفتوحة طوال تلك المدة", "Waiting two days leaves a critical weakness open all that time"),
+                           "شكك في التحديث لا يجعله أقل حرجا", "Doubting the update does not make it any less critical"),
                     option("أثبته اليوم في أول وقت متاح بعد العرض", "Install it today at the first free moment after the presentation",
                            "لم تقطع عرضك ولم تؤجل التحديث الحرج إلى ما بعد اليوم", "You kept your presentation time and still installed a critical update the same day", correct=True),
                     option("أؤجله إلى نهاية الأسبوع مع بقية التحديثات", "Leave it until the end of the week with the other updates",
-                           "الانتظار إلى نهاية الأسبوع يترك ثغرة حرجة مفتوحة أياما", "Waiting until the end of the week leaves a critical weakness open for days"),
+                           "التحديث الحرج لا يعامل كبقية التحديثات", "A critical update is not treated like the other updates"),
                 ], explanation=S("ثبت التحديثات الأمنية في أقرب وقت ممكن وخاصة الحرجة منها", "Install security updates as soon as possible and especially critical ones"),
                    situation=S("""ظهر على حاسوب العمل إشعار بتحديث أمني حرج
 وأمامك عرض تقديمي بعد ساعة""",
@@ -499,9 +501,9 @@ He asks you to confirm your name and ID number and date of birth to update your 
 You have a presentation in an hour"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطابق الرقم الظاهر مع رقم البنك في بطاقتي ثم أقرأ الرمز", "Check the number shown against the bank number on my card and then read the code",
-                           "الرقم الظاهر في المكالمة قد يزيف فتطابقه لا يثبت شيئا والرمز لا يعطى لأحد", "The number shown on a call can be faked so a match proves nothing and a code is never handed over"),
+                           "الرقم الظاهر في المكالمة قد يزيف ليطابق رقم بنكك", "The number shown on a call can be faked to match your bank number"),
                     option("أطلب منه أن يعاود الاتصال بعد ساعة لأتأكد أنه من البنك", "Ask him to call me back in an hour so I can be sure he is from the bank",
-                           "اتصاله مرة أخرى لا يثبت شيئا فالقناة ما زالت قناته هو والرمز لا يعطى لأحد", "A second call from him proves nothing because the channel is still his and a code is never handed over"),
+                           "المحتال أيضا يستطيع أن يعاود الاتصال بعد ساعة", "A scammer can also call you back in an hour"),
                     option("أنهي المكالمة وأتصل بالبنك بنفسي على رقمه", "Hang up and call the bank myself on its number",
                            "لم تعط الرمز وتحققت بمكالمة بدأتها أنت", "You kept the code and checked with a call you started yourself", correct=True),
                 ], explanation=S("""الرقم الظاهر في المكالمة قد يزيف فما يظهر فيها لا يثبت من المتصل
@@ -514,11 +516,11 @@ No genuine caller will ask for your verification code even one who says he is fr
 The caller says there is a suspicious payment on your account and asks for the code you just received to stop it"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أبلغ أولا وأنتظر ما يطلبه المسؤولون قبل أي تغيير", "Report it first and wait for instructions before changing anything",
-                           "الانتظار يترك كلمة المرور صالحة عند من أخذها والإبلاغ لا يمنعك من تغييرها الآن", "Waiting leaves the password working for whoever took it and reporting does not stop you changing it now"),
+                           "الإبلاغ وحده لا يغير كلمة المرور التي صارت عند غيرك", "Reporting alone does not change the password someone else now has"),
                     option("أغير كلمة المرور الآن وأبلغ فورا بالطريقة المعتمدة", "Change the password now and report it straight away the approved way",
                            "غيرت كلمة المرور فورا وأبلغت فورا كما تعتمد شركتك", "You changed the password at once and reported it straight away the way your company approves", correct=True),
                     option("أغيرها في نهاية الدوام ثم أبلغ مديري", "Change it at the end of the day and then tell my manager",
-                           "التأخير ساعات يترك الحساب مفتوحا لمن أخذ كلمة المرور", "Hours of delay leave the account open to whoever took the password"),
+                           "تأخير الإبلاغ إلى نهاية الدوام يؤخر المساعدة", "Leaving the report until the end of the day delays help"),
                 ], explanation=S("إن أعطيت كلمة مرورك فغيرها فورا وأبلغ فورا بالطريقة التي تعتمدها شركتك", "If you gave your password away change it at once and report it straight away the way your company approves"),
                    situation=S("""ملأت صباحا استبيانا وصلك على تطبيق المحادثة باسم الموارد البشرية
 وفي آخره طلب كلمة مرور بريد العمل فكتبتها
@@ -534,7 +536,7 @@ Your manager is in a long meeting"""), attempts=1),
                     option("أستعمل زر الإبلاغ في البريد ثم أتخلص منه", "Use the report button in my email and then get rid of it",
                            "لم تتفاعل معه وأبلغت عنه قبل أن تتخلص منه", "You did not engage with it and reported it before getting rid of it", correct=True),
                     option("أرد عليه وأسأل هل هو حقيقي", "Reply and ask whether it is real",
-                           "الرد تفاعل مع رسالة لم تتحقق منها والجواب يأتي ممن أرسلها", "Replying engages with a message you have not checked and the answer comes from whoever sent it"),
+                           "الجواب يأتيك من مرسل الرسالة نفسه", "The answer comes from the sender of the message himself"),
                 ], explanation=S("""ادعاء جهة داخلية والاستعجال ورابط يطلب الضغط من علامات الاحتيال في هذا البريد
 وفي بريد العمل أبلغ أيضا بالطريقة التي تعتمدها شركتك""",
                                  """A sender claiming to be an internal department and urgency and a link to open are signs of a scam in this email
@@ -545,7 +547,7 @@ In work email also report it the way your company approves"""),
 It says you will lose your messages unless you open the link within a day and the sender is named IT department"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أملأ النموذج الذي أخبرنا به مديري", "Fill in the form my manager told us about",
-                           "إعلان المدير عن نموذج لا يثبت أن هذا البريد منه ولا أن الرابط آمن", "Your manager announcing a form does not prove this email is it or that the link is safe"),
+                           "إعلان المدير عن نموذج لا يثبت أن هذا البريد بعينه هو النموذج الذي قصده", "Your manager announcing a form does not prove that this particular email is the form he meant"),
                     option("أفتح الرابط وأتأكد أن الصفحة تحمل شعار الشركة قبل أن أملأ", "Open the link and make sure the page has the company logo before I fill it in",
                            "الشعار لا يثبت من أنشأ الصفحة فقد يستعمل المحتال الشعار الحقيقي", "A logo does not prove who made the page because a scam can use the real logo"),
                     option("أتأكد من المالية برقمها المعروف قبل أن أملأه", "Check with finance on its known number before filling it in",
@@ -562,9 +564,9 @@ An hour later an email arrives in the name of finance
 It has a link to a form asking for your bank account number before the end of the day"""), attempts=1),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أكتب الرمز في جهازه بنفسي دون أن أقرأه له", "Type the code into his device myself without reading it to him",
-                           "الرمز صار في جهازه فالنتيجة واحدة سواء قرأته أو كتبته", "The code ends up in his device so the result is the same whether you read it or type it"),
+                           "كتابته بيدك في جهازه ليست أسلم من قراءته له", "Typing it into his device yourself is no safer than reading it to him"),
                     option("أعطيه الرمز بعد أن أتأكد من مديره أنه يحتاج الدخول", "Give him the code after checking with his manager that he needs access",
-                           "حاجته إلى الدخول لا تغير أن الرمز وصل إلى هاتفك ليثبت أنك أنت من يدخل", "Needing access does not change that the code came to your phone to prove that you are the one signing in"),
+                           "مديره لا رأي له في رمز وصل إلى هاتفك", "His manager has no say over a code that came to your phone"),
                     option("لا أعطيه الرمز ويحل أمر دخوله مع المسؤول عن النظام", "Keep the code and let him sort out his access with whoever runs the system",
                            "الرمز لا يعطى لأحد بأي طريقة ومن يحتاج الدخول يحل أمره مع المسؤول عن النظام", "A code is never handed over in any way and anyone who needs access sorts it out with whoever runs the system", correct=True),
                 ], explanation=S("رمز التحقق لك وحدك ولا يعطى لأحد ولو كان زميلا تعرفه", "A verification code is only for you and is never handed over even to a colleague you know"),
@@ -576,9 +578,9 @@ He says it belongs to his account in a work system and asks you to read it to hi
                     option("أبدأ استعماله الآن في هذا النظام", "Start using it now in this system",
                            "حميت هذا الحساب بطريقة ثانية فلا تكفي كلمة مروره وحدها لمن يسرقها", "You protected this account with a second way so its password alone is not enough for anyone who steals it", correct=True),
                     option("أغير كلمة المرور إلى أقوى وأؤجل التحقق بخطوتين", "Change the password to a stronger one and leave two step verification for later",
-                           "تقوية كلمة المرور لا تغني عن طريقة ثانية فالكلمة القوية معرضة للسرقة أيضا", "A stronger password does not replace a second way because strong passwords can be stolen too"),
+                           "كلمة المرور القوية قد تسرق أيضا", "A strong password can be stolen too"),
                     option("أتركه هنا ما دام بريد العمل محميا به", "Leave it off here since my work email already has it",
-                           "التحقق بخطوتين يحمي الحساب الذي يعمل فيه وحده وهذا النظام حساب آخر", "Two step verification protects only the account it is on and this system is a separate account"),
+                           "حماية بريد العمل لا تمتد إلى هذا النظام", "The protection on your work email does not reach this system"),
                 ], explanation=S("""الطريقة الثانية تجعل الدخول إلى الحساب أصعب بكثير حتى بعد سرقة كلمة مروره
 فاستعملها في كل حساب يتيحها""",
                                  """A second way to sign in makes getting into the account much harder even after its password is stolen

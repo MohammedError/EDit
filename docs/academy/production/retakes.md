@@ -70,6 +70,10 @@ certificate follows a pass made on a retake the usual way.
 - The feedback on the option chosen says why that option is wrong. With three options it leaves two, so a retake
   guessed at random succeeds half the time. This is why the retake is limited to learners within one question of
   the mark.
+- Questions that test the same rule can give each other away. In Security Awareness, ت2, ت4 and ت7 all test
+  checking through a channel you know. The feedback still shown on whichever of them was answered right can settle
+  the retake of another. Wrong-option feedback is written to name only its own flaw (review of 24 December 2026),
+  but the right option's feedback cannot avoid stating the rule. Only parallel questions remove this.
 - A learner further from the mark has no way back in the platform today, other than an attempt an administrator grants
   from a screen the console no longer shows. For them the sound answer is to study again and sit a parallel
   assessment, which needs the question bank below.
