@@ -1,4 +1,18 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./build/*access*)",
+      "Read(./build/*key*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ],
+    "ask": [
+      "Edit(./campaign/**)",
+      "Write(./campaign/**)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {

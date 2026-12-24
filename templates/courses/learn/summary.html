@@ -25,7 +25,7 @@
     <div class="standing__art art" role="img" aria-label="{{ art_text }}" data-art-of="{{ course.id }}">{% artwork art painted %}</div>
     <div><p><a href="{{ links.cover }}">{{ course.title }}</a></p>
       <h1>{% if done %}{{ t.l_not_passed_title }}{% else %}{{ t.l_left_title }}{% endif %}</h1>
-      {% if done %}<p class="standing__score">{{ score_line }}</p><p>{% if again %}{{ t.l_not_passed_again }}{% else %}{{ t.l_not_passed_end }}{% endif %}</p>{% endif %}</div>
+      {% if done %}<p class="standing__score">{{ score_line }}</p><p>{% if waiting %}{{ t.l_not_passed_wait }}{% elif again %}{{ t.l_not_passed_again }}{% else %}{{ t.l_not_passed_end }}{% endif %}</p>{% endif %}</div>
   </div>
   {% endif %}
   <div class="column">
