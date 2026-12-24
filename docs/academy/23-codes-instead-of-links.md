@@ -44,3 +44,13 @@ instead of the generic refusal, because people otherwise think their password is
 - The Administrator invitation is still a link. It is rare and also written locally by the command.
 - Messages that only lead to the site (welcome, password changed, certificate, a course made available) keep their
   button. If Brevo's tracker is down, that button fails, but nobody is blocked: the person opens the Academy as usual.
+
+## Release
+
+- Deployed on 24 December 2026 (commits 256556e and a1c03ab, migration accounts.0006). Backup taken first:
+  `backups/academy/academy-manual-20261223-214856.dump`.
+- Rollback: first undo the migration with the new image
+  (`docker compose --env-file .env.academy -f deploy/academy/compose.yml run --rm --no-deps migrate python manage.py migrate accounts 0005`),
+  then `docker tag academy-app:before-codes-20261224 academy-app:current` and `up -d --no-deps web worker`. The old code
+  cannot write to the new columns, so the image alone is not enough.
+- The image build now leaves the local `campaign` folder out (.dockerignore): at 1.1 GB it broke the build context.
