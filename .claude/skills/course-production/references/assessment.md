@@ -32,6 +32,11 @@ Write it before the lessons:
 - Scored items come in new situations, mixed across topics (cumulative review) rather than one topic at a time.
 - The pass mark is a policy choice; no study sets one for workplace courses. Write the reason for the chosen mark in
   `design.md`.
+- Say it the way the platform works: right answers are needed to pass, not to complete. Completing means opening
+  every lesson and doing every required activity («تحتاج إلى خمس إجابات صحيحة للنجاح», never «لإكمال الدورة»).
+  The lint warns about the wrong wording.
+- The course's goal field states every objective from the brief as an observable action; the reviewer reads the goal
+  field as the course's objectives.
 - Compute the guess chance (section 6) and keep it under the rubric's limit (default 10 percent).
 
 ## 3. Writing an item
@@ -53,6 +58,11 @@ Write it before the lessons:
 - Every wrong option is a mistake a real employee makes, for a reason the reviewer can name. The best source is the
   owner or a subject expert who has seen the mistake; models are weakest exactly here (Feng et al. 2024).
 - A distractor that anyone rejects by common sense measures nothing and only raises the guess chance.
+- In topics where the careful choice is socially obvious (security, safety, honesty), a test-wise person picks
+  "the careful option" without studying. Wrong options there must be half-measures that look like care but break the
+  rule the course teaches: replying to ask for written confirmation, checking the link before clicking, changing the
+  password tomorrow. The calibration of 24 December 2026 found every scored item of a repaired security course
+  answerable on general logic for lack of such options.
 - A wrong statement can plant false knowledge unless feedback follows it (Roediger and Marsh 2005): every option gets
   feedback.
 

@@ -93,6 +93,15 @@ def test_all_of_the_above_is_flagged():
     assert "all_of_above" in codes(lint.lint(program, base=BASE), "warning")
 
 
+def test_completion_wording_for_the_pass_mark_is_flagged():
+    wrong = text("أربعة مواقف\nتحتاج إلى ثلاث إجابات صحيحة لإكمال الدورة", "Four situations\nYou need three right answers to complete the course")
+    right = text("أربعة مواقف\nتحتاج إلى ثلاث إجابات صحيحة للنجاح", "Four situations\nYou need three right answers to pass")
+    flagged = lint.lint(course(lesson(T("درس", "Lesson"), wrong, three(), sources(REF))), base=BASE)
+    assert codes(flagged, "warning").count("pass_wording") == 2
+    clean = lint.lint(course(lesson(T("درس", "Lesson"), right, three(), sources(REF))), base=BASE)
+    assert "pass_wording" not in codes(clean)
+
+
 def test_same_opening_and_repeated_shape_are_flagged():
     program = course(*[plain_lesson(three(required=False), title=f"درس {n}") for n in range(4)], pass_mark=None)
     found = codes(lint.lint(program, base=BASE), "warning")

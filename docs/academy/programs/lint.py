@@ -33,6 +33,8 @@ CODES = ("ar", "en")
 ALL_OF_ABOVE = re.compile(r"(كل|جميع) (ما سبق|ما ذكر|الخيارات|الاجابات)|لا شيء مما سبق|ولا واحد مما|"
                           r"\b(all|none|both) of (the|these) (above|options|answers)\b")
 NEGATED = re.compile(r"(^|\s)(ليس|ليست|عدا|باستثناء)(\s|$)|\b(not|except|never|least)\b")
+# "You need three right answers to complete the course": on the platform, right answers decide passing, not completing
+COMPLETE_FOR_PASS = re.compile(r"اجاب\w* صحيح\w*.{0,40}(لاكمال|لتكمل|لاتمام)|right answers?\b.{0,40}\bto (complete|finish)\b")
 STOP = {"في", "من", "على", "الي", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "او", "ثم", "لا", "ما",
         "هل", "كل", "قبل", "بعد", "عند", "ان", "لم", "لن", "قد", "منه", "منها", "له", "لها", "هو", "هي", "the", "and",
         "for", "with", "that", "this", "you", "your", "are", "from", "but", "not", "its", "was", "has", "have"}
@@ -198,6 +200,11 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
         for k, block in enumerate(blocks):
             where = place(m, n, lesson, k)
             ar, en = visible_texts(block, "ar"), visible_texts(block, "en")
+            if block["kind"] in ("text", "notice"):
+                for code, texts in (("ar", ar), ("en", en)):
+                    if any(COMPLETE_FOR_PASS.search(normal(t)) for t in texts):
+                        add("warning", "pass_wording", where, "النص يربط الإجابات الصحيحة بإكمال الدورة، والمنصة تربطها "
+                            f"بالنجاح. الإكمال فتح كل الدروس وإنجاز كل نشاط إلزامي ({code})")
             if len(ar) != len(en) or any(a and not e for a, e in zip(ar, en)):
                 add("error", "english_missing", where, "نص عربي بلا مقابل إنجليزي في هذا العنصر")
             if block["kind"] != "question":
