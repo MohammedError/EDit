@@ -33,6 +33,10 @@ CODES = ("ar", "en")
 ALL_OF_ABOVE = re.compile(r"(كل|جميع) (ما سبق|ما ذكر|الخيارات|الاجابات)|لا شيء مما سبق|ولا واحد مما|"
                           r"\b(all|none|both) of (the|these) (above|options|answers)\b")
 NEGATED = re.compile(r"(^|\s)(ليس|ليست|عدا|باستثناء)(\s|$)|\b(not|except|never|least)\b")
+# A reason or purpose clause ("because", "so that") on wrong options but not on right ones lets a test-wise reader spot
+# the answer by its shape. Found by the reviewer in the Phase 4 pilot; thresholds set on 24 December 2026 (35 percent of
+# scored distractors against at most 10 percent of right options).
+REASON = re.compile(r"(^|\s)(لان|لانه|لانها|لانني|لانك|حتي|كي|لكي|لاتاكد|ليتاكد)(\s|$)|\b(because|so that|to make sure|in case|since)\b")
 # "You need three right answers to complete the course": on the platform, right answers decide passing, not completing
 COMPLETE_FOR_PASS = re.compile(r"اجاب\w* صحيح\w*.{0,40}(لاكمال|لتكمل|لاتمام)|right answers?\b.{0,40}\bto (complete|finish)\b")
 STOP = {"في", "من", "على", "الي", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "او", "ثم", "لا", "ما",
@@ -252,6 +256,40 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
                 key = len(plain(right[0]["text"]))
                 if key > max(x for o, x in zip(options, lengths) if not o["correct"]):
                     length_cue += 1
+
+    # A scored question that repeats a practice question measures memory of that example, not transfer. Thresholds were
+    # set on 24 December 2026 against the reviewer's judgement in the calibration (docs/academy/production/evals).
+    asked = []
+    for m, n, lesson in lessons(program):
+        for k, block in enumerate(lesson["blocks"]):
+            if block["kind"] == "question":
+                data = block["ar"]
+                right = " ".join(o["text"] for o in data["options"] if o["correct"])
+                asked.append((data["required"], place(m, n, lesson, k), content_words(right),
+                              content_words(" ".join([data["situation"], data["prompt"], right]))))
+    overlap = lambda a, b: len(a & b) / len(a | b) if a and b else 0  # noqa: E731
+    for required, where, answer, whole in asked:
+        if not required:
+            continue
+        for practised, there, answer2, whole2 in asked:
+            if not practised and (overlap(answer, answer2) >= 0.6 or overlap(whole, whole2) >= 0.4):
+                add("warning", "assessment_repeats_practice", where, f"السؤال المحسوب يكرر تمرين {there} في موقفه أو "
+                    "إجابته، فيقيس تذكر المثال لا تطبيق القاعدة على حالة جديدة")
+                break
+
+    told = {True: [0, 0], False: [0, 0]}  # right or wrong option: [with a reason clause, all]
+    for _, _, lesson in lessons(program):
+        for block in lesson["blocks"]:
+            if block["kind"] == "question" and block["ar"]["required"]:
+                for code in CODES:
+                    for o in block[code]["options"]:
+                        told[o["correct"]][0] += bool(REASON.search(normal(o["text"])))
+                        told[o["correct"]][1] += 1
+    wrong_share = told[False][0] / told[False][1] if told[False][1] else 0
+    right_share = told[True][0] / told[True][1] if told[True][1] else 0
+    if told[True][1] >= 8 and wrong_share >= 0.35 and right_share <= 0.10:
+        add("warning", "reason_cue", "الدورة", f"{round(wrong_share * 100)} بالمئة من البدائل الخاطئة المحسوبة تحمل تعليلا "
+            f"مثل لأن أو حتى مقابل {round(right_share * 100)} بالمئة من الإجابات الصحيحة، فشكل الخيار يدل على الإجابة")
 
     if singles >= 4 and length_cue * 2 >= singles:
         add("warning", "length_cue", "الدورة", f"الإجابة الصحيحة هي الأطول في {length_cue} من {singles} سؤالًا بإجابة "

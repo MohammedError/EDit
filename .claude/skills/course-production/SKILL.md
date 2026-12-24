@@ -71,9 +71,11 @@ default date belongs to the launch courses.
 **7 Fact check.** Delegate to `source-verifier` in claim mode with the course file and `sources.md`. Fix or remove
 every claim it marks unsupported, partly supported or out of date.
 
-**8 Independent review.** Run lint first and fix its errors. Then call `course-reviewer` twice, once for each pass,
-with the neutral prompt below. Save each report as returned. Apply the rubric's decision rule; do not argue with a
-rejection. After two review cycles without acceptance, stop and take the brief or the concept back to the owner.
+**8 Independent review.** Run lint first and fix its errors and warnings. Then call `course-reviewer` twice, once
+for each pass, with the neutral prompt below. Save each report as returned. Apply the rubric's decision rule (accept,
+revise, or reject and redesign). Fix every finding that holds; where a finding rests on a rigid reading of the rubric,
+write why in `review-N.md` and improve the rubric instead of bending the course. After two revise cycles without
+acceptance, go back to the brief or the concept.
 
 **9 Local build.** Only when the owner asks. Build into the local SQLite database with the command in CLAUDE.md and
 preview with the `academy-local` server. Never build into the live database.
@@ -83,10 +85,20 @@ without an average, the three most important notes, what needs the owner, and th
 
 **12 After publishing.** Add the course to the register: its four axes, its lint result, its source review date.
 
-## Small jobs
+## Small jobs and published courses
 
 Correcting one question or one lesson still runs lint, a fact check of any changed fact, and one reviewer pass on the
-changed lessons. A change to a published course becomes a new version through the owner.
+changed lessons. A published version never changes: a fix is the next version. Edit the program file (it becomes the
+source of the next version), then build it into the same course with `NEXT_VERSION=1`; the owner publishes it and
+decides separately whether to move learners who have not completed. Small fixes and full redesigns are told apart, and
+logged, in `docs/academy/production/corrections.md`.
+
+## Deciding, not asking
+
+The owner delegated professional decisions on content (24 December 2026). Take the decisions at the stage gates
+yourself from the brief, the rubric and the evidence, write the reason in the working folder, and keep going. The owner
+still decides at stage 10, publishes, and approves any push, merge or change to the live site. Record missing company
+facts as gaps; never fill them.
 
 ## Prompts for the agents
 

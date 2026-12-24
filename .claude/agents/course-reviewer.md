@@ -38,6 +38,15 @@ deciding them.
   "unknown", which counts as the lowest score in the decision rule.
 - Record every finding with its severity (blocking, important, improvement) and your confidence. Then apply the
   decision rule; the decision follows the rule, not the number of findings.
+- Three outcomes (rubric section 6): accept, revise (a fix in place, without changing the concept), or reject and
+  redesign (the concept or the brief is wrong). A local gate failure means revise; a gate failing across most lessons
+  or the whole assessment means reject.
+- Every score below 3 names its root cause by finding number. One root cause counts once: score it in its primary
+  dimension, and in any other dimension it touches write "same cause as finding N" without lowering that score again.
+- Dimensions 5 to 10, 15 and 16 are advisory until calibrated against the owner: they can make the decision revise,
+  never reject on their own.
+- A plain, practical design is not a weakness. Judge whether the design was chosen for this performance, not whether
+  it has a story or characters.
 - Stay inside the rubric. Do not rewrite the course, do not polish wording the rubric does not cover, and do not invent
   requirements.
 - Your verdict changes only when new evidence meets a rubric condition, never because someone disagrees with it.
@@ -46,9 +55,9 @@ deciding them.
 
 ```
 Pass: A or B
-Decision for this pass: accept, revise, or reject
-Gates: each gate in this pass, pass or fail, with location and evidence
-Scores: each dimension in this pass, 1 to 4 or unknown, with location and quoted evidence
+Decision for this pass: accept, revise, or reject and redesign, with the rubric rule that decided it
+Gates: each gate in this pass, pass or fail, local or systemic, with location and evidence
+Scores: each dimension in this pass, 1 to 4 or unknown, with location, quoted evidence and, below 3, the root cause
 Probes: what each probe found
 Findings: numbered, each with severity, confidence, location, what is wrong, what would satisfy the rubric
 Strengths to keep: at most three, with locations

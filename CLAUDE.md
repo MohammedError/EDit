@@ -26,7 +26,8 @@ Talk with the owner in Arabic.
 - Check a course before building it: `python docs/academy/programs/lint.py <name>` (exit 1 means an error to fix).
 - Build a course as a draft into the local database (never the live one):
   `PROGRAM=<name> OWNER=<author email> python manage.py shell -c "exec(open('docs/academy/programs/build.py', encoding='utf-8').read())"`.
-  `build.py` refuses to replace a course that was ever published.
+  `build.py` refuses to replace a course that was ever published. A published course changes only through its next
+  version: add `NEXT_VERSION=1` to rebuild its draft in place; published versions and learners stay untouched.
 - How courses are produced, reviewed and accepted: the `course-production` skill and `docs/academy/production/`.
   The owner alone confirms the six review checks in the Studio and publishes.
 

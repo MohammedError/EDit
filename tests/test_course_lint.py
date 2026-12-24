@@ -102,6 +102,34 @@ def test_completion_wording_for_the_pass_mark_is_flagged():
     assert "pass_wording" not in codes(clean)
 
 
+def test_a_scored_question_that_repeats_practice_is_flagged():
+    from_practice = three(required=False, attempts=None)
+    repeated = three(attempts=1)
+    fresh = question(T("ما أول ما تفعله", "What do you do first"), [
+        option("أتوقف وأتصل بالبنك من الرقم المطبوع على بطاقتي", "Stop and call the bank on the number on my card", "قناة تعرفها أنت", "A channel you know", correct=True),
+        option("أعطي الرمز ثم أراجع الحساب", "Give the code and check the account after", "الرمز يفتح الحساب للمتصل", "The code opens the account to the caller"),
+        option("أطلب من المتصل رقمه لأعاود الاتصال", "Ask the caller for a number to call back", "رقمه قد يكون رقم المحتال", "Their number may be the scammer"),
+    ], attempts=1, situation=S("اتصل بك شخص يقول إنه من البنك ويطلب رمزا وصلك في رسالة", "A caller says they are from the bank and asks for a texted code"))
+    found = lint.lint(course(plain_lesson(from_practice), plain_lesson(repeated, fresh, title="تقييم")), base=BASE)
+    flagged = [f["where"] for f in found if f["code"] == "assessment_repeats_practice"]
+    assert len(flagged) == 1 and "العنصر 2" in flagged[0]
+
+
+def test_reasons_only_on_wrong_options_are_flagged():
+    def item(n, reasons):
+        wrong = "أرد عليه لأنه طلب ذلك" if reasons else "أرد على المرسل"
+        wrong2 = "أفتح الرابط حتى أتأكد" if reasons else "أفتح الرابط الآن"
+        return question(T(f"ما التصرف {n}", f"What to do {n}"), [
+            option("أبلغ عنه وأحذفه", "Report and delete it", "صحيح", "Right", correct=True),
+            option(wrong, "Reply because it asked" if reasons else "Reply to the sender", "لا", "No"),
+            option(wrong2, "Open the link so that I can check" if reasons else "Open the link now", "لا", "No"),
+        ], attempts=1)
+    cued = course(plain_lesson(*[item(n, True) for n in range(4)]))
+    assert "reason_cue" in codes(lint.lint(cued, base=BASE), "warning")
+    plain = course(plain_lesson(*[item(n, False) for n in range(4)]))
+    assert "reason_cue" not in codes(lint.lint(plain, base=BASE))
+
+
 def test_same_opening_and_repeated_shape_are_flagged():
     program = course(*[plain_lesson(three(required=False), title=f"درس {n}") for n in range(4)], pass_mark=None)
     found = codes(lint.lint(program, base=BASE), "warning")

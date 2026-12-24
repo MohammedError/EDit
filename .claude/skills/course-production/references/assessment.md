@@ -50,6 +50,11 @@ Write it before the lessons:
   extra option is a real, distinct mistake.
 - Options of similar length and form; the right answer must not be the longest or the most detailed. The lint warns
   when it is the longest in half the questions or more.
+- No reason clause ("because", "so that", «لأن», «حتى») on wrong options only: a test-wise reader learns that the
+  option explaining itself is the wrong one. The Phase 4 pilot's first draft had one on 11 of 18 wrong options and
+  none on the right ones. Give reasons in the feedback, not in the option. The lint warns (`reason_cue`).
+- A neutral prompt («ماذا تفعل»). A prompt that carries a condition such as «قبل أي تحويل» or «متى» hands over half
+  the answer.
 - No "all of the above" or "none of the above".
 - One clearly best answer for single questions. Multiple-answer questions only when choosing the set is the skill.
 
