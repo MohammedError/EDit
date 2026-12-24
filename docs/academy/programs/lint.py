@@ -156,18 +156,66 @@ def guess_chance(data):
     return min(Fraction(data["attempts"], answers), Fraction(1))
 
 
-def pass_by_guessing(program):
-    """The chance of reaching the pass mark by guessing every required question, worked out exactly. None when the
-    course has no pass mark or no required question. Same rule as learning.Standing: earned * 100 >= mark * points."""
+def retake_chance(data):
+    """The chance of guessing a single-attempt question on its retake: the option first chosen is known to be wrong."""
+    if data.get("attempts") != 1:
+        return None
+    count = len(data["options"])
+    answers = 2 ** count - 1 if data["mode"] == "multiple" else count
+    return Fraction(1, answers - 1) if answers > 1 else Fraction(1)
+
+
+def pass_by_guessing(program, retake=True):
+    """The chance of reaching the pass mark by guessing every required question, worked out exactly, including the
+    platform's retake (apps/courses/learning.py, docs/academy/production/retakes.md): a learner within one question of
+    the mark retakes each single-attempt question they missed, and the retake is guessed among the options left. None
+    when the course has no pass mark or no required question. Same rule as learning.Standing: earned * 100 >= mark *
+    points."""
+    from itertools import product
+
     mark = program.get("pass_mark")
     required = [b["ar"] for _, _, les in lessons(program) for b in les["blocks"]
                 if b["kind"] == "question" and b["ar"]["required"]]
     if mark is None or not required:
         return None
     total = sum(q["points"] for q in required)
+    rows = [(guess_chance(q), q["points"], retake_chance(q) if retake else None) for q in required]
+    sure = [r for r in rows if r[0] == 1]
+    unsure = [r for r in rows if r[0] < 1]
+    if len(unsure) > 18:  # too many to list every outcome: first attempts only
+        return pass_by_guessing(program, retake=False) if retake else _first_attempts(rows, mark, total)
+    base = sum(points for _, points, _ in sure)
+    found = Fraction(0)
+    for outcome in product((True, False), repeat=len(unsure)):
+        p, earned, missed = Fraction(1), base, []
+        for (chance, points, again), right in zip(unsure, outcome):
+            p *= chance if right else 1 - chance
+            if right:
+                earned += points
+            elif again is not None:
+                missed.append((points, again))
+        if not p:
+            continue
+        if earned * 100 >= mark * total:
+            found += p
+            continue
+        if not missed or (earned + max(points for points, _ in missed)) * 100 < mark * total:
+            continue
+        gained = {0: Fraction(1)}
+        for points, again in missed:
+            after = Counter()
+            for g, q in gained.items():
+                after[g + points] += q * again
+                after[g] += q * (1 - again)
+            gained = after
+        found += p * sum((q for g, q in gained.items() if (earned + g) * 100 >= mark * total), Fraction(0))
+    return found
+
+
+def _first_attempts(rows, mark, total):
     spread = {0: Fraction(1)}
-    for q in required:
-        chance, points, after = guess_chance(q), q["points"], Counter()
+    for chance, points, _ in rows:
+        after = Counter()
         for earned, p in spread.items():
             after[earned + points] += p * chance
             after[earned] += p * (1 - chance)
@@ -301,8 +349,8 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
     chance = pass_by_guessing(program)
     if chance is not None:
         level = "warning" if chance > guess_limit else "note"
-        add(level, "guess_pass", "الدورة", f"احتمال بلوغ درجة النجاح بالتخمين وحده {percent(chance)}، والحد "
-            f"{percent(guess_limit)}، قبل احتساب ما يكشفه الشرح بين المحاولتين")
+        add(level, "guess_pass", "الدورة", f"احتمال بلوغ درجة النجاح بالتخمين وحده {percent(chance)} مع إعادة "
+            f"الأسئلة لمن يبعد عن النجاح سؤالا واحدا، والحد {percent(guess_limit)}، قبل احتساب ما يكشفه الشرح بين المحاولتين")
 
     firsts = Counter(shape[0] for shape in shapes if shape)
     if len(shapes) >= 4 and len(firsts) == 1:
