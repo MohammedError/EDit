@@ -87,6 +87,16 @@ Write it before the lessons:
 
 - Practice questions: unlimited attempts.
 - Scored questions: one attempt, or two when the explanation does not give the answer away.
+- A one-attempt scored question answered wrong can be retaken once after three days by a learner who is one question
+  short of the pass mark once all scored questions are answered (`platform.md`, `docs/academy/production/retakes.md`).
+  The feedback of the chosen wrong option is on screen at the retake. So in scored questions:
+  - the two wrong options fail for different reasons, and
+  - each wrong option's feedback names only its own flaw, never a rule that also rules out the other wrong option or
+    names the right action.
+  Reviewers check this as part of ب4. The assessment intro says it: one answer each, the number needed to pass, and
+  that someone one answer short can retry what they missed after three days.
+- The lint's guess chance counts this retake (`retake_chance`); `pass_by_guessing(program, retake=False)` gives first
+  attempts only. The 10 percent limit applies with the retake counted (`decisions.md` section 12).
 - Guess chance of one item: attempts divided by the number of possible answers (options for single questions, two to
   the power of the options minus one for multiple questions), capped at one. Unlimited attempts mean it is always
   passed in the end.
