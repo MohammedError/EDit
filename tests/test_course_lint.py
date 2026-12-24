@@ -2,6 +2,8 @@
 that it reads every real program. Plain Python: no database and no Django."""
 
 import importlib.util
+import io
+import json
 from fractions import Fraction
 from pathlib import Path
 
@@ -111,3 +113,36 @@ def test_every_program_loads_and_the_live_ones_have_no_errors():
 def test_command_line_exit_code(capsys):
     assert lint.main(["security_awareness"]) == 0
     assert "security_awareness" in capsys.readouterr().out
+
+
+def event(path):
+    return io.StringIO(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Edit", "tool_input": {"file_path": str(path)}}))
+
+
+def test_hook_passes_a_clean_program_and_ignores_other_files():
+    assert lint.hook(event(lint.HERE / "security_awareness.py"), base=BASE) == 0
+    assert lint.hook(event(lint.HERE / "build.py"), base=BASE) == 0
+    assert lint.hook(event(ROOT / "apps" / "courses" / "models.py"), base=BASE) == 0
+    assert lint.hook(io.StringIO("not json"), base=BASE) == 0
+
+
+def test_hook_reports_errors_with_exit_code_two(tmp_path, capsys):
+    bad = tmp_path / "trial_course.py"
+    bad.write_text('PROGRAM = {"title": T("دورة", "Course"), "summary": T("س", "s"), "goal": T("هدف", "Goal"), '
+                   '"audience": T("فئة", "People"), "purpose": "", "minutes": None, "pass_mark": None, "cover": "relay", '
+                   '"certificate": True, "modules": [module(T("وحدة", "Module"), lesson(T("درس", "Lesson"), '
+                   'text("جملة بنقطة.", "A sentence")))]}\n', encoding="utf-8")
+    assert lint.hook(event(bad), base=BASE, home=tmp_path) == 2
+    err = capsys.readouterr().err
+    assert "banned_character" in err and "lesson_no_source" in err
+    broken = tmp_path / "half_written.py"
+    broken.write_text("PROGRAM = {", encoding="utf-8")
+    assert lint.hook(event(broken), base=BASE, home=tmp_path) == 2
+
+
+def test_settings_hook_points_at_the_lint():
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    entry = settings["hooks"]["PostToolUse"][0]
+    assert entry["matcher"] == "Edit|Write"
+    assert "docs/academy/programs/lint.py" in entry["hooks"][0]["command"]
+    assert "--hook" in entry["hooks"][0]["command"]

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python \"${CLAUDE_PROJECT_DIR:-.}/docs/academy/programs/lint.py\" --hook",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

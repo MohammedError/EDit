@@ -8,6 +8,7 @@ repeated, and phrases shared with other courses. The standard behind it is docs/
     python docs/academy/programs/lint.py security_awareness
     python docs/academy/programs/lint.py --all
     python docs/academy/programs/lint.py --json ai_at_work
+    python docs/academy/programs/lint.py --hook < event.json     (how .claude/settings.json calls it)
 
 Exit code 1 means an error (something that must change before building); warnings and notes never stop a build alone.
 What it cannot see (whether a distractor is a real mistake, whether an explanation gives the answer in other words) is
@@ -288,6 +289,36 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
     return sorted(found, key=lambda f: LEVELS.index(f["level"]))
 
 
+# ---- Hook -----------------------------------------------------------------------------------------------------
+
+def hook(stream, base=None, home=None):
+    """Claude Code PostToolUse hook (.claude/settings.json): lint a program right after Claude edits it with Edit or
+    Write. Errors go to stderr with exit code 2, which Claude Code shows to Claude; anything that is not a program
+    file in this folder passes silently. Changes made by scripts never reach a hook, so the skill also runs the lint."""
+    home = Path(home or HERE)
+    try:
+        event = json.load(stream)
+        target = Path((event.get("tool_input") or {}).get("file_path") or "")
+        mine = os.path.normcase(str(target.resolve().parent)) == os.path.normcase(str(home.resolve()))
+    except (ValueError, AttributeError, OSError):
+        return 0
+    if not mine or target.suffix != ".py" or target.name in NOT_PROGRAMS or not target.exists():
+        return 0
+    base = base or helpers()
+    try:
+        program = load(str(target), base)
+    except Exception as exc:  # noqa: BLE001 (a half-written file must be reported, whatever broke)
+        print(f"lint.py could not read {target.name}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    errors = [f for f in lint(program, base=base) if f["level"] == "error"]
+    if not errors:
+        return 0
+    lines = [f"lint.py found {len(errors)} errors in {target.name}"]
+    lines += [f"{f['code']}  {f['where']}  {f['message']}" for f in errors[:20]]
+    print("\n".join(lines), file=sys.stderr)
+    return 2
+
+
 # ---- Command line ---------------------------------------------------------------------------------------------
 
 def main(argv=None):
@@ -296,7 +327,10 @@ def main(argv=None):
     parser.add_argument("--all", action="store_true", help="check every program")
     parser.add_argument("--json", action="store_true", help="print findings as JSON")
     parser.add_argument("--guess-limit", type=float, default=float(GUESS_LIMIT), help="highest acceptable guess chance")
+    parser.add_argument("--hook", action="store_true", help="read a Claude Code hook event from stdin")
     args = parser.parse_args(argv)
+    if args.hook:
+        return hook(sys.stdin)
     names = program_names() if args.all else args.names
     if not names:
         parser.error("name a program or use --all")
@@ -322,6 +356,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     sys.exit(main())
