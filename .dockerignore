@@ -29,3 +29,6 @@ deploy
 tests
 e2e
 .git*
+
+# Local working folders beside the project (media and drafts): never part of the server image
+campaign
