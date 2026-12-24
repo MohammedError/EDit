@@ -4,23 +4,45 @@ Decided on 24 December 2026 under the owner's delegation ("Establish the most ed
 the platform's capabilities. Document its limitations and implement it."). Implemented in `apps/courses/learning.py`
 (`RETAKE_AFTER`, `retake_pending`), tested in `tests/test_course_retakes.py`.
 
-## The policy
+## The policy (corrected the same day, see "The flaw found in the first rule")
 
 1. A scored question has one attempt (the production standard, `decisions.md`).
-2. A wrong answer shows the verdict and what was said about the option chosen. It does not show the explanation that
-   gives the right answer away.
-3. Three days after that attempt the learner may answer that question once more. The page says so in place of
-   "no attempts left", and the course summary lists those questions with the same words.
-4. After the retake, right or wrong, the explanation is shown and the question is settled.
-5. Passing the course ends every retake still to come: the explanations of the questions missed are then shown.
-6. Questions with more than one attempt keep their attempts exactly as before, and get no retake. In the version 1
+2. A wrong answer shows the verdict and what was said about the option chosen. Until every single-attempt scored
+   question has had its attempt, it does not show the explanation, and the page says it will appear then.
+3. Once they all have, a learner below the pass mark **who is within one question of it** may answer each such
+   question they missed once more, three days after its attempt. The page says so, and the course summary lists those
+   questions. Its explanation stays hidden until the retake.
+4. A learner further from the mark gets no retake. The explanations show at once, and the summary says no attempts
+   are left.
+5. After the retake, right or wrong, the explanation is shown and the question is settled.
+6. Passing the course ends every retake still to come, and the explanations of the questions missed are then shown.
+7. Questions with more than one attempt keep their attempts exactly as before, and get no retake. In the version 1
    courses (three options, two attempts) a third attempt would be answered by elimination.
-7. An attempt that an administrator grants replaces the retake: it is open at once, and no retake follows it.
+8. An attempt that an administrator grants replaces the retake: it is open at once, and no retake follows it.
+
+## The flaw found in the first rule
+
+- The first rule, deployed in the morning, gave every learner below the mark a retake of every missed question.
+- The content session found the flaw: a wrong answer rules its option out, so with three options a retake is a coin
+  flip. Each question then falls to pure guessing two times in three.
+- For a pure guesser, the chance to pass went:
+  - Security Awareness, 7 of 9 needed: from 0.8 to 37.7 percent.
+  - Devices, 6 of 8: from 2.0 to 46.8 percent.
+  - AI at Work, 8 of 10: from 0.3 to 29.9 percent.
+- Raising the pass marks would still leave 10 to 20 percent, and would hurt people who know the material.
+- Limiting the retake to learners within one question of the mark brings the guesser back under the 10 percent limit
+  (worked out exactly by `lint.py`, which now counts the retake):
+  - Security Awareness, 7 of 9: about 4 percent.
+  - Devices, 6 of 8: about 8 percent.
+  - AI at Work, 8 of 10: about 2 percent.
+- It keeps the retake for the person it is meant for: someone a single slip kept from passing.
+- Within two questions of the mark, the guesser would pass Security Awareness about 11 percent of the time, so the
+  limit is one question.
 
 Nothing is reset or rewritten. Every attempt stays in the record as it was given, completion dates never move, and the
 certificate follows a pass made on a retake the usual way.
 
-## Why this one
+## Why a retake at all
 
 - **Before this change** a learner who missed the pass mark on a one-attempt course stayed failed for good. The screen
   where an administrator could grant an attempt sits under `/manage/`, which the console no longer shows. A rule
@@ -45,9 +67,12 @@ certificate follows a pass made on a retake the usual way.
 - The retake is the same question. Someone who remembers which option was right can pass it without understanding
   why. A pass on a retake is weaker evidence than a first-attempt pass. The three-day gap and the hidden explanation
   reduce this but do not remove it.
-- The feedback on the option chosen still says why that option is wrong. With three options it leaves two, so a
-  retake guessed at random succeeds half the time. Security Awareness version 2 needs 7 of 9, so a learner below the
-  mark still has to know most of the course.
+- The feedback on the option chosen says why that option is wrong. With three options it leaves two, so a retake
+  guessed at random succeeds half the time. This is why the retake is limited to learners within one question of
+  the mark.
+- A learner further from the mark has no way back in the platform today, other than an attempt an administrator grants
+  from a screen the console no longer shows. For them the sound answer is to study again and sit a parallel
+  assessment, which needs the question bank below.
 - The platform does not record that a pass came from a retake on the certificate. The attempt numbers show it, in
   the attempt records.
 - Three days is a judgement within the spacing literature, not a measured optimum for this course. Change

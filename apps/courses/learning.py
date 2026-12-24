@@ -180,11 +180,14 @@ def retryable(snap, enrollment, standing):
     return found
 
 
-# The retake (docs/academy/production/retakes.md). A scored question with a single attempt that was answered wrong may
-# be taken once more, RETAKE_AFTER the attempt, while the course is not passed. Its explanation stays hidden until then,
-# so the retake asks the learner to recall the idea after a spacing interval instead of copying the answer just shown.
-# Questions with more than one attempt keep their attempts as they are: with three options and two attempts, a third
-# would be answered by elimination. An attempt an administrator granted replaces the retake.
+# The retake (docs/academy/production/retakes.md). Once every single-attempt scored question has had its attempt, a
+# learner below the pass mark who is within one question of it may take each such question they missed once more,
+# RETAKE_AFTER its attempt. Further from the mark there is no retake: a wrong answer rules its option out, so a retake
+# is a coin flip between the other two, and open to everyone it would let a pure guesser pass about one time in three
+# (found on 24 December 2026). Near the mark it stays under the guessing limit, and it serves the person a single slip
+# kept from passing. Until that is settled the explanation of a missed question stays hidden, so it cannot give the
+# answer away before a retake. Questions with more than one attempt keep their attempts as they are, and an attempt an
+# administrator granted replaces the retake.
 RETAKE_AFTER = datetime.timedelta(days=3)
 
 
@@ -194,12 +197,41 @@ def _counts(enrollment, block):
     return about, extra, enrollment.attempts.filter(**about).count()
 
 
-def _retake(enrollment, block, about, extra, made):
-    """When this question's retake opens, if it has one still to use; None otherwise."""
-    if block["data"]["attempts"] != 1 or extra or made != 1 or enrollment.passed_at:
+def _single(block):
+    return block["kind"] == "question" and block["data"]["required"] and block["data"]["attempts"] == 1
+
+
+def _unused_retake(enrollment, block):
+    """The moment this missed question's retake would open, if it still has one to use (before any rule about the mark)."""
+    about, extra, made = _counts(enrollment, block)
+    if not _single(block) or extra or made != 1:
         return None
     last = enrollment.attempts.filter(**about).order_by("-number").first()
     return None if last is None or last.passed else last.created_at + RETAKE_AFTER
+
+
+def _assessment(enrollment):
+    """("open" while some single-attempt scored question still waits for its attempt, else "near" or "far"), and None
+    when retakes do not apply (no pass mark, the course is passed, or it has no such question)."""
+    snap = enrollment.version.snapshot
+    mark = snap["course"]["pass_mark"]
+    singles = [b for x in lessons_of(snap) for b in x["blocks"] if _single(b)]
+    if mark is None or enrollment.passed_at or not singles:
+        return None
+    standing = Standing(snap, enrollment)
+    if any(not (standing.records.get(b["id"]) and standing.records[b["id"]].done_at) for b in singles):
+        return "open"
+    missed = [b["data"]["points"] for b in singles if _unused_retake(enrollment, b) is not None]
+    near = bool(missed) and (standing.earned + max(missed)) * 100 >= mark * standing.points
+    return "near" if near else "far"
+
+
+def _retake(enrollment, block, about, extra, made):
+    """When this question's retake opens, if it has one still to use; None otherwise."""
+    opens = _unused_retake(enrollment, block)
+    if opens is None or _assessment(enrollment) != "near":
+        return None
+    return opens
 
 
 def attempts_left(enrollment, block):
@@ -216,14 +248,20 @@ def attempts_left(enrollment, block):
 
 
 def retake_pending(enrollment, block):
-    """None when the question has no retake to come; else whether it is still waiting ("later") or open ("now")."""
+    """None when the question has no retake to come; "undecided" while the other single-attempt questions still wait
+    for their attempt; else whether the retake is still waiting ("later") or open ("now")."""
     if not block["data"]["attempts"]:
         return None
     about, extra, made = _counts(enrollment, block)
     if block["data"]["attempts"] + extra - made > 0:
         return None
-    opens = _retake(enrollment, block, about, extra, made)
+    opens = _unused_retake(enrollment, block)
     if opens is None:
+        return None
+    standing = _assessment(enrollment)
+    if standing == "open":
+        return "undecided"
+    if standing != "near":
         return None
     return "now" if opens <= timezone.now() else "later"
 

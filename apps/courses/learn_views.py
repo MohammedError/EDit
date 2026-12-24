@@ -271,6 +271,7 @@ def _worded(reply, t):
     left = reply.get("left")
     if "passed" in reply and not reply["passed"] and left is not None:
         reply["left_text"] = (t["l_retake_later"] if reply.get("retake") == "later"
+                              else t["l_retake_undecided"] if reply.get("retake") == "undecided"
                               else count(t["l_attempts_left"], left) if left else t["l_no_attempts"])
     return reply
 
