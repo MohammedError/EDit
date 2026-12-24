@@ -13,4 +13,5 @@ def academy(request):
         # The earlier awareness product (its results, campaigns and programs) stays out of sight while it is retired.
         "LEGACY": settings.LEGACY_EMPLOYEE_PORTAL,
         "can_manage": bool(user and user.is_authenticated and has_management_access(user)),
+        "SCENES": getattr(settings, "ACADEMY_SCENES", False),
     }

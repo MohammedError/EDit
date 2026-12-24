@@ -1,5 +1,5 @@
 {% load static %}<!DOCTYPE html>
-<html lang="{{ ui_language }}" dir="{{ TEXT_DIR }}"{% if embedded %} class="embedded"{% endif %}>
+<html lang="{{ ui_language }}" dir="{{ TEXT_DIR }}"{% if embedded %} class="embedded"{% endif %}{% if SCENES %} data-scenes{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,11 @@
   <link rel="stylesheet" href="{% static 'studio/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'studio/arts.css' %}">
   <link rel="stylesheet" href="{% static 'studio/learner.css' %}">
+  {% if SCENES %}<link rel="stylesheet" href="{% static 'studio/scenes.css' %}">
+  <script src="{% static 'studio/js/scenes-boot.js' %}"></script>{% endif %}
   <script src="{% static 'studio/js/pages.js' %}"></script>
   <script type="module" src="{% static 'studio/js/learner.js' %}"></script>
+  {% if SCENES %}<script type="module" src="{% static 'studio/js/scenes.js' %}"></script>{% endif %}
 </head>
 <body>
   <a class="skip" href="#main">{{ frame.skip }}</a>
