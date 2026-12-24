@@ -99,12 +99,22 @@
       {% if after_strong %}<p class="dm-link" style="margin:0;font-size:18px;line-height:30px;font-weight:700;color:#0d4170;">{{ after|linebreaksbr }}</p>{% else %}<p class="dm-soft" style="margin:0;font-size:15px;line-height:25px;color:#4a5d72;">{{ after|linebreaksbr }}</p>{% endif %}
     </td></tr>{% endif %}
 
+    {% if code %}
+    <!-- The code, in place of a button: it is typed on the Academy's own page, so it never depends on a link -->
+    <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 4px 44px;font-family:{{ font }};text-align:{{ align }};">
+      <p class="dm-soft" style="margin:0 0 10px 0;font-size:14px;line-height:22px;color:#4a5d72;">{{ code_label }}</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="{{ align }}"><tr>
+        <td class="dm-panel" bgcolor="#f5f8fa" dir="ltr" align="center" style="background:#f5f8fa;border:1px solid #d5dee7;border-radius:10px;padding:14px 22px 14px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:34px;line-height:40px;font-weight:700;letter-spacing:10px;color:#0d4170;">{{ code }}</td>
+      </tr></table>
+    </td></tr>
+    {% elif url %}
     <!-- One button, drawn for Outlook as VML so it stays a button there too -->
     <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 4px 44px;text-align:{{ align }};">
       <table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" align="{{ align }}" dir="{{ dir }}"><tr>
         <td align="center" bgcolor="#0d4170" style="background:#0d4170;border-radius:8px;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ url }}" style="height:52px;v-text-anchor:middle;width:300px;" arcsize="15%" strokecolor="#0d4170" fillcolor="#0d4170"><center style="color:#ffffff;font-family:{{ font }};font-size:16px;font-weight:bold;">{{ button }}</center></v:roundrect><![endif]--><!--[if !mso]><!--><a href="{{ url }}" target="_blank" style="display:inline-block;padding:16px 40px;border:1px solid #0d4170;border-radius:8px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">{{ button }}</a><!--<![endif]--></td>
       </tr></table>
     </td></tr>
+    {% endif %}
     {% if expires %}<tr><td class="pad dm-soft" dir="{{ dir }}" align="{{ align }}" style="padding:12px 44px 0 44px;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;text-align:{{ align }};">{{ expires|linebreaksbr }}</td></tr>{% endif %}
 
     {% if safety %}<tr><td class="pad" style="padding:22px 44px 0 44px;">
@@ -114,10 +124,11 @@
       </tr></table>
     </td></tr>{% endif %}
 
+    {% if url %}
     <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:24px 44px 0 44px;font-family:{{ font }};text-align:{{ align }};">
       <p class="dm-soft" style="margin:0;font-size:13px;line-height:21px;color:#4a5d72;">{{ link_note|linebreaksbr }}</p>
       <p style="margin:4px 0 0 0;font-size:13px;line-height:21px;"><a class="dm-link" href="{{ url }}" dir="ltr" style="color:#0d4170;word-break:break-all;">{{ link_text }}</a></p>
-    </td></tr>
+    </td></tr>{% endif %}
 
     <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 32px 44px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="dm-text dm-rule" dir="{{ dir }}" align="{{ align }}" style="border-top:1px solid #e3e9ef;padding-top:20px;font-family:{{ font }};text-align:{{ align }};">

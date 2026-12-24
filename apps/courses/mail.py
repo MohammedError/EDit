@@ -30,43 +30,51 @@ LOGO_ALT = {"ar": "فنون حواء EVES ARTS", "en": "EVES ARTS فنون حو�
 # Every message, in each language written on its own (never translated word for word). Fields:
 #   subject, heading; lead: why this message came; body: what it is about; button; expires: how long the link works;
 #   safety: what to do if it wasn't you; after: one more useful sentence. Empty fields are simply left out.
+#   code_label: a message that carries a code (account confirmation, password reset, Administrator recovery) shows the
+#   code under this label and has no button and no link at all. The mail provider sends every link through its click
+#   tracker; when the tracker failed on 24 December 2026 no confirmation link worked (apps/accounts/codes.py).
 COPY = {
     "account_verify": {
-        "ar": {"subject": "تأكيد بريدك في أكاديمية فنون حواء", "heading": "خطوة واحدة تفصلك عن الأكاديمية",
+        "ar": {"subject": "رمز تفعيل حسابك في أكاديمية فنون حواء", "heading": "خطوة واحدة تفصلك عن الأكاديمية",
                "lead": "طلبت إنشاء حساب في أكاديمية فنون حواء بهذا البريد",
-               "body": ["أكد أن البريد لك وسيتفعل حسابك مباشرة"], "button": "تأكيد البريد وتفعيل الحساب",
-               "expires": "الرابط صالح لمدة 30 دقيقة ويستخدم مرة واحدة",
-               "safety": "إن لم تطلب إنشاء حساب فتجاهل هذه الرسالة\nلن يتفعل أي حساب دون هذا الرابط", "after": ""},
-        "en": {"subject": "Confirm your email for EVES ARTS Academy", "heading": "One step to your Academy account",
+               "body": ["اكتب هذا الرمز في صفحة التفعيل وسيتفعل حسابك مباشرة\nإن أغلقت الصفحة فادخل إلى الأكاديمية واختر تفعيل الحساب"],
+               "code_label": "رمز التفعيل", "button": "",
+               "expires": "الرمز صالح لمدة 30 دقيقة ويستخدم مرة واحدة",
+               "safety": "إن لم تطلب إنشاء حساب فتجاهل هذه الرسالة\nلن يتفعل أي حساب دون هذا الرمز\nلا تشارك هذا الرمز مع أحد", "after": ""},
+        "en": {"subject": "Your EVES ARTS Academy activation code", "heading": "One step to your Academy account",
                "lead": "You asked to create an EVES ARTS Academy account with this email address",
-               "body": ["Confirm that the address is yours and your account switches on straight away"],
-               "button": "Confirm and activate",
-               "expires": "The link works once and for 30 minutes",
-               "safety": "If you did not ask for an account you can ignore this email\nNothing is activated without this link", "after": ""},
+               "body": ["Type this code on the activation page and your account switches on straight away\nIf you closed the page open the Academy and choose Activate your account"],
+               "code_label": "Activation code", "button": "",
+               "expires": "The code works once and for 30 minutes",
+               "safety": "If you did not ask for an account you can ignore this email\nNothing is activated without this code\nDo not share this code with anyone", "after": ""},
     },
     "account_verify_again": {
-        "ar": {"subject": "رابط جديد لتأكيد بريدك", "heading": "هذا رابط التأكيد الجديد",
-               "lead": "أرسلنا إليك رابطا جديدا كما طلبت",
-               "body": ["الروابط السابقة لم تعد تعمل\nاستخدم هذا الرابط لتفعيل حسابك"], "button": "تأكيد البريد",
-               "expires": "الرابط صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
-               "safety": "إن لم تطلب رابطا جديدا فتجاهل هذه الرسالة", "after": ""},
-        "en": {"subject": "Your new confirmation link", "heading": "Here is your new confirmation link",
-               "lead": "We have sent you a new link as you asked",
-               "body": ["Earlier links no longer work\nUse this one to activate your account"], "button": "Confirm my email",
-               "expires": "This link works once and expires in 30 minutes",
-               "safety": "If you did not ask for a new link you can ignore this email", "after": ""},
+        "ar": {"subject": "رمز تفعيل جديد لحسابك", "heading": "هذا رمز التفعيل الجديد",
+               "lead": "أرسلنا إليك رمزا جديدا كما طلبت",
+               "body": ["اكتب هذا الرمز في صفحة التفعيل وسيتفعل حسابك مباشرة"],
+               "code_label": "رمز التفعيل", "button": "",
+               "expires": "الرمز صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
+               "safety": "إن لم تطلب رمزا جديدا فتجاهل هذه الرسالة\nلا تشارك هذا الرمز مع أحد", "after": ""},
+        "en": {"subject": "Your new activation code", "heading": "Here is your new activation code",
+               "lead": "We have sent you a new code as you asked",
+               "body": ["Type this code on the activation page and your account switches on straight away"],
+               "code_label": "Activation code", "button": "",
+               "expires": "This code works once and expires in 30 minutes",
+               "safety": "If you did not ask for a new code you can ignore this email\nDo not share this code with anyone", "after": ""},
     },
     "password_reset": {
-        "ar": {"subject": "إعادة تعيين كلمة المرور في أكاديمية فنون حواء", "heading": "اختر كلمة مرور جديدة",
+        "ar": {"subject": "رمز إعادة تعيين كلمة المرور في أكاديمية فنون حواء", "heading": "اختر كلمة مرور جديدة",
                "lead": "وصلنا طلب لإعادة تعيين كلمة مرور حسابك",
-               "body": ["اضغط الزر واختر كلمة المرور الجديدة"], "button": "اختيار كلمة مرور جديدة",
-               "expires": "الرابط صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
-               "safety": "إن لم تطلب ذلك فتجاهل هذه الرسالة\nتبقى كلمة مرورك الحالية كما هي", "after": ""},
-        "en": {"subject": "Reset your EVES ARTS Academy password", "heading": "Choose a new password",
+               "body": ["اكتب هذا الرمز في صفحة كلمة المرور الجديدة ثم اختر كلمة المرور"],
+               "code_label": "رمز إعادة التعيين", "button": "",
+               "expires": "الرمز صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
+               "safety": "إن لم تطلب ذلك فتجاهل هذه الرسالة\nتبقى كلمة مرورك الحالية كما هي\nلا تشارك هذا الرمز مع أحد", "after": ""},
+        "en": {"subject": "Your EVES ARTS Academy password reset code", "heading": "Choose a new password",
                "lead": "We received a request to reset the password for your account",
-               "body": ["Use the button below to choose a new one"], "button": "Choose a new password",
-               "expires": "This link works once and expires in 30 minutes",
-               "safety": "If you did not ask for this you can ignore this email\nYour current password stays as it is", "after": ""},
+               "body": ["Type this code on the new password page and choose your new password"],
+               "code_label": "Reset code", "button": "",
+               "expires": "This code works once and expires in 30 minutes",
+               "safety": "If you did not ask for this you can ignore this email\nYour current password stays as it is\nDo not share this code with anyone", "after": ""},
     },
     "password_changed": {
         "ar": {"subject": "تغيرت كلمة مرور حسابك في أكاديمية فنون حواء", "heading": "تغيرت كلمة المرور",
@@ -169,38 +177,40 @@ COPY = {
     "admin_recover": {
         "ar": {"subject": "استعادة دخول مسؤول أكاديمية فنون حواء", "heading": "اختر كلمة مرور جديدة",
                "lead": "وصلنا طلب لاستعادة الدخول إلى حساب المسؤول",
-               "body": ["اضغط الزر واختر كلمة مرور جديدة\nيبقى اسم المستخدم كما هو"], "button": "اختيار كلمة مرور جديدة",
-               "expires": "الرابط صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
-               "safety": "إن لم تطلب ذلك فتجاهل هذه الرسالة\nتبقى كلمة المرور الحالية كما هي", "after": ""},
+               "body": ["اكتب هذا الرمز في صفحة استعادة الدخول واختر كلمة مرور جديدة\nيبقى اسم المستخدم كما هو"],
+               "code_label": "رمز الاستعادة", "button": "",
+               "expires": "الرمز صالح لمدة ثلاثين دقيقة ويستخدم مرة واحدة",
+               "safety": "إن لم تطلب ذلك فتجاهل هذه الرسالة\nتبقى كلمة المرور الحالية كما هي\nلا تشارك هذا الرمز مع أحد", "after": ""},
         "en": {"subject": "Recover access to the EVES ARTS Academy administrator account", "heading": "Choose a new password",
                "lead": "We received a request to recover access to the administrator account",
-               "body": ["Use the button to choose a new password\nThe username stays the same"], "button": "Choose a new password",
-               "expires": "This link works once and expires in 30 minutes",
-               "safety": "If you did not ask for this you can ignore this email\nThe current password stays as it is", "after": ""},
+               "body": ["Type this code on the recovery page and choose a new password\nThe username stays the same"],
+               "code_label": "Recovery code", "button": "",
+               "expires": "This code works once and expires in 30 minutes",
+               "safety": "If you did not ask for this you can ignore this email\nThe current password stays as it is\nDo not share this code with anyone", "after": ""},
     },
     "admin_activated": {
         "ar": {"subject": "اكتمل تفعيل حساب مسؤول أكاديمية فنون حواء", "heading": "اكتمل تفعيل حساب المسؤول",
                "lead": "حددت للتو اسم المستخدم وكلمة المرور لحساب المسؤول",
                "body": ["يكون الدخول إلى الإدارة من صفحة دخول المسؤول وحدها"], "button": "دخول المسؤول",
                "expires": "",
-               "safety": "إن لم تكن أنت من فعل الحساب فاطلب رابط استعادة من صفحة دخول المسؤول فورا", "after": ""},
+               "safety": "إن لم تكن أنت من فعل الحساب فاطلب رمز استعادة من صفحة دخول المسؤول فورا", "after": ""},
         "en": {"subject": "The EVES ARTS Academy administrator account is active", "heading": "Administrator account activated",
                "lead": "The username and password for the administrator account were set just now",
                "body": ["Sign in to manage the Academy from the administrator sign in page only"], "button": "Administrator sign in",
                "expires": "",
-               "safety": "If this was not you request a recovery link from the administrator sign in page straight away", "after": ""},
+               "safety": "If this was not you request a recovery code from the administrator sign in page straight away", "after": ""},
     },
     "admin_password_changed": {
         "ar": {"subject": "تغيرت كلمة مرور مسؤول أكاديمية فنون حواء", "heading": "تغيرت كلمة المرور",
                "lead": "تغيرت كلمة مرور حساب المسؤول للتو",
                "body": ["إن كنت أنت من غيرها فلا يلزمك أي إجراء"], "button": "دخول المسؤول",
                "expires": "",
-               "safety": "إن لم تغيرها بنفسك فاطلب رابط استعادة من صفحة دخول المسؤول فورا", "after": ""},
+               "safety": "إن لم تغيرها بنفسك فاطلب رمز استعادة من صفحة دخول المسؤول فورا", "after": ""},
         "en": {"subject": "The EVES ARTS Academy administrator password was changed", "heading": "Your password was changed",
                "lead": "The password for the administrator account was changed just now",
                "body": ["If you made this change there is nothing more to do"], "button": "Administrator sign in",
                "expires": "",
-               "safety": "If you did not change it request a recovery link from the administrator sign in page straight away", "after": ""},
+               "safety": "If you did not change it request a recovery code from the administrator sign in page straight away", "after": ""},
     },
 }
 COMMON = {
@@ -251,8 +261,9 @@ def art_url(name, language):
     return asset_url(f"art-{covers.known(name) or covers.NAMES[0]}-{'rtl' if language == 'ar' else 'ltr'}.png")
 
 
-def compose(kind, language, *, name, url, values=None, facts=(), art="", art_name=""):
-    """Subject, HTML and text. `art` is what the picture at the top says in words."""
+def compose(kind, language, *, name, url="", values=None, facts=(), art="", art_name="", code=""):
+    """Subject, HTML and text. `art` is what the picture at the top says in words. A message with a `code` shows it
+    in place of the button and carries no link."""
     language = "en" if language == "en" else "ar"
     copy, common = COPY[kind][language], COMMON[language]
     values = values or {}
@@ -266,8 +277,9 @@ def compose(kind, language, *, name, url, values=None, facts=(), art="", art_nam
         "kicker": kicker(kind, language), "lead": lead, "expires": expires, "safety": copy.get("safety", ""), "sign": common["sign"], "contact": common["contact"],
         "hello": common["hello"].format(name=name) if name else "", "heading": copy["heading"].format(**values), "body": body,
         "facts": facts or [(label, value, "") for label, value in copy.get("facts", [])],
-        "steps": copy.get("steps", []), "steps_title": copy.get("steps_title", ""), "tagline": common["tagline"], "button": copy["button"], "url": url, "after": copy["after"], "after_strong": kind == "account_ready", "academy": common["academy"], "why": common["why"],
-        "link_note": common["link"], "link_text": url, "logo": asset_url("logo.png"), "logo_alt": LOGO_ALT[language],
+        "steps": copy.get("steps", []), "steps_title": copy.get("steps_title", ""), "tagline": common["tagline"], "button": copy["button"], "url": "" if code else url,
+        "code": code, "code_label": copy.get("code_label", ""), "after": copy["after"], "after_strong": kind == "account_ready", "academy": common["academy"], "why": common["why"],
+        "link_note": common["link"], "link_text": "" if code else url, "logo": asset_url("logo.png"), "logo_alt": LOGO_ALT[language],
         "art": art_url(art_name, language) if art else "", "art_alt": art,
     }
     html = render_to_string("emails/academy/message.html", context)

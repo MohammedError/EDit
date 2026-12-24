@@ -109,8 +109,8 @@ def test_someone_without_an_account_gets_the_training_after_registering(admin, c
     assert not user.is_active  # nothing opens before the address is proved
     from django.core import mail as outbox
     import re
-    token = re.search(r"/sign-up/verify/(\S+?)/", outbox.outbox[-1].body).group(1)
-    assert client.post(reverse("verify_email", args=[token])).status_code == 302
+    code = re.search(r"^(\d{6})$", outbox.outbox[-1].body, re.M).group(1)  # the email carries a code, not a link
+    assert client.post(reverse("sign_up_sent"), {"email": "layla@example.test", "code": code}).status_code == 302
     record.refresh_from_db()
     assert record.user_id == user.pk
     home = client.get(reverse("learn:home"))

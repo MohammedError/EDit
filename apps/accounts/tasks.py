@@ -9,23 +9,22 @@ def request_sign_in_link(email, ip, next_url=""):
     magic_link.request_link(email, ip=ip, next_url=next_url)
 
 
-def _send(user, kind, url):
-    """One account message, written in the person's language, sent now through the configured mail server (Gmail).
-    The link may carry a secret token: it is never stored, so this goes out directly rather than through the outbox."""
+def _send(user, kind, url="", code=""):
+    """One account message, written in the person's language, sent now through the configured mail server.
+    It may carry a secret code: never stored, so this goes out directly rather than through the outbox. A message with
+    a code has no link at all (the mail provider routes links through its click tracker, see apps/accounts/codes.py)."""
     from apps.outbox import email_service
     from apps.courses import mail
 
     # The Administrator's messages are addressed to the role, not to a name.
     name = "" if kind.startswith("admin_") or not user.full_name else user.get_short_name()
-    rendered, _ = mail.compose(kind, user.preferred_language, name=name, url=url)
+    rendered, _ = mail.compose(kind, user.preferred_language, name=name, url=url, code=code)
     email, message_id = email_service.build_message(rendered, user.email)
     return email_service.send(email, message_id)
 
 
 @shared_task(ignore_result=True)
 def send_verification(user_id, again=False):
-    from django.urls import reverse
-
     from apps.core import audit
 
     from . import registration
@@ -34,10 +33,7 @@ def send_verification(user_id, again=False):
     user = User.objects.filter(pk=user_id, is_active=False).first()
     if user is None:
         return
-    token = registration.issue(user)
-    from apps.core.site import site_url
-
-    result = _send(user, "account_verify_again" if again else "account_verify", site_url() + reverse("verify_email", args=[token]))
+    result = _send(user, "account_verify_again" if again else "account_verify", code=registration.issue_code(user))
     audit.record("auth.verification_sent", actor=user, details={"again": again, "sent": bool(result.ok), "error": result.error_code or ""})
 
 
@@ -88,7 +84,7 @@ def send_password_reset(user_id):
 
     user = User.objects.filter(pk=user_id).first()
     if recovery.may_reset(user):
-        _send(user, "password_reset", recovery.link_for(user))
+        _send(user, "password_reset", code=recovery.issue_code(user))
 
 
 @shared_task(ignore_result=True)
@@ -121,8 +117,13 @@ def send_admin_link(user_id, token, purpose):
 
 
 @shared_task(ignore_result=True)
-def send_admin_link_later(user_id, token, purpose):
-    send_admin_link(user_id, token, purpose)
+def send_admin_code_later(user_id, code):
+    """The Administrator's recovery code, to their address only. The code is never stored."""
+    from .models import User
+
+    user = User.objects.filter(pk=user_id, is_superuser=True).first()
+    if user is not None:
+        _send(user, "admin_recover", code=code)
 
 
 @shared_task(ignore_result=True)

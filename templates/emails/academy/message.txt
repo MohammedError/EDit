@@ -15,10 +15,12 @@
 {% endfor %}{% endif %}{% if facts %}
 {% for label, value, direction in facts %}{{ label }} {{ value }}
 {% endfor %}{% endif %}
-{{ button }}
+{% if code %}{{ code_label }}
+{{ code }}
+{% elif url %}{{ button }}
 {{ link_note }}
 {{ url }}
-{% if expires %}
+{% endif %}{% if expires %}
 {{ expires }}
 {% endif %}{% if after %}
 {{ after }}

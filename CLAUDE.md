@@ -17,7 +17,9 @@ Talk with the owner in Arabic.
 - No video block, because the site is served from the owner's PC with a small upload link.
 - The live site (https://academy.fanoun.workers.dev), its database and Docker are changed only with the owner's
   explicit approval for that change. Commits are made only when asked; pushing to GitHub needs its own approval.
-- Never open `.env*`, `build/*access*` or any key or token file, and never commit a secret.
+- Never open `.env*`, `build/*access*` or any key or token file, and never commit a secret. `.claude/settings.json`
+  denies reading them and asks before any edit in `campaign/`. Deployment is not affected: Docker reads the env file
+  itself.
 - The PC has 8 GB of memory: never run the dev stack and the preview stack at the same time.
 
 ## Courses

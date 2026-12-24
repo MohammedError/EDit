@@ -9,13 +9,17 @@ the company switched off stays switched off.
 
 The page says the same thing for every address, so nobody can learn from it whether an address already has an account.
 
-The confirmation link:
-- a 256-bit random token; only its SHA-256 hash is stored, the token itself exists only in the email;
-- valid for 30 minutes, usable once, and a new link revokes the older ones;
-- at most one new link a minute per address, 5 an hour per address and 20 an hour per network address;
-- opening the link changes nothing (mail scanners open links); confirming it (a POST) switches the account on;
-- failed confirmations are counted per network address and stopped after 20 in 10 minutes;
-- every step is in the audit log, never the token or the password.
+The confirmation code (apps/accounts/codes.py), sent by email and typed on the page shown after signing up:
+- 6 random digits; only an HMAC of it is stored, the code itself exists only in the email;
+- valid for 30 minutes and once; the three newest codes stay good together (emails can arrive late or out of order);
+- 5 wrong tries in all cancel them; wrong tries are also counted per network address and stopped after 20 in 10 minutes;
+- at most one new code a minute per address (a second press of the button sends nothing), 5 an hour per address and
+  20 an hour per network address;
+- every step is in the audit log, never the code or the password.
+
+Email never carries a link: the mail provider routes every link through its click tracker, which failed on
+24 December 2026. The Administrator can still hand someone a confirmation link directly (accounts admin action): it
+goes straight to the Academy, never through email. Opening that link changes nothing; confirming it (a POST) does.
 """
 
 import hashlib
@@ -108,21 +112,44 @@ def register(email, password, language, *, ip, full_name=""):
         employee.user = user
         employee.save(update_fields=["user", "updated_at"])
     audit.record("auth.signup", actor=user, target=employee)
-    send_verification.delay(user.pk)
+    # The same form sent twice (a double tap) sends one code: on 24 December 2026 two codes went out a second apart.
+    if not ratelimit.remaining_cooldown(f"signup:resend:{_hash(email)}", RESEND_COOLDOWN):
+        send_verification.delay(user.pk)
     return Outcome.SENT, []
 
 
+def _pending(user):
+    return EmailVerification.objects.filter(user=user, purpose=EmailVerification.Purpose.VERIFY, used_at=None,
+                                            revoked_at=None)
+
+
 def issue(user):
-    """A new link for this user (the older ones stop working). Returns the token, which is never stored."""
+    """A confirmation link the Administrator hands over directly (never emailed). Older codes and links stop working.
+    Returns the token, which is never stored."""
     token = secrets.token_urlsafe(32)
     now = timezone.now()
-    EmailVerification.objects.filter(user=user, used_at=None, revoked_at=None).update(revoked_at=now)
+    _pending(user).update(revoked_at=now)
     EmailVerification.objects.create(user=user, token_hash=_hash(token), expires_at=now + TOKEN_TTL)
     return token
 
 
+def _live_codes(user, now):
+    return _pending(user).exclude(code_hash="").filter(expires_at__gt=now)
+
+
+def issue_code(user):
+    """A new code for the confirmation email; the two newest earlier codes stay good. Returns the code, never stored."""
+    from . import codes
+
+    code, salt, now = codes.new(), codes.salt(), timezone.now()
+    with transaction.atomic():
+        codes.make_room(_live_codes(user, now), now)
+        EmailVerification.objects.create(user=user, token_hash=salt, code_hash=codes.digest(salt, code), expires_at=now + TOKEN_TTL)
+    return code
+
+
 def resend(email, *, ip):
-    """Another link, with the same limits as signing up. Says nothing about whether the address exists."""
+    """Another code, with the same limits as signing up. Says nothing about whether the address exists."""
     from .tasks import send_verification
 
     email = (email or "").strip().lower()
@@ -138,9 +165,14 @@ def resend(email, *, ip):
     return Outcome.SENT
 
 
+def _link(token):
+    """A confirmation link's row: links only (a code's row is never found by a token)."""
+    return EmailVerification.objects.filter(token_hash=_hash(token or ""), code_hash="", purpose=EmailVerification.Purpose.VERIFY)
+
+
 def check(token):
     """Whether a link would work now (for the page shown when it is opened). Changes nothing."""
-    found = EmailVerification.objects.filter(token_hash=_hash(token or "")).first()
+    found = _link(token).first()
     if found is None:
         return "unknown"
     if found.used_at:
@@ -154,22 +186,60 @@ def check(token):
 
 @transaction.atomic
 def confirm(token, *, ip):
-    """Switch the account on as an ordinary employee. Returns (user or None, state)."""
-    from apps.people.models import Employee
-
+    """A link handed over by the Administrator switches the account on. Returns (user or None, state)."""
     if ratelimit.blocked(f"signup:confirm:{ip}", CONFIRM_FAILURES):
         return None, "limited"
-    found = EmailVerification.objects.select_for_update().select_related("user").filter(token_hash=_hash(token or "")).first()
+    found = _link(token).select_for_update().select_related("user").first()
     state = "valid" if found and not found.used_at and not found.revoked_at and found.expires_at > timezone.now() else None
     if state is None:
         ratelimit.hit(f"signup:confirm:{ip}", CONFIRM_FAILURES)
         state = check(token)
         audit.record("auth.verification_failed", details={"state": state}, actor=found.user if found else None)
         return None, state
+    return _activate(found)
+
+
+@transaction.atomic
+def confirm_code(email, code, *, ip):
+    """The code from the email switches the account on. Returns (user or None, state): "valid", "wrong" or "limited".
+    A wrong address, a wrong code, an old or used code all read "wrong", so the page reveals nothing about the address."""
+    from . import codes
+
+    if ratelimit.blocked(f"signup:confirm:{ip}", CONFIRM_FAILURES):
+        return None, "limited"
+    now = timezone.now()
+    email = (email or "").strip().lower()
+    user = User.objects.filter(email__iexact=email, is_active=False).first() if email else None
+    found, rows = codes.find(_live_codes(user, now).select_related("user"), code) if user else (None, [])
+    if found is None:
+        ratelimit.hit(f"signup:confirm:{ip}", CONFIRM_FAILURES)
+        if rows:
+            codes.count_wrong(rows, now)
+        audit.record("auth.verification_failed", details={"state": "wrong_code"}, actor=user)
+        return None, "wrong"
+    user, state = _activate(found)
+    return (user, state) if user is not None else (None, "wrong")
+
+
+def awaiting(email, password):
+    """Whether these are the right address and password of an account still waiting for its code. The sign in page then
+    leads to the code instead of saying the details are wrong. Only the account's owner knows the password."""
+    email = (email or "").strip().lower()
+    user = User.objects.filter(email__iexact=email, is_active=False).first() if email else None
+    return bool(user and _plain_employee(user) and user.has_usable_password() and user.check_password(password or "")
+                and EmailVerification.objects.filter(user=user, purpose=EmailVerification.Purpose.VERIFY).exists()
+                and not _switched_off(_record(email)))
+
+
+def _activate(found):
+    """Use this proof and switch its account on as an ordinary employee. The caller holds the row locked."""
+    from apps.people.models import Employee
+
     now = timezone.now()
     found.used_at = now
     found.save(update_fields=["used_at"])
-    EmailVerification.objects.filter(user=found.user, used_at=None).exclude(pk=found.pk).update(revoked_at=now)
+    EmailVerification.objects.filter(user=found.user, purpose=EmailVerification.Purpose.VERIFY, used_at=None,
+                                     revoked_at=None).exclude(pk=found.pk).update(revoked_at=now)
     user = found.user
     employee = getattr(user, "employee", None) or Employee.objects.filter(email__iexact=user.email).first()
     if employee is not None and employee.source == Employee.Source.SELF:

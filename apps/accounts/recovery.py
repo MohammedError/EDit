@@ -1,29 +1,38 @@
-"""Choosing a new password through a link sent to the account's own address.
+"""Choosing a new password with a code sent to the account's own address.
 
-- The link carries Django's password reset token: signed with the secret key, tied to the current password hash and the
-  last sign in, so it stops working once the password changes (single use) and after PASSWORD_RESET_TIMEOUT.
-- Nothing is stored for it; the page says the same thing for every address, known or not.
-- At most one request a minute per address, 5 an hour per address and 20 an hour per network address; failed attempts to
-  use a link are counted per network address and stopped after 20 in 10 minutes.
-- Opening the link changes nothing; only submitting a new password does. Other links stop working at once.
+- The email carries a six-digit code (apps/accounts/codes.py), typed on the page shown after asking, together with the
+  new password. Only an HMAC of the code is stored; it lasts 30 minutes and works once, the three newest stay good
+  together, and 5 wrong tries in all cancel them. A code that is right but comes with a password that misses the rules
+  is not used up.
+- Email never carries a link: the mail provider routes every link through its click tracker, which failed on
+  24 December 2026. The Administrator can still hand someone a reset link directly (accounts admin action): Django's
+  signed token, tied to the current password hash, so it stops working once the password changes.
+- The page says the same thing for every address, known or not.
+- At most one request a minute per address, 5 an hour per address and 20 an hour per network address; wrong codes and
+  failed links are counted per network address and stopped after 20 in 10 minutes.
 - The Administrator's password is never reset by email: email alone must not open the account with every permission.
   It is set on the server with the create_administrator command.
 - Every step is in the audit log, never the token or the password.
 """
 
 import hashlib
+from datetime import timedelta
 
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from apps.core import audit, ratelimit
 
-from .models import User
+from .models import EmailVerification, User
 from .roles import has_management_access
+
+CODE_TTL = timedelta(minutes=30)
 
 COOLDOWN = 60  # seconds
 PER_EMAIL = ratelimit.Limit(5, 3600)
@@ -36,6 +45,7 @@ def _hash(value):
 
 
 def link_for(user):
+    """A reset link for the Administrator to hand over directly (accounts admin action). Never emailed."""
     from apps.core.site import site_url
 
     uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -47,7 +57,7 @@ def may_reset(user):
 
 
 def request(email, *, ip):
-    """Send a link if the address has an account that may use one. Returns True when one was sent (tests only)."""
+    """Send a code if the address has an account that may use one. Returns True when one was sent (tests only)."""
     from .tasks import send_password_reset
 
     email = (email or "").strip().lower()
@@ -91,3 +101,47 @@ def set_password(user, password, again=None):
     user.save(update_fields=["password"])
     audit.record("auth.password_reset", actor=user)
     return []
+
+
+def _open_codes(user):
+    return EmailVerification.objects.filter(user=user, purpose=EmailVerification.Purpose.RESET, used_at=None, revoked_at=None)
+
+
+def issue_code(user):
+    """A new code for the reset email; the two newest earlier codes stay good. Returns the code, never stored."""
+    from . import codes
+
+    code, salt, now = codes.new(), codes.salt(), timezone.now()
+    with transaction.atomic():
+        codes.make_room(_open_codes(user).filter(expires_at__gt=now), now)
+        EmailVerification.objects.create(user=user, purpose=EmailVerification.Purpose.RESET, token_hash=salt,
+                                     code_hash=codes.digest(salt, code), expires_at=now + CODE_TTL)
+    return code
+
+
+@transaction.atomic
+def reset_with_code(email, code, password, again=None, *, ip):
+    """Check the code, then save the new password. Returns (user or None, "wrong" | "limited" | "", password problems).
+    A wrong address, a wrong code, an old or used code all read "wrong"."""
+    from . import codes
+
+    if ratelimit.blocked(f"reset:fail:{ip}", FAILURES):
+        return None, "limited", []
+    now = timezone.now()
+    email = (email or "").strip().lower()
+    user = User.objects.filter(email__iexact=email).first() if email else None
+    live = _open_codes(user).filter(expires_at__gt=now).exclude(code_hash="").select_related("user") if may_reset(user) else None
+    found, rows = codes.find(live, code) if live is not None else (None, [])
+    if found is None:
+        ratelimit.hit(f"reset:fail:{ip}", FAILURES)
+        if rows:
+            codes.count_wrong(rows, now)
+        audit.record("auth.password_reset_failed", details={}, actor=user if rows else None)
+        return None, "wrong", []
+    problems = set_password(found.user, password, again)
+    if problems:
+        return None, "", problems  # the code stays good: only the password needs another try
+    found.used_at = now
+    found.save(update_fields=["used_at"])
+    _open_codes(found.user).update(revoked_at=now)
+    return found.user, "", []

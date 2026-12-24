@@ -270,7 +270,8 @@ def lesson(request, course_id, lesson_id):
 def _worded(reply, t):
     left = reply.get("left")
     if "passed" in reply and not reply["passed"] and left is not None:
-        reply["left_text"] = count(t["l_attempts_left"], left) if left else t["l_no_attempts"]
+        reply["left_text"] = (t["l_retake_later"] if reply.get("retake") == "later"
+                              else count(t["l_attempts_left"], left) if left else t["l_no_attempts"])
     return reply
 
 
@@ -301,7 +302,9 @@ def summary(request, course_id):
         if enrollment.score is not None:
             ctx["score_line"] = t["l_score_line"].replace("{score}", str(enrollment.score)).replace("{mark}", str(ctx["course"]["pass_mark"] or 0))
         if not enrollment.passed_at:
-            ctx["again"] = rows(learning.retryable(version.snapshot, enrollment, standing))
+            found = learning.retryable(version.snapshot, enrollment, standing)
+            ctx["again"] = rows(found)
+            ctx["waiting"] = bool(found) and all(entry.get("code") == "later" for entry in found)
         found = enrollment.certificates.filter(status=CourseCertificate.Status.VALID).first()
         if found:
             ctx["certificate"] = {

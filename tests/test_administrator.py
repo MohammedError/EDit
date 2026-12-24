@@ -22,7 +22,7 @@ def _inline(monkeypatch):
     from django.core.cache import cache
 
     cache.clear()
-    monkeypatch.setattr(tasks.send_admin_link_later, "delay", lambda *a: tasks.send_admin_link(*a))
+    monkeypatch.setattr(tasks.send_admin_code_later, "delay", lambda *a: tasks.send_admin_code_later.run(*a))
     monkeypatch.setattr(tasks.send_admin_notice, "delay", lambda *a: tasks.send_admin_notice.run(*a))
 
 
@@ -129,11 +129,17 @@ def test_recovery_answers_the_same_and_resets_only_the_password(client, the_admi
     assert unknown["Location"] == reverse("admin_recover_sent") and len(mail.outbox) == sent
     known = client.post(reverse("admin_recover"), {"identifier": "EVES.ADMIN"})
     assert known["Location"] == reverse("admin_recover_sent") and len(mail.outbox) == sent + 1
-    token = link_in(mail.outbox[-1])
+    message = mail.outbox[-1]
+    # A code and no link: the mail provider sends links through its click tracker, which can fail.
+    assert not re.findall(r"https?://", message.body) and not re.findall(r'href="https?://', message.alternatives[0][0])
+    code = re.search(r"^(\d{6})$", message.body, re.M).group(1)
     new = STRONG + " renewed"
-    client.post(reverse("admin_activate", args=[token]), {"username": "ignored.name", "password": new, "password_again": new})
+    assert client.post(reverse("admin_recover_sent"), {"code": "000000" if code != "000000" else "111111", "password": new}).status_code == 400
+    response = client.post(reverse("admin_recover_sent"), {"code": " ".join([code[:3], code[3:]]), "password": new})
+    assert response.status_code == 302 and "done=reset" in response["Location"]
     the_admin.refresh_from_db()
     assert the_admin.admin_username == "eves.admin" and the_admin.check_password(new)
+    assert client.post(reverse("admin_recover_sent"), {"code": code, "password": STRONG + " third"}).status_code == 400  # once
     # The employee recovery still never serves the Administrator.
     client.post(reverse("password_reset"), {"email": ADMIN_EMAIL})
     assert not any("/password/new/" in m.body for m in mail.outbox)
@@ -170,3 +176,17 @@ def test_activation_form_passes_the_csrf_check_a_browser_makes(client, settings)
     posted = browser.post("/administrator/sign-in/", {"csrfmiddlewaretoken": token, "username": "x", "password": "y"},
                           secure=True, HTTP_HOST="academy.example", HTTP_ORIGIN="https://academy.example")
     assert posted.status_code != 403
+
+
+def test_recovery_codes_stop_after_five_wrong_tries(client, the_admin):
+    from apps.accounts import codes
+
+    activated(client, the_admin)
+    client.post(reverse("admin_recover"), {"identifier": ADMIN_EMAIL})
+    code = re.search(r"^(\d{6})$", mail.outbox[-1].body, re.M).group(1)
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(codes.ATTEMPTS):
+        client.post(reverse("admin_recover_sent"), {"code": wrong, "password": STRONG + " new"})
+    assert client.post(reverse("admin_recover_sent"), {"code": code, "password": STRONG + " new"}).status_code == 400
+    the_admin.refresh_from_db()
+    assert not the_admin.check_password(STRONG + " new")

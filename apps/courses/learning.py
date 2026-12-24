@@ -166,7 +166,8 @@ class Standing:
 
 
 def retryable(snap, enrollment, standing):
-    """Questions not yet passed that still have attempts, for someone who finished below the pass mark."""
+    """Questions not yet passed that still have attempts, for someone who finished below the pass mark. A retake that
+    has not opened yet is listed too, marked "later"."""
     found = []
     for lesson in lessons_of(snap):
         for block in lesson["blocks"]:
@@ -174,16 +175,68 @@ def retryable(snap, enrollment, standing):
             if block["kind"] == "question" and block["data"]["required"] and record and not record.passed_at:
                 if attempts_left(enrollment, block) != 0:
                     found.append({"lesson": lesson, "block": block})
+                elif retake_pending(enrollment, block) == "later":
+                    found.append({"lesson": lesson, "block": block, "code": "later"})
     return found
+
+
+# The retake (docs/academy/production/retakes.md). A scored question with a single attempt that was answered wrong may
+# be taken once more, RETAKE_AFTER the attempt, while the course is not passed. Its explanation stays hidden until then,
+# so the retake asks the learner to recall the idea after a spacing interval instead of copying the answer just shown.
+# Questions with more than one attempt keep their attempts as they are: with three options and two attempts, a third
+# would be answered by elimination. An attempt an administrator granted replaces the retake.
+RETAKE_AFTER = datetime.timedelta(days=3)
+
+
+def _counts(enrollment, block):
+    about = {"block_id": block["id"], "content": block_print(block)}
+    extra = enrollment.grants.filter(**about).aggregate(n=Sum("extra"))["n"] or 0
+    return about, extra, enrollment.attempts.filter(**about).count()
+
+
+def _retake(enrollment, block, about, extra, made):
+    """When this question's retake opens, if it has one still to use; None otherwise."""
+    if block["data"]["attempts"] != 1 or extra or made != 1 or enrollment.passed_at:
+        return None
+    last = enrollment.attempts.filter(**about).order_by("-number").first()
+    return None if last is None or last.passed else last.created_at + RETAKE_AFTER
 
 
 def attempts_left(enrollment, block):
     limit = block["data"]["attempts"]
     if not limit:
         return None
-    about = {"block_id": block["id"], "content": block_print(block)}
-    extra = enrollment.grants.filter(**about).aggregate(n=Sum("extra"))["n"] or 0
-    return max(0, limit + extra - enrollment.attempts.filter(**about).count())
+    about, extra, made = _counts(enrollment, block)
+    left = max(0, limit + extra - made)
+    if not left:
+        opens = _retake(enrollment, block, about, extra, made)
+        if opens is not None and opens <= timezone.now():
+            left = 1
+    return left
+
+
+def retake_pending(enrollment, block):
+    """None when the question has no retake to come; else whether it is still waiting ("later") or open ("now")."""
+    if not block["data"]["attempts"]:
+        return None
+    about, extra, made = _counts(enrollment, block)
+    if block["data"]["attempts"] + extra - made > 0:
+        return None
+    opens = _retake(enrollment, block, about, extra, made)
+    if opens is None:
+        return None
+    return "now" if opens <= timezone.now() else "later"
+
+
+def _hold_back(enrollment, block, shown):
+    """While a retake is to come, a wrong answer shows its verdict and what was said about the chosen option, not the
+    explanation that gives the right one away."""
+    if shown.get("passed"):
+        return shown
+    pending = retake_pending(enrollment, block)
+    if pending:
+        shown = {**shown, "explanation": "", "retake": pending}
+    return shown
 
 
 def _settle(enrollment):
@@ -370,6 +423,8 @@ def respond(employee, course_id, block_id, answer):
         record.done_at = record.done_at or timezone.now()
         record.save(update_fields=["done_at"])
     standing = _settle(enrollment)
+    if block["kind"] == "question":
+        reply = _hold_back(enrollment, block, reply)  # after settling: passing the course ends the retake
     return {**reply, "done": standing.done, "total": standing.total, "complete": enrollment.completed_at is not None}
 
 
@@ -414,7 +469,8 @@ def saved_state(enrollment, block, record):
     last = enrollment.attempts.filter(block_id=block["id"], content=record.content).order_by("-number").first()
     if last is None:
         return None
-    return {"answer": last.answer, **blocks.mark(in_words(enrollment, block), last.answer), "left": attempts_left(enrollment, block)}
+    shown = {"answer": last.answer, **blocks.mark(in_words(enrollment, block), last.answer), "left": attempts_left(enrollment, block)}
+    return _hold_back(enrollment, block, shown)
 
 
 def uses_asset(snap, asset_id):
