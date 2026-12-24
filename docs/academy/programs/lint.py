@@ -1,0 +1,327 @@
+"""Checks a course program (docs/academy/programs/<name>.py) before it is built, without Django or a database.
+
+It checks what a script decides better than a reviewer: banned characters, a sources element in every lesson, both
+languages present, how questions are built, the chance of passing by guessing, explanations that repeat the right answer
+in questions that allow a retry, answer-length cues, "all of the above" options, negated stems, the same lesson shape
+repeated, and phrases shared with other courses. The standard behind it is docs/academy/production/rubric.md.
+
+    python docs/academy/programs/lint.py security_awareness
+    python docs/academy/programs/lint.py --all
+    python docs/academy/programs/lint.py --json ai_at_work
+
+Exit code 1 means an error (something that must change before building); warnings and notes never stop a build alone.
+What it cannot see (whether a distractor is a real mistake, whether an explanation gives the answer in other words) is
+for the independent reviewer and the owner.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+NOT_PROGRAMS = {"build.py", "lint.py"}
+GUESS_LIMIT = Fraction(1, 10)  # the rubric's default limit for passing by guessing; the owner may set another
+LEVELS = ("error", "warning", "note")
+LABELS = {"error": "خطأ", "warning": "تنبيه", "note": "ملاحظة"}
+CODES = ("ar", "en")
+
+ALL_OF_ABOVE = re.compile(r"(كل|جميع) (ما سبق|ما ذكر|الخيارات|الاجابات)|لا شيء مما سبق|ولا واحد مما|"
+                          r"\b(all|none|both) of (the|these) (above|options|answers)\b")
+NEGATED = re.compile(r"(^|\s)(ليس|ليست|عدا|باستثناء)(\s|$)|\b(not|except|never|least)\b")
+STOP = {"في", "من", "على", "الي", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "او", "ثم", "لا", "ما",
+        "هل", "كل", "قبل", "بعد", "عند", "ان", "لم", "لن", "قد", "منه", "منها", "له", "لها", "هو", "هي", "the", "and",
+        "for", "with", "that", "this", "you", "your", "are", "from", "but", "not", "its", "was", "has", "have"}
+
+
+# ---- Loading ---------------------------------------------------------------------------------------------------
+
+def helpers():
+    """build.py's writing helpers and check(), loaded without building anything."""
+    saved = os.environ.pop("PROGRAM", None)
+    try:
+        namespace = {"__name__": "course_build_helpers"}
+        exec((HERE / "build.py").read_text(encoding="utf-8"), namespace)  # noqa: S102 (our own file)
+    finally:
+        if saved is not None:
+            os.environ["PROGRAM"] = saved
+    return namespace
+
+
+def program_path(name):
+    path = Path(name)
+    return path if path.suffix == ".py" and path.exists() else HERE / f"{name}.py"
+
+
+def load(name, base=None):
+    namespace = dict(base or helpers())
+    exec(program_path(name).read_text(encoding="utf-8"), namespace)  # noqa: S102 (our own files)
+    return namespace["PROGRAM"]
+
+
+def program_names():
+    return sorted(p.stem for p in HERE.glob("*.py") if p.name not in NOT_PROGRAMS)
+
+
+# ---- Words ------------------------------------------------------------------------------------------------------
+
+def plain(value):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
+
+
+def normal(text):
+    text = re.sub("[\u064b-\u0652\u0670\u0640]", "", plain(text).lower())
+    return re.sub("[إأآٱ]", "ا", text).replace("ة", "ه").replace("ى", "ي")
+
+
+def stem(word):
+    """A light stem so that a word and its prefixed or suffixed form meet (والتحقق and تحقق). Not a real analyser."""
+    for prefix in ("وال", "بال", "كال", "فال", "لل", "ال", "و", "ف", "ب"):
+        if word.startswith(prefix) and len(word) - len(prefix) >= 3:
+            word = word[len(prefix):]
+            break
+    for suffix in ("هما", "ها", "هم", "كم", "نا", "ون", "ين", "ات", "ه"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            word = word[:-len(suffix)]
+            break
+    if word[:1] in ("ا", "ي", "ت", "ن") and len(word) >= 4 and not word.isascii():
+        word = word[1:]
+    return word
+
+
+def content_words(text):
+    return {stem(w) for w in re.findall(r"\w+", normal(text)) if len(w) >= 3 and w not in STOP}
+
+
+def grams(text, n=6):
+    words = re.findall(r"\w+", normal(text))
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+# ---- Walking the program --------------------------------------------------------------------------------------
+
+def lessons(program):
+    for m, module in enumerate(program["modules"]):
+        for n, lesson in enumerate(module["lessons"]):
+            yield m, n, lesson
+
+
+def place(m, n, lesson, k=None):
+    where = f"الوحدة {m + 1} الدرس {n + 1}"
+    if k is not None:
+        where += f" العنصر {k + 1}"
+    return f"{where} ({plain(lesson['title']['ar'])[:40]})"
+
+
+def visible_texts(block, code):
+    """Every string a reader sees in one block and language, sources excluded."""
+    side = block.get(code) or {}
+    if block["kind"] == "sources":
+        return []
+    found = []
+
+    def walk(value, key=""):
+        if isinstance(value, str) and key not in ("key", "mode", "kind", "url"):
+            found.append(plain(value))
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+
+    walk(side)
+    return [t for t in found if t]
+
+
+# ---- Guessing -------------------------------------------------------------------------------------------------
+
+def guess_chance(data):
+    """The chance that someone who guesses at random passes one question within its attempts, trying a new answer
+    each time. A question with no attempts limit is always passed in the end."""
+    if not data.get("attempts"):
+        return Fraction(1)
+    count = len(data["options"])
+    answers = 2 ** count - 1 if data["mode"] == "multiple" else count
+    return min(Fraction(data["attempts"], answers), Fraction(1))
+
+
+def pass_by_guessing(program):
+    """The chance of reaching the pass mark by guessing every required question, worked out exactly. None when the
+    course has no pass mark or no required question. Same rule as learning.Standing: earned * 100 >= mark * points."""
+    mark = program.get("pass_mark")
+    required = [b["ar"] for _, _, les in lessons(program) for b in les["blocks"]
+                if b["kind"] == "question" and b["ar"]["required"]]
+    if mark is None or not required:
+        return None
+    total = sum(q["points"] for q in required)
+    spread = {0: Fraction(1)}
+    for q in required:
+        chance, points, after = guess_chance(q), q["points"], Counter()
+        for earned, p in spread.items():
+            after[earned + points] += p * chance
+            after[earned] += p * (1 - chance)
+        spread = after
+    return sum((p for earned, p in spread.items() if earned * 100 >= mark * total), Fraction(0))
+
+
+def percent(value):
+    return f"{float(value) * 100:.0f} بالمئة"
+
+
+# ---- Checks ---------------------------------------------------------------------------------------------------
+
+def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
+    """Findings for one program: [{"level", "code", "where", "message"}]. `others` maps names of other programs to
+    their loaded dicts, for shared phrases; leave it out to skip that check."""
+    found = []
+
+    def add(level, code, where, message):
+        found.append({"level": level, "code": code, "where": where, "message": message})
+
+    check = (base or helpers())["check"]
+    for where, char, text in check(program):
+        add("error", "banned_character", where, f"علامة ممنوعة «{char}» في نص يراه الموظف: {text}")
+
+    shapes, scored_retry, length_cue, singles = [], [], 0, 0
+    for m, n, lesson in lessons(program):
+        blocks = lesson["blocks"]
+        shapes.append(tuple(b["kind"] for b in blocks))
+        if not any(b["kind"] == "sources" and any(i["title"].strip() for i in b["ar"]["items"]) for b in blocks):
+            add("error", "lesson_no_source", place(m, n, lesson), "الدرس بلا عنصر مصادر فيه مصدر واحد على الأقل")
+        if not plain(lesson["title"].get("en", "")):
+            add("error", "english_missing", place(m, n, lesson), "عنوان الدرس الإنجليزي فارغ")
+        for k, block in enumerate(blocks):
+            where = place(m, n, lesson, k)
+            ar, en = visible_texts(block, "ar"), visible_texts(block, "en")
+            if len(ar) != len(en) or any(a and not e for a, e in zip(ar, en)):
+                add("error", "english_missing", where, "نص عربي بلا مقابل إنجليزي في هذا العنصر")
+            if block["kind"] != "question":
+                continue
+            data = block["ar"]
+            options = data["options"]
+            right = [o for o in options if o["correct"]]
+            if not plain(data["prompt"]):
+                add("error", "question_prompt", where, "السؤال بلا نص")
+            if len(options) < 2 or any(not plain(o["text"]) for o in options):
+                add("error", "question_options", where, "أقل من خيارين أو خيار فارغ")
+            if not right:
+                add("error", "question_answer", where, "لا خيار صحيح")
+            elif data["mode"] != "multiple" and len(right) > 1:
+                add("error", "question_answer", where, "أكثر من إجابة صحيحة في سؤال بإجابة واحدة")
+            silent = sum(1 for o in options if not plain(o["feedback"]))
+            if silent:
+                add("warning", "option_feedback", where, f"{silent} من الخيارات بلا تغذية راجعة تشرح السبب")
+            if data["required"] and not plain(data["explanation"]) and silent == len(options):
+                add("warning", "question_why", where, "سؤال محسوب بلا شرح ولا تغذية راجعة")
+            if data["required"] and program.get("pass_mark") is not None and not data.get("attempts"):
+                add("warning", "unlimited_attempts", where, "سؤال محسوب بمحاولات غير محدودة، فيُجتاز دائمًا في النهاية")
+            retry = data["required"] and data.get("attempts") != 1
+            if retry and plain(data["explanation"]):
+                scored_retry.append(where)
+            for code in CODES:
+                side = block[code]
+                texts = " ".join([side["prompt"], side["situation"], *(o["text"] for o in side["options"])])
+                if ALL_OF_ABOVE.search(normal(texts)):
+                    add("warning", "all_of_above", where, f"خيار من نوع «كل ما سبق» أو «لا شيء مما سبق» ({code})")
+                if NEGATED.search(normal(side["prompt"])):
+                    add("note", "negated_stem", where, f"صيغة نفي في السؤال، قد تلتبس دون علامة استفهام ({code})")
+                if retry and right:
+                    answer = content_words(" ".join(o["text"] for o in side["options"] if o["correct"]))
+                    shown = {"الشرح": side["explanation"]}
+                    shown.update({f"تغذية الخيار {i + 1}": o["feedback"] for i, o in enumerate(side["options"])
+                                  if not o["correct"]})
+                    for label, text in shown.items():
+                        if len(answer) >= 2 and len(answer & content_words(text)) / len(answer) >= 0.5:
+                            add("warning", "answer_repeated", where,
+                                f"{label} يكرر كلمات الإجابة الصحيحة ويظهر بعد الخطأ والمحاولة الثانية متاحة ({code})")
+            if data["mode"] != "multiple" and len(options) >= 3 and right:
+                singles += 1
+                lengths = [len(plain(o["text"])) for o in options]
+                key = len(plain(right[0]["text"]))
+                if key > max(x for o, x in zip(options, lengths) if not o["correct"]):
+                    length_cue += 1
+
+    if singles >= 4 and length_cue * 2 >= singles:
+        add("warning", "length_cue", "الدورة", f"الإجابة الصحيحة هي الأطول في {length_cue} من {singles} سؤالًا بإجابة "
+            "واحدة، والطول وحده قد يدل عليها")
+    if scored_retry:
+        add("warning", "explanation_after_wrong", "الدورة",
+            f"أسئلة محسوبة تتيح محاولة ثانية ولها شرح يظهر بعد الإجابة الخاطئة: {len(scored_retry)}. راجع ألا يقرّب "
+            "الشرح الإجابة الصحيحة، أو اجعل المحاولة واحدة")
+    chance = pass_by_guessing(program)
+    if chance is not None:
+        level = "warning" if chance > guess_limit else "note"
+        add(level, "guess_pass", "الدورة", f"احتمال بلوغ درجة النجاح بالتخمين وحده {percent(chance)}، والحد "
+            f"{percent(guess_limit)}، قبل احتساب ما يكشفه الشرح بين المحاولتين")
+
+    firsts = Counter(shape[0] for shape in shapes if shape)
+    if len(shapes) >= 4 and len(firsts) == 1:
+        add("warning", "same_opening", "الدورة", f"كل الدروس ({len(shapes)}) تبدأ بالعنصر نفسه ({next(iter(firsts))})")
+    run = 1
+    for i in range(1, len(shapes) + 1):
+        if i < len(shapes) and shapes[i] == shapes[i - 1]:
+            run += 1
+            continue
+        if run > 2:
+            add("warning", "same_shape", f"الدروس من {i - run + 1} إلى {i}", f"الشكل نفسه في {run} دروس متتالية: "
+                + " ثم ".join(shapes[i - 1]))
+        run = 1
+    kinds = Counter(k for shape in shapes for k in shape)
+    if not kinds["image"]:
+        add("note", "no_image", "الدورة", "لا صورة في الدورة. مسار البناء لا يحمل الصور اليوم")
+
+    for name, other in (others or {}).items():
+        for code in CODES:
+            mine = set().union(*(grams(t) for _, _, les in lessons(program) for b in les["blocks"]
+                                 for t in visible_texts(b, code)))
+            theirs = set().union(*(grams(t) for _, _, les in lessons(other) for b in les["blocks"]
+                                   for t in visible_texts(b, code)))
+            shared = mine & theirs
+            if shared:
+                sample = " و ".join(sorted(shared, key=len, reverse=True)[:2])
+                add("note", "shared_phrases", "الدورة", f"{len(shared)} عبارة من ست كلمات مشتركة مع {name} ({code})، "
+                    f"منها: {sample}")
+    return sorted(found, key=lambda f: LEVELS.index(f["level"]))
+
+
+# ---- Command line ---------------------------------------------------------------------------------------------
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Check course programs before building them.")
+    parser.add_argument("names", nargs="*", help="program names in docs/academy/programs, or paths")
+    parser.add_argument("--all", action="store_true", help="check every program")
+    parser.add_argument("--json", action="store_true", help="print findings as JSON")
+    parser.add_argument("--guess-limit", type=float, default=float(GUESS_LIMIT), help="highest acceptable guess chance")
+    args = parser.parse_args(argv)
+    names = program_names() if args.all else args.names
+    if not names:
+        parser.error("name a program or use --all")
+    base = helpers()
+    loaded = {Path(n).stem: load(n, base) for n in sorted(set(names) | set(program_names()))}
+    report, failed = {}, False
+    for name in names:
+        key = Path(name).stem
+        others = {k: v for k, v in loaded.items() if k != key}
+        findings = lint(loaded[key], others, Fraction(args.guess_limit).limit_denominator(1000), base)
+        report[key] = findings
+        failed = failed or any(f["level"] == "error" for f in findings)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+    else:
+        for key, findings in report.items():
+            counts = Counter(f["level"] for f in findings)
+            print(f"\n{key}  {plain(loaded[key]['title']['ar'])}")
+            print("  " + "  ".join(f"{LABELS[lv]} {counts[lv]}" for lv in LEVELS))
+            for f in findings:
+                print(f"  [{LABELS[f['level']]}] {f['code']}  {f['where']}\n      {f['message']}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())
