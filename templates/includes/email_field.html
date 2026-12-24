@@ -1,0 +1,4 @@
+{% load studio %}{% studio_strings as s %}<div class="field">
+  <label for="id_email">{{ s.signin_email }}</label>
+  <input class="input" type="email" name="email" id="id_email" autocomplete="email" inputmode="email" required dir="ltr" value="{{ value|default:'' }}"{% if focus %} autofocus{% endif %}>
+</div>

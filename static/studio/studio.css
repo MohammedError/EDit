@@ -1080,6 +1080,20 @@
   font-size: var(--text-sm);
 }
 
+/* The code from an account email: typed on the page itself, never a link (apps/accounts/codes.py) */
+.input--code {
+  font-size: var(--text-lg, 1.375rem);
+  font-weight: var(--medium);
+  letter-spacing: .35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.signin__more {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
 .said {
   padding: var(--s3) var(--s4);
   border-inline-start: 3px solid var(--navy);

@@ -1,4 +1,4 @@
-"""The Administrator's own pages: sign-in with the username, the activation or recovery link, and recovery."""
+"""The Administrator's own pages: sign-in with the username, the activation link, and recovery with a code."""
 
 from django.contrib.auth import authenticate, login
 from django.http import HttpResponseNotAllowed
@@ -64,5 +64,18 @@ def recover(request):
     return _private(render(request, "accounts/administrator/recover.html", {}))
 
 
+@never_cache
 def recover_sent(request):
-    return _private(render(request, "accounts/administrator/recover_sent.html", {}))
+    """Where the recovery code is typed with the new password."""
+    errors = []
+    if request.method == "POST":
+        user, errors = administrator.complete_code(
+            request.POST.get("code"), password=request.POST.get("password") or "",
+            password_again=request.POST.get("password_again") or "", ip=client_ip(request) or "")
+        if user is not None:
+            from django.urls import reverse
+
+            return redirect(reverse("admin_sign_in") + "?done=reset")
+    code_wrong = bool(errors) and errors[0] in ("wrong", "limited")
+    return _private(render(request, "accounts/administrator/recover_sent.html", {"errors": errors, "code_wrong": code_wrong},
+                           status=400 if errors else 200))

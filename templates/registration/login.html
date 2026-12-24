@@ -18,4 +18,5 @@
   <button class="button" type="submit">{{ s.signin_submit }}</button>
 </form>
 <p class="signin__switch">{{ s.su_none }} <a href="{% url 'sign_up' %}">{{ s.su_title }}</a></p>
+<p class="signin__more"><a href="{% url 'sign_up_sent' %}">{{ s.su_activate }}</a></p>
 {% endblock %}

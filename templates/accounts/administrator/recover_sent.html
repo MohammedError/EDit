@@ -1,9 +1,16 @@
 {% extends "accounts/frame.html" %}{% load studio %}
 {% block title %}{% studio_strings as s %}{{ s.ad_rec_sent_title }}{% endblock %}
 {% block form %}{% studio_strings as s %}
-<div>
-  <h1>{{ s.ad_rec_sent_title }}</h1>
-  <p>{{ s.ad_rec_sent_body|linebreaksbr }}</p>
-</div>
-<p><a class="button button--line" href="{% url 'admin_sign_in' %}">{{ s.ad_back }}</a></p>
+<h1>{{ s.ad_rec_sent_title }}</h1>
+<p>{{ s.ad_rec_sent_body|linebreaksbr }}</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% if "limited" in errors %}<p class="wrong" role="alert">{{ s.ad_link_limited|linebreaksbr }}</p>{% elif "wrong" in errors %}<p class="wrong" role="alert">{{ s.ad_rec_wrong|linebreaksbr }}</p>{% endif %}
+  {% if "password_mismatch" in errors %}<p class="wrong" role="alert">{{ s.ad_err_password_mismatch }}</p>{% endif %}
+  {% if "password_weak" in errors %}<p class="wrong" role="alert">{{ s.ad_err_password_weak }}</p>{% endif %}
+  {% include "includes/code_field.html" with label=s.ad_rec_code wrong=code_wrong focus=True %}
+  {% include "includes/password_field.html" with label=s.signin_password missing=errors %}
+  <button class="button" type="submit">{{ s.ad_reset_submit }}</button>
+</form>
+<p><a class="button button--line" href="{% url 'admin_recover' %}">{{ s.ad_rec_again }}</a></p>
+<p class="signin__switch"><a href="{% url 'admin_sign_in' %}">{{ s.ad_back }}</a></p>
 {% endblock %}

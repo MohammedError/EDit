@@ -1,0 +1,5 @@
+<div class="field">
+  <label for="id_code">{{ label }}</label>
+  <input class="input input--code" type="text" name="code" id="id_code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required dir="ltr" spellcheck="false" autocapitalize="none"{% if hint %} aria-describedby="code-hint"{% endif %}{% if wrong %} aria-invalid="true"{% endif %}{% if focus %} autofocus{% endif %}>
+  {% if hint %}<p class="hint" id="code-hint">{{ hint }}</p>{% endif %}
+</div>

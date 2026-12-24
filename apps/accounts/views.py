@@ -2,6 +2,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect, render
@@ -133,14 +134,46 @@ def sign_up(request):
 
 
 def sign_up_sent(request):
+    """Where the code from the confirmation email is typed. Right after signing up the address is known from the session;
+    someone who comes back later (from the sign in page) types it with the code."""
     from . import registration
+    from .tasks import send_account_ready
 
     email = request.session.get("sign_up_email", "")
-    resent = None
-    if request.method == "POST" and email:
-        resent = registration.resend(email, ip=client_ip(request) or "")
+    typed = (request.POST.get("email") or "").strip().lower()[:254] if not email else ""
+    resent, wrong = None, ""
+    if request.method == "POST":
+        ip = client_ip(request) or ""
+        if request.POST.get("action") == "resend":
+            if email or typed:
+                resent = registration.resend(email or typed, ip=ip)
+        else:
+            user, state = registration.confirm_code(email or typed, request.POST.get("code"), ip=ip)
+            if user is not None:
+                request.session.pop("sign_up_email", None)
+                login(request, user, backend="apps.accounts.backends.EmployeeBackend")
+                send_account_ready.delay(user.pk)
+                return redirect("learn:home")
+            wrong = state
     return render(request, "accounts/sign_up_sent.html", {
-        "email": email, "resent": resent, "limited": resent == registration.Outcome.LIMITED})
+        "email": email, "typed_email": typed, "resent": resent, "limited": resent == registration.Outcome.LIMITED,
+        "wrong": wrong, "pending": bool(request.GET.get("pending")) and bool(email)}, status=400 if wrong else 200)
+
+
+class SignInView(auth_views.LoginView):
+    """The employee sign in page. The right address and password of an account still waiting for its code lead to the
+    code page instead of a generic refusal (people otherwise think the password is wrong)."""
+
+    redirect_authenticated_user = True
+
+    def form_invalid(self, form):
+        from . import registration
+
+        email = (form.data.get("username") or "").strip().lower()[:254]
+        if registration.awaiting(email, form.data.get("password") or ""):
+            self.request.session["sign_up_email"] = email
+            return redirect(reverse("sign_up_sent") + "?pending=1")
+        return super().form_invalid(form)
 
 
 def verify_email(request, token):
@@ -176,7 +209,24 @@ def password_reset(request):
 
 
 def password_reset_sent(request):
-    return render(request, "accounts/password_reset_sent.html", {"email": request.session.get("reset_email", "")})
+    """Where the code from the reset email is typed with the new password."""
+    from . import recovery
+    from .tasks import send_password_changed
+
+    email = request.session.get("reset_email", "")
+    typed = (request.POST.get("email") or "").strip().lower()[:254] if not email else ""
+    wrong, problems = "", []
+    if request.method == "POST":
+        user, wrong, problems = recovery.reset_with_code(
+            email or typed, request.POST.get("code"), request.POST.get("password", ""), request.POST.get("password_again"),
+            ip=client_ip(request) or "")
+        if user is not None:
+            request.session.pop("reset_email", None)
+            send_password_changed.delay(user.pk)
+            return redirect(f"{reverse('login')}?reset=1")
+    return render(request, "accounts/password_reset_sent.html", {
+        "email": email, "typed_email": typed, "wrong": wrong, "problems": problems},
+        status=400 if wrong or problems else 200)
 
 
 def password_reset_confirm(request, uidb64, token):

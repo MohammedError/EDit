@@ -86,11 +86,26 @@ class LoginToken(models.Model):
 
 
 class EmailVerification(models.Model):
-    """A link that proves someone controls the address they signed up with. Only its SHA-256 hash is stored; it lasts
-    30 minutes, works once, and a newer one makes the older ones stop working."""
+    """Proof that someone controls an address: the code in the email that confirms a new account or lets its owner
+    choose a new password, or a confirmation link the Administrator hands over directly. It lasts 30 minutes, works
+    once, and a newer one makes the older ones stop working.
+
+    Email carries a code, never a link: the mail provider sends every link in a message through its own click tracker,
+    and when that tracker failed on 24 December 2026 nobody could confirm an account. A code is typed on the Academy's
+    own page, so it reaches us whatever happens to links.
+
+    token_hash: for a link, the SHA-256 of its token. For a code, a random value that also salts code_hash.
+    code_hash: HMAC-SHA-256 of the code under the secret key (apps/accounts/codes.py); empty for a link."""
+
+    class Purpose(models.TextChoices):
+        VERIFY = "verify", "verify"
+        RESET = "reset", "reset"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_verifications")
+    purpose = models.CharField(max_length=10, choices=Purpose.choices, default=Purpose.VERIFY)
     token_hash = models.CharField(max_length=64, unique=True)
+    code_hash = models.CharField(max_length=64, blank=True, default="")
+    attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
@@ -112,6 +127,9 @@ class AdminLink(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="admin_links")
     purpose = models.CharField(max_length=10, choices=Purpose.choices)
     token_hash = models.CharField(max_length=64, unique=True)
+    # Recovery is a code typed on the recovery page, as for employees (see EmailVerification); the invitation stays a link.
+    code_hash = models.CharField(max_length=64, blank=True, default="")
+    attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
