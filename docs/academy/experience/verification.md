@@ -53,4 +53,35 @@ an enrolment dated before its account existed, and was fixed in the test):
 - Browser, local throwaway copy, Arabic: the journey of someone who has not started shows the invitation, the library
   button and "joined", with no figures. The journey of a learner with two courses begun is unchanged: figures,
   milestones with the course paintings. No console errors.
-- Not done here: a real phone, a screen reader, and the live site, where these corrections are not deployed.
+
+## Release (25 December 2026)
+
+| Step | Result |
+|---|---|
+| Commit and merge | Commit `020c78b`, merged into `phase-1/foundation` as `d25c080` (MohammedError/EDit#11). The merge has the same tree as the commit. |
+| Diff | Only the files listed under Corrections, the new tests and these two documents. No migration file. |
+| Tests on the release commit | Full suite at `d25c080`: 702 passed, none failed. |
+| Migrations | `makemigrations --check`: no changes. `migrate --plan` with the release image: no planned operations. The deploy's migrate applied nothing. |
+| Background processes | The watcher (`academy.ps1 watch`) was not running, and its task starts only at a Windows sign-in, so nothing could restart services during the release. |
+| Backup and rollback | `backups/academy/academy-manual-20261224-200603.dump` (674 KB). The image that ran before is tagged `academy-app:before-presence-privacy`. |
+| Deploy | Image built from `d25c080`, migrate run, then `web` and `worker` recreated only. Both healthy, no server errors afterwards. |
+
+## Production verification (25 December 2026)
+
+Read-only checks, then pages rendered inside a database transaction that was rolled back. The check left nothing behind.
+
+| Check | Result |
+|---|---|
+| Records | Users 6, employees 4, enrolments 4 (1 completed and passed), attempts 8, activity records 6, lesson visits 14, certificates 1 valid, course versions 12, library courses 4, portraits 0: identical before the release, after it and after the checks. |
+| The unsafe count | For each of the 4 employees as viewer, the old rule would have shown "3" (for the week and for one course). The released rule shows no number to anyone. A viewer who is not learning, the case the old rule exposed, sees no presence line on the home page, in Arabic or English. |
+| Welcome and joined count | Arabic and English: 200, right title and direction, the gate and the 4 courses, no joined sentence (4 employees, under 10), no address or portrait. |
+| Journey, no history | Arabic and English: the invitation, the library button and "joined", no figures. |
+| Journey, with history | Arabic and English, after opening a lesson through the real page: "started", the figures, no invitation, no text of the other language. |
+| Real journeys | The milestones of the 4 employees compute without errors (1, 2, 3 and 5). Only the counts were read. |
+| Access | Visitors are sent to sign in for `/learn/`, `/learn/journey/` and `/studio/`. Another employee's id in the address shows no other name. Another person's journey address answers 404. An employee is refused the Studio (403). An account without an employee record is refused (403). |
+
+## Follow-up validation, not done
+
+- The journey and home pages on a real phone, and with a screen reader (NVDA or VoiceOver).
+- A real employee's own look at their journey on the live site. The checks above used test accounts that were rolled back.
+- When the academy reaches eleven people with active accounts, confirm that presence speaks only inside the rule.
