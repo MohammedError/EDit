@@ -130,11 +130,12 @@ const editors = {
     return h("div", { class: "stack" }, uploader("file", data, save, { hidden: (v) => { more.hidden = v; } }), more);
   },
 
-  steps: (data, save) => rows({
+  // Numbered steps, and whether employees may practise putting them back in order (on unless the author turns it off).
+  steps: (data, save) => h("div", { class: "stack" }, rows({
     list: () => data.items, name: "step_n", addLabel: t("add_step"), blank: () => ({ text: "" }), changed: () => save(data),
     mark: (_item, index) => h("span", { "aria-hidden": "true" }, String(index + 1)),
     main: (item, label, act) => line(item, "text", label, () => save(data), act, { maxlength: 600 }),
-  }).el,
+  }).el, checkbox(t("steps_practice"), data.practice !== false, (v) => { data.practice = v; save(data); })),
 
   details: (data, save) => rows({
     list: () => data.items, name: "item_n", addLabel: t("add_details"), blank: () => ({ title: "", html: "" }), changed: () => save(data),

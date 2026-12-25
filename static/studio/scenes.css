@@ -382,6 +382,19 @@ html[data-scenes] .steps li::before {
     animation: stem-meet 520ms var(--glide) 120ms both;
   }
 
+  /* Practising a procedure: a step in its place is painted like a right answer, one out of place is outlined. */
+  html[data-scenes]:not([data-motion="less"]) .practice__answer li[data-mark="right"][data-now] {
+    animation: paint-in var(--scene) linear both;
+  }
+
+  html[data-scenes]:not([data-motion="less"]) .practice__answer li[data-mark="wrong"][data-now]::after {
+    animation: edge-draw var(--scene) var(--glide) both;
+  }
+
+  html[data-scenes][dir="rtl"]:not([data-motion="less"]) .practice__answer li[data-mark="wrong"][data-now]::after {
+    animation: edge-draw-rtl var(--scene) var(--glide) both;
+  }
+
   /* A lesson done in this visit: a ring leaves the way on, once. */
   html[data-scenes]:not([data-motion="less"]) .onward[data-ready="now"] .onward__next .button {
     position: relative;

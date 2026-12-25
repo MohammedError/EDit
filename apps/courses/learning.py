@@ -113,7 +113,8 @@ def fingerprint(value):
 
 # What only explains an answer once it is settled (the painted cue) does not change what was asked or read, so adding
 # or rewording it keeps every learner's work when they move to the new version. Data without it prints as it always did.
-NOT_ASKED = {"question": ("cue",)}
+# The same holds for whether the learner may practise the order of numbered steps (docs/academy/experience-research.md).
+NOT_ASKED = {"question": ("cue",), "steps": ("practice",)}
 
 
 def _asked(block):

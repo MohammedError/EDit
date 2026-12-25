@@ -123,3 +123,51 @@ def test_with_less_motion_every_state_is_simply_there(browser, server):  # noqa:
     assert page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length") == 0
     assert form.locator(".choice[data-mark=wrong]").evaluate("(c) => getComputedStyle(c, '::after').clipPath") == "none"  # drawn whole
     learner.done()
+
+
+def test_a_procedure_is_practised_from_memory(browser, server):  # noqa: F811
+    """Under numbered steps: the steps shuffled, chosen one by one with the keyboard or a tap, checked against the
+    lesson's own order, which comes back after a wrong attempt. Practice only: the lesson's progress does not move."""
+    w = WORDS["en"]
+    course = scene_course(server)
+    learner = moving(browser, server, "learner-practice")
+    page = learner.page
+    page.goto(f"{server}/learn/{course}/")
+    page.locator(".contents a", has_text=w["lessons"][0]).first.click()
+    done = "() => document.querySelector('.track i.is-here').style.getPropertyValue('--done')"
+    before = page.evaluate(done)
+    steps = [f"{w['item']} {n}" for n in (1, 2, 3)]
+    start = page.locator(".practice__start")
+    start.scroll_into_view_if_needed()
+    start.click()
+    expect(page.locator(".procedure > .steps")).to_be_hidden()  # the order is what is recalled
+    pieces = page.locator(".practice__piece")
+    expect(pieces).to_have_count(3)
+    assert pieces.all_inner_texts() != steps  # never already in order
+    # A wrong attempt, by keyboard: the first piece offered, then the rest.
+    page.keyboard.press("Enter")  # focus starts on the first piece
+    expect(page.locator(".practice__said")).to_have_text("Placed in position 1")
+    order = [page.locator(".practice__answer li").first.inner_text()]
+    while page.locator(".practice__piece:visible").count():
+        nxt = page.locator(".practice__piece:visible").first
+        order.append(nxt.inner_text())
+        nxt.click()
+    page.locator(".practice__check").click()
+    right = sum(a == b for a, b in zip(order, steps))
+    status = page.locator(".practice__said")
+    expect(status).to_have_text("Every step is in its place" if right == 3 else f"{right} of 3 in their place")
+    if right < 3:
+        expect(page.locator(".practice__order li")).to_have_text(steps)  # the right order comes back
+        expect(page.locator(".practice__answer li[data-mark=wrong]")).to_have_count(3 - right)
+    # Again, in the right order, with an undo on the way.
+    page.locator(".practice__again").click()
+    page.locator(".practice__piece", has_text=steps[1]).click()
+    page.locator(".practice__undo").click()
+    for text in steps:
+        page.locator(".practice__piece", has_text=text).click()
+    page.locator(".practice__check").click()
+    expect(page.locator(".practice__said")).to_have_text("Every step is in its place")
+    expect(page.locator(".practice__answer li[data-mark=right]")).to_have_count(3)
+    assert page.evaluate(done) == before  # practice counts toward nothing
+    no_sideways_scroll(page, "practising a procedure")
+    learner.done()
