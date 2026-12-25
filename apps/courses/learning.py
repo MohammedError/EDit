@@ -111,12 +111,22 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:32]
 
 
+# What only explains an answer once it is settled (the painted cue) does not change what was asked or read, so adding
+# or rewording it keeps every learner's work when they move to the new version. Data without it prints as it always did.
+NOT_ASKED = {"question": ("cue",)}
+
+
+def _asked(block):
+    drop = NOT_ASKED.get(block["kind"], ())
+    return {k: v for k, v in block["data"].items() if k not in drop} if drop else block["data"]
+
+
 def block_print(block):
-    return fingerprint([block["kind"], block["data"]])
+    return fingerprint([block["kind"], _asked(block)])
 
 
 def lesson_print(lesson):
-    return fingerprint([[b["id"], b["kind"], b["data"]] for b in lesson["blocks"]])
+    return fingerprint([[b["id"], b["kind"], _asked(b)] for b in lesson["blocks"]])
 
 
 def lessons_of(snap):
@@ -301,12 +311,17 @@ def retake_pending(enrollment, block):
 
 def _hold_back(enrollment, block, shown):
     """While a retake is to come, a wrong answer shows its verdict and what was said about the chosen option, not the
-    explanation that gives the right one away."""
+    explanation that gives the right one away.
+
+    The painted cue (the words of the situation that decide it) is a hint as much as a lesson, so a scored question
+    shows it only once it is settled: passed, or no attempt left. A practice question shows it after every answer."""
     if shown.get("passed"):
         return shown
+    if block["data"]["required"] and shown.get("left") != 0:
+        shown = {**shown, "cue": []}
     pending = retake_pending(enrollment, block)
     if pending:
-        shown = {**shown, "explanation": "", "retake": pending}
+        shown = {**shown, "explanation": "", "cue": [], "retake": pending}
     return shown
 
 

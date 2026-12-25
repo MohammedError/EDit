@@ -1451,6 +1451,38 @@ ol:not([class]) { list-style: none; }
   background-position: right, 0 0;
 }
 
+/* The painted cue (decisions.md D8): once an answer is settled, the words of the situation that should have decided it
+   fill one after another, from the side their sentence starts, in a paint light enough to read through. Seen again
+   on a later visit, or with less motion, they are simply painted. */
+@keyframes cue-paint {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+mark.cue {
+  color: inherit;
+  background: linear-gradient(var(--wash-strong), var(--wash-strong)) no-repeat left / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 2px;
+  padding-inline: 0.1em;
+  animation: cue-paint var(--scene) linear both;
+  animation-delay: calc(var(--order, 0) * var(--scene));
+}
+
+[dir="rtl"] mark.cue {
+  background-position: right;
+}
+
+mark.cue[data-still],
+html[data-motion="less"] mark.cue {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  mark.cue { animation: none; }
+}
+
 /* Sources at the end of a lesson: who published it, the reference, and when */
 /* Sources at the end of a lesson: one quiet row the employee opens when they want them (owner request of
    23 December 2026), then who published each reference, the reference, and when. A native details element, so it

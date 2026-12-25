@@ -295,7 +295,7 @@ def test_marking_needs_exactly_the_right_set():
     data = blocks.clean_data("question", {"mode": "multiple", "prompt": "q", "points": 3, "options": [
         {"key": "a", "text": "a", "correct": True}, {"key": "b", "text": "b", "correct": True}, {"key": "c", "text": "c"}]})
     assert blocks.mark(data, ["b", "a"]) | {"feedback": 0, "explanation": 0} == {
-        "passed": True, "score": 3, "points": 3, "feedback": 0, "explanation": 0}
+        "passed": True, "score": 3, "points": 3, "feedback": 0, "explanation": 0, "cue": []}  # no cue written: none painted
     for wrong in (["a"], ["a", "b", "c"], ["c"]):
         assert not blocks.mark(data, wrong)["passed"]
     for invalid in ([], None, "a", ["z"], [["a"]]):

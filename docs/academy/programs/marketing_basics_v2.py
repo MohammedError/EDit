@@ -68,7 +68,7 @@ Set one measurable goal before launch and review the result afterwards"""),
                 ], situation=S("""مسودة منشور تقول
 عرض لكل الناس خصم على كل خدماتنا هذا الأسبوع""",
                                """A draft post says
-An offer for everyone with a discount on all our services this week""")),
+An offer for everyone with a discount on all our services this week"""), cue=S("عرض لكل الناس\nخصم على كل خدماتنا", "An offer for everyone\na discount on all our services")),
                 text("""قبل أن تكتب حدد عميلا بعينه
 من هو وما الذي يحتاجه وأين تصل إليه رسالتك
 وتنصح إدارة المشروعات الصغيرة الأمريكية بأن تكون محددا حين تسمي من تستهدفه وأن تصف جمهورك بالتفصيل""",
@@ -82,7 +82,7 @@ The US Small Business Administration advises being specific about who you target
                            "عميل محدد بحاجة محددة تعرف كيف تخاطبها", "A particular customer with a particular need you know how to address", correct=True),
                     option("الشباب والعائلات والشركات وكل من يحب العناية بسيارته دائما", "Young people and families and companies and everyone who always cares for their car",
                            "جمع فئات مختلفة لا يجعل الرسالة لأحد", "Putting different groups together makes the message for nobody"),
-                ], situation=S("تكتب رسالة لعرض غسيل سيارات يأتي إلى العميل حيث يكون", "You are writing a message for a car wash that comes to the customer wherever they are")),
+                ], situation=S("تكتب رسالة لعرض غسيل سيارات يأتي إلى العميل حيث يكون", "You are writing a message for a car wash that comes to the customer wherever they are"), cue=S("يأتي إلى العميل حيث يكون", "comes to the customer wherever they are")),
                 sources(SBA_RESEARCH, SBA_MARKETING),
             ),
             lesson(T("ما الذي يميز العرض فعلا", "What really sets the offer apart"),
@@ -96,7 +96,7 @@ The US Small Business Administration advises being specific about who you target
                 ], situation=S("""مسودة تقول الأفضل في المدينة
 وأنت تعرف أن الفريق يصل فعلا خلال ساعتين داخل الحي""",
                                """A draft says the best in the city
-And you know the team really does arrive within two hours inside the neighbourhood""")),
+And you know the team really does arrive within two hours inside the neighbourhood"""), cue=S("الأفضل في المدينة\nيصل فعلا خلال ساعتين داخل الحي", "the best in the city\narrive within two hours inside the neighbourhood")),
                 text("""ما يميز العرض يكون شيئا حقيقيا تستطيع أن تثبته
 وتنصح إدارة المشروعات الصغيرة الأمريكية بأن تصف ما يعطي منتجك أو خدمتك أفضلية على المنافسين
 ونظام حماية المستهلك الجديد نشر في 27 نوفمبر 2026 ويعمل به بعد 180 يوما من نشره
@@ -122,7 +122,7 @@ Can the customer check it"""),
                            "الجائزة الحقيقية ميزة تثبتها والمخترعة تضليل", "A real award is an advantage you can prove and an invented one is misleading", correct=True),
                     option("أن يكتب أنها من أفضل الخدمات المعتمدة في المملكة", "To write that it is one of the best approved services in the Kingdom",
                            "عبارة توحي باعتماد غير موجود فتضلل العميل", "Wording that suggests an approval that does not exist misleads the customer"),
-                ], situation=S("زميلك يقترح أن يضيف إلى الإعلان أن الخدمة حائزة على جائزة جودة ليقوي الرسالة", "A colleague suggests adding to the ad that the service won a quality award to make the message stronger")),
+                ], situation=S("زميلك يقترح أن يضيف إلى الإعلان أن الخدمة حائزة على جائزة جودة ليقوي الرسالة", "A colleague suggests adding to the ad that the service won a quality award to make the message stronger"), cue=S("حائزة على جائزة جودة", "won a quality award")),
                 sources(SBA_MARKETING, SBA_RESEARCH, CONSUMER_LAW),
             ),
         ),
@@ -184,7 +184,7 @@ Show the full price including any extra fees"""),
                 ], situation=S("""مسودة تقول بلا رسوم
 وكل طلب تضاف إليه رسوم خدمة 15 ريالا عند الدفع""",
                                """A draft says no fees
-And every order gets a 15 riyal service fee at checkout""")),
+And every order gets a 15 riyal service fee at checkout"""), cue=S("بلا رسوم\nرسوم خدمة 15 ريالا عند الدفع", "no fees\na 15 riyal service fee at checkout")),
                 sources(CONSUMER_LAW, FTC_FAQ, FTC_ADVERTISING),
             ),
             lesson(T("التوصيات والمراجعات", "Endorsements and reviews"),
@@ -198,7 +198,7 @@ And every order gets a 15 riyal service fee at checkout""")),
                 ], situation=S("""صانعة محتوى اتفقت معها الشركة على منشور عن عرضها مقابل مبلغ
 ومسودة المنشور تتحدث عن العرض كأنها تجربة شخصية ولا تقول إنه إعلان""",
                                """A content creator agreed with the company to post about its offer for a fee
-The draft post talks about the offer as a personal experience and does not say it is an ad""")),
+The draft post talks about the offer as a personal experience and does not say it is an ad"""), cue=S("مقابل مبلغ\nولا تقول إنه إعلان", "to post about its offer for a fee\ndoes not say it is an ad")),
                 text("""نظام حماية المستهلك الجديد نشر في 27 نوفمبر 2026 ويعمل به بعد 180 يوما من نشره
 وفيه أن نشر محتوى يروج لمنتج بطلب من صاحبه دون أن يقال بوضوح إنه إعلان ممارسة مجحفة
 وكذلك التعليقات والآراء الزائفة وتحريف آراء المستهلكين للترويج لمنتج أو تكليف غيرك بذلك
@@ -224,7 +224,7 @@ Do not delay only the negative reviews and do not hide them"""),
                            "رفضت تقييمات لا تقوم على تجربة حقيقية", "You turned down reviews that rest on no real experience", correct=True),
                     option("نكتبها بأسماء مستعارة حتى تبدو من عملاء", "We write them under made up names so they look like customers",
                            "التعليقات الزائفة تضلل من يقرؤها ولو كانت المنتجات جيدة ويمنعها النظام الجديد حين يعمل به", "Fake comments mislead the people who read them even if the products are good and the new law bans them once it takes effect"),
-                ], situation=S("زميل يقترح أن يكتب الفريق تقييمات بخمس نجوم لمنتجات الشركة الجديدة على صفحة المتجر قبل أن يجربها أحد", "A colleague suggests the team write five star reviews for the new company products on the store page before anyone has tried them")),
+                ], situation=S("زميل يقترح أن يكتب الفريق تقييمات بخمس نجوم لمنتجات الشركة الجديدة على صفحة المتجر قبل أن يجربها أحد", "A colleague suggests the team write five star reviews for the new company products on the store page before anyone has tried them"), cue=S("تقييمات بخمس نجوم\nقبل أن يجربها أحد", "write five star reviews\nbefore anyone has tried them")),
                 sources(CONSUMER_LAW, FTC_ENDORSEMENTS, MEDIA_AUTHORITY, MAWTHOOQ),
             ),
         ),
@@ -240,7 +240,7 @@ Do not delay only the negative reviews and do not hide them"""),
                 ], situation=S("""عندك قائمة أرقام جمعها الفريق في معرض لسحب على جائزة
 ولم يسأل أحد من سجل هل يريد تلقي العروض""",
                                """You have a list of numbers the team collected at an exhibition for a prize draw
-Nobody asked the people who signed up whether they wanted offers""")),
+Nobody asked the people who signed up whether they wanted offers"""), cue=S("لسحب على جائزة\nولم يسأل أحد من سجل هل يريد تلقي العروض", "for a prize draw\nNobody asked the people who signed up whether they wanted offers")),
                 text("""نظام حماية البيانات الشخصية نافذ اليوم
 ولا يجيز استعمال أرقام الناس وعناوينهم لإرسال مواد دعائية إلا بموافقتهم
 ومع طريقة واضحة يطلبون بها التوقف
@@ -276,7 +276,7 @@ If you do not know whether the customer agreed ask your manager before sending""
                            "الطلب يعني التوقف الآن لا بعد رسالة أخرى", "The request means stop now and not after one more message"),
                     option("أنقله إلى قائمة عروض أخرى أقل تكرارا", "Move him to another offers list that sends less often",
                            "أراد أن تتوقف الرسائل لا أن تقل", "He wanted the messages to stop and not to become fewer"),
-                ], situation=S("رد عميل على رسالة عرض بكلمتين أوقفوا رسائلكم", "A customer replied to an offer message with two words stop messaging")),
+                ], situation=S("رد عميل على رسالة عرض بكلمتين أوقفوا رسائلكم", "A customer replied to an offer message with two words stop messaging"), cue=S("أوقفوا رسائلكم", "stop messaging")),
                 sources(PDPL, PDPL_REGULATION, CONSUMER_LAW),
             ),
         ),
@@ -317,7 +317,7 @@ Your manager asks what the team wants from it""")),
                            "ذكر العلاقة وسؤال المدير عن القواعد", "Stating the relationship and asking the manager about the rules", correct=True),
                     option("أن يكتب في آخره أن هذا رأيه الشخصي", "To add at the end that this is his personal opinion",
                            "الرأي الشخصي لا يكشف أنه يعمل في الشركة صاحبة العرض", "Calling it personal opinion does not reveal he works for the company behind the offer"),
-                ], situation=S("زميلك كتب على حسابه الشخصي منشورا يمدح عرضا للشركة ولم يذكر أنه يعمل فيها", "A colleague wrote a post on his personal account praising a company offer and did not say he works there")),
+                ], situation=S("زميلك كتب على حسابه الشخصي منشورا يمدح عرضا للشركة ولم يذكر أنه يعمل فيها", "A colleague wrote a post on his personal account praising a company offer and did not say he works there"), cue=S("ولم يذكر أنه يعمل فيها", "did not say he works there")),
                 practice(T("ماذا تقول عن الحملة", "What do you say about the campaign"), [
                     option("أقول إنها نجحت بآلاف الإعجابات", "Say it worked with thousands of likes",
                            "الإعجاب لا يقول هل جاءت الحملة بما أرادته الشركة", "Likes do not say whether the campaign brought what the company wanted"),
@@ -330,7 +330,7 @@ Your manager asks what the team wants from it""")),
 وتكلفتها معروفة وكذلك الحجوزات التي جاءت عبر رابطها""",
                                """Your manager says last month campaign worked
 The post got thousands of likes
-Its cost is known and so are the bookings that came through its link""")),
+Its cost is known and so are the bookings that came through its link"""), cue=S("حصل على آلاف الإعجابات\nوتكلفتها معروفة وكذلك الحجوزات", "thousands of likes\nIts cost is known and so are the bookings")),
                 practice(T("ماذا تكتب", "What do you write"), [
                     option("يثق بنا الآلاف", "Thousands trust us",
                            "رقم لا تستطيع أن تثبته فهو ادعاء دون دليل", "A number you cannot prove is a claim without evidence"),
@@ -341,7 +341,7 @@ Its cost is known and so are the bookings that came through its link""")),
                 ], situation=S("""مسودة تقول يثق بنا الآلاف
 وسجل الفريق يقول إن عدد العملاء نحو أربعمئة وخمسين""",
                                """A draft says thousands trust us
-And the team records say there are about four hundred and fifty customers""")),
+And the team records say there are about four hundred and fifty customers"""), cue=S("يثق بنا الآلاف\nنحو أربعمئة وخمسين", "thousands trust us\nabout four hundred and fifty customers")),
                 practice(T("ماذا تقترح", "What do you suggest"), [
                     option("أوافق على الاتصال بخدمة العملاء في ساعات الدوام", "Agree to calling customer service in working hours",
                            "الاتصال في ساعات الدوام أصعب من علامة في الموقع", "A call in working hours is harder than ticking a box on the website"),
@@ -352,7 +352,7 @@ And the team records say there are about four hundred and fifty customers""")),
                 ], situation=S("""مسودة رسالة عروض لعملاء وافقوا عليها بعلامة في موقعنا
 وزميلك يريد أن يكون التوقف بالاتصال بخدمة العملاء في ساعات الدوام""",
                                """A draft offers message for customers who agreed to it by ticking a box on our website
-A colleague wants stopping to be by calling customer service in working hours""")),
+A colleague wants stopping to be by calling customer service in working hours"""), cue=S("وافقوا عليها بعلامة في موقعنا\nبالاتصال بخدمة العملاء في ساعات الدوام", "ticking a box on our website\ncalling customer service in working hours")),
                 notice("""قبل أن تخرج رسالة باسم الشركة اسأل
 لمن كتبتها وما حاجته
 ما الميزة التي أستطيع أن أثبتها
@@ -391,7 +391,7 @@ If you are one right answer short the ones you got wrong come back after three d
 والنصف الآخر أفراد يطلبون أحيانا ويقارنون الأسعار""",
                                """Your manager asks you to write to all our customers about a new delivery service with fixed times and a lower price than our current one
 Half our customers are companies that order delivery every day at a set time
-The other half are individuals who order now and then and compare prices"""), attempts=1),
+The other half are individuals who order now and then and compare prices"""), attempts=1, cue=S("شركات تطلب التوصيل كل يوم في وقت محدد\nأفراد يطلبون أحيانا ويقارنون الأسعار", "companies that order delivery every day at a set time\nindividuals who order now and then and compare prices")),
                 question(T("أي صياغة تختار", "Which wording do you choose"), [
                     option("ضماننا أطول من ضمان أغلب المنافسين في السوق", "Our warranty is longer than that of most rivals on the market",
                            "لا يعرف العميل أي منافسين تقصد", "The customer cannot tell which rivals you mean"),
@@ -403,7 +403,7 @@ The other half are individuals who order now and then and compare prices"""), at
                    situation=S("""زميلك يريد إعلانا يقارن جهازكم بجهاز منافس معروف في المتاجر نفسها
 وضمان جهازكم سنتان وضمان جهاز المنافس سنة كما في موقعيهما""",
                                """A colleague wants an ad comparing your appliance with a well known rival sold in the same stores
-Your warranty is two years and the rival warranty is one year as both websites show"""), attempts=1),
+Your warranty is two years and the rival warranty is one year as both websites show"""), attempts=1, cue=S("بجهاز منافس معروف في المتاجر نفسها\nكما في موقعيهما", "a well known rival sold in the same stores\nas both websites show")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أنشرها الآن وأطلب من المورد تقرير الاختبار", "Post it now and ask the supplier for the test report",
                            "التقرير يصل بعد أن يقرأ العملاء الرقم", "The report arrives after customers have read the figure"),
@@ -415,7 +415,7 @@ Your warranty is two years and the rival warranty is one year as both websites s
                    situation=S("""مسودة لمنظف جديد تقول يقضي على 99 بالمئة من الجراثيم
 ولا يوجد عندكم تقرير اختبار""",
                                """A draft for a new cleaner says it kills 99 percent of germs
-And you have no test report"""), attempts=1),
+And you have no test report"""), attempts=1, cue=S("يقضي على 99 بالمئة من الجراثيم\nولا يوجد عندكم تقرير اختبار", "kills 99 percent of germs\nyou have no test report")),
                 question(T("ماذا تقول لزميلك", "What do you tell your colleague"), [
                     option("أطلب أن يذكر الإعلان مبلغ التجديد وشرط الإلغاء بجانب الريال", "Ask that the ad state the renewal amount and the cancelling condition next to the one riyal",
                            "السعر وشرط الإلغاء أمام العميل قبل أن يشترك", "The price and the cancelling condition are in front of the customer before signing up", correct=True),
@@ -429,7 +429,7 @@ And you have no test report"""), attempts=1),
 وزميلك يقول إن ذلك كله مكتوب في صفحة الشروط""",
                                """A draft ad says subscribe for one riyal
 The subscription renews automatically after a month at 49 riyals and cancelling needs a month of notice
-A colleague says all of that is written on the terms page"""), attempts=1),
+A colleague says all of that is written on the terms page"""), attempts=1, cue=S("يتجدد تلقائيا بعد شهر بمبلغ 49 ريالا\nوالإلغاء يحتاج إشعارا قبل شهر\nمكتوب في صفحة الشروط", "renews automatically after a month at 49 riyals\ncancelling needs a month of notice\nwritten on the terms page")),
                 question(T("ماذا تطلب", "What do you ask for"), [
                     option("أن يذكر في تعليق تحت المنشور أنه هدية وأن المنشور ترويجي", "That he says in a comment under the post that it was a gift and the post is promotional",
                            "التعليق تحت المنشور قد لا يراه القارئ", "A comment under the post may go unseen"),
@@ -441,7 +441,7 @@ A colleague says all of that is written on the terms page"""), attempts=1),
                    situation=S("""أرسلت الشركة منتجا مجانا إلى صانع محتوى ليجربه ويكتب عنه
 ومسودة منشوره تمدح المنتج ولا تذكر أنه وصله من الشركة""",
                                """The company sent a product free to a content creator to try and write about
-His draft post praises the product and does not say it came from the company"""), attempts=1),
+His draft post praises the product and does not say it came from the company"""), attempts=1, cue=S("منتجا مجانا إلى صانع محتوى\nولا تذكر أنه وصله من الشركة", "sent a product free to a content creator\ndoes not say it came from the company")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطلب من الموظفين الذين اشتروه أن يكتبوا تجربتهم كأي عميل", "Ask the staff who bought it to write about their experience like any customer",
                            "تقييم الموظف يذكر أنه يعمل في الشركة", "A review from a staff member says that they work for the company"),
@@ -453,7 +453,7 @@ His draft post praises the product and does not say it came from the company""")
                    situation=S("""صفحة المتجر فيها تقييمات سلبية لمنتج عالجتم مشكلته
 ويطلب منك تحسين صورة الصفحة قبل حملة""",
                                """The store page has negative reviews of a product whose problem you have fixed
-You are asked to make the page look better before a campaign"""), attempts=1),
+You are asked to make the page look better before a campaign"""), attempts=1, cue=S("تقييمات سلبية لمنتج عالجتم مشكلته\nتحسين صورة الصفحة قبل حملة", "negative reviews of a product whose problem you have fixed\nmake the page look better before a campaign")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أضيف من قبل منهم شروط الخدمة عند الطلب", "Add those of them who accepted the service terms when ordering",
                            "قبول شروط الخدمة لا يعني بالضرورة الموافقة على العروض", "Accepting the service terms does not necessarily mean agreeing to offers"),
@@ -462,7 +462,7 @@ You are asked to make the page look better before a campaign"""), attempts=1),
                     option("أسأل مديري هل يجوز إرسال العروض إليهم قبل أن أضيفهم", "Ask my manager whether we may send them offers before adding them",
                            "لم تعرف هل يجوز الإرسال إليهم فسألت قبل أن تضيفهم", "You did not know whether they may get offers so you asked before adding them", correct=True),
                 ], explanation=S("إن لم تعرف هل يجوز إرسال العروض إلى أحد فاسأل مديرك قبل أن ترسل واذكر اسم الجهة المرسلة بوضوح", "If you do not know whether someone may be sent offers ask your manager before sending and name the sender clearly"),
-                   situation=S("زميلك يريد أن يضيف إلى قائمة رسائل العروض عملاء أعطونا أرقامهم لإشعارات التوصيل", "A colleague wants to add to the offers list customers who gave us their numbers for delivery updates"), attempts=1),
+                   situation=S("زميلك يريد أن يضيف إلى قائمة رسائل العروض عملاء أعطونا أرقامهم لإشعارات التوصيل", "A colleague wants to add to the offers list customers who gave us their numbers for delivery updates"), attempts=1, cue=S("أعطونا أرقامهم لإشعارات التوصيل", "gave us their numbers for delivery updates")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أسجل طلبه وأوقف الإرسال إليه بعد نهاية الحملة الحالية", "Note his request and stop sending to him after the current campaign ends",
                            "أسبوع الحملة رسائل لم يعد يريدها", "The campaign week means messages he no longer wants"),
@@ -474,7 +474,7 @@ You are asked to make the page look better before a campaign"""), attempts=1),
                    situation=S("""عميل قال لك في المعرض إنه لا يريد رسائل العروض بعد اليوم
 والحملة الحالية تنتهي بعد أسبوع""",
                                """A customer told you at the exhibition that he does not want offer messages any more
-The current campaign ends in a week"""), attempts=1),
+The current campaign ends in a week"""), attempts=1, cue=S("لا يريد رسائل العروض بعد اليوم\nوالحملة الحالية تنتهي بعد أسبوع", "does not want offer messages any more\nThe current campaign ends in a week")),
                 question(T("أي خطة تختار", "Which plan do you choose"), [
                     option("نحدد قبل الإطلاق رقما لزيارات صفحة العرض ونحكم به في آخر الشهر", "Set a target number of visits to the offer page before launch and judge by it at the end of the month",
                            "الزيارة لا تعني أن الزائر طلب شيئا", "A visit does not mean the visitor ordered anything"),
@@ -486,7 +486,7 @@ The current campaign ends in a week"""), attempts=1),
                    situation=S("""فريقك يطلق عرضا موسميا لمدة شهر على وجبات الإفطار في رمضان
 ومديرك يريد أن يعرف بعدها هل كان يستحق""",
                                """Your team is launching a one month seasonal offer on iftar meals in Ramadan
-Your manager wants to know afterwards whether it was worth it"""), attempts=1),
+Your manager wants to know afterwards whether it was worth it"""), attempts=1, cue=S("ومديرك يريد أن يعرف بعدها هل كان يستحق", "wants to know afterwards whether it was worth it")),
                 sources(SBA_RESEARCH, SBA_MARKETING, CONSUMER_LAW, FTC_FAQ, FTC_ENDORSEMENTS, MAWTHOOQ, PDPL, PDPL_REGULATION),
             ),
         ),

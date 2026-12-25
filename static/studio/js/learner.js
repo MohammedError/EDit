@@ -86,9 +86,42 @@ function settle(el, reply) {
   drawHere();
 }
 
+// The painted cue (decisions.md D8): once an answer is settled, the words of the situation that should have decided it
+// fill like the course picture, from the side their sentence starts. The server sends them only when they may be seen.
+function clearCue(situation) {
+  if (!situation) return;
+  situation.querySelectorAll("mark.cue").forEach((mark) => mark.replaceWith(...mark.childNodes));
+  situation.normalize();
+}
+
+function paintCue(situation, phrases, still) {
+  clearCue(situation);
+  if (!situation) return [];
+  const found = [];
+  phrases.forEach((phrase) => {
+    const walker = document.createTreeWalker(situation, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const at = node.parentElement.closest("mark") ? -1 : node.data.indexOf(phrase);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, at);
+      range.setEnd(node, at + phrase.length);
+      const mark = document.createElement("mark");
+      mark.className = "cue";
+      if (still) mark.dataset.still = "";
+      else mark.style.setProperty("--order", String(found.length));
+      range.surroundContents(mark);
+      found.push(phrase);
+      break;
+    }
+  });
+  return found;
+}
+
 for (const form of document.querySelectorAll("[data-activity=question]")) {
   const button = form.querySelector("button");
   const result = form.querySelector(".result");
+  const situation = form.querySelector(".activity__situation");
   const inputs = [...form.querySelectorAll("input[name=answer]")];
   const limit = Number(form.dataset.attempts) || Infinity;
   const ask = button.textContent;
@@ -116,9 +149,14 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
     });
     const heard = line(reply.feedback.map((f) => f.text).join(" "));
     heard.className = "sr-only";
-    result.replaceChildren(verdict, heard, ...(reply.explanation ? [line(reply.explanation)] : []),
-      ...(reply.left_text ? [line(reply.left_text)] : []));
     const out = preview ? used >= limit : reply.left === 0;
+    // A scored question still open keeps its cue back (the server already does so for learners; the preview counts here)
+    const open = form.hasAttribute("data-required") && !reply.passed && !out;
+    const painted = open ? [] : paintCue(situation, reply.cue || [], Boolean(before));
+    const cue = line([button.dataset.cue, ...painted].join("\n"));
+    cue.className = "sr-only";
+    result.replaceChildren(verdict, heard, ...(painted.length ? [cue] : []), ...(reply.explanation ? [line(reply.explanation)] : []),
+      ...(reply.left_text ? [line(reply.left_text)] : []));
     const hadFocus = document.activeElement === button;
     button.hidden = reply.passed || out;
     button.textContent = button.dataset.again;
@@ -128,6 +166,7 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
 
   const reset = () => {
     marked = false;
+    clearCue(situation);
     result.replaceChildren();
     delete result.dataset.passed;
     inputs.forEach((i) => { i.disabled = false; i.checked = false; delete i.closest(".choice").dataset.mark; });

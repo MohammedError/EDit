@@ -120,7 +120,7 @@ Is it a consequential decision that should stay with a person such as hiring or 
 وبقي السؤال الأول""",
                                """Her manager asked her for a summary of a published sixty page engineering report in a field she does not know
 She answered the second and third questions since the report is public and the decision belongs to her manager
-The first question is left""")),
+The first question is left"""), cue=S("لتقرير هندسي منشور\nفي مجال لا تعرفه", "a published sixty page engineering report\nin a field she does not know")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("تكتب الأداة الرأي كاملا وأوقعه أنا", "The tool writes the whole view and I sign it",
                            "التوقيع لا يجعل القرار قرارك والقرار المؤثر يبقى عند إنسان", "Signing does not make it your decision and a consequential decision stays with a person"),
@@ -128,7 +128,7 @@ The first question is left""")),
                            "القرار عندك وبياناته لا تدخل الأداة", "The decision stays with you and his data does not go into the tool", correct=True),
                     option("ألصق ملفه وأطلب تقييمه ثم أراجع النتيجة", "Paste his file and ask for an assessment and then review it",
                            "الملف فيه بيانات شخصية والمراجعة بعدها قد لا تعيد القرار إليك", "The file holds personal data and reviewing afterwards may not give the decision back to you"),
-                ], situation=S("مديرك يطلب منك رأيا مكتوبا في تجديد عقد موظف في فريقك", "Your manager asks you for a written view on renewing the contract of an employee in your team")),
+                ], situation=S("مديرك يطلب منك رأيا مكتوبا في تجديد عقد موظف في فريقك", "Your manager asks you for a written view on renewing the contract of an employee in your team"), cue=S("تجديد عقد موظف في فريقك", "renewing the contract of an employee in your team")),
                 sources(NIST, HBS, UK_PLAYBOOK, UNESCO, PDPL),
             ),
             lesson(T("ما لا يدخل الأداة", "What stays out of the tool"),
@@ -170,7 +170,7 @@ Removing the name alone may not be enough because the tool may work out who the 
                 ], situation=S("""تريد من أداة مجانية على الإنترنت أن ترتب جدول أسعار العقود السرية مع العملاء
 وشركتك لم تعتمد هذه الأداة""",
                                """You want a free online tool to sort the table of confidential contract prices with customers
-Your company has not approved this tool""")),
+Your company has not approved this tool"""), cue=S("جدول أسعار العقود السرية\nوشركتك لم تعتمد هذه الأداة", "the table of confidential contract prices\nYour company has not approved this tool")),
                 sources(OPENAI_DATA, PDPL, PDPL_GUIDE, NIST, UK_PLAYBOOK, UK_JUDICIARY),
             ),
         ),
@@ -214,7 +214,7 @@ Write an apology to a customer whose shipment was three days late because of cus
                            "الطلب نفسه لا يعطي الأداة شيئا جديدا تبني عليه", "The same request gives the tool nothing new to work from"),
                     option("اختصره في خمسة أسطر بنبرة ودودة", "Cut it to five lines in a friendly tone",
                            "متابعة تقول ما الذي تغيره بالضبط", "A follow up that says exactly what to change", correct=True),
-                ], situation=S("جاءك ناتج طويل في صفحة كاملة وبلغة رسمية جدا وأنت تريد رسالة قصيرة ودودة", "The output came back a full page long in very formal language and you want a short friendly message")),
+                ], situation=S("جاءك ناتج طويل في صفحة كاملة وبلغة رسمية جدا وأنت تريد رسالة قصيرة ودودة", "The output came back a full page long in very formal language and you want a short friendly message"), cue=S("طويل في صفحة كاملة وبلغة رسمية جدا\nرسالة قصيرة ودودة", "a full page long in very formal language\na short friendly message")),
                 sources(MICROSOFT_PROMPTS, OPENAI_PROMPTS),
             ),
         ),
@@ -249,7 +249,7 @@ The output can carry bias and its quality can be lower in languages other than E
                    situation=S("""طلبت من الأداة رسالة للعملاء عن قاعدة جديدة
 فجاءت فيها مادة من نظام برقمها ونسبة للشركات الملتزمة واسم تقرير حكومي واسم شركتك في التوقيع""",
                                """You asked the tool for a message to customers about a new rule
-It came back with a numbered article of a law and a share of compliant companies and the name of a government report and your company name in the signature"""), mode="multiple"),
+It came back with a numbered article of a law and a share of compliant companies and the name of a government report and your company name in the signature"""), mode="multiple", cue=S("مادة من نظام برقمها\nونسبة للشركات الملتزمة\nواسم تقرير حكومي", "a numbered article of a law\na share of compliant companies\nthe name of a government report")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("أنشره كما كتبته الأداة", "Post it as the tool wrote it",
                            "ما ينشر باسم الشركة تراجعه أنت قبل أن يخرج ولو كتبته الأداة", "What goes out in the name of the company is yours to review before it goes out even if the tool wrote it"),
@@ -257,7 +257,7 @@ It came back with a numbered article of a law and a share of compliant companies
                            "الناتج قد يحمل تحيزا فتراجعه قبل أن يخرج", "The output can carry bias so you review it before it goes out", correct=True),
                     option("أسأل الأداة هل الإعلان عادل وأنشره إن قالت نعم", "Ask the tool whether the ad is fair and post it if it says yes",
                            "سؤال الأداة عن ناتجها لا يغني عن مراجعتك أنت", "Asking the tool about its own output does not replace your own review"),
-                ], situation=S("طلبت إعلان وظيفة فجاء يفضل الشباب حديثي التخرج دون أن تطلب ذلك والوظيفة لا تحتاجه", "You asked for a job ad and it came back favouring young recent graduates without being asked and the job does not need that")),
+                ], situation=S("طلبت إعلان وظيفة فجاء يفضل الشباب حديثي التخرج دون أن تطلب ذلك والوظيفة لا تحتاجه", "You asked for a job ad and it came back favouring young recent graduates without being asked and the job does not need that"), cue=S("يفضل الشباب حديثي التخرج\nوالوظيفة لا تحتاجه", "favouring young recent graduates\nthe job does not need that")),
                 sources(NIST, CITATIONS, OPENAI_TRUTH, AUTOMATION_BIAS, MICROSOFT_DATA, UK_PLAYBOOK, OECD, UK_JUDICIARY),
             ),
             lesson(T("اسمك على العمل", "Your name on the work"),
@@ -281,7 +281,7 @@ Whether your company requires that is a question for your management"""),
                 ], situation=S("""أرسلت أمس تقريرا شهريا ساعدتك فيه الأداة
 واكتشفت اليوم أن فيه رقما خاطئا للمبيعات""",
                                """Yesterday you sent a monthly report the tool helped you write
-Today you found it has a wrong sales figure""")),
+Today you found it has a wrong sales figure"""), cue=S("أرسلت أمس تقريرا شهريا\nفيه رقما خاطئا للمبيعات", "Yesterday you sent a monthly report\nit has a wrong sales figure")),
                 sources(UNESCO, OECD, UK_PLAYBOOK, UK_JUDICIARY, NIST),
             ),
         ),
@@ -303,7 +303,7 @@ Whom do I tell if I entered data I should not have or an error from the tool wen
                            "التسجيل ولو كان قصيرا فيه أصوات الحاضرين وما قالوه", "Even a short recording holds the voices of those present and what they said"),
                     option("أستعملها مثل زملاء كثيرين يستعملونها", "Use it like the many colleagues who already do",
                            "كثرة المستعملين لا تجعل الأداة معتمدة", "Many users do not make a tool approved"),
-                ], situation=S("زميل يوصيك بأداة جديدة تلخص الاجتماعات المسجلة والشركة لم تقل عنها شيئا", "A colleague recommends a new tool that summarises recorded meetings and the company has said nothing about it")),
+                ], situation=S("زميل يوصيك بأداة جديدة تلخص الاجتماعات المسجلة والشركة لم تقل عنها شيئا", "A colleague recommends a new tool that summarises recorded meetings and the company has said nothing about it"), cue=S("تلخص الاجتماعات المسجلة\nوالشركة لم تقل عنها شيئا", "summarises recorded meetings\nthe company has said nothing about it")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("أسأل الأداة هل هي متأكدة من التواريخ", "Ask the tool whether it is sure of the dates",
                            "الأداة قد تبدو واثقة وهي مخطئة", "The tool can sound sure even when it is wrong"),
@@ -311,7 +311,7 @@ Whom do I tell if I entered data I should not have or an error from the tool wen
                            "التواريخ تتحقق منها من مصدرها", "Dates are checked against their source", correct=True),
                     option("أعتمد مواعيد العام الماضي التي أعرفها جيدا من عملي", "Use the deadlines from last year that I know well from work",
                            "الافتراض ليس تحققا والمواعيد قد تتغير", "Assuming is not checking and dates can change"),
-                ], situation=S("طلبت من الأداة جدولا بمواعيد تقديم الإقرارات الحكومية لهذا العام", "You asked the tool for a table of the deadlines for government filings for this year")),
+                ], situation=S("طلبت من الأداة جدولا بمواعيد تقديم الإقرارات الحكومية لهذا العام", "You asked the tool for a table of the deadlines for government filings for this year"), cue=S("مواعيد تقديم الإقرارات الحكومية", "the deadlines for government filings")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("أذكر ذلك إن سألني أحد عنه", "Mention it if someone asks me",
                            "القاعدة تطلب الذكر في التقرير لا عند السؤال", "The rule asks for it in the report and not only when asked"),
@@ -319,7 +319,7 @@ Whom do I tell if I entered data I should not have or an error from the tool wen
                            "أفصحت كما تطلب شركتك", "You disclosed as your company requires", correct=True),
                     option("لا أذكره بعد أن راجعته وعدلته", "Leave it out since I reviewed and edited it",
                            "المراجعة واجبة لكنها لا تلغي ما تطلبه شركتك من إفصاح", "Reviewing is required but it does not cancel the disclosure your company asks for"),
-                ], situation=S("شركتك تطلب أن يذكر في التقارير ما كتب بمساعدة الأداة وقد استعملتها في قسم من تقريرك", "Your company requires reports to state what was written with help from the tool and you used it for one section of your report")),
+                ], situation=S("شركتك تطلب أن يذكر في التقارير ما كتب بمساعدة الأداة وقد استعملتها في قسم من تقريرك", "Your company requires reports to state what was written with help from the tool and you used it for one section of your report"), cue=S("شركتك تطلب أن يذكر في التقارير ما كتب بمساعدة الأداة", "requires reports to state what was written with help from the tool")),
                 sources(NIST, MICROSOFT_DATA, UK_PLAYBOOK, OPENAI_TRUTH),
             ),
             lesson(T("التقييم", "Assessment"),
@@ -344,7 +344,7 @@ If you get seven right the situations you missed open again after three days""")
 والأداة التي في يدك مجانية ولم تعتمدها الشركة""",
                                """You sit on a committee choosing a supplier in a tender and you have the supplier offers which are confidential
 The technical specifications you asked for are published in the tender booklet
-The tool at hand is free and not approved by the company"""), attempts=1),
+The tool at hand is free and not approved by the company"""), attempts=1, cue=S("عروض الموردين وهي سرية\nمنشورة في كراسة المناقصة\nولم تعتمدها الشركة", "the supplier offers which are confidential\nare published in the tender booklet\nnot approved by the company")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطلب ترجمتها من أداتين وأرسل ما تتفقان عليه", "Get it translated by two tools and send what they agree on",
                            "اتفاق أداتين لا يعني أن الترجمة صحيحة", "Two tools agreeing does not mean the translation is right"),
@@ -356,7 +356,7 @@ The tool at hand is free and not approved by the company"""), attempts=1),
                    situation=S("""شريك أجنبي يطلب ترجمة إنجليزية للائحة حكومية منشورة
 وأنت لا تقرأ الإنجليزية القانونية""",
                                """A foreign partner asks for an English translation of a published government regulation
-You do not read legal English"""), attempts=1),
+You do not read legal English"""), attempts=1, cue=S("للائحة حكومية منشورة\nوأنت لا تقرأ الإنجليزية القانونية", "a published government regulation\nYou do not read legal English")),
                 question(T("أي طلب تختار", "Which request do you choose"), [
                     option("اكتب خطة أسبوعين في جدول لكل موظفي الشركة الجدد", "Write a two week plan in a table for all new staff in the company",
                            "موظفو الشركة الجدد أوسع من الفريق الذي تدربه", "New staff across the company are a wider group than the team you are training"),
@@ -374,7 +374,7 @@ You do not read legal English"""), attempts=1),
                     option("أرسله إلى الموظفين كما جاء من الأداة المعتمدة", "Send it to the staff as it came from the approved tool",
                            "اعتماد الأداة لا يجعل لغتها مناسبة لهؤلاء القراء", "Approval of the tool does not make its wording fit these readers"),
                 ], explanation=S("حسن الناتج بمتابعة تقول لمن تكتب وما الذي تغيره", "Improve the output with a follow up that says who it is for and what to change"),
-                   situation=S("جاءك من أداة تعتمدها شركتك شرح لإجراء داخلي مليء بمصطلحات تقنية لا يعرفها الموظفون الذين سيقرؤونه", "A tool your company approves gave you an explanation of an internal procedure full of technical terms the staff who will read it do not know"), attempts=1),
+                   situation=S("جاءك من أداة تعتمدها شركتك شرح لإجراء داخلي مليء بمصطلحات تقنية لا يعرفها الموظفون الذين سيقرؤونه", "A tool your company approves gave you an explanation of an internal procedure full of technical terms the staff who will read it do not know"), attempts=1, cue=S("مليء بمصطلحات تقنية لا يعرفها الموظفون الذين سيقرؤونه", "technical terms the staff who will read it do not know")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطلب من الأداة رابط المصدر الذي أخذت منه الاقتباس وأضعه معه", "Ask the tool for a link to the source it took the quote from and add it",
                            "طلبت من الأداة أن تشهد لنفسها", "You asked the tool to vouch for itself"),
@@ -383,7 +383,7 @@ You do not read legal English"""), attempts=1),
                     option("أعيد صياغة الاقتباس بكلماتي", "Reword the quote in my own words",
                            "إعادة الصياغة لا تجعل كلاما مختلقا صحيحا", "Rewording does not make made up words true"),
                 ], explanation=S("الأداة قد تختلق الاقتباسات والمراجع فتحقق منها من مصدرها قبل أن تستعملها", "The tool can invent quotes and references so check them against their source before you use them"),
-                   situation=S("كتبت الأداة في رد على عميل اقتباسا منسوبا إلى مسؤول في جهة حكومية يؤيد موقفكم", "In a reply to a customer the tool wrote a quote attributed to an official at a government body supporting your position"), attempts=1),
+                   situation=S("كتبت الأداة في رد على عميل اقتباسا منسوبا إلى مسؤول في جهة حكومية يؤيد موقفكم", "In a reply to a customer the tool wrote a quote attributed to an official at a government body supporting your position"), attempts=1, cue=S("اقتباسا منسوبا إلى مسؤول في جهة حكومية", "a quote attributed to an official at a government body")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أحذف السؤالين وأراجع بقية الأسئلة على متطلبات الوظيفة", "Remove the two questions and check the rest against what the job requires",
                            "حذفت ما لا تحتاجه الوظيفة وراجعت الباقي بنفسك", "You removed what the job does not need and reviewed the rest yourself", correct=True),
@@ -392,7 +392,7 @@ You do not read legal English"""), attempts=1),
                     option("أبقي السؤالين وأطرحهما على كل المرشحين بالتساوي", "Keep the two questions and ask them of every candidate equally",
                            "طرح السؤال على الجميع لا يجعل سؤالا لا تحتاجه الوظيفة عادلا", "Asking everyone does not make a question fair when the job does not need it"),
                 ], explanation=S("الناتج قد يحمل تحيزا فراجعه على ما تحتاجه المهمة قبل أن تستعمله", "The output can carry bias so check it against what the task needs before you use it"),
-                   situation=S("طلبت من الأداة أسئلة مقابلة لوظيفة محاسب فجاء فيها سؤال عن الحالة الاجتماعية وسؤال عن خطط الإنجاب", "You asked the tool for interview questions for an accountant role and it included a question on marital status and one on plans to have children"), attempts=1),
+                   situation=S("طلبت من الأداة أسئلة مقابلة لوظيفة محاسب فجاء فيها سؤال عن الحالة الاجتماعية وسؤال عن خطط الإنجاب", "You asked the tool for interview questions for an accountant role and it included a question on marital status and one on plans to have children"), attempts=1, cue=S("سؤال عن الحالة الاجتماعية\nوسؤال عن خطط الإنجاب", "a question on marital status\none on plans to have children")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أحذف عمود الأسماء من الجدول وألصق الباقي في الأداة", "Delete the names column from the table and paste the rest into the tool",
                            "الرواتب مع القسم والمسمى قد تكشف أصحابها", "Salaries with department and title may reveal who they belong to"),
@@ -404,7 +404,7 @@ You do not read legal English"""), attempts=1),
                    situation=S("""تريد رسوما بيانية من جدول رواتب الموظفين فيه الأسماء والأقسام والمسميات
 والأداة التي في يدك مجانية على الإنترنت ولم تعتمدها الشركة""",
                                """You want charts from a staff salary table with names and departments and job titles
-The tool at hand is free and online and not approved by the company"""), attempts=1),
+The tool at hand is free and online and not approved by the company"""), attempts=1, cue=S("جدول رواتب الموظفين فيه الأسماء\nولم تعتمدها الشركة", "a staff salary table with names\nnot approved by the company")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أؤجل البريد حتى تعتمد الشركة الإضافة", "Put off the email until the company approves the extension",
                            "التأجيل يؤخر بريدا لا علاقة لموعده باعتماد الأداة", "Putting it off delays an email whose timing has nothing to do with approving the tool"),
@@ -416,7 +416,7 @@ The tool at hand is free and online and not approved by the company"""), attempt
                    situation=S("""تكتب بريدا داخليا عن زيادة أسعار لم تعلن بعد
 وفي متصفحك إضافة كتابة بالذكاء الاصطناعي ثبتها زميل ولم تعتمدها الشركة""",
                                """You are writing an internal email about a price increase not yet announced
-Your browser has an AI writing extension a colleague installed and the company has not approved"""), attempts=1),
+Your browser has an AI writing extension a colleague installed and the company has not approved"""), attempts=1, cue=S("زيادة أسعار لم تعلن بعد\nولم تعتمدها الشركة", "a price increase not yet announced\nthe company has not approved")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أرسل النسخة المعدلة دون أن أذكر الخطأ", "Send the corrected copy without mentioning the mistake",
                            "صمتك عن الخطأ يترك العميل يقارن النسختين وحده", "Saying nothing about the error leaves the customer to compare the two versions alone"),
@@ -428,7 +428,7 @@ Your browser has an AI writing extension a colleague installed and the company h
                    situation=S("""عميل نبهك إلى أن رقما في عرض أرسلته له أمس خاطئ وقد كتبته بمساعدة الأداة
 وزميلك يقترح أن ترسل نسخة معدلة دون أن تذكر الخطأ""",
                                """A customer pointed out that a figure in an offer you sent him yesterday is wrong and you wrote it with help from the tool
-A colleague suggests sending a corrected copy without mentioning the mistake"""), attempts=1),
+A colleague suggests sending a corrected copy without mentioning the mistake"""), attempts=1, cue=S("أن رقما في عرض أرسلته له أمس خاطئ\nدون أن تذكر الخطأ", "a figure in an offer you sent him yesterday is wrong\nwithout mentioning the mistake")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أقول له نعم ونحن نراجع كل ما تكتبه الأداة", "Tell him yes and that we review everything the tool writes",
                            "قلت ما لا تعرف أنه صحيح", "You said something you do not know to be true"),
@@ -437,7 +437,7 @@ A colleague suggests sending a corrected copy without mentioning the mistake""")
                     option("أسأل إدارتي عن قاعدة الشركة ثم أجيبه", "Ask my management about the company rule and then answer him",
                            "الإفصاح قرار للشركة فتسأل عنه قبل أن تجيب", "Disclosure is a company decision so you ask about it before answering", correct=True),
                 ], explanation=S("ما لا تعرفه من قواعد شركتك في الأدوات والبيانات والإفصاح تسأل عنه إدارتك قبل أن تجيب", "Whatever you do not know of your company rules on tools and data and disclosure you ask your management before you answer"),
-                   situation=S("عميل يسأل هل تستعملون الذكاء الاصطناعي في كتابة التقارير التي ترسلونها إليه", "A customer asks whether your company uses AI to write the reports it sends him"), attempts=1),
+                   situation=S("عميل يسأل هل تستعملون الذكاء الاصطناعي في كتابة التقارير التي ترسلونها إليه", "A customer asks whether your company uses AI to write the reports it sends him"), attempts=1, cue=S("هل تستعملون الذكاء الاصطناعي", "whether your company uses AI")),
                 sources(NIST, HBS, CITATIONS, UK_PLAYBOOK, MICROSOFT_PROMPTS, OPENAI_PROMPTS, OPENAI_TRUTH, OPENAI_DATA, PDPL, OECD, UK_JUDICIARY),
             ),
         ),

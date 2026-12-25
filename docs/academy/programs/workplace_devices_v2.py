@@ -107,7 +107,7 @@ Ask your manager before any loss how to report one if you do not know and if a w
                 ], situation=S("""زميلك يعمل من بيته على حاسوب محمول موضوع مسطحا على طاولة الطعام
 رأسه منحن نحو الشاشة ويشكو من ألم في رقبته آخر اليوم""",
                                """A colleague works from home on a laptop lying flat on the dining table
-His head bends down to the screen and his neck hurts at the end of the day""")),
+His head bends down to the screen and his neck hurts at the end of the day"""), cue=S("موضوع مسطحا على طاولة الطعام\nرأسه منحن نحو الشاشة", "a laptop lying flat on the dining table\nHis head bends down to the screen")),
                 text("""الجلسة غير المضبوطة أمام الشاشة قد تسبب ألما في الرقبة والكتفين والظهر والذراعين والمعصمين وتعبا وإجهادا في العينين
 أعلى الشاشة بمستوى عينيك وعلى بعد ذراع منك تقريبا
 والشاشة ولوحة المفاتيح في الوسط أمامك حتى لا يلتف ظهرك
@@ -145,7 +145,7 @@ If you work on a laptop raise its screen and type with a separate keyboard and m
                 ], situation=S("""جلست إلى مكتب مشترك ضبطه زميل أطول منك
 أعلى الشاشة فوق مستوى عينيك والكرسي مرتفع فلا تصل قدماك إلى الأرض""",
                                """You sit at a shared desk set up by a taller colleague
-The top of the screen is above your eyes and the chair is so high that your feet do not reach the floor""")),
+The top of the screen is above your eyes and the chair is so high that your feet do not reach the floor"""), cue=S("ضبطه زميل أطول منك\nأعلى الشاشة فوق مستوى عينيك\nفلا تصل قدماك إلى الأرض", "set up by a taller colleague\nThe top of the screen is above your eyes\nyour feet do not reach the floor")),
                 notice("""إن احتجت أداة مثل حامل للشاشة أو لوحة مفاتيح منفصلة أو مسند للقدمين
 فاسأل مديرك عما توفره شركتك""",
                        """If you need a tool such as a screen riser or a separate keyboard or a footrest
@@ -163,7 +163,7 @@ Ask your manager what your company provides"""),
                 ], situation=S("""يوم عملك كله تقريبا أمام الشاشة
 وتريد أن تخطط لفترات الراحة""",
                                """Almost your whole working day is at the screen
-And you want to plan your breaks""")),
+And you want to plan your breaks"""), cue=S("يوم عملك كله تقريبا أمام الشاشة", "Almost your whole working day is at the screen")),
                 text("""لا تحدد هيئة الصحة والسلامة البريطانية طولا ثابتا للاستراحة ولا عددا لها في العمل أمام الشاشة فالأمر يختلف بحسب العمل
 لكنها ترى الفترات القصيرة المتكررة أفضل من الطويلة المتباعدة
 ومثالها أن خمس دقائق إلى عشر كل ساعة أفضل من عشرين دقيقة كل ساعتين
@@ -194,7 +194,7 @@ Adjust your position and the back of the chair a little from time to time"""),
                 ], situation=S("""أمامك تقرير عاجل وقد كتبت ساعتين دون أن تقوم
 وعندك مكالمة مؤجلة مع زميل""",
                                """You have an urgent report and have been typing for two hours without getting up
-You also have a postponed call with a colleague""")),
+You also have a postponed call with a colleague"""), cue=S("كتبت ساعتين دون أن تقوم\nمكالمة مؤجلة", "typing for two hours without getting up\na postponed call")),
                 sources(HSE_BREAKS, OSHA_POS, HSE_EYES, OSHA_MON),
             ),
         ),
@@ -215,7 +215,7 @@ You also have a postponed call with a colleague""")),
 ويبقى موصولا حتى الصباح والهاتف على الوضع الصامت""",
                                """Before you sleep you put your work phone under your pillow to charge
 With a cheap charger you bought from a stall after the original was lost
-It stays plugged in until morning and the phone is on silent"""), mode="multiple"),
+It stays plugged in until morning and the phone is on silent"""), mode="multiple", cue=S("تحت وسادتك ليشحن\nبشاحن رخيص اشتريته من بسطة\nويبقى موصولا حتى الصباح", "under your pillow to charge\na cheap charger you bought from a stall\nIt stays plugged in until morning")),
                 text("""اشحن الجهاز بشاحنه الأصلي أو بشاحن تعتمده الشركة المصنعة
 فالشواحن المقلدة قد تسبب حرائق وإصابات
 وإن احتجت بديلا فاختر منتجا أصليا من مورد تثق به
@@ -285,7 +285,7 @@ Do not try to put it out yourself and follow the evacuation procedure your compa
                 ], situation=S("""في اجتماع بدأ الحاسوب الذي أمام زميلك يصدر هسهسة
 وصار ساخنا جدا عند اللمس ولا دخان""",
                                """In a meeting the laptop in front of a colleague starts hissing
-It is very hot to the touch and there is no smoke""")),
+It is very hot to the touch and there is no smoke"""), cue=S("يصدر هسهسة\nساخنا جدا عند اللمس", "starts hissing\nIt is very hot to the touch")),
                 sources(SFRS, LFB, LFB_SIGNS, USFA, HEALTH_CANADA, SINGAPORE, CIVIL_DEFENSE),
             ),
         ),
@@ -311,7 +311,7 @@ The model policy the Saudi National Cybersecurity Authority published for organi
                 ], situation=S("""تعمل في مقهى على حاسوب العمل
 وتحتاج أن تقوم بضع دقائق""",
                                """You are working in a cafe on your work laptop
-You need to step away for a few minutes""")),
+You need to step away for a few minutes"""), cue=S("تعمل في مقهى\nتقوم بضع دقائق", "working in a cafe\nstep away for a few minutes")),
                 practice(T("ماذا تفعل بالحقيبة", "What do you do with the bag"), [
                     option("أضعها في صندوق السيارة حيث لا يراها أحد", "Put it in the boot where nobody can see it",
                            "وكالة CISA تنصح بألا تترك الأجهزة دون رقابة في السيارة والسيارة الحارة خطر حريق على البطارية", "CISA advises not leaving devices unattended in a car and a hot car is a fire risk for the battery"),
@@ -322,7 +322,7 @@ You need to step away for a few minutes""")),
                 ], situation=S("""توقفت في طريق العودة لتصلي وتشتري حاجات
 وحقيبة حاسوب العمل في المقعد الخلفي والجو حار""",
                                """On the way home you stop to pray and buy a few things
-The bag with your work laptop is on the back seat and the weather is hot""")),
+The bag with your work laptop is on the back seat and the weather is hot"""), cue=S("في المقعد الخلفي\nوالجو حار", "on the back seat\nthe weather is hot")),
                 sources(CISA_PHYSICAL, NCA_ASSETS, NCSC_END_USERS, NCSC_ADVISING, USFA),
             ),
             lesson(T("استعد لفقد لا تتوقعه", "Get ready for a loss you do not expect"),
@@ -336,7 +336,7 @@ The bag with your work laptop is on the back seat and the weather is hot""")),
                 ], situation=S("""زميلك فقد هاتف العمل الأسبوع الماضي وقضى نصف يوم يسأل لمن يبلغ
 وأنت لا تعرف أيضا كيف تبلغ شركتك عن فقد جهاز العمل""",
                                """A colleague lost his work phone last week and spent half a day asking who to report it to
-You do not know either how to report a lost work device to your company""")),
+You do not know either how to report a lost work device to your company"""), cue=S("قضى نصف يوم يسأل لمن يبلغ\nلا تعرف أيضا كيف تبلغ شركتك عن فقد جهاز العمل", "spent half a day asking who to report it to\nYou do not know either how to report a lost work device")),
                 checklist(T("استعد اليوم", "Get ready today"),
                           """أعرف كيف أبلغ شركتي عن فقد جهاز العمل
 أعرف الحسابات التي تبقى مفتوحة على أجهزتي مثل البريد وتطبيقات الرسائل
@@ -370,7 +370,7 @@ On a work device your company decides how erasing and backups are done so ask yo
                 ], situation=S("""في المطار انتبهت إلى أنك نسيت حاسوب العمل عند نقطة التفتيش قبل ساعة
 وعليه بريد العمل مفتوح""",
                                """At the airport you realise you left your work laptop at the security check an hour ago
-Your work email is signed in on it""")),
+Your work email is signed in on it"""), cue=S("نسيت حاسوب العمل عند نقطة التفتيش قبل ساعة\nوعليه بريد العمل مفتوح", "left your work laptop at the security check an hour ago\nYour work email is signed in on it")),
                 sources(NCSC_END_USERS, CISA_PHYSICAL, NCSC_PROTECT, NCA_MOBILE, NCSC_ADVISING),
             ),
         ),
@@ -386,7 +386,7 @@ Your work email is signed in on it""")),
                 ], situation=S("""تعمل مساء على الكنبة والحاسوب على ركبتيك
 وهو موصول بالشاحن""",
                                """You work in the evening on the sofa with the laptop on your knees
-It is plugged in and charging""")),
+It is plugged in and charging"""), cue=S("على الكنبة والحاسوب على ركبتيك\nموصول بالشاحن", "on the sofa with the laptop on your knees\nIt is plugged in and charging")),
                 practice(T("ماذا تفعل بها", "What do you do with it"), [
                     option("آخذها معي ولا أتركها في السيارة", "Take it with me and not leave it in the car",
                            "البطارية لا تترك في سيارة حارة", "A battery is not left in a hot car", correct=True),
@@ -397,7 +397,7 @@ It is plugged in and charging""")),
                 ], situation=S("""نزلت من السيارة ظهرا في الصيف لموعد يطول ساعة
 وبطارية الشحن المتنقلة على المقعد""",
                                """You leave the car at midday in summer for an appointment that lasts an hour
-The power bank is on the seat""")),
+The power bank is on the seat"""), cue=S("ظهرا في الصيف\nوبطارية الشحن المتنقلة على المقعد", "at midday in summer\nThe power bank is on the seat")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("أقفل شاشته وأذكره حين يعود", "Lock his screen and remind him when he comes back",
                            "القفل يحمي جهازه الآن وتخبره بالسبب حين يعود", "Locking protects his device now and you tell him why when he comes back", correct=True),
@@ -405,7 +405,7 @@ The power bank is on the seat""")),
                            "القفل مطلوب ولو لدقائق ولو في المكتب", "Locking is needed even for minutes and even in the office"),
                     option("أطفئ جهازه حتى لا يراه أحد", "Turn his device off so nobody sees it",
                            "قفل الشاشة هو ما تطلبه الإرشادات حين يترك أحد جهازه", "Locking the screen is what the guidance asks for when someone leaves a device"),
-                ], situation=S("زميلك قام إلى القهوة وترك حاسوبه دون أن يقفل الشاشة", "A colleague went for coffee and left his laptop without locking the screen")),
+                ], situation=S("زميلك قام إلى القهوة وترك حاسوبه دون أن يقفل الشاشة", "A colleague went for coffee and left his laptop without locking the screen"), cue=S("ترك حاسوبه دون أن يقفل الشاشة", "left his laptop without locking the screen")),
                 practice(T("ماذا تفعل", "What do you do"), [
                     option("أقوم وأتحرك دقائق ثم أعود", "Get up and move for a few minutes and then come back",
                            "قمت وتحركت فغيرت وضعيتك", "You got up and moved and changed your position", correct=True),
@@ -416,7 +416,7 @@ The power bank is on the seat""")),
                 ], situation=S("""تعمل على جدول بيانات طويل منذ الصباح
 وبدأت تشعر بتيبس في كتفيك""",
                                """You have been working on a long spreadsheet since the morning
-Your shoulders are starting to feel stiff""")),
+Your shoulders are starting to feel stiff"""), cue=S("منذ الصباح\nتيبس في كتفيك", "since the morning\nYour shoulders are starting to feel stiff")),
                 sources(SFRS, ESSEX, HEALTH_CANADA, USFA, LFB, OSHA_POS, HSE_BREAKS, CISA_PHYSICAL, NCA_ASSETS),
             ),
             lesson(T("التقييم", "Assessment"),
@@ -439,7 +439,7 @@ If you are only one answer short you can retry the ones you missed after three d
                    situation=S("""تعمل يومين من غرفة فندق على حاسوب العمل المحمول
 في الغرفة مكتب وكرسي وفي حقيبتك لوحة مفاتيح وفأرة منفصلتان""",
                                """You work for two days from a hotel room on your work laptop
-The room has a desk and a chair and your bag holds a separate keyboard and mouse"""), attempts=1),
+The room has a desk and a chair and your bag holds a separate keyboard and mouse"""), attempts=1, cue=S("في الغرفة مكتب وكرسي\nلوحة مفاتيح وفأرة منفصلتان", "a desk and a chair\na separate keyboard and mouse")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أضعها في الوسط فوق رف الكتب العالي والأوراق تحتها", "Put it in the centre on the high book shelf with the papers under it",
                            "صار أعلى الشاشة فوق مستوى عينيك فترفع رأسك إليها", "The top of the screen is now above your eyes so you tilt your head up to it"),
@@ -451,7 +451,7 @@ The room has a desk and a chair and your bag holds a separate keyboard and mouse
                    situation=S("""وضعت الشاشة على يمين المكتب لتترك مكانا للأوراق
 فصرت تلتفت إليها طوال اليوم""",
                                """You put the screen on the right of the desk to leave room for papers
-So you turn toward it all day"""), attempts=1),
+So you turn toward it all day"""), attempts=1, cue=S("على يمين المكتب\nتلتفت إليها طوال اليوم", "on the right of the desk\nyou turn toward it all day")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أحسب كل اجتماع تغييرا للنشاط وأبقى جالسا", "Count each meeting as a change of activity and stay seated",
                            "الاجتماع وأنت جالس لا يحركك ولا يغير وضعيتك", "A meeting you sit through neither moves you nor changes your position"),
@@ -463,7 +463,7 @@ So you turn toward it all day"""), attempts=1),
                    situation=S("""يومك كله اجتماعات مرئية متتالية من مكتبك
 من الصباح إلى العصر""",
                                """Your whole day is back to back video meetings from your desk
-From the morning to the afternoon"""), attempts=1),
+From the morning to the afternoon"""), attempts=1, cue=S("اجتماعات مرئية متتالية\nمن الصباح إلى العصر", "back to back video meetings\nFrom the morning to the afternoon")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أشحنه على السرير مكشوفا وأنا بجانبه ثم أفصله قبل النوم", "Charge it uncovered on the bed while I am next to it and unplug it before I sleep",
                            "السرير سطح لين يحبس الحرارة حول البطارية", "A bed is a soft surface that traps heat around the battery"),
@@ -475,7 +475,7 @@ From the morning to the afternoon"""), attempts=1),
                    situation=S("""في البيت تريد شحن حاسوب العمل قبل اجتماع الصباح
 وأقرب مقبس بجانب السرير""",
                                """At home you want to charge your work laptop before a morning meeting
-The nearest socket is next to the bed"""), attempts=1),
+The nearest socket is next to the bed"""), attempts=1, cue=S("وأقرب مقبس بجانب السرير", "The nearest socket is next to the bed")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أشغل مكيف السيارة على أعلى درجة وأتركه يشحن مكانه", "Turn the car air conditioning to full and leave it charging where it is",
                            "الشمس ما زالت تسقط على الهاتف وهو يشحن", "The sun is still falling on the phone while it charges"),
@@ -487,7 +487,7 @@ The nearest socket is next to the bed"""), attempts=1),
                    situation=S("""هاتفك يشحن على لوحة القيادة تحت شمس الظهيرة
 وأنت تنتظر زميلا في السيارة""",
                                """Your phone is charging on the dashboard in the midday sun
-While you wait for a colleague in the car"""), attempts=1),
+While you wait for a colleague in the car"""), attempts=1, cue=S("على لوحة القيادة تحت شمس الظهيرة", "on the dashboard in the midday sun")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أتوقف عن استعماله وأفتح الغطاء الخلفي وأنظر إلى البطارية", "Stop using it and open the back cover and look at the battery",
                            "لا تفتح غطاء الجهاز ولا تعبث به", "Do not open or tamper with the device cover"),
@@ -496,7 +496,7 @@ While you wait for a colleague in the car"""), attempts=1),
                     option("أتوقف عن استعماله وشحنه وأطفئه وأبلغ شركتي", "Stop using and charging it and turn it off and report it to my company",
                            "توقفت وأطفأته وأبلغت بالطريقة التي تعتمدها شركتك", "You stopped and turned it off and reported it the way your company approves", correct=True),
                 ], explanation=S("الانتفاخ علامة خطر فتوقف وأطفئ الجهاز ولا تفتحه ولا تضغطه وأبلغ", "Swelling is a warning sign so stop and turn the device off and do not open or press it and report it"),
-                   situation=S("لاحظت أن الغطاء الخلفي لهاتف العمل بدأ يرتفع من أحد أطرافه", "You notice the back cover of your work phone is starting to lift at one edge"), attempts=1),
+                   situation=S("لاحظت أن الغطاء الخلفي لهاتف العمل بدأ يرتفع من أحد أطرافه", "You notice the back cover of your work phone is starting to lift at one edge"), attempts=1, cue=S("الغطاء الخلفي لهاتف العمل بدأ يرتفع", "the back cover of your work phone is starting to lift")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أقفل الشاشة قبل أن أقوم", "Lock the screen before I get up",
                            "قفل الشاشة يحمي الجهاز ولو غبت دقيقتين", "Locking the screen protects the device even for two minutes", correct=True),
@@ -505,7 +505,7 @@ While you wait for a colleague in the car"""), attempts=1),
                     option("أضبط الشاشة لتقفل وحدها بعد عشر دقائق ثم أقوم", "Set the screen to lock by itself after ten minutes and then get up",
                            "القفل بعد عشر دقائق يأتي بعد أن تعود", "A lock after ten minutes comes after you are back"),
                 ], explanation=S("أقفل الشاشة كلما تركت جهازك ولو لدقائق", "Lock the screen whenever you leave your device even for a few minutes"),
-                   situation=S("تحتاج أن تأخذ أوراقا من الطابعة في الغرفة المجاورة دقيقتين", "You need to collect papers from the printer in the next room for two minutes"), attempts=1),
+                   situation=S("تحتاج أن تأخذ أوراقا من الطابعة في الغرفة المجاورة دقيقتين", "You need to collect papers from the printer in the next room for two minutes"), attempts=1, cue=S("دقيقتين", "for two minutes")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أخبر شركتي الليلة وأنتظر تعليماتها قبل أن أغير كلمات المرور", "Tell my company tonight and wait for its instructions before changing any passwords",
                            "الحسابات تبقى مفتوحة على الهاتف المسروق حتى تصل التعليمات", "The accounts stay open on the stolen phone until the instructions come"),
@@ -517,7 +517,7 @@ While you wait for a colleague in the car"""), attempts=1),
                    situation=S("""سرق هاتف العمل وعليه بريد العمل مفتوح
 وأنت في مجمع تجاري مساء الخميس""",
                                """Your work phone is stolen with your work email signed in on it
-You are at a shopping centre on Thursday evening"""), attempts=1),
+You are at a shopping centre on Thursday evening"""), attempts=1, cue=S("سرق هاتف العمل وعليه بريد العمل مفتوح\nمساء الخميس", "stolen with your work email signed in on it\non Thursday evening")),
                 sources(HSE_POSTURE, HSE_BREAKS, OSHA_POS, SFRS, USFA, LFB, LFB_SIGNS, HEALTH_CANADA, PHILADELPHIA, CISA_PHYSICAL, NCSC_END_USERS),
             ),
         ),

@@ -95,7 +95,7 @@ Some come before the explanation so you think about the situation first"""),
 الثانية من زميلك فيها رابط لملف مشترك بعنوان جدول الاجتماع وكنت تنتظره""",
                                """Two messages arrive the same morning
 The first is from a delivery company saying your parcel is held and asking for a small fee within two hours through a link
-The second is from a colleague with a link to a shared file called meeting schedule that you were expecting""")),
+The second is from a colleague with a link to a shared file called meeting schedule that you were expecting"""), cue=S("خلال ساعتين عبر رابط\nوكنت تنتظره", "within two hours through a link\nthat you were expecting")),
                 text("""المحتال يتظاهر كثيرا بأنه شخص أو جهة تثق بها
 ويصلك بالبريد أو الرسائل النصية أو الهاتف أو وسائل التواصل
 والأخطاء الإملائية لم تعد علامة يعتمد عليها لأن الرسائل الاحتيالية أصبحت أكثر إتقانا
@@ -125,7 +125,7 @@ A scammer may use information about you that is online to make the message convi
 فيها رابط وتوقيع باسم إدارة الموارد البشرية ولغتها سليمة""",
                                """An email titled urgent notice
 It says your payroll account will be suspended today unless you confirm your details
-It has a link and is signed by human resources and the language is correct"""), mode="multiple"),
+It has a link and is signed by human resources and the language is correct"""), mode="multiple", cue=S("سيوقف اليوم\nما لم تؤكد بياناتك\nباسم إدارة الموارد البشرية", "will be suspended today\nunless you confirm your details\nsigned by human resources")),
                 notice("""كل درس يضيف قاعدة إلى بطاقة توقف وتحقق وهذه أولاها
 الضغط والاستعجال سبب للتوقف لا للسرعة""",
                        """Each lesson adds a rule to the pause and check card and this is the first
@@ -145,7 +145,7 @@ Pressure and urgency are a reason to stop not to hurry"""),
 وفي آخر البريد رقم هاتف للتأكيد""",
                                """An email arrives from the address of a supplier you have worked with for years
 It says their bank account has changed and asks for the payment for this month to go to the new account
-At the end there is a phone number for confirmation""")),
+At the end there is a phone number for confirmation"""), cue=S("حسابه البنكي تغير\nرقم هاتف للتأكيد", "their bank account has changed\na phone number for confirmation")),
                 notice("""تحقق شكلي
 تتصل بالرقم الذي في الرسالة أو ترد عليها أو تسأل المرسل سؤالا
 كل ذلك يمر عبر القناة نفسها التي جاءت منها الرسالة""",
@@ -176,7 +176,7 @@ For payment requests follow the procedure your company approves and ask your man
 ويقول إنه في اجتماع ولا يستطيع الرد على الهاتف""",
                                """An email arrives from an address that looks like the address of your manager
 It asks you to buy gift cards for important clients before noon
-It says they are in a meeting and cannot answer the phone""")),
+It says they are in a meeting and cannot answer the phone"""), cue=S("عنوان يشبه عنوان مديرك\nشراء بطاقات هدايا\nلا يستطيع الرد على الهاتف", "looks like the address of your manager\nbuy gift cards\ncannot answer the phone")),
                 notice("""القاعدة الثانية
 تحقق من قناة تعرفها أنت لا من بيانات الرسالة""",
                        """Rule two
@@ -196,7 +196,7 @@ Check through a channel you already know not with the details in the message""")
                 ], situation=S("""وصلتك رسالة نصية مثل رسالة الشحنة في الدرس الأول وفيها رابط لدفع رسوم التوصيل
 لكنك هذه المرة تنتظر شحنة فعلا هذا الأسبوع""",
                                """A text like the parcel message in the first lesson gives a link to pay a delivery fee
-But this time you really are expecting a parcel this week""")),
+But this time you really are expecting a parcel this week"""), cue=S("رابط لدفع رسوم التوصيل\nتنتظر شحنة فعلا", "a link to pay a delivery fee\nyou really are expecting a parcel")),
                 practice(T("ماذا تفعل بها", "What do you do with it"), [
                     option("أحذفها فورا ولا أفعل شيئا آخر", "Delete it at once and do nothing else",
                            "الإبلاغ يحميك ويحمي غيرك فلا تكتف بالحذف", "Reporting protects you and others so deleting alone is not enough"),
@@ -207,7 +207,7 @@ But this time you really are expecting a parcel this week""")),
                 ], situation=S("""وصلتك رسالة بريد تطلب تحديث بياناتك البنكية عبر رابط
 وأنت متأكد أنها احتيالية""",
                                """An email asks you to update your bank details through a link
-You are sure it is a scam""")),
+You are sure it is a scam"""), cue=S("وأنت متأكد أنها احتيالية", "You are sure it is a scam")),
                 steps("""لا ترد على الرسالة المريبة ولا تضغط أي رابط أو مرفق فيها ولا حتى رابط إلغاء الاشتراك
 أبلغ عنها من خيار الإبلاغ الذي تجده عادة قرب عنوان المرسل أو من زر الإبلاغ عن الرسائل غير المرغوب فيها
 في بريد العمل أبلغ أيضا بالطريقة التي تعتمدها شركتك
@@ -228,7 +228,7 @@ If you are unsure contact the organisation through its official website or reach
                 ], situation=S("""وصلك بريد باسم زميل تعرفه فيه مرفق بعنوان جدول المكافآت
 لم تكن تنتظر منه شيئا وأسلوب البريد لا يشبه أسلوبه""",
                                """An email in the name of a colleague you know has an attachment called bonus table
-You were not expecting anything from them and the email does not sound like them""")),
+You were not expecting anything from them and the email does not sound like them"""), cue=S("لم تكن تنتظر منه شيئا\nأسلوب البريد لا يشبه أسلوبه", "You were not expecting anything from them\nthe email does not sound like them")),
                 notice("""القاعدة الثالثة
 في الرسالة المريبة لا تضغط روابطها ولا تفتح مرفقاتها ولا ترد بل أبلغ واحذف""",
                        """Rule three
@@ -246,7 +246,7 @@ With a suspicious message do not open its links or attachments or reply but repo
                 ], situation=S("""اتصل بك شخص يقول إنه من الدعم التقني في شركتك
 يقول إن حسابك سيقفل بعد قليل وإنه أرسل رمزا إلى هاتفك ويحتاجه ليحمي حسابك""",
                                """Someone calls saying he is from technical support at your company
-He says your account will be locked soon and that he sent a code to your phone that he needs to protect it""")),
+He says your account will be locked soon and that he sent a code to your phone that he needs to protect it"""), cue=S("حسابك سيقفل بعد قليل\nأرسل رمزا إلى هاتفك ويحتاجه", "your account will be locked soon\nhe sent a code to your phone that he needs")),
                 text("""رمز التحقق الذي يصلك يثبت أنك أنت صاحب الحساب
 فمن يأخذه منك يستطيع أن يدخل باسمك
 لذلك لا تعطه لأحد يطلبه منك مهما كانت صفته
@@ -267,7 +267,7 @@ The same goes for your password so never give it to anyone even your manager or 
                 ], situation=S("""وصلتك رسالة من رقم يحمل اسم مديرك وصورته
 يقول إنه في المطار ويطلب كلمة مرور بريدك ليرسل منه عرضا عاجلا لعميل""",
                                """A message arrives from a number showing the name and picture of your manager
-He says he is at the airport and asks for your email password to send an urgent offer to a client from it""")),
+He says he is at the airport and asks for your email password to send an urgent offer to a client from it"""), cue=S("يحمل اسم مديرك وصورته\nيطلب كلمة مرور بريدك", "showing the name and picture of your manager\nasks for your email password")),
                 notice("""القاعدة الرابعة
 الرمز وكلمة المرور لا يعطيان لأحد""",
                        """Rule four
@@ -317,7 +317,7 @@ Use it on every account that offers it and for work accounts as your company set
                 ], situation=S("""زميلك يستخدم كلمة مرور طويلة لم يستخدمها في أي مكان آخر
 ويقول إنه لا يحتاج التحقق متعدد العوامل""",
                                """A colleague uses a long password they have used nowhere else
-They say they do not need multi factor authentication""")),
+They say they do not need multi factor authentication"""), cue=S("كلمة مرور طويلة لم يستخدمها في أي مكان آخر\nلا يحتاج التحقق متعدد العوامل", "a long password they have used nowhere else\nthey do not need multi factor authentication")),
                 notice("""القاعدة الخامسة
 كلمة مرور طويلة مختلفة لكل حساب مهم والتحقق متعدد العوامل حيث يتاح""",
                        """Rule five
@@ -332,7 +332,7 @@ A long password that is different for each important account and multi factor au
                            "كثير من التحديثات يسد ثغرات أمنية", "Many updates close security weaknesses", correct=True),
                     option("أثبت منها ما يضيف ميزات جديدة فقط", "Install only the ones that add new features",
                            "كثير من التحديثات أمنية حتى إن لم تضف ميزات", "Many updates are about security even when they add no features"),
-                ], situation=S("تراكمت لديك تحديثات المتصفح لأنها تطلب إعادة تشغيله وأنت في منتصف عملك", "Browser updates have piled up because they ask you to restart it while you are in the middle of your work")),
+                ], situation=S("تراكمت لديك تحديثات المتصفح لأنها تطلب إعادة تشغيله وأنت في منتصف عملك", "Browser updates have piled up because they ask you to restart it while you are in the middle of your work"), cue=S("تراكمت لديك تحديثات المتصفح", "Browser updates have piled up")),
                 text("""كثير من التحديثات تسد ثغرات أمنية يستغلها المجرمون
 ثبتها في أقرب وقت ممكن وخاصة الحرجة منها
 واجعل التحديث تلقائيا حيث يمكن
@@ -360,7 +360,7 @@ Install updates on time"""),
                 ], situation=S("""ضغطت رابطا في بريد ثم أدخلت كلمة مرور حسابك في الصفحة
 بعد لحظة لاحظت أن عنوان الصفحة غريب""",
                                """You opened a link in an email and typed your account password on the page
-A moment later you noticed the page address looks strange""")),
+A moment later you noticed the page address looks strange"""), cue=S("أدخلت كلمة مرور حسابك في الصفحة\nعنوان الصفحة غريب", "typed your account password on the page\nthe page address looks strange")),
                 steps("""سارع إلى تغيير كلمة مرور أي حساب تأثر من موقعه أو تطبيقه الذي تعرفه لا من الرابط
 إن تأثر حساب مالي فتواصل مع بنكك فورا من رقمه أو موقعه الرسمي
 أبلغ عن الرسالة نفسها من خيار الإبلاغ في البريد
@@ -415,7 +415,7 @@ If something goes wrong change the password at once and report it"""),
                 ], situation=S("""رسالة على وسائل التواصل من حساب يحمل شعار جهة حكومية
 تقول إن لك مبلغا مستردا وتطلب بيانات بطاقتك عبر رابط""",
                                """A social media message from an account with a government logo
-It says you are owed a refund and asks for your card details through a link""")),
+It says you are owed a refund and asks for your card details through a link"""), cue=S("حساب يحمل شعار جهة حكومية\nتطلب بيانات بطاقتك عبر رابط", "an account with a government logo\nasks for your card details through a link")),
                 practice(T("ما التصرف الصحيح", "What is the right thing to do"), [
                     option("أرسله فورا لأن مديري وافق", "Send it at once because my manager agreed",
                            "الموافقة المذكورة في المكالمة لم تتحقق منها بعد", "You have not checked the approval mentioned on the call"),
@@ -426,7 +426,7 @@ It says you are owed a refund and asks for your card details through a link"""))
                 ], situation=S("""يتصل بك شخص يقول إنه زميل من قسم آخر
 يطلب قائمة أرقام هواتف فريقك عاجلا ويقول إن مديرك وافق""",
                                """Someone calls saying he is a colleague from another department
-He asks for the phone list of your team urgently and says your manager agreed""")),
+He asks for the phone list of your team urgently and says your manager agreed"""), cue=S("قائمة أرقام هواتف فريقك عاجلا\nيقول إن مديرك وافق", "the phone list of your team urgently\nsays your manager agreed")),
                 practice(T("بماذا تنصحه", "What do you advise"), [
                     option("يعيد تشغيل التحديث التلقائي ويختار وقتا يناسبه للتثبيت", "Turn automatic updates back on and choose a convenient time to install",
                            "التحديث التلقائي يسد الثغرات ولا يعتمد على أن يتذكر زميلك", "Automatic updates close weaknesses without depending on your colleague remembering", correct=True),
@@ -437,7 +437,7 @@ He asks for the phone list of your team urgently and says your manager agreed"""
                 ], situation=S("""زميلك عطل التحديث التلقائي في حاسوبه
 لأنه يقاطعه في أثناء العمل""",
                                """A colleague turned off automatic updates on their computer
-Because they interrupt their work""")),
+Because they interrupt their work"""), cue=S("عطل التحديث التلقائي\nلأنه يقاطعه في أثناء العمل", "turned off automatic updates\nBecause they interrupt their work")),
                 practice(T("ما أول ما تفعله", "What do you do first"), [
                     option("أتصل ببنكي فورا على رقمه الرسمي", "Call my bank at once on its official number",
                            "أبلغت بنكك فورا من رقمه الرسمي لا من رقم المكالمة", "You told your bank at once on its official number and not on the number that called you", correct=True),
@@ -448,7 +448,7 @@ Because they interrupt their work""")),
                 ], situation=S("""قبل ساعة أعطيت متصلا ادعى أنه من البنك رمزا وصل إلى هاتفك
 والآن شككت في المكالمة""",
                                """An hour ago you gave a caller who said he was from the bank a code that came to your phone
-Now you doubt the call""")),
+Now you doubt the call"""), cue=S("رمزا وصل إلى هاتفك\nوالآن شككت في المكالمة", "a code that came to your phone\nNow you doubt the call")),
                 sources(NCSC_SPOT, CISA_PHISHING, FTC_PHISHING, CISA_UPDATES, NCSC_PAYMENT, NCSC_SHARED, FTC_CODE),
             ),
             lesson(T("التقييم", "Assessment"),
@@ -474,7 +474,7 @@ So if a password you used on more than one account leaks change it on every acco
                    situation=S("""تستخدم كلمة مرور واحدة قوية لبريد العمل ولحسابك في متجر إلكتروني
 أعلن المتجر اليوم أن بيانات عملائه تسربت""",
                                """You use one strong password for your work email and for your account at an online shop
-Today the shop announced that its customer data leaked"""), attempts=1),
+Today the shop announced that its customer data leaked"""), attempts=1, cue=S("لبريد العمل ولحسابك في متجر إلكتروني\nبيانات عملائه تسربت", "for your work email and for your account at an online shop\nits customer data leaked")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطلب منه أن يرسل لي رسالة نصية من رقم الشركة أولا", "Ask him to send me a text from the company number first",
                            "قد تبدو الرسالة من الشركة وهي ليست منها", "A text can look like it is from the company when it is not"),
@@ -486,7 +486,7 @@ Today the shop announced that its customer data leaked"""), attempts=1),
                    situation=S("""اتصل بك شخص يقول إنه من شركة الاتصالات التي تتعامل معها
 يطلب أن تؤكد اسمك ورقم هويتك وتاريخ ميلادك لتحديث بيانات خطك قبل إيقافه اليوم""",
                                """Someone calls saying he is from your phone company
-He asks you to confirm your name and ID number and date of birth to update your line details before it is cut off today"""), attempts=1),
+He asks you to confirm your name and ID number and date of birth to update your line details before it is cut off today"""), attempts=1, cue=S("تؤكد اسمك ورقم هويتك وتاريخ ميلادك\nقبل إيقافه اليوم", "confirm your name and ID number and date of birth\nbefore it is cut off today")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أنتظر يومين حتى أتأكد أن التحديث لا يسبب مشكلات", "Wait two days to be sure the update causes no problems",
                            "شكك في التحديث لا يجعله أقل حرجا", "Doubting the update does not make it any less critical"),
@@ -498,7 +498,7 @@ He asks you to confirm your name and ID number and date of birth to update your 
                    situation=S("""ظهر على حاسوب العمل إشعار بتحديث أمني حرج
 وأمامك عرض تقديمي بعد ساعة""",
                                """A critical security update notice appears on your work computer
-You have a presentation in an hour"""), attempts=1),
+You have a presentation in an hour"""), attempts=1, cue=S("تحديث أمني حرج\nعرض تقديمي بعد ساعة", "A critical security update notice\nYou have a presentation in an hour")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أطابق الرقم الظاهر مع رقم البنك في بطاقتي ثم أقرأ الرمز", "Check the number shown against the bank number on my card and then read the code",
                            "الرقم الظاهر في المكالمة قد يزيف ليطابق رقم بنكك", "The number shown on a call can be faked to match your bank number"),
@@ -513,7 +513,7 @@ No genuine caller will ask for your verification code even one who says he is fr
                    situation=S("""يصلك اتصال يظهر فيه اسم بنكك ورقمه الذي تعرفه
 يقول المتصل إن عملية مريبة على حسابك ويطلب الرمز الذي وصلك الآن ليوقفها""",
                                """A call shows the name of your bank and the number you know
-The caller says there is a suspicious payment on your account and asks for the code you just received to stop it"""), attempts=1),
+The caller says there is a suspicious payment on your account and asks for the code you just received to stop it"""), attempts=1, cue=S("يظهر فيه اسم بنكك ورقمه الذي تعرفه\nيطلب الرمز الذي وصلك الآن", "shows the name of your bank and the number you know\nasks for the code you just received")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أبلغ أولا وأنتظر ما يطلبه المسؤولون قبل أي تغيير", "Report it first and wait for instructions before changing anything",
                            "الإبلاغ وحده لا يغير كلمة المرور التي صارت عند غيرك", "Reporting alone does not change the password someone else now has"),
@@ -529,7 +529,7 @@ The caller says there is a suspicious payment on your account and asks for the c
                                """This morning you filled in a survey sent by chat in the name of human resources
 At the end it asked for your work email password and you typed it
 This afternoon you read a warning about fake surveys with that name
-Your manager is in a long meeting"""), attempts=1),
+Your manager is in a long meeting"""), attempts=1, cue=S("طلب كلمة مرور بريد العمل فكتبتها\nتحذيرا من استبيانات مزيفة\nومديرك في اجتماع طويل", "asked for your work email password and you typed it\na warning about fake surveys\nYour manager is in a long meeting")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أضغط الرابط وأتوقف إن طلب كلمة المرور", "Open the link and stop if it asks for my password",
                            "الرابط نفسه قد يقودك إلى صفحة ضارة قبل أن يطلب منك شيئا", "The link itself may take you to a harmful page before it asks you for anything"),
@@ -544,7 +544,7 @@ In work email also report it the way your company approves"""),
                    situation=S("""بريد عنوانه صندوق بريدك ممتلئ تقريبا
 يقول إنك ستفقد رسائلك إن لم تضغط الرابط خلال يوم والمرسل يحمل اسم قسم تقنية المعلومات""",
                                """An email titled your mailbox is almost full
-It says you will lose your messages unless you open the link within a day and the sender is named IT department"""), attempts=1),
+It says you will lose your messages unless you open the link within a day and the sender is named IT department"""), attempts=1, cue=S("إن لم تضغط الرابط خلال يوم\nالمرسل يحمل اسم قسم تقنية المعلومات", "unless you open the link within a day\nthe sender is named IT department")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أملأ النموذج الذي أخبرنا به مديري", "Fill in the form my manager told us about",
                            "إعلان المدير عن نموذج لا يثبت أن هذا البريد بعينه هو النموذج الذي قصده", "Your manager announcing a form does not prove that this particular email is the form he meant"),
@@ -561,7 +561,7 @@ A scammer may use news or an expected event to make a request seem timely"""),
 فيه رابط لنموذج يطلب رقم حسابك البنكي قبل نهاية اليوم""",
                                """At the morning meeting your manager said finance would send a form today to update salary details
 An hour later an email arrives in the name of finance
-It has a link to a form asking for your bank account number before the end of the day"""), attempts=1),
+It has a link to a form asking for your bank account number before the end of the day"""), attempts=1, cue=S("المالية سترسل اليوم نموذجا\nرابط لنموذج يطلب رقم حسابك البنكي", "finance would send a form today\na link to a form asking for your bank account number")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أكتب الرمز في جهازه بنفسي دون أن أقرأه له", "Type the code into his device myself without reading it to him",
                            "كتابته بيدك في جهازه ليست أسلم من قراءته له", "Typing it into his device yourself is no safer than reading it to him"),
@@ -573,7 +573,7 @@ It has a link to a form asking for your bank account number before the end of th
                    situation=S("""زميل في المكتب المجاور يقول إن رمزا وصل إلى هاتفك بالخطأ
 ويقول إنه يخص حسابه في نظام العمل ويطلب أن تقرأه له""",
                                """A colleague at the next desk says a code came to your phone by mistake
-He says it belongs to his account in a work system and asks you to read it to him"""), attempts=1),
+He says it belongs to his account in a work system and asks you to read it to him"""), attempts=1, cue=S("رمزا وصل إلى هاتفك بالخطأ\nيطلب أن تقرأه له", "a code came to your phone by mistake\nasks you to read it to him")),
                 question(T("ماذا تفعل", "What do you do"), [
                     option("أبدأ استعماله الآن في هذا النظام", "Start using it now in this system",
                            "حميت هذا الحساب بطريقة ثانية فلا تكفي كلمة مروره وحدها لمن يسرقها", "You protected this account with a second way so its password alone is not enough for anyone who steals it", correct=True),
@@ -585,7 +585,7 @@ He says it belongs to his account in a work system and asks you to read it to hi
 فاستعملها في كل حساب يتيحها""",
                                  """A second way to sign in makes getting into the account much harder even after its password is stolen
 So use it on every account that offers it"""),
-                   situation=S("يتيح نظام جديد في العمل التحقق بخطوتين ويتركه اختياريا", "A new system at work offers two step verification and leaves it optional"), attempts=1),
+                   situation=S("يتيح نظام جديد في العمل التحقق بخطوتين ويتركه اختياريا", "A new system at work offers two step verification and leaves it optional"), attempts=1, cue=S("ويتركه اختياريا", "leaves it optional")),
                 notice("""بعد التقييم
 احتفظ ببطاقة توقف وتحقق حيث تراها في عملك
 وإن لم تعرف بعد طريقة الإبلاغ في شركتك فاسأل مديرك اليوم""",
