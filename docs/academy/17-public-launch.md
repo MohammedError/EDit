@@ -169,7 +169,8 @@ The company-domain steps that stood here were dropped on 2026-12-23: the Academy
 GoDaddy or company systems (doc 19).
 
 1. **Recovery after a power cut:** turn on automatic Windows sign-in for this computer, which needs your password.
-   Keep it on mains power. Docker Desktop is set to start at sign-in, and the "EVES ARTS Academy" task does the rest.
+   Keep it on mains power. The "EVES ARTS Academy" task starts Docker Desktop at sign-in and does the rest (Docker
+   Desktop's own start at sign-in is off, checked on 25 December 2026).
 2. **Off-computer copies of the backups:** done since, encrypted, in the Academy's own mailbox (doc 18, section 5).
 
 ## 8. Operating it

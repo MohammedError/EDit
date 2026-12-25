@@ -87,6 +87,21 @@ No paid subscription was started, and no payment method was added.
   clipboard script described in doc 18. Then run `docker compose ... --profile vpc up -d tunnel-vpc`.
 - **Roll back to the earlier setup:** remove `STABLE_SITE_URL` from `.env.academy` and stop `tunnel-vpc`. The watcher
   returns email links and the entry page to the quick tunnels within a minute.
+- **Release new code (since 25 December 2026):** `academy.ps1 deploy before-<change>`. It takes a backup, tags the
+  running image `academy-app:before-<change>` for rollback, builds, prints the migration plan, migrates, and recreates
+  `web` and `worker` only. Read the printed plan: a migration that drops or rewrites data needs its own decision.
+- **The watcher (`academy.ps1 watch`, the "EVES ARTS Academy" task at sign-in):**
+  - It starts Docker Desktop after a sign-in, and starts only services that are not running, as they were. It never
+    runs a migration, never recreates a container and never builds.
+  - It keeps email links on an address that answers by writing `build/run/site_url` only. It never rewrites
+    `.env.academy` and never restarts a service for this. Links move after three missed checks, and back to the
+    permanent address as soon as it answers.
+  - It republishes the entry page only when a tunnel address changes, not when a check misses.
+  - It stands aside while `build/academy.deploying` exists (written by `deploy` and `restore` until they end) or
+    `build/academy.paused` exists (written by `down`, removed by `up`).
+  - `academy.ps1 watch -Once -DryRun` says what one round would do and does nothing. `academy.ps1 monitor` runs the
+    checks and the availability log only, read only.
+  - The safety rules are tested in `tests/test_operations_script.py`.
 
 ## 6. Handover checks (2026-12-23)
 
