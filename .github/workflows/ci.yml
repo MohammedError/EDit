@@ -1,0 +1,65 @@
+# The EVES ARTS Academy checks on GitHub (docs/academy/execution-inventory.md, "CI workflow on GitHub").
+# Every step was run locally against PostgreSQL 17 on 25 December 2026 before this file was written: the deployment
+# check found no issues and the suite passed (731 tests). No secret is needed: the values below exist only in CI.
+name: CI
+
+on:
+  push:
+    branches: [phase-1/foundation]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: academy
+          POSTGRES_USER: academy
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U academy" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdefghijklmnop
+      DJANGO_DEBUG: "true"
+      DATABASE_URL: postgres://academy:ci-only@localhost:5432/academy
+      LOCAL_NO_REDIS: "true"
+      EMAIL_TEST_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Translations compile
+        run: python manage.py compilemessages --ignore=.venv
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: The live course programs pass the lint
+        run: |
+          for program in ai_at_work_v2 workplace_devices_v2 security_awareness_v2 marketing_basics_v2; do
+            python docs/academy/programs/lint.py "$program"
+          done
+      - name: Django deployment checks (production settings)
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_SECRET_KEY: ci-check-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEFGH
+          DJANGO_ALLOWED_HOSTS: academy.example.com
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Tests
+        run: pytest
