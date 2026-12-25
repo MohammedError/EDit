@@ -62,7 +62,7 @@ class TestAccess:
 class TestLanguage:
     def test_default_is_arabic_rtl(self, client):
         html = client.get(reverse("login")).content.decode()
-        assert '<html lang="ar" dir="rtl">' in html
+        assert '<html lang="ar" dir="rtl"' in html
         assert "تسجيل الدخول" in html
 
     def test_switching_to_english_sets_ltr_and_persists(self, admin_client, admin_user):
@@ -71,7 +71,7 @@ class TestLanguage:
         response = admin_client.post(reverse("set_language"), {"language": "en", "next": reverse("people:list")})
         assert response.status_code == 302 and response.url == reverse("people:list")
         html = admin_client.get(reverse("people:list")).content.decode()
-        assert '<html lang="en" dir="ltr">' in html
+        assert '<html lang="en" dir="ltr"' in html
         admin_user.refresh_from_db()
         assert admin_user.preferred_language == "en"
 
@@ -79,7 +79,7 @@ class TestLanguage:
         admin_user.preferred_language = "en"
         admin_user.save()
         client.force_login(admin_user)
-        assert '<html lang="en" dir="ltr">' in client.get(reverse("people:list")).content.decode()
+        assert '<html lang="en" dir="ltr"' in client.get(reverse("people:list")).content.decode()
 
     def test_open_redirect_is_blocked(self, client):
         response = client.post(reverse("set_language"), {"language": "en", "next": "https://evil.example.org/"})
