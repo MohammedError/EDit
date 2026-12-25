@@ -255,3 +255,155 @@
     forced-color-adjust: none;
   }
 }
+
+/* ---- The card that grows lesson by lesson (js/card.js) ----
+   One card for the whole course: the rules of the earlier lessons in order, numbered, and this lesson's rule joining
+   them on the stem, marked new. The ring marks the rule that has just joined. */
+.rule-card {
+  margin-block: var(--s6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.rule-card__title {
+  margin: 0;
+  padding: var(--s3) var(--s5);
+  background: var(--navy);
+  color: var(--on-navy);
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+}
+
+.rule-card__rules {
+  position: relative;
+  margin: 0;
+  padding: var(--s4) var(--s5);
+  padding-inline-start: calc(var(--s5) + 34px);
+  list-style: none;
+  counter-reset: rule;
+}
+
+/* The stem the rules stand on. */
+.rule-card__rules::before {
+  position: absolute;
+  inset-block: var(--s5);
+  inset-inline-start: calc(var(--s5) + 11px);
+  inline-size: 2px;
+  background: var(--line);
+  content: "";
+}
+
+.rule-card__rule {
+  position: relative;
+  padding-block: var(--s2);
+  counter-increment: rule;
+}
+
+.rule-card__rule::before {
+  position: absolute;
+  inset-block-start: var(--s2);
+  inset-inline-start: -34px;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+  content: counter(rule);
+}
+
+.rule-card__rule--new {
+  margin-block-start: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.rule-card__rule--new::before {
+  inset-block-start: var(--s3);
+  background: var(--navy);
+  color: var(--on-navy);
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.rule-card__badge {
+  display: block;
+  margin-block-end: var(--s1);
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+}
+
+.rule-card__rule--new .prose > :first-child {
+  margin-block-start: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="less"]) .rule-card[data-waiting] .rule-card__rule--new {
+    opacity: 0;
+  }
+}
+
+/* ---- The draft improves (js/rewrite.js) ---- */
+.rewrite {
+  display: grid;
+  gap: var(--s2);
+  margin-block: var(--s3) var(--s4);
+  padding: var(--s3) var(--s4);
+  padding-inline-start: calc(var(--s4) + 4px);
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.rewrite::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  content: "";
+}
+
+.rewrite[hidden] {
+  display: none;
+}
+
+.rewrite p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.rewrite__label {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.rewrite__draft {
+  color: var(--ink-soft);
+  text-decoration-color: var(--attention);
+  text-decoration-thickness: 2px;
+}
+
+.rewrite__chosen {
+  color: var(--navy);
+  font-weight: var(--bold);
+  text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  .rule-card__rule::before,
+  .rule-card__rule--new::before {
+    border-color: CanvasText;
+    forced-color-adjust: auto;
+  }
+}

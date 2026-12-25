@@ -82,6 +82,7 @@ experience, never triggers or variables. That is what H5P content types are, wit
 | Lottie (dotLottie) | Player MIT; WASM engine about 500 KB compressed, fetched from a CDN by default (checked) | MIT | about 500 KB | **Rejected**: pre rendered, heavy, CDN by default |
 | Motion (motion.dev) | Small, MIT (cited) | MIT | small | **Not needed**: WAAPI covers it |
 | Three.js, WebGL, WebGPU | Mature (cited) | MIT | hundreds of KB | **Rejected for now** |
+| Canvas 2D | Platform | Platform | 0 KB | **Not used**: a canvas has no text a screen reader can read and no logical direction for Arabic; SVG and HTML carry both |
 | H5P | MIT core, PHP hosts (checked) | MIT | separate stack | **Rejected as a dependency**; its content type model is adopted |
 
 The content security policy (`style-src 'self'`, no inline script) stays: experiences are data rendered by trusted

@@ -169,7 +169,7 @@ def test_an_author_builds_previews_and_publishes_an_experience_without_code(brow
     expect(editor.locator(".experience-editor__state")).to_have_text(t["e_state_none"])
     expect(editor.locator(".experience-editor__empty")).to_be_visible()
     add = editor.locator(".experience-editor__add")
-    expect(add.locator("button")).to_have_text([t["e_type_decisions"], t["e_type_explorer"], t["e_type_channel"]])
+    expect(add.locator("button")).to_have_text([t["e_type_decisions"], t["e_type_explorer"], t["e_type_channel"], t["e_type_rewrite"]])
     # A path of decisions: every situation of the lesson is offered, all chosen to begin with.
     add.get_by_role("button", name=t["e_type_decisions"]).click()
     part = editor.locator(".experience-part").nth(0)

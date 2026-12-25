@@ -413,9 +413,11 @@ def preview(request, course_id, lesson_id=None):
     if lesson_id:  # the preview shows a lesson's designed experience exactly as the employee will see it
         from . import experiences, learning
 
-        shape = next((x for x in learning.lessons_of(snap) if x["id"] == str(lesson_id)), None)
+        every = learning.lessons_of(snap)
+        shape = next((x for x in every if x["id"] == str(lesson_id)), None)
         if shape:
-            ctx["experience"] = experiences.for_lesson(shape, request.GET.get("language") or course.language, ctx["t"], draft=True)
+            ctx["experience"] = experiences.for_lesson(shape, request.GET.get("language") or course.language, ctx["t"], draft=True,
+                                                       course=experiences.course_blocks(every))
     response = render(request, "courses/learner/lesson.html" if lesson_id else "courses/learner/cover.html", ctx)
     if ctx["embedded"]:  # shown beside the editor: our own pages may frame it, nobody else
         response["X-Frame-Options"] = "SAMEORIGIN"

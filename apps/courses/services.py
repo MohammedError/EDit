@@ -369,8 +369,7 @@ def state(course, user, code=None):
 def _experiences_state(course, draft, versions):
     from . import experiences
 
-    shapes = [{"id": str(x.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data} for b in rows]}
-              for _m, lessons in draft for x, rows in lessons]
+    shapes = _experience_shapes(draft)
     published = set()
     if versions:
         from .learning import lessons_of
@@ -777,7 +776,13 @@ def _experience_lesson(course, lesson_id):
 
 def _experience_shape(lesson):
     rows = Block.objects.filter(lesson=lesson, deleted_at=None).order_by("position")
-    return {"id": str(lesson.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data} for b in rows]}
+    return {"id": str(lesson.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data, "texts": b.texts or {}} for b in rows]}
+
+
+def _experience_shapes(draft):
+    """Every lesson of the draft as the experience checks read it, with each block's words in every language."""
+    return [{"id": str(x.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data, "texts": b.texts or {}} for b in rows]}
+            for _m, lessons in draft for x, rows in lessons]
 
 
 def _clean_parts(raw, languages):
@@ -796,6 +801,11 @@ def _clean_parts(raw, languages):
             made["blocks"] = [key(k) for k in (part.get("blocks") if isinstance(part.get("blocks"), list) else [])][:40]
         else:
             made["block"] = key(part.get("block"))
+        if kind == "card":
+            made["earlier"] = [key(k) for k in (part.get("earlier") if isinstance(part.get("earlier"), list) else [])][:experiences.MAX_EARLIER]
+        if kind == "rewrite":
+            line = part.get("line")
+            made["line"] = line if isinstance(line, int) and not isinstance(line, bool) and 0 <= line < 40 else 0
         if kind == "channel":
             routes = part.get("routes") if isinstance(part.get("routes"), dict) else {}
             made["routes"] = {key(k): v for k, v in routes.items() if key(k) and v in experiences.ROUTES}
@@ -826,7 +836,8 @@ def op_experience_publish(course, user, payload):
     if row is None:
         raise CourseError("not_found", 404)
     parts = experiences.parts_of(row.draft)
-    if experiences.problems(parts, _experience_shape(lesson), course.offered):
+    every = experiences.course_blocks(_experience_shapes(tree(course)))
+    if experiences.problems(parts, _experience_shape(lesson), course.offered, every):
         raise CourseError("experience_problems", 409)
     row.config, row.kind = {"parts": parts}, LessonExperience.Kind.DESIGNED
     row.published_at, row.published_by = timezone.now(), user

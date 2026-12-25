@@ -68,6 +68,22 @@ function inside(lesson) {
   const optionName = (question, option) => plain(option.text, 90) || names[question.id]?.options?.[option.key] || option.key;
   const of = (kind) => lesson.blocks.filter((b) => b.kind === kind);
   const inSituation = (q) => Boolean(q.data.situation || names[q.id]?.situation); // shared by every language
+  const rewordable = (q) => inSituation(q) && q.data.mode !== "multiple";
+  // The rule notices of the lessons before this one, in course order: what a card can gather. Each is offered with its
+  // lesson's name and the rule it adds (the notice's last paragraph), in the first language where needed.
+  const earlierRules = () => {
+    const all = store.state.modules.flatMap((m) => m.lessons);
+    return all.slice(0, Math.max(0, all.findIndex((x) => x.id === lesson.id))).flatMap((x) => {
+      const known = store.state.experiences[x.id]?.names || {};
+      const last = [...x.blocks].reverse().find((b) => b.kind === "notice");
+      return last ? [{ id: last.id, label: `${x.title || ""} ${known[last.id]?.rule || plain(last.data.html)}`.trim() }] : [];
+    });
+  };
+  const linesOf = (q) => {
+    const own = (q.data.situation || "").split("\n");
+    const first = names[q.id]?.lines || [];
+    return (own.some((x) => x.trim()) ? own : first).map((x, i) => [String(i), plain(x, 90) || first[i] || String(i + 1)]);
+  };
   const questions = of("question");
   const notices = of("notice");
   const details = of("details");
@@ -95,6 +111,8 @@ function inside(lesson) {
     if (type === "explorer") return { type, block: details[0]?.id || "" };
     if (type === "channel") return { type, block: questions.find(inSituation)?.id || "", routes: {}, real: {} };
     if (type === "compare") return { type, blocks: notices.slice(0, 2).map((n) => n.id), real: {} };
+    if (type === "card") return { type, block: notices[notices.length - 1]?.id || "", earlier: earlierRules().map((r) => r.id) };
+    if (type === "rewrite") return { type, block: questions.find(rewordable)?.id || "", line: 0 };
     return { type, block: notices[notices.length - 1]?.id || "", real: {} };
   };
 
@@ -131,6 +149,23 @@ function inside(lesson) {
     } else if (part.type === "rule") {
       body.push(choose(t("e_notice"), part.block, notices.map((n) => [n.id, nameOf(n)]), (v) => { part.block = v; save(); }, `block-${at}`));
       body.push(realField(part, at));
+    } else if (part.type === "card") {
+      body.push(choose(t("e_card_notice"), part.block, notices.map((n) => [n.id, nameOf(n)]), (v) => { part.block = v; save(); }, `block-${at}`));
+      const rules = earlierRules();
+      body.push(h("fieldset", { class: "experience-part__choices" }, h("legend", {}, t("e_card_earlier")), h("p", { class: "hint" }, t("e_card_earlier_hint")),
+        rules.length ? rules.map((rule) => {
+          const box = checkbox(rule.label, (part.earlier || []).includes(rule.id), (checked) => {
+            part.earlier = rules.filter((r) => (r.id === rule.id ? checked : (part.earlier || []).includes(r.id))).map((r) => r.id);
+            save();
+          });
+          box.querySelector("input").dataset.field = `earlier-${at}-${rule.id}`;
+          return box;
+        }) : h("p", { class: "hint" }, t("e_none"))));
+    } else if (part.type === "rewrite") {
+      body.push(choose(t("e_question"), part.block, questions.filter(rewordable).map((q) => [q.id, nameOf(q)]),
+        (v) => { part.block = v; part.line = 0; save(); }, `block-${at}`));
+      const question = questions.find((q) => q.id === part.block);
+      if (question) body.push(choose(t("e_rewrite_line"), String(part.line ?? 0), linesOf(question), (v) => { part.line = Number(v) || 0; save(); }, `line-${at}`));
     }
     const issues = state.problems.filter((p) => p.part === at);
     const last = parts.length - 1;

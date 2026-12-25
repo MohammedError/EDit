@@ -29,8 +29,12 @@ A part is one of a registry of types (`apps/courses/experiences.py`). Each point
 | `channel` | `block`: a question in a situation; `routes`: each option to `known`, `same` or `act`; `real`: the real party per language | The channel map: the message arrives through its channel, the chosen option is drawn as its route, told with that option's own feedback |
 | `compare` | `blocks`: two notice keys; `real` | Both ways of checking explored on the map, in the notices' own words |
 | `rule` | `block`: a notice key; `real` | The notice that settles the map |
+| `card` | `block`: this lesson's notice; `earlier`: notice keys from earlier lessons, in order | One card for the course: the rules of the earlier lessons (each the last paragraph of its notice, in the same version and the reader's language), and this lesson's notice joining them, marked new |
+| `rewrite` | `block`: a single answer question with a situation; `line`: the situation line that is the draft | Once the right wording is chosen, the draft line is shown struck and the chosen wording in its place |
 
-At most 12 parts, one path of decisions per lesson. `real` names the party in the lesson's own words, in every
+A card reaches other lessons, so its checks and its words use every block of the same version (or, in the Creation
+Center, of the draft): `experiences.course_blocks`. A draft line must exist in every language the situation is
+written in. At most 12 parts, one path of decisions per lesson. `real` names the party in the lesson's own words, in every
 language the course is offered in, without punctuation or symbols.
 
 ## Validation
@@ -71,11 +75,46 @@ Operations (`apps/courses/services.py`, through the same `services.apply` as eve
 draft, published, changed, offered, problems, live, published_at, and the first-language names of its blocks.
 The editor uses `quietly()` (`static/studio/js/store.js`), which redraws only the panel, so typing is never interrupted.
 
+## Authoring coverage: what the Creation Center maintains without a developer
+
+| Experience | Where it is authored | What the author controls | Evidence |
+| --- | --- | --- | --- |
+| Path of decisions | Lesson experience panel | Which situations, their order follows the lesson | `e2e/test_experience.py` (author builds, previews, publishes, discards) |
+| Details explorer | Lesson experience panel | Which details block | same |
+| Channel map, compare, rule | Lesson experience panel | The situation, the route of every option, the real party in every language, the two notices, the closing notice | same, and `e2e/test_channels.py` (built through the same operations) |
+| Card that grows lesson by lesson | Lesson experience panel | This lesson's notice, which earlier lessons' rules it gathers | `e2e/test_card_and_draft.py` |
+| Draft improves | Lesson experience panel | The question, the line of the situation that is the draft | same |
+| Branching scenario | Lesson blocks (a content block, published with the course version) | Scenes, choices, what each choice leads to, consequences, endings, publishing checks | `e2e/test_motion.py`, `tests/test_scenario.py` |
+| Procedure practice | Steps block | On or off for each steps block | `tests/test_practice.py`, `e2e/test_motion.py` |
+
+Drawings (the channel map's geometry, the card's stem) are the platform's, like a font. Everything a lesson shows in
+them is configured in the Creation Center.
+
+## Design language
+
+The shapes of the EVES ARTS mark do the work in every experience, so the courses share one identity:
+- **The stem** carries order and progress: the lesson bar, the path of decisions, the card's rules, the draft's edge.
+- **The ring** marks focus: the current decision, the rule that has just joined the card.
+- **Navy** is a decision that came out right, or what the employee chose.
+- **Red** is something to rethink, or a struck draft.
+
+Lines are continuous, with no dots or dashes.
+
+Each course has its own signature, taken from its design, so they never look like four copies:
+- Security Awareness: the card and the channel map.
+- Marketing Basics: the draft that improves.
+- Work Devices: practice on its steps and its checklists for the real place.
+- AI at Work: the worked example explored before it fades.
+
+Motion follows `docs/academy/visual/learning-motion.md`. It is used only where something joins, arrives, is chosen or
+is corrected. It animates transform, opacity and clip-path only. Nothing moves with reduced motion or when less
+motion is asked for.
+
 ## Rendering for employees
 
 `learn_views.lesson` and the Studio preview put `{"parts", "words"}` into the page (`json_script`, allowed by the
 Content Security Policy). One module entry, `static/studio/js/experience.js`, loads only the modules the lesson
-uses: `decisions.js`, `explorer.js`, `channels.js`. Styles: `static/studio/experience.css`, `static/studio/channels.css`.
+uses: `decisions.js`, `explorer.js`, `channels.js`, `card.js`, `rewrite.js`. Styles: `static/studio/experience.css`, `static/studio/channels.css`.
 Every part reads the lesson's own markup as it is: the question forms, their results, the details. No part stores
 anything or talks to the server; the lesson's own activities answer and count as always.
 
@@ -109,6 +148,29 @@ assessment page already shows after each answer.
 - Browser (Edge and Chrome): `e2e/test_experience.py` (an employee through the path and explorer in Arabic and
   English, a phone with less motion, an author building, previewing, publishing and discarding without code),
   `e2e/test_channels.py` (the map, now built through the Studio operations). Every page is scanned with axe.
+
+## Release check: the four courses as employees take them (25 December 2026)
+
+The published versions of the four courses and their experience configurations were exported read only from
+production, with no employee record, and replayed on a throwaway database with this release (migration 0018 applied).
+A synthetic employee went through every lesson in order, in Microsoft Edge 159 and in Google Chrome 158. The check
+script depends on that export and is not kept in the repository.
+
+| | Edge | Chrome |
+| --- | --- | --- |
+| Lessons opened, in order | 32 | 32 |
+| Questions answered, checklists ticked | 96, 4 | 96, 4 |
+| Parts found where configured | 28 paths, 3 explorers, 7 cards, 10 channel map parts, 3 drafts | same |
+| Courses completed and passed, certificates valid, certificate emails queued | 4, 4, 4, 4 | 4, 4, 4, 4 |
+| First and last lesson of each course: axe, and a phone 390 wide with no sideways scroll | clean | clean |
+
+Performance of the richest lessons, measured while scrolling for 2.5 seconds (Security 3 with a path, two maps and the
+card; Security 7 with the complete card; Marketing 2 with a path and the draft; AI 1 with the explorer and a path):
+- The median frame was 16.7 ms on every lesson in both browsers, so 60 frames a second.
+- Layout shift was at most 0.019.
+- The only long task was the first page of a session in Edge, 67 to 70 ms while its scripts load.
+- Single frames of up to 200 ms appeared at random between runs with no long task behind them. The same pages measured
+  17 ms in other runs. That is the PC's load (8 GB, three browsers and a server), not the page.
 
 ## Adding a part type
 
