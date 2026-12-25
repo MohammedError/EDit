@@ -69,7 +69,11 @@ def clean_data(kind, data):
     if kind == "file":
         return {"asset": _asset(data), "label": _text(data.get("label"), 200)}
     if kind == "steps":
-        return {"items": _items(data.get("items"), {"text": line(600)})}
+        # Practising the order is on unless the author turns it off; only "off" is stored, so every existing block keeps it.
+        steps = {"items": _items(data.get("items"), {"text": line(600)})}
+        if data.get("practice") is False:
+            steps["practice"] = False
+        return steps
     if kind == "details":
         return {"items": _items(data.get("items"), {"title": line(200), "html": clean_html})}
     if kind == "divider":

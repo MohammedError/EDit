@@ -2071,3 +2071,116 @@ html[data-motion="less"] mark.cue {
   border-radius: 40px 40px 6px 6px;
   background: var(--wash);
 }
+
+/* ---- Practising a procedure: the steps put back in order from memory (js/practice.js) ---- */
+.practice {
+  margin-block-start: var(--s4);
+}
+
+.practice__stage {
+  padding-block: var(--s4);
+  border-block: 2px solid var(--navy);
+}
+
+.practice__hint,
+.practice__caption {
+  margin-block-end: var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.practice__caption {
+  margin-block-start: var(--s5);
+}
+
+.practice__answer:empty {
+  display: none;
+}
+
+.practice__answer li,
+.practice__order li {
+  padding: var(--s2);
+  padding-inline-start: 0;
+}
+
+.practice__answer li[data-mark="right"] {
+  background: linear-gradient(var(--navy), var(--navy)) no-repeat left / 100% 100%, var(--wash);
+  color: var(--on-navy);
+}
+
+[dir="rtl"] .practice__answer li[data-mark="right"] {
+  background-position: right, 0 0;
+}
+
+.practice__answer li[data-mark="right"]::before {
+  background: transparent;
+  color: var(--on-navy);
+}
+
+.practice__answer li[data-mark="wrong"] {
+  position: relative;
+}
+
+.practice__answer li[data-mark="wrong"]::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--attention);
+  content: "";
+  pointer-events: none;
+}
+
+.practice__pool {
+  display: grid;
+  gap: var(--s2);
+  margin-block-start: var(--s3);
+}
+
+.practice__pool[hidden] {
+  display: none;
+}
+
+.practice .practice__piece {
+  display: block;
+  inline-size: 100%;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-read);
+  line-height: 1.6;
+  text-align: start;
+  white-space: pre-line;
+  cursor: pointer;
+  transition: background-color var(--quick), border-color var(--quick);
+}
+
+.practice .practice__piece:hover {
+  border-color: var(--navy);
+  background: var(--wash);
+}
+
+.practice__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-block-start: var(--s4);
+}
+
+.practice__said {
+  margin-block-start: var(--s3);
+  color: var(--navy);
+  font-size: var(--text-read);
+  font-weight: var(--bold);
+}
+
+.practice__said:empty {
+  display: none;
+}
+
+.practice__again {
+  margin-block-start: var(--s4);
+}
