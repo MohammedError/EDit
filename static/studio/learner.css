@@ -2184,3 +2184,151 @@ html[data-motion="less"] mark.cue {
 .practice__again {
   margin-block-start: var(--s4);
 }
+
+/* ---- A branching scenario (js/scenario.js): one scene at a time, a decision, what follows, an outcome ---- */
+.scenario {
+  padding-block: var(--s5);
+  border-block: 2px solid var(--navy);
+}
+
+.scenario__label {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.scenario__hint {
+  margin-block: var(--s1) var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* Without script: every scene in order, each with its choices and what follows from them. */
+.scenario__map > li + li {
+  margin-block-start: var(--s5);
+}
+
+.scenario__choices {
+  margin-block-start: var(--s2);
+  padding-inline-start: var(--s5);
+}
+
+.scenario__feedback,
+.scenario__path span {
+  color: var(--ink-soft);
+}
+
+.scenario__end {
+  color: var(--navy);
+  font-weight: var(--bold);
+}
+
+.scenario__card {
+  position: relative;
+  padding: var(--s5);
+  padding-inline-start: calc(var(--s5) + 4px);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.scenario__card::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  content: "";
+}
+
+.scenario__card[data-ending="poor"]::before {
+  background: var(--attention);
+}
+
+.scenario__step,
+.scenario__path-title {
+  margin-block-end: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.scenario__card .scenario__text {
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  white-space: pre-line;
+}
+
+.scenario__options {
+  display: grid;
+  gap: var(--s2);
+  margin-block-start: var(--s4);
+}
+
+.scenario .scenario__option {
+  display: block;
+  inline-size: 100%;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-read);
+  line-height: 1.6;
+  text-align: start;
+  white-space: pre-line;
+  cursor: pointer;
+  transition: border-color var(--quick);
+}
+
+.scenario .scenario__option:hover:not(:disabled) {
+  border-color: var(--navy);
+}
+
+.scenario .scenario__option:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* The decision taken stands in navy with light words, like a pressed button and a painted answer. */
+.scenario .scenario__option[data-chosen] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-navy);
+  font-weight: var(--medium);
+}
+
+.scenario__consequence {
+  margin-block-start: var(--s3);
+  padding-inline-start: var(--s3);
+  border-inline-start: 3px solid var(--navy);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  white-space: pre-line;
+}
+
+.scenario__continue,
+.scenario__again {
+  margin-block-start: var(--s4);
+}
+
+.scenario__outcome {
+  margin-block-start: var(--s3);
+  color: var(--navy);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.scenario__card[data-ending="poor"] .scenario__outcome {
+  color: var(--attention);
+}
+
+.scenario__path-title {
+  margin-block-start: var(--s5);
+}
+
+.scenario__path li {
+  display: grid;
+  gap: var(--s1);
+  padding-block: var(--s2);
+  border-block-start: var(--rule);
+}

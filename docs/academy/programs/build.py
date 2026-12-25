@@ -71,6 +71,25 @@ def details(*rows):
             "en": {"items": [{"key": f"d{i}", "title": " ".join(r[1].split()), "html": _rich(r[3])} for i, r in enumerate(rows)]}}
 
 
+def scene(key, ar, en, ending="", choices=()):
+    """One scene of a branching scenario: what happens, and either its choices or how it ends ("good" or "poor")."""
+    return {"key": key, "ar": _plain(ar), "en": _plain(en), "ending": ending, "choices": list(choices)}
+
+
+def choice(ar, en, feedback_ar, feedback_en, to):
+    """A choice in a scene: its words, what follows from it, and the key of the scene it leads to."""
+    return {"ar": " ".join(ar.split()), "en": " ".join(en.split()), "fa": _plain(feedback_ar), "fe": _plain(feedback_en), "to": to}
+
+
+def scenario(*scenes):
+    """A branching scenario from scene(...) rows; the first scene is where it starts."""
+    def side(words, said):
+        return {"scenes": [{"key": s["key"], "text": s[words], "ending": s["ending"]} for s in scenes],
+                "choices": [{"key": f"{s['key']}c{i}", "scene": s["key"], "text": c[words], "feedback": c[said], "to": c["to"]}
+                            for s in scenes for i, c in enumerate(s["choices"])]}
+    return {"kind": "scenario", "ar": side("ar", "fa"), "en": side("en", "fe")}
+
+
 def option(ar, en, feedback_ar, feedback_en, correct=False):
     return {"ar": " ".join(ar.split()), "en": " ".join(en.split()), "correct": correct,
             "fa": _plain(feedback_ar), "fe": _plain(feedback_en)}

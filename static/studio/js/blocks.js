@@ -162,6 +162,66 @@ const editors = {
     },
   }).el,
 
+  // A branching scenario: scenes in order (the first is where it starts), each either asking for a decision with its
+  // choices, or ending well or badly. Every choice says what follows from it and which scene it leads to.
+  scenario(data, save) {
+    const box = h("div", { class: "stack scenario-editor" });
+    const changed = () => save(data);
+    const label = (scene) => t("scenario_scene_n", { n: data.scenes.indexOf(scene) + 1 });
+    const prune = () => { // choices of a scene that is gone go with it; a link to it is emptied
+      const keys = new Set(data.scenes.map((s) => s.key));
+      data.choices = data.choices.filter((c) => keys.has(c.scene));
+      data.choices.forEach((c) => { if (!keys.has(c.to)) c.to = ""; });
+    };
+    const rebuild = () => {
+      const at = document.activeElement?.closest("[data-key]")?.dataset.key;
+      box.replaceChildren(...build());
+      if (at) box.querySelector(`[data-key="${at}"] textarea`)?.focus();
+    };
+    const choicesOf = (scene) => {
+      const mine = data.choices.filter((c) => c.scene === scene.key);
+      const items = mine.map((choice, index) => {
+        const to = h("select", { class: "input" }, h("option", { value: "" }, t("scenario_to_none")),
+          data.scenes.filter((s) => s.key !== scene.key).map((s) => h("option", { value: s.key, selected: choice.to === s.key }, label(s))));
+        to.addEventListener("change", () => { choice.to = to.value; changed(); });
+        const name = t("scenario_choice_n", { n: index + 1 });
+        return h("fieldset", { class: "scenario-choice" }, h("legend", {}, name),
+          field(t("scenario_choice_text"), textInput(choice.text, (v) => { choice.text = v; changed(); }, { maxlength: 400, ...content() })),
+          field(t("scenario_feedback"), textArea(choice.feedback, (v) => { choice.feedback = v; changed(); }, { maxlength: 800, ...content() })),
+          field(t("scenario_to"), to),
+          h("button", { type: "button", class: "plain", onclick: () => { data.choices.splice(data.choices.indexOf(choice), 1); changed(); rebuild(); } },
+            t("remove_n", { name })));
+      });
+      return h("div", { class: "stack" }, ...items, h("button", { type: "button", class: "plain", onclick: () => {
+        data.choices.push({ key: newKey(), scene: scene.key, text: "", feedback: "", to: "" });
+        changed();
+        rebuild();
+      } }, t("scenario_add_choice")));
+    };
+    const build = () => [h("p", { class: "hint" }, t("scenario_start")), rows({
+      list: () => data.scenes, name: "scenario_scene_n", addLabel: t("scenario_add_scene"), minimum: 2, rowClass: "scenario-scene",
+      blank: () => ({ text: "", ending: "" }),
+      changed: () => { prune(); changed(); queueMicrotask(rebuild); },
+      mark: (_scene, index) => h("span", { "aria-hidden": "true" }, String(index + 1)),
+      main: (scene, name) => {
+        const kind = h("select", { class: "input" }, ["", "good", "poor"].map((v) => h("option", { value: v, selected: scene.ending === v },
+          t(v ? `scenario_kind_${v}` : "scenario_kind_decide"))));
+        kind.addEventListener("change", () => {
+          scene.ending = kind.value;
+          if (scene.ending) data.choices = data.choices.filter((c) => c.scene !== scene.key);
+          changed();
+          rebuild();
+        });
+        return h("div", { class: "stack" },
+          textArea(scene.text, (v) => { scene.text = v; changed(); }, { "aria-label": `${name} ${t("scenario_text")}`, placeholder: t("scenario_text"), maxlength: 1500, ...content() }),
+          field(t("scenario_kind"), kind),
+          scene.ending ? null : choicesOf(scene));
+      },
+    }).el];
+    box.append(...build());
+    return box;
+  },
+
   divider: () => h("hr", { class: "rule" }),
 
   question(data, save) {

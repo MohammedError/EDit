@@ -61,7 +61,7 @@ experience, never triggers or variables. That is what H5P content types are, wit
 |---|---|---|---|---|---|---|
 | Motion language of the lesson | A still page gives no sense of scene or progress | Signalling, segmenting; animation only for change | Orientation, attention on the decision | All | Native CSS and WAAPI, no dependency | **Adopted, live** (`visual/learning-motion.md`) |
 | Practising a procedure: arrange the steps | Steps are read, never retrieved | Practice testing, generation | Retention of procedures | Every lesson with numbered steps (security, devices, marketing) | Player only, from the existing steps, no new wording | **Adopted** (below) |
-| Branching scenario | Judgment needs consequences that follow a decision | Scenario and simulation based learning | Performance, transfer | Security incidents, device care, customer facing decisions | A new experience type with an editor; content must come from approved sources | **Adopted as a capability; content waits for authors** |
+| Branching scenario | Judgment needs consequences that follow a decision | Scenario and simulation based learning | Performance, transfer | Security incidents, device care, customer facing decisions | A new experience type with an editor; content must come from approved sources | **Adopted and built** (below); it reaches the four courses when an author writes scenarios from approved sources |
 | Decision scene for existing questions | The situation was plain text | Signalling, prediction before feedback | Comprehension of the deciding cues | All four courses | Presentation only | **Adopted, live** |
 | Interactive visual explanation (explorable diagram) | Relations and processes are hard in text | Animation for change, explorable explanations | Comprehension | Device internals, data flows | Each diagram is authored art | **Deferred**: needs an illustration system and real material |
 | Simulation of a tool or workflow | Practising without touching real systems | Simulation meta-analysis | Performance | Device procedures, phishing triage | Expensive per simulation; risk of faking company systems | **Deferred**; the branching type covers decision simulations first |
@@ -105,7 +105,16 @@ code, never author code.
 ## 7. Order of work
 
 1. The motion language of the lesson: **done and live** (25 December 2026, `3ea1eaf`).
-2. Practising a procedure, from every numbered steps block: **this pass**.
-3. The branching scenario experience type with its editor: **next**, built as a capability; it reaches the four
-   courses only when an author writes scenarios from approved sources and the owner publishes new versions.
-4. Learning events, explorable diagrams and audio: after the above, each with its own decision.
+2. Practising a procedure, from every numbered steps block: **done and live** (`6d4212b`).
+3. The branching scenario experience type with its editor: **built** (25 December 2026). In the Studio it is
+   "Branching scenario" in the content group: scenes in order, each either asking for a decision (choices, what follows
+   from each, the scene it leads to) or ending well or badly; the review lists an empty scene, a decision with fewer
+   than two complete choices, a choice leading nowhere, a scene nobody reaches and no reachable good outcome. On the
+   lesson page the learner plays it one scene at a time, sees what follows each decision, reaches an outcome, sees the
+   path taken and can try another; without script every scene, choice and consequence is listed. Practice only, like
+   the procedure: nothing stored, nothing counted, so assessment and certificates are untouched. Program files can
+   write one with `scenario(scene(...), ...)` in `build.py`. It reaches the four courses only when an author writes
+   scenarios from approved sources and the owner publishes new versions.
+4. Promoting the scenario to a scored activity (marked on the server, stored, counted for completion where the author
+   requires it) is a separate step with its own decision, because it touches assessment.
+5. Learning events, explorable diagrams and audio: after the above, each with its own decision.

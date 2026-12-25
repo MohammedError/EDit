@@ -395,6 +395,11 @@ html[data-scenes] .steps li::before {
     animation: edge-draw-rtl var(--scene) var(--glide) both;
   }
 
+  /* A scenario's outcome rises once it is reached. */
+  html[data-scenes]:not([data-motion="less"]) .scenario__card[data-ending] .scenario__outcome {
+    animation: scene-rise var(--scene) var(--glide) 120ms both;
+  }
+
   /* A lesson done in this visit: a ring leaves the way on, once. */
   html[data-scenes]:not([data-motion="less"]) .onward[data-ready="now"] .onward__next .button {
     position: relative;
