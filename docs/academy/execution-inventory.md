@@ -14,7 +14,7 @@ its real status and evidence. Built for the owner's master execution directive o
 | Marketing Basics redesign | Done, live v3 | MohammedError/EDit#6, the one completed learner and certificate untouched |
 | AI at Work redesign | Done, live v2 | MohammedError/EDit#7 |
 | Customer Service, Workplace Technology | Retired, not a commitment | Kept as content history (`docs/academy/closing-audit.md`); Marketing Basics replaced the customer service course at the final launch (`docs/academy/24-launch-course-sources.md`) |
-| Painted cues in the four courses | Implemented, not live | 88 cues in the program files, lint clean (MohammedError/EDit#14); publishing waits for the release below |
+| Painted cues in the four courses | Partly live | Security Awareness v6 with 25 cues, live and verified 25 December (its one learner moved with progress kept). Work Devices (22), Marketing Basics (22) and AI at Work (19) are in the program files and wait for the in-place update, which the automatic safety check stopped |
 
 ## Learning platform
 
@@ -25,7 +25,7 @@ its real status and evidence. Built for the owner's master execution directive o
 | Self-registration, 6-digit email codes, one Administrator, employee-only defaults | Done | `apps/accounts`, live since 24 December |
 | Near-mark spaced retakes | Done | MohammedError/EDit#3, `docs/academy/production/retakes.md` |
 | Certificates with a public check page and email | Done | live since 22 December |
-| Painted cue (decision D8) | Implemented, merged, not deployed | MohammedError/EDit#14; 18 tests; browser check on a local copy (Arabic, English, try again, reload, less motion, Studio field). Deploy and the in-place course update wait for approval (below) |
+| Painted cue (decision D8) | Done, live | MohammedError/EDit#14, deployed 25 December from `5c4a800` (image `842209289a7a`, rollback `academy-app:before-painted-cue`); 18 tests; browser check on a local copy; live check below |
 
 ## Experience initiatives
 
@@ -52,17 +52,24 @@ its real status and evidence. Built for the owner's master execution directive o
 | Backups, encrypted off-machine copies, restore drill | Done | doc 18 section 5 |
 | Safe watcher and one release command | Implemented, merged | MohammedError/EDit#13: starts only what is missing (never migrates or recreates), stands aside during releases and restores, `deploy`, `monitor`, `-Once -DryRun`; 9 guard tests; a dry run against live changed nothing |
 | Watcher running | Blocked, needs the owner | Starting the "EVES ARTS Academy" task was refused by the automatic safety check on 25 December. Until it runs, Docker Desktop does not start by itself after a Windows sign-in (its own start at sign-in is off) |
-| Release of the painted cue | Blocked, needs the owner | The deploy command was refused by the automatic safety check on 25 December. Ready: `academy.ps1 deploy before-painted-cue`, then the in-place cue update per course (below) |
+| Release of the painted cue | Done | First run of `academy.ps1 deploy` stopped at the build (Windows PowerShell 5.1 turned Docker's progress line into an error under redirection); nothing went live, `academy-app:current` was pointed back at the running image, and MohammedError/EDit#17 fixed it with a test that runs the real functions in PowerShell. The second run: backup `academy-deploy-20261224-210623.dump`, empty migration plan, no migration applied, web and worker healthy, lock removed |
 | CI workflow on GitHub | Blocked | `.github/workflows/ci.yml` waits on local branch `ci/workflow-pending` for a GitHub token with the workflow scope |
 | Browser suites (`e2e/`) | Out of date since the 23 December redesign | They fail on `b13458c` too (before today's work), on selectors of the old Studio; real-browser checks are done by hand meanwhile |
 
-## The in-place cue update (prepared, not run on live)
+## The in-place cue update
 
 The course builder rebuilds a next version with new block identities, which would reset a moved learner's progress.
 The cues are therefore added to the existing draft blocks through the Studio service, then published and learners
 moved: same blocks, and the cue is not part of a block's fingerprint, so every visit, answer and attempt is kept. The
 script refuses to write when the draft differs from the published version. It was rehearsed on a local throwaway copy
 on Work Devices: version 3, 22 cues in both languages, the moved learner's progress unchanged.
+
+**Live, 25 December:** Security Awareness, version 6: 25 cues written, 25 in the version and 25 in English; its one
+unfinished learner moved with progress unchanged (the script asserts it). Checked in a rolled-back transaction: no cue
+on the page before an answer; after a wrong practice answer the Arabic and the English phrases; a scored question still
+open shows none. Records identical before and after except one new course version (12 to 13): users 6, enrolments 4,
+attempts 8, lesson visits 14, certificates 1. The same update for the other three courses was refused by the automatic
+safety check and waits.
 
 ## Not verifiable from here
 
@@ -72,7 +79,7 @@ on Work Devices: version 3, 22 cues in both languages, the moved learner's progr
 
 ## Waiting for the owner
 
-1. Approve the production release of the painted cue and the in-place cue update of the four courses.
+1. Approve the in-place cue update of Work Devices, Marketing Basics and AI at Work (Security Awareness is done).
 2. Approve starting the watcher task.
 3. A portrait export with a consent manifest, if portraits are wanted.
 4. The workflow scope on the GitHub token, for CI.
