@@ -261,6 +261,7 @@ function Set-SiteFile([string]$site) {
 function Watch-Academy([switch]$MonitorOnly) {
     $script:misses = 0
     $script:held = $false
+    $script:wasMissing = @()  # services missing in the previous round: only what stays missing is started
     if ($MonitorOnly) { Write-WatchLog "monitor started (read only)" } else { Write-WatchLog "watch started" }
     while ($true) {
         try {
@@ -276,7 +277,13 @@ function Watch-Academy([switch]$MonitorOnly) {
                 $wanted = @("db", "redis", "web", "worker", "caddy", "backup") + $(if (Get-Named) { @("tunnel-named") } else { @("tunnel", "tunnel-b") })
                 if ($values["VPC_TUNNEL_TOKEN"]) { $wanted += "tunnel-vpc" }
                 $running = @(& docker @compose ps --status running --services 2>$null)
-                $missing = @($wanted | Where-Object { $running -notcontains $_ })
+                $missingNow = @($wanted | Where-Object { $running -notcontains $_ })
+                # A container being recreated by a release is briefly absent, and docker answers slowly while it builds:
+                # start only what was missing a round ago too, and look at the lock again just before acting
+                # (25 December 2026: a round that began just before a release started web during it).
+                $missing = @($missingNow | Where-Object { $script:wasMissing -contains $_ })
+                $script:wasMissing = $missingNow
+                if ($missing.Count -and (Test-Held)) { Write-WatchLog "standing aside: a release or restore began"; $missing = @() }
                 if ($missing.Count) {
                     # Only what is not running, as it was: no migration (web's dependency), no recreated container
                     # (so an image built for a release never goes live from here), no build.
@@ -292,6 +299,7 @@ function Watch-Academy([switch]$MonitorOnly) {
             $current = if (Test-Path $siteFile) { (Get-Content $siteFile -Raw).Trim() } else { $values["SITE_URL"] }
             $healthy = @($candidates | Where-Object { Test-Site $_ })
             if ($healthy -contains $current) { $script:misses = 0 } else { $script:misses += 1 }
+            if ($acting -and (Test-Held)) { $acting = $false }  # a release may have begun during the checks above
             if ($acting) {
                 $stable = $values["STABLE_SITE_URL"]
                 if ($stable -and ($healthy -contains $stable) -and $current -ne $stable) {
