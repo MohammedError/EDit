@@ -87,4 +87,4 @@ Not tested in this pass: Outlook and Apple Mail rendering, a screen reader by ha
 
 ## 9. Waiting for the owner
 
-The list in [13-overnight-report.md](13-overnight-report.md) still stands. The most urgent item is the domain renewal before 2027-01-04.
+The list in [13-overnight-report.md](13-overnight-report.md) is history now. Its domain items were dropped, because the Academy never uses the company domain (doc 19).
