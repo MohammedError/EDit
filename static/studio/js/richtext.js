@@ -48,7 +48,23 @@ function read(html) {
 
 // Word processors say "bold" with styles. Turn those into the mark before the styles are dropped; the site's security
 // policy would block them anyway.
-const withoutStyles = (html) => html
+// Pasted HTML is read in an inert document first (no scripts run and no pictures load there), and anything that could
+// run or load is removed before ProseMirror reads it. The schema never kept them anyway, but on 25 December 2026 Chrome
+// 158 reported a security policy violation for a pasted image's onerror while reading it (nothing ran).
+const RUNS_OR_LOADS = "script, style, link, meta, base, img, picture, source, video, audio, iframe, frame, object, embed, svg, math, form, input, button, textarea, select";
+function inert(html) {
+  // Handlers go before anything parses the text: Chrome 158 reports a policy violation for one it merely parses
+  const doc = new window.DOMParser().parseFromString(html.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ""), "text/html");
+  doc.querySelectorAll(RUNS_OR_LOADS).forEach((el) => el.remove());
+  for (const el of doc.querySelectorAll("*")) {
+    for (const { name, value } of [...el.attributes]) {
+      if (/^on/i.test(name) || /^\s*(?:javascript|data|vbscript):/i.test(value)) el.removeAttribute(name);
+    }
+  }
+  return doc.body.innerHTML;
+}
+
+const withoutStyles = (html) => inert(html)
   .replace(/<b\b[^>]*font-weight:\s*(?:normal|400)[^>]*>/gi, "<span>")
   .replace(/<span\b[^>]*font-weight:\s*(?:bold|[6-9]00)[^>]*>([\s\S]*?)<\/span>/gi, "<strong>$1</strong>")
   .replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");

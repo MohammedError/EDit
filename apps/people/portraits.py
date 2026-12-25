@@ -169,6 +169,26 @@ def visible(portrait, user):
     return portrait.visibility == portrait.Visibility.ACADEMY and user is not None and user.is_authenticated
 
 
+PEOPLE_MIN = 5  # the band of people appears only when nobody would stand alone in it
+
+
+def academy_portraits(viewer=None, limit=12):
+    """The people of EVES ARTS for signed-in employees (decisions.md D5): approved portraits whose employees agreed to
+    show them in the academy or publicly, as {"url"}. No names, nothing about anyone's learning, never the viewer's own,
+    and nothing at all below PEOPLE_MIN so that no face stands alone."""
+    from django.urls import reverse
+
+    from .models import Employee, Portrait
+
+    rows = (Portrait.objects.filter(visibility__in=[Portrait.Visibility.ACADEMY, Portrait.Visibility.PUBLIC], approved_at__isnull=False,
+                                    employee__employment_status=Employee.EmploymentStatus.ACTIVE)
+            .exclude(employee__account_status=Employee.AccountStatus.DISABLED))
+    if viewer is not None:
+        rows = rows.exclude(employee=viewer)
+    rows = list(rows.order_by("approved_at")[:limit])
+    return [{"url": reverse("portrait", args=[p.pk, "small"])} for p in rows] if len(rows) >= PEOPLE_MIN else []
+
+
 def public_portraits(limit=10):
     """Approved portraits that their employees agreed to show on the welcome page, as {"url"}. No names."""
     from django.urls import reverse

@@ -168,6 +168,12 @@ def home(request):
     owed = sum(1 for r in ([focus] if focus and focus["required"] else []) + required)
     ctx.update(focus=focus, required=required, optional=optional, done=done, owed=count(t["home_owed"], owed) if owed else "",
                greeting=greeting.replace("{name}", request.employee.first_name))
+    # The people of EVES ARTS: approved portraits only, no names, nothing about anyone's learning (decisions.md D5)
+    try:
+        from apps.people.portraits import academy_portraits
+        ctx["people"] = academy_portraits(request.employee)
+    except ImportError:  # the portrait module is optional; the home works without it
+        ctx["people"] = []
     return render(request, "courses/learn/home.html", ctx)
 
 

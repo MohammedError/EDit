@@ -94,8 +94,11 @@ experience grows from that signature and from real records, never from effects o
 - **Fairness:** everyone gets the same frame and the same sizes. A photograph that cannot be improved is shown as it
   is, inside the same frame.
 - **Serving:** images are served through a view that answers 404 to anyone not allowed. The original is never served.
-- **Still to do by the owner:** provide the authorized export and the consent manifest. Until then no portrait
-  exists, and the welcome gate is the course paintings alone.
+- **Where they appear:** the welcome gate (public consent) and, since 25 December 2026, "The people of EVES ARTS"
+  on the learner's home (academy or public consent): faces only, no names, nothing about anyone's learning, never the
+  viewer's own, and nothing below five people so that no face stands alone.
+- **Still to do by the owner:** provide the authorized export and the consent manifest (`portraits-runbook.md`). Until
+  then no portrait exists: the welcome gate is the course paintings alone and the home shows no band.
 
 ## D6. Motion (docs/academy/visual)
 
