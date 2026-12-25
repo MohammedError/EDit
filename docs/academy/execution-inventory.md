@@ -154,6 +154,33 @@ stored. A watcher round overlapped the release (about 00:20:30 to 00:24:09) and 
 (MohammedError/EDit#32, GitHub run green): backup `academy-deploy-20261225-005744.dump`, no migration, records identical,
 all 378 application files in the running container match `4f125bf`.
 
+## The learning experience initiative (owner's directive of 25 December 2026)
+
+The owner took the four courses as an employee and found the lesson itself still. Research, decisions and the order of
+work: `docs/academy/experience-research.md`. Milestones, each tested, merged through GitHub Actions and released:
+
+| Milestone | What the employee gets | Release |
+|---|---|---|
+| Motion language of the lesson (`docs/academy/visual/learning-motion.md`) | Arrival, a lesson bar that keeps the place and fills with every answer, scenes rising into view with the reading, situations framed as scenes, steps drawn by the reading, a ring choice and a button that stands up, the answer told in one sequence (verdict, choice, the deciding words meeting the situation, explanation), a ring on the way on | MohammedError/EDit#34, `3ea1eaf`, rollback `academy-app:before-lesson-motion` |
+| Practising a procedure | Under every numbered steps block of three or more, the steps rebuilt from memory: shuffled, chosen one by one, checked, the right order shown again; ten blocks in three of the four courses | MohammedError/EDit#35, `6d4212b`, rollback `academy-app:before-procedure-practice` |
+| Branching scenarios | A new experience type: authored in the Studio (scenes, decisions, consequences, outcomes, with publishing checks), played one scene at a time with consequences, an outcome and the path taken | MohammedError/EDit#36, `a8fcda6`, rollback `academy-app:before-scenarios` |
+
+Every release: backup first, no migration, records identical before and after, every application file in the running
+container equal to the merged main, the watcher standing aside or not needing to.
+
+**Measured on the four courses (local copy):** scroll linked moves per lesson 0 before and 11 to 16 after; median frame
+16.7 ms while scrolling, no frame over 50 ms, layout shift 0; reduced motion 0 animations; keyboard alone, a touch
+phone, 320 pixels and high contrast covered by the browser suites (33 tests in Edge 159 and in Chrome 158).
+
+**How each course benefits now:** all four get the lesson language and the decision scenes; Security Awareness,
+Marketing Basics and Work Devices get the procedure practice (4, 4 and 2 steps blocks); AI at Work has no numbered
+steps. No course has a branching scenario yet: writing one is course content, which comes from approved sources
+through the course production process, and only the owner publishes a new version.
+
+**Not done, by decision or rule:** AI features inside the product (`CLAUDE.md`), video (`CLAUDE.md`), 3D and WebGL (no
+learning job), gamification (D7). **Next, each with its own decision:** the scenario as a scored activity (it touches
+assessment), learning events beyond the existing answer records, explorable diagrams, audio.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
