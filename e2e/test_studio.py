@@ -162,28 +162,32 @@ def test_the_first_milestone(browser, server):
     expect(page).to_have_url(re.compile(r"/studio/$"))
     author.create("دورة تجريبية")
 
-    # 1 The course itself: its name and a summary, and the painting the employee will see beside them
+    # Exactly five steps, always in view
+    expect(page.locator("#journey li")).to_have_count(5)
+    assert page.eval_on_selector_all("#journey a", "(links) => links.map((a) => a.getAttribute('href'))") == ["#about", "#content", "#assess", "#review", "#publish"]
+
+    # 1 The course: its name and its goal are all it needs; a summary helps; the rest is optional and folded away
     expect(page.locator("#f1")).to_have_value("دورة تجريبية")
+    expect(page.locator("#canvas :is(input, textarea, select):visible")).to_have_count(3)
+    expect(page.locator("#about-more")).not_to_have_attribute("open", "")
+    page.get_by_label("هدف الدورة").fill("هدف تجريبي")
     page.get_by_label("نبذة اختيارية عن الدورة").fill("نبذة تجريبية")
     author.saved()
-    page.locator("#onward .button").click()
-
-    # 2 The aim and who it is for, nothing else asked yet
-    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#aim")
-    expect(page.locator("#canvas :is(input, textarea, select):visible")).to_have_count(2)
-    page.get_by_label("هدف الدورة").fill("هدف تجريبي")
+    expect(page.locator('#journey [data-step="about"]')).to_have_attribute("data-state", "done")
+    page.locator("#about-more summary").click()  # who it is for, when the author wants to say
     page.get_by_label("الفئة المستهدفة").fill("موظفون جدد")
     author.saved()
-    expect(page.locator('#journey [data-step="aim"]')).to_have_attribute("data-state", "done")
     page.locator("#onward .button").click()
 
-    # 3 The lessons: the outline is typed as it comes to mind, and what it becomes is shown before anything is added
-    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#structure")
+    # 2 The lessons: the outline is typed as it comes to mind, and what it becomes is shown before anything is added
+    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#content")
     page.locator(".start__box").fill("الوحدة الأولى:\n  1. الدرس الأول\n  2. الدرس الثاني\nالوحدة الثانية:\n  - الدرس الثالث")
     expect(page.locator(".start__result")).to_have_text("وحدتان و3 دروس")
     page.locator(".start__go .button").click()
 
-    # they become a board, for arranging, before anything is written
+    # arranging them on a board is part of the same step, never a step of its own
+    page.evaluate("location.hash = '#structure'")
+    expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#content")
     expect(page.locator(".lesson")).to_have_count(3)
     expect(page.locator(".module__title")).to_have_count(2)
     page.locator(".lesson__title").nth(2).fill("الدرس الثالث المعدل")
@@ -201,7 +205,7 @@ def test_the_first_milestone(browser, server):
     expect(page.locator(".lesson__title").first).to_have_value("الدرس الثاني")
     author.saved()
 
-    # 4 Writing: the lessons stand beside the one being written and "next" walks through them
+    # Writing: the lessons stand beside the one being written and "next" walks through them
     page.locator("#onward .button").click()
     expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#content")
     page.locator("#outline a", has_text="الدرس الثاني").first.click()
@@ -247,31 +251,34 @@ def test_the_first_milestone(browser, server):
     page.goto(f"{server}/studio/")
     expect(page.locator(".resume__list li")).to_have_count(1)
     # it resumes at the first step not done yet, never one already finished
-    expect(page.locator(".resume__row")).to_have_attribute("href", re.compile(r"#(assess|sources|preview|publish|share)$"))
+    expect(page.locator(".resume__row")).to_have_attribute("href", re.compile(r"#(assess|review|publish)$"))
     expect(page.locator(".resume__next")).not_to_be_empty()
     shot(page, "milestone-list")
     page.goto(address.split("#")[0])
     expect(page.locator(".title-input")).to_have_value("الدرس الثاني")  # the last place, not the first step
     expect(page.locator(".block").nth(0).locator("textarea").nth(1)).to_have_value("خطوة تالية")
 
-    # 5 Sources and review: every lesson names where its facts come from, then the six checks are confirmed
-    author.step("sources")
+    # 3 Completion and passing: no questions here, so nothing to decide
+    author.step("assess")
+    expect(page.locator('#journey [data-step="assess"]')).to_have_attribute("data-state", "done")
+
+    # 4 Review and preview: every lesson names where its facts come from, the course is seen as an employee will see
+    # it at the widths employees use, then the six checks are confirmed
+    author.step("review")
     for _ in range(3):
         page.locator("#canvas li.is-missing .button").first.click()
         source = page.locator('.block[data-kind="sources"]').last
         source.locator("input").nth(1).fill("مرجع تجريبي")  # its title; the publisher, link and date may follow
         author.saved()
-        author.step("sources")
+        author.step("review")
     expect(page.locator("#canvas li.is-missing")).to_have_count(0)
+    page.locator("#review-see .chip").nth(1).click()
+    expect(page.locator("#review-see .device")).to_have_class(re.compile("device--desktop"))
     for check in page.locator('#canvas input[id^="check-"]').all():
         check.check()
     author.saved()
 
-    # 6 The preview at the widths employees use
-    author.step("preview")
-    page.locator("#canvas .chip").first.click()
-
-    # 7 Approval: nothing stands in the way any more, and publishing seals version 1
+    # 5 Publish and share: nothing stands in the way any more, and publishing seals version 1
     author.step("publish")
     page.get_by_role("button", name="انشر الإصدار 1").click()
     expect(page.locator(".sealed")).to_be_visible()
@@ -455,17 +462,20 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
         author.saved()
     assert [t for t in page.locator(".block__issues").all_text_contents() if t] == []
     expect(page.locator(".lesson .mark")).to_have_attribute("data-state", "ready")
-    author.step("aim")
-    page.locator("#canvas textarea").first.fill(words["goal"])
+    author.step("about")
+    page.get_by_label("هدف الدورة" if language == "ar" else "Course aim").fill(words["goal"])
     author.saved()
     page.evaluate("location.hash = '#assess'")  # a link straight to the assessment opens its step
     expect(page.locator("#journey [aria-current=step]")).to_have_attribute("href", "#assess")
     # Not every training is scored: the author says so before a pass mark is asked for.
     page.locator(".assess .purpose", has_text=("تحسب درجة" if language == "ar" else "Scored")).click()
-    page.locator(".assess input[type=number]").last.fill("101")
+    mark = page.get_by_label("درجة النجاح من 100" if language == "ar" else "Pass mark out of 100")
+    expect(mark).to_have_value("75")  # the pass mark every Academy course uses, ready to change
+    expect(page.locator("#assess-each")).not_to_have_attribute("open", "")  # each activity's points wait, folded
+    mark.fill("101")
     expect(page.locator("#details-wrong")).not_to_be_empty()
     scan(page, "assessment with an error")
-    page.locator(".assess input[type=number]").last.fill("70")
+    mark.fill("70")
     author.saved()
     expect(page.locator("#details-wrong")).to_be_empty()
     lesson = "#" + page.locator(".ask a").first.get_attribute("href").split("#")[1].rsplit("/", 1)[0]
@@ -488,8 +498,8 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
 
     look("list", f"{server}/studio/")
     look("about", course + "#about")
-    look("aim", course + "#aim")
     look("structure", course + "#structure")
+    look("review", course + "#review")
     look("content", course + lesson)
     look("assess", course + "#assess")
     look("publish", course + "#publish")

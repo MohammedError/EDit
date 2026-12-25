@@ -168,6 +168,7 @@ body {
 }
 .stack--wide {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide child (the phone preview) shrinks to the page, never widens it */
   gap: var(--s7);
   max-width: var(--wide);
   margin-inline: auto;

@@ -74,12 +74,22 @@ def test_review_must_be_confirmed_for_the_draft_as_it_is(admin_user, focus):
     assert [i["code"] for i in services.review(course)] == ["review_unconfirmed"]  # a change asks for the review again
 
 
-def test_stages_in_order(admin_user, focus):
+def test_exactly_five_steps_in_order(admin_user, focus):
+    """Course creation has exactly five steps (docs/academy/studio/five-steps.md); sharing is optional inside the last."""
     course = _course(admin_user)
     done = services.steps_done(services.tree(course), services.review(course), False, True)
-    assert list(done) == list(services.STEPS) and len(services.STEPS) == 9
-    assert done["about"] and done["aim"] and done["structure"] and done["content"] and done["assess"]
-    assert not done["sources"] and not done["publish"] and not done["share"]
+    assert list(done) == list(services.STEPS) == ["about", "content", "assess", "review", "publish"]
+    assert done["about"] and done["content"] and done["assess"]
+    assert not done["review"] and not done["publish"]  # the six checks are not confirmed yet
+    services.apply(admin_user, course.pk, "review.confirm", {"keys": list(services.REVIEW_CHECKS)})
+    course.refresh_from_db()
+    assert services.steps_done(services.tree(course), services.review(course), False, True)["review"]
+    assert services.steps_done(services.tree(course), [], True, False, shared=False)["publish"]  # sharing is optional
+    stages = {code: services.stage_of({"code": code}) for code in
+              ("course_title", "course_goal", "scoring", "pass_mark", "lesson_no_source", "review_unconfirmed", "no_lessons", "lesson_title", "options")}
+    assert stages == {"course_title": "about", "course_goal": "about", "scoring": "assess", "pass_mark": "assess",
+                      "lesson_no_source": "review", "review_unconfirmed": "review", "no_lessons": "content",
+                      "lesson_title": "content", "options": "content"}
 
 
 def test_link_check_never_reaches_private_networks(monkeypatch):
