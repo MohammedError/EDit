@@ -164,9 +164,12 @@ work: `docs/academy/experience-research.md`. Milestones, each tested, merged thr
 | Motion language of the lesson (`docs/academy/visual/learning-motion.md`) | Arrival, a lesson bar that keeps the place and fills with every answer, scenes rising into view with the reading, situations framed as scenes, steps drawn by the reading, a ring choice and a button that stands up, the answer told in one sequence (verdict, choice, the deciding words meeting the situation, explanation), a ring on the way on | MohammedError/EDit#34, `3ea1eaf`, rollback `academy-app:before-lesson-motion` |
 | Practising a procedure | Under every numbered steps block of three or more, the steps rebuilt from memory: shuffled, chosen one by one, checked, the right order shown again; ten blocks in three of the four courses | MohammedError/EDit#35, `6d4212b`, rollback `academy-app:before-procedure-practice` |
 | Branching scenarios | A new experience type: authored in the Studio (scenes, decisions, consequences, outcomes, with publishing checks), played one scene at a time with consequences, an outcome and the path taken | MohammedError/EDit#36, `a8fcda6`, rollback `academy-app:before-scenarios` |
+| One lesson transformed: the channel map (`docs/academy/experience/verification-lab.md`) | Security Awareness lesson 2, real and formal verification, with every word, question and record kept: an explorable model of who controls each check follows the lesson; the lesson's own answers are drawn as their routes with their own feedback; both ways of checking explored after the notices; the rule settles the model | MohammedError/EDit#38, `39b699e`, rollback `academy-app:before-channel-map`; migrations 0014 (a new table) and 0015 (attaches the map to this lesson only, in its exact shape) applied after the backup `academy-deploy-20261225-040829.dump`; learner records identical; the map fits version 6 in Arabic and English |
 
-Every release: backup first, no migration, records identical before and after, every application file in the running
-container equal to the merged main, the watcher standing aside or not needing to.
+Every release: backup first, records identical before and after, every application file in the running container equal
+to the merged main, the watcher standing aside or not needing to. Only the channel map carried migrations (a new table
+and its configuration row). On the way it fixed a live accessibility defect: every notice was an identical "تنبيه"
+landmark, so a lesson with several notices had several identical landmarks; notices are now notes.
 
 **Measured on the four courses (local copy):** scroll linked moves per lesson 0 before and 11 to 16 after; median frame
 16.7 ms while scrolling, no frame over 50 ms, layout shift 0; reduced motion 0 animations; keyboard alone, a touch
