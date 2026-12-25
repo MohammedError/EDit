@@ -132,3 +132,15 @@ def test_a_release_tags_the_image_web_runs_and_never_moves_an_existing_tag():
     assert 'docker tag "$running" "academy-app:$Target"' in body and "docker tag academy-app:current" not in body
     assert "already names another image" in body
     assert body.index("already names another image") < body.index("Set-Lock")  # refused before anything is done
+
+
+def test_the_watcher_never_races_a_release_that_begins_during_its_round():
+    """25 December 2026: a round that began just before a release saw web briefly absent while it was recreated (docker
+    answered slowly during the build) and started it. Now a service is started only when it was missing a round ago too,
+    and the lock is looked at again right before anything is done."""
+    watch = function("Watch-Academy")
+    up = watch.index("& docker @compose up")
+    assert "$missing = @($missingNow | Where-Object { $script:wasMissing -contains $_ })" in watch
+    recheck = watch.rindex("(Test-Held)", 0, up)
+    assert watch.index("ps --status running") < recheck < up  # after docker has answered, just before starting
+    assert watch.index("if ($acting -and (Test-Held)) { $acting = $false }") < watch.index("Set-SiteFile $stable")
