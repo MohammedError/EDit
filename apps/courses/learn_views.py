@@ -311,9 +311,11 @@ def lesson(request, course_id, lesson_id):
     # A designed experience over this lesson's own content, if one fits it (apps/courses/experiences.py).
     from . import experiences
 
-    shape = next((x for x in learning.lessons_of(enrollment.version.snapshot) if x["id"] == str(lesson_id)), None)
+    every = learning.lessons_of(enrollment.version.snapshot)
+    shape = next((x for x in every if x["id"] == str(lesson_id)), None)
     if shape:
-        ctx["experience"] = experiences.for_lesson(shape, learning.reading(request.employee, enrollment.version, enrollment), ctx["t"])
+        ctx["experience"] = experiences.for_lesson(shape, learning.reading(request.employee, enrollment.version, enrollment), ctx["t"],
+                                                   course=experiences.course_blocks(every))
     return render(request, "courses/learner/lesson.html", ctx)
 
 

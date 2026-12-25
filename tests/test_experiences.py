@@ -55,8 +55,8 @@ def parts():
 
 def test_parts_that_fit_the_lesson_have_no_problem():
     assert experiences.problems(parts(), shaped()) == []
-    assert experiences.offered(shaped()) == ["decisions", "explorer", "channel", "compare", "rule"]
-    assert experiences.offered({"id": "x", "blocks": [question("q1")]}) == ["channel"]
+    assert experiences.offered(shaped()) == ["decisions", "explorer", "channel", "compare", "rule", "card", "rewrite"]
+    assert experiences.offered({"id": "x", "blocks": [question("q1")]}) == ["channel", "rewrite"]
 
 
 def test_every_way_a_part_stops_fitting_is_named():
@@ -145,10 +145,11 @@ def test_the_studio_offers_what_each_lesson_can_carry(lesson):
     state = services.state(lesson.course, lesson.author)
     seen = lesson.seen(state)
     assert {k: v for k, v in seen.items() if k != "names"} == {
-        "draft": [], "published": [], "changed": False, "offered": ["decisions", "explorer", "channel", "compare", "rule"],
+        "draft": [], "published": [], "changed": False, "offered": ["decisions", "explorer", "channel", "compare", "rule", "card", "rewrite"],
         "problems": [], "live": False, "published_at": None}
-    assert seen["names"][lesson.q1] == {"name": "First placeholder", "situation": True, "options": {"a": "A", "b": "B", "c": "C"}}
-    assert seen["names"][lesson.n1] == {"name": "One"} and seen["names"][lesson.d1] == {"name": "A B"}
+    assert seen["names"][lesson.q1] == {"name": "First placeholder", "situation": True, "lines": ["A placeholder situation"],
+                                        "options": {"a": "A", "b": "B", "c": "C"}}
+    assert seen["names"][lesson.n1] == {"name": "One", "rule": "One"} and seen["names"][lesson.d1] == {"name": "A B"}
     assert state["experiences"][lesson.second]["offered"] == []  # one question, no situation, no notice
 
 

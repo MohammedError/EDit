@@ -13,13 +13,20 @@ Part types and their data:
   map in a situation: the message arrives through its channel; the option chosen is drawn as its route.
 - compare: {"blocks": [<notice key>, <notice key>], "real": {...}} both ways of checking explored on the map.
 - rule: {"block": <notice key>, "real": {...}} a notice that settles the map.
+- card: {"block": <notice key>, "earlier": [<notice key in an earlier lesson>, ...]} a course whose lessons each add a
+  rule to one card (Security Awareness: the pause and check card). This lesson's notice joins the card under the rules
+  of the earlier lessons, each read from the last paragraph of its notice in the same version of the course.
+- rewrite: {"block": <question key>, "line": <n>} a question whose situation holds a draft on line n and whose options
+  are rewordings of it (Marketing Basics). Once the right wording is chosen, the draft is shown struck and the chosen
+  wording in its place.
 "real" names the real party in the lesson's own words, in every language the course is offered in.
 """
 
 import re
 
 ROUTES = ("known", "same", "act")
-TYPES = ("decisions", "explorer", "channel", "compare", "rule")
+TYPES = ("decisions", "explorer", "channel", "compare", "rule", "card", "rewrite")
+MAX_EARLIER = 12
 CHANNEL_TYPES = ("channel", "compare", "rule")
 MAX_PARTS = 12
 VISIBLE_SIGNS = re.compile(r"[.,;:!?،؛؟'\"()\[\]{}\-_/\\|*#@&%+=<>~`^$]")
@@ -46,9 +53,34 @@ def _real_problems(part, languages):
     return found
 
 
-def part_problems(part, blocks, languages=("ar", "en")):
-    """Codes for whatever keeps one part from fitting a lesson whose blocks (by key) are given. Empty: it fits."""
+def _lines(block):
+    """The situation's lines in every language it is written in (the first language, then each translation)."""
+    found = [block["data"].get("situation") or ""]
+    found += [(words or {}).get("situation") or "" for words in (block.get("texts") or {}).values()]
+    return [[x for x in text.split("\n")] for text in found if text.strip()]
+
+
+def part_problems(part, blocks, languages=("ar", "en"), course=None):
+    """Codes for whatever keeps one part from fitting a lesson whose blocks (by key) are given. Empty: it fits.
+    `course` holds every block of the same version (or draft) by key, for parts that reach other lessons."""
     kind = part.get("type")
+    if kind == "card":
+        if (blocks.get(part.get("block")) or {}).get("kind") != "notice":
+            return ["card_block"]
+        earlier = part.get("earlier")
+        every = course if course is not None else blocks
+        if not isinstance(earlier, list) or len(earlier) > MAX_EARLIER or len(set(earlier)) != len(earlier) \
+                or any(k in blocks or (every.get(k) or {}).get("kind") != "notice" for k in earlier):
+            return ["card_earlier"]
+        return []
+    if kind == "rewrite":
+        block = blocks.get(part.get("block")) or {}
+        if block.get("kind") != "question" or block["data"].get("mode") == "multiple" or not block["data"].get("situation"):
+            return ["rewrite_block"]
+        line = part.get("line")
+        if not isinstance(line, int) or isinstance(line, bool) or line < 0 or any(line >= len(x) or not x[line].strip() for x in _lines(block)):
+            return ["rewrite_line"]
+        return []
     if kind == "decisions":
         keys = part.get("blocks")
         if not isinstance(keys, list) or len(keys) < 2 or len(set(keys)) != len(keys) \
@@ -82,14 +114,14 @@ def part_problems(part, blocks, languages=("ar", "en")):
     return ["part_type"]
 
 
-def problems(parts, lesson, languages=("ar", "en")):
+def problems(parts, lesson, languages=("ar", "en"), course=None):
     """Codes for the whole experience against one lesson, each part's codes tagged with its place."""
     blocks = {b["id"]: b for b in lesson.get("blocks", [])}
     found = []
     if len(parts) > MAX_PARTS:
         found.append({"part": None, "code": "too_many"})
     for at, part in enumerate(parts):
-        found.extend({"part": at, "code": code} for code in part_problems(part, blocks, languages))
+        found.extend({"part": at, "code": code} for code in part_problems(part, blocks, languages, course))
     if sum(1 for p in parts if p.get("type") == "decisions") > 1:
         found.append({"part": None, "code": "decisions_twice"})
     return found
@@ -110,16 +142,40 @@ def offered(lesson):
         found.append("compare")
     if kinds.count("notice") and situations:
         found.append("rule")
+    if kinds.count("notice"):
+        found.append("card")
+    if any(b["kind"] == "question" and b["data"].get("mode") != "multiple" and b["data"].get("situation") for b in lesson.get("blocks", [])):
+        found.append("rewrite")
     return found
 
 
 WORDS = ("map", "you", "channel_message", "channel_known", "faker", "arrives", "compare_hint", "path", "case", "next",
-         "summary", "right", "wrong", "open", "explore_hint", "explored")
+         "summary", "right", "wrong", "open", "explore_hint", "explored", "card", "card_new", "draft_before", "draft_after")
 
 
-def for_lesson(lesson, code, t, draft=False):
+def _seen(block, code):
+    """A block's data in the language it is read in (the first language where that one has no words yet)."""
+    from . import language
+
+    words = (block.get("texts") or {}).get(code)
+    return language.view(block["kind"], block["data"], words) if words else block["data"]
+
+
+def _rule(block, code):
+    """The rule a notice adds to the card: its last paragraph, as plain words."""
+    paragraphs = [_plain(p, 400) for p in re.split(r"</p>|<br\s*/?>", _seen(block, code).get("html") or "")]
+    return next((p for p in reversed(paragraphs) if p), "")
+
+
+def course_blocks(lessons):
+    """Every block of a version (or of the draft) by key, for parts that reach other lessons."""
+    return {b["id"]: b for x in lessons for b in x.get("blocks", [])}
+
+
+def for_lesson(lesson, code, t, draft=False, course=None):
     """The experience of this lesson as the page needs it, in the language it is read in, or None. `draft` shows the
-    author's draft (the Creation Center's preview) and falls back to what is published."""
+    author's draft (the Creation Center's preview) and falls back to what is published. `course` holds every block of
+    the same version by key (course_blocks), for parts that reach other lessons."""
     from .models import LessonExperience
 
     row = LessonExperience.objects.filter(lesson_id=lesson["id"], active=True).first()
@@ -127,13 +183,18 @@ def for_lesson(lesson, code, t, draft=False):
         return None
     parts = parts_of(row.draft) if draft and parts_of(row.draft) else parts_of(row.config)
     blocks = {b["id"]: b for b in lesson.get("blocks", [])}
+    every = course if course is not None else blocks
     shown = []
     for part in parts:
-        if part_problems(part, blocks, (code,)):
+        if part_problems(part, blocks, (code,), every):
             continue  # this part no longer fits the lesson as it is: the rest still shows
         part = dict(part)
         if "real" in part:
             part["real"] = part["real"].get(code) or next(iter(part["real"].values()), "")
+        if part["type"] == "card":
+            part["rules"] = [_rule(every[k], code) for k in part.pop("earlier")]
+        if part["type"] == "rewrite":
+            part["draft"] = (_seen(blocks[part["block"]], code).get("situation") or "").split("\n")[part["line"]].strip()
         shown.append(part)
     if not shown:
         return None
@@ -154,9 +215,10 @@ def _names(lesson):
         data = b["data"]
         if b["kind"] == "question":
             found[b["id"]] = {"name": _plain(data.get("prompt") or data.get("situation")), "situation": bool(data.get("situation")),
+                              "lines": [_plain(x) for x in (data.get("situation") or "").split("\n")],
                               "options": {o["key"]: _plain(o.get("text")) for o in data.get("options", [])}}
         elif b["kind"] == "notice":
-            found[b["id"]] = {"name": _plain(data.get("html"))}
+            found[b["id"]] = {"name": _plain(data.get("html")), "rule": _plain(_rule(b, None), 90)}
         elif b["kind"] == "details":
             found[b["id"]] = {"name": _plain(" ".join(i.get("title", "") for i in data.get("items", [])))}
     return found
@@ -167,6 +229,7 @@ def studio_state(lessons, languages, published_lessons):
     from .models import LessonExperience
 
     rows = {r.lesson_id: r for r in LessonExperience.objects.filter(lesson_id__in=[x["id"] for x in lessons])}
+    every = course_blocks(lessons)
     found = {}
     for lesson in lessons:
         row = rows.get(lesson["id"])
@@ -174,7 +237,7 @@ def studio_state(lessons, languages, published_lessons):
         published = parts_of(row.config) if row else []
         found[lesson["id"]] = {
             "draft": draft, "published": published, "changed": draft != published,
-            "offered": offered(lesson), "problems": problems(draft, lesson, languages),
+            "offered": offered(lesson), "problems": problems(draft, lesson, languages, every),
             "live": bool(published) and lesson["id"] in published_lessons,
             "published_at": row.published_at.isoformat() if row and row.published_at else None,
             "names": _names(lesson),
