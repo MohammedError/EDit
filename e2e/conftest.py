@@ -1,4 +1,18 @@
-"""Browser end-to-end tests: the public Pause journey and the admin journey, against a running stack.
+"""Browser end-to-end tests.
+
+The academy suites (test_studio, test_learner, test_refinement, test_compatibility) start their own server on a
+throwaway SQLite database and never touch the live stack:
+
+    .venv\\Scripts\\python -m pytest -c e2e/pytest.ini e2e/test_studio.py e2e/test_learner.py e2e/test_refinement.py e2e/test_compatibility.py
+
+They run in an installed browser, named by E2E_CHANNEL: `msedge` (Microsoft Edge, the default) or `chrome` (Google
+Chrome). An empty E2E_CHANNEL means Playwright's own bundled Chromium, which is not installed on the owner's PC. The
+run ends with a line naming the browser and its exact version, so a report never confuses Google Chrome with
+Playwright Chromium.
+
+The two older suites (test_accessibility, test_acceptance_flow) cover the retired public Pause journey. Its public API
+is closed on the academy (deploy/academy/Caddyfile) and its stack no longer exists, so they are skipped unless
+E2E_PAUSE=1 is set, against that stack. What follows describes them.
 
 Run against the local Docker stack (web on :8000, Mailpit on :8025, the dev frontend on :8090):
 
@@ -157,13 +171,24 @@ print("E2E:" + "{{}}")
     return {"email": email, "password": password}
 
 
+BROWSERS = {"msedge": "Microsoft Edge (installed)", "chrome": "Google Chrome (installed)", "": "Playwright Chromium (bundled)"}
+_RAN = {}
+
+
 @pytest.fixture(scope="session")
 def browser():
+    channel = os.environ.get("E2E_CHANNEL", "msedge")
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel=os.environ.get("E2E_CHANNEL", "msedge"),
-                                             headless=not os.environ.get("E2E_HEADED"))
+        browser = playwright.chromium.launch(channel=channel or None, headless=not os.environ.get("E2E_HEADED"))
+        _RAN["browser"] = f"{BROWSERS.get(channel, channel)} {browser.version}"
         yield browser
         browser.close()
+
+
+def pytest_terminal_summary(terminalreporter):
+    """Name the browser that actually ran, with its version, at the end of every run."""
+    if "browser" in _RAN:
+        terminalreporter.write_line(f"browser: {_RAN['browser']}")
 
 
 @pytest.fixture(scope="session")

@@ -32,8 +32,17 @@ three public ones in its top row, the home showed six in the same arched frame, 
 
 ## The sequence
 
-On the live stack the command runs in a one-off container with the folder and the manifest mounted read-only, the same
-way course programs are built.
+On the live stack the command runs in a one-off container with the folder mounted read-only, so the photographs are
+only read. Put the manifest in the same folder as `manifest.csv`, then from `C:\Projects\EDit` in PowerShell:
+
+```powershell
+docker compose --env-file .env.academy -f deploy\academy\compose.yml run --rm --no-deps -v "D:\portraits:/import:ro" migrate python manage.py prepare_portraits /import --manifest /import/manifest.csv --dry-run
+```
+
+`D:\portraits` stands for wherever the export is. Without `--dry-run` the same line imports. The report lines are printed;
+`--report` needs a writable path, so on the live stack read the printed lines instead. This exact line was run against
+the live stack on 25 December 2026 with one synthetic gradient and an address that matches nobody: it was read, skipped
+for "no matching employee record", and nothing was stored.
 
 1. **A dry run with a report:** `python manage.py prepare_portraits <folder> --manifest <file.csv> --dry-run --report report.md`.
    Nothing is stored. The report lists each photograph's measured quality (size, sharpness, exposure, compression) and
@@ -45,7 +54,10 @@ way course programs are built.
    gamma, half a levels stretch, light sharpening never on heavy compression, the same 4 by 5 crop for everyone, at most
    one and a half times enlargement). No face is generated, restored, smoothed or reshaped.
 4. **Approve in the admin** (People, Portraits): look at each derivative beside its original and approve it. Nothing is
-   shown before approval, and a replaced photograph needs approving again.
+   shown before approval, and a replaced photograph needs approving again. Approval refuses, and says why, a portrait
+   whose consent is `hidden` or that has no consent note. Changing the consent level or the consent note of an approved
+   portrait withdraws its approval until it is approved again, so nobody can widen who sees a face by editing one field.
+   Every approval, withdrawal and consent change is kept in the audit log with who did it.
 5. **Check the two places** above, signed out and signed in.
 
 ## Withdrawal and changes
@@ -53,11 +65,17 @@ way course programs are built.
 - An employee who withdraws consent: set the portrait to `hidden` or use "withdraw" in the admin. It disappears from both
   places at once. The original stays stored until the owner decides to delete it.
 - A former or disabled employee's portrait is never shown, whatever its visibility.
-- After moving a focus point, `prepare_portraits --regenerate` makes the derivatives again from the originals.
+- Moving a focus point in the admin makes that portrait's derivatives again at once. `prepare_portraits --regenerate`
+  makes every derivative again from its original, after a change to the preparation steps.
+- The import marks a row shown at `academy` or `public` without a consent note: it is stored, but cannot be approved
+  until a note is added.
 
 ## What is tested
 
 `tests/test_portraits.py`: measured findings, bounded steps and the same frame for everyone, the original kept exactly,
 approval before anything is shown, visibility respected, the manifest never guessing, the welcome showing only approved
 public portraits without names, the people band appearing only from five and never with names or the viewer's own face,
-and academy portraits refused to visitors.
+academy portraits refused to visitors, approval refused without consent or a consent note, a widened consent needing
+approval again, the audit records, and the import flagging a missing note. `e2e/test_learner.py` draws the band and the
+welcome in a real browser with synthetic gradient pictures (never faces), checks that every picture loads with no
+name or text beside it, and runs the accessibility scan on both.

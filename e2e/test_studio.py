@@ -106,6 +106,7 @@ class Author:
         self.page.locator("#id_password").fill(PASSWORD)
         self.page.locator("main form .button").click()
         expect(self.page).to_have_url(re.compile(r"/studio/$"))
+        expect(self.page.locator("#id_password")).to_have_count(0)  # a refused sign-in also stays at /studio/
         return self
 
     def create(self, title):

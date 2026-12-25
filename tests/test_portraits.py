@@ -162,3 +162,72 @@ def test_the_home_shows_the_faces_without_names_and_only_to_signed_in_employees(
     client.logout()
     assert client.get(first).status_code == 404  # a visitor may not
     assert "/portraits/" not in client.get("/").content.decode()  # and the welcome shows only public ones (none here)
+
+
+# ---- Approval follows consent, and leaves a record -----------------------------------------------------------------
+
+def _admin_request(user):
+    from django.contrib.messages.storage.fallback import FallbackStorage
+    from django.test import RequestFactory
+
+    request = RequestFactory().post("/system-admin/people/portrait/")
+    request.user, request.session = user, {}
+    request._messages = FallbackStorage(request)
+    return request
+
+
+def _said(request):
+    return [str(m) for m in request._messages]
+
+
+def test_a_portrait_is_approved_only_with_consent_to_be_shown_and_a_note_of_it(db):
+    from django.contrib.admin.sites import site
+
+    from apps.core.models import AuditLog
+
+    admin_user = User.objects.create_superuser(email="owner@example.test", password="Owner-pass-1", full_name="Owner")
+    agreed = portraits.store(_employee("agreed"), picture(), "a.jpg", "academy", "signed form 24 December 2026")[0]
+    no_note = portraits.store(_employee("nonote"), picture(tint=(90, 90, 90)), "b.jpg", "public", "")[0]
+    hidden = portraits.store(_employee("hidden"), picture(tint=(60, 60, 60)), "c.jpg", "hidden", "asked not to appear")[0]
+    model_admin = site._registry[Portrait]
+    request = _admin_request(admin_user)
+    model_admin.approve(request, Portrait.objects.all())
+    agreed.refresh_from_db(), no_note.refresh_from_db(), hidden.refresh_from_db()
+    assert agreed.approved_at and agreed.approved_by == admin_user
+    assert no_note.approved_at is None and hidden.approved_at is None
+    said = " ".join(_said(request))
+    assert "approved 1" in said and "has no consent note" in said and "has not agreed to be shown" in said
+    assert list(AuditLog.objects.filter(action="portrait.approved").values_list("target_id", flat=True)) == [str(agreed.pk)]
+    model_admin.withdraw(_admin_request(admin_user), Portrait.objects.all())
+    agreed.refresh_from_db()
+    assert agreed.approved_at is None and AuditLog.objects.filter(action="portrait.withdrawn").count() == 1
+
+
+def test_changing_who_may_see_a_face_needs_approving_again(db):
+    from django.contrib.admin.sites import site
+
+    from apps.core.models import AuditLog
+
+    admin_user = User.objects.create_superuser(email="owner@example.test", password="Owner-pass-1", full_name="Owner")
+    portrait = _approved(_employee("widened"), "academy")
+    Portrait.objects.filter(pk=portrait.pk).update(consent_note="agreed to the academy only")
+    portrait.refresh_from_db()
+    model_admin = site._registry[Portrait]
+    form_class = model_admin.get_form(_admin_request(admin_user), portrait, change=True)
+    data = {"visibility": "public", "consent_note": portrait.consent_note, "focus_x": portrait.focus_x, "focus_y": portrait.focus_y}
+    form = form_class(data, instance=portrait)
+    assert form.is_valid(), form.errors
+    model_admin.save_model(_admin_request(admin_user), form.save(commit=False), form, change=True)
+    portrait.refresh_from_db()
+    assert portrait.visibility == "public" and portrait.approved_at is None  # widened, so it waits for approval again
+    assert portraits.public_portraits() == []
+    assert AuditLog.objects.get(action="portrait.consent_changed").details == {"visibility": "public", "approval_cleared": True}
+
+
+def test_the_import_says_when_a_shown_portrait_has_no_consent_note(tmp_path, person):
+    (tmp_path / "a.jpg").write_bytes(picture())
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text("email,file,visibility,consent_note\nperson@example.test,a.jpg,academy,\n", encoding="utf-8")
+    out = io.StringIO()
+    call_command("prepare_portraits", str(tmp_path), "--manifest", str(manifest), stdout=out)
+    assert "no consent note, so it cannot be approved until one is added" in out.getvalue()

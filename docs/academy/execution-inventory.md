@@ -9,10 +9,10 @@ its real status and evidence. Built for the owner's master execution directive o
 
 | Commitment | Status | Evidence |
 |---|---|---|
-| Security Awareness redesign | Done, live v5 | MohammedError/EDit#5, `docs/academy/production/security-awareness-v2/publication.md` |
-| Work Devices redesign | Done, live v2 | MohammedError/EDit#4 |
-| Marketing Basics redesign | Done, live v3 | MohammedError/EDit#6, the one completed learner and certificate untouched |
-| AI at Work redesign | Done, live v2 | MohammedError/EDit#7 |
+| Security Awareness redesign | Done, live (v6 with cues) | MohammedError/EDit#5, `docs/academy/production/security-awareness-v2/publication.md` |
+| Work Devices redesign | Done, live (v3 with cues) | MohammedError/EDit#4 |
+| Marketing Basics redesign | Done, live (v4 with cues) | MohammedError/EDit#6, the one completed learner and certificate untouched |
+| AI at Work redesign | Done, live (v3 with cues) | MohammedError/EDit#7 |
 | Customer Service, Workplace Technology | Retired, not a commitment | Kept as content history (`docs/academy/closing-audit.md`); Marketing Basics replaced the customer service course at the final launch (`docs/academy/24-launch-course-sources.md`) |
 | Painted cues in the four courses | Done, live | 88 cues, added in place on 25 December and verified: Security Awareness v6 (25), Marketing Basics v4 (22), Work Devices v3 (22), AI at Work v3 (19). Every unfinished learner moved with progress unchanged; the completed learner stays on Marketing Basics v2 with the one certificate |
 
@@ -35,10 +35,10 @@ its real status and evidence. Built for the owner's master execution directive o
 | Personal journey | Done, live | MohammedError/EDit#11, 32 tests, verified live (`docs/academy/experience/verification.md`) |
 | Presence | Done, live, privacy rule revised | Shown only with at least 5 colleagues learning and 5 not; nothing shows at the current four employees (D4) |
 | Joined count | Done, live | Said from 10, current colleagues only |
-| Motion (Scenes) | Implemented, live | MohammedError/EDit#8; open checks: a regular Chrome, Firefox, a real phone, a screen reader (`docs/academy/visual/validation.md`) |
-| Employee portraits pipeline | Implemented, waiting for photographs | Consent manifest, approval, originals kept, bounded steps; 8 tests; runbook `docs/academy/experience/portraits-runbook.md`; integration checked locally with synthetic pictures, never faces |
-| Human Mosaic | Implemented, waiting for photographs | The welcome gate takes approved public portraits in its places; checked locally with synthetic pictures (three took the top row) |
-| People of EVE'S ARTS | Implemented, waiting for photographs | Not a directory (D2): "The people of EVES ARTS" band on the learner's home, approved academy or public portraits, faces only, no names, never one's own, nothing below five (D5); 2 tests; checked locally |
+| Motion (Scenes) | Implemented, live | MohammedError/EDit#8; the page turn seen in the installed Edge and Chrome, also on an emulated touch phone with no error; still open: Firefox, Safari, a real phone, a screen reader (`docs/academy/visual/validation.md`) |
+| Employee portraits pipeline | Implemented and tested, waiting for photographs and consent | Consent manifest, originals kept, bounded steps; approval refused without consent to be shown or a consent note; a changed consent needs approving again; approvals, withdrawals and consent changes in the audit log; 11 unit tests and a browser test with synthetic gradients (never faces); the exact import line dry-run against the live stack with a row matching nobody (nothing stored); runbook `docs/academy/experience/portraits-runbook.md` |
+| Human Mosaic | Implemented and tested, waiting for photographs | The welcome gate takes approved public portraits in its places; the browser test shows only the public ones to a visitor, every picture loading, no names, accessibility scan clean |
+| People of EVE'S ARTS | Implemented and tested, waiting for photographs | Not a directory (D2): "The people of EVES ARTS" band on the learner's home, approved academy or public portraits, faces only, no names, never one's own, nothing below five (D5); unit tests, and the browser test in both languages and on a phone |
 | Snipe-IT | Blocked by rule | The project never connects to company systems (`CLAUDE.md`); photographs come only from an export the Administrator provides with consent |
 | Command palette | Partial by decision | Ctrl+K exists in the Studio editor (`static/studio/js/finder.js`); for learners it waits for about twenty courses (D7) |
 | Universal search, notification inbox, offline lessons, comments | Decided not now (D7) | Scale and integrity reasons recorded in D7 |
@@ -50,11 +50,11 @@ its real status and evidence. Built for the owner's master execution directive o
 | Commitment | Status | Evidence |
 |---|---|---|
 | Backups, encrypted off-machine copies, restore drill | Done | doc 18 section 5 |
-| Safe watcher and one release command | Implemented, merged | MohammedError/EDit#13: starts only what is missing (never migrates or recreates), stands aside during releases and restores, `deploy`, `monitor`, `-Once -DryRun`; 9 guard tests; a dry run against live changed nothing |
-| Watcher running | Done | Started through its own task on 25 December after the owner's approval (the safe version of MohammedError/EDit#13 and #17). First round: every check answered (permanent address, fallback tunnel, email links, entry page), nothing started, no link moved, nothing published, web untouched. It starts again at every sign-in and brings Docker Desktop up |
+| Safe watcher and one release command | Done | MohammedError/EDit#13, #17 and #23: starts only what stays missing for two rounds (never migrates, builds or recreates), stands aside while `build/academy.deploying` exists (held by `deploy` and `restore`) and checks it again right before acting; 12 guard tests |
+| Watcher running | Done | Runs through its task from `C:\Projects\EDit\deploy\academy\academy.ps1`. Restarted at 22:43 on 25 December after MohammedError/EDit#23 reached that checkout (22:41), so it runs the race fix. Tested live at 22:54: with the lock present it logged "standing aside", and after removal "back after standing aside". That checkout stays on `phase-1/foundation`: branch work happens in a separate worktree, because the task loads the script from there whenever it restarts |
 | Release of the painted cue | Done | First run of `academy.ps1 deploy` stopped at the build (Windows PowerShell 5.1 turned Docker's progress line into an error under redirection); nothing went live, `academy-app:current` was pointed back at the running image, and MohammedError/EDit#17 fixed it with a test that runs the real functions in PowerShell. The second run: backup `academy-deploy-20261224-210623.dump`, empty migration plan, no migration applied, web and worker healthy, lock removed |
-| CI workflow on GitHub | Blocked, one owner action | Workflow ready on local branch `ci/github-actions` (`40c8876`), every step run locally against PostgreSQL 17 (deployment check clean, 731 tests). GitHub refuses the push: "refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope". The gh token has `repo`, `gist`, `read:org`, `admin:public_key`. Owner action: run `gh auth refresh -h github.com -s workflow` on this PC and approve in the browser; then the branch is pushed and merged. A new SSH key or other credential to get around it was rejected on purpose |
-| Browser suites (`e2e/`) | Done | Rebuilt for the redesign (MohammedError/EDit#21 and the validation pass): 22 tests pass in Edge 159 and in Chrome 158, both languages, axe scans at four sizes. The two Pause suites belong to the retired product and its stack and are not run |
+| CI workflow on GitHub | Blocked, one owner action | Workflow ready on local branch `ci/github-actions`, kept rebased on main; every step run locally against PostgreSQL 17 (deployment check clean, suite passing). GitHub refuses the push: "refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope". After the owner ran `gh auth refresh -h github.com -s workflow` on 25 December, `gh auth status` still listed only `admin:public_key`, `gist`, `read:org`, `repo`, and the push was refused again, so the approval in the browser did not complete. Owner action: run it again and finish the browser step until `gh auth status` lists `workflow`. Then the branch is pushed, merged, and the first GitHub Actions run read. A new SSH key or other credential to get around it was rejected on purpose |
+| Browser suites (`e2e/`) | Done | 28 tests pass in the installed Microsoft Edge 159.0.4402.78 and the same 28 in the installed Google Chrome 158.0.8127.108 (Playwright's bundled Chromium is not installed). Every run ends with a `browser:` line naming which. The 20 tests of the two Pause suites cover the retired public journey, whose API is closed on the academy (`deploy/academy/Caddyfile`); they are kept and skipped with that reason unless `E2E_PAUSE=1` |
 
 ## The in-place cue update
 
@@ -76,12 +76,6 @@ untouched on version 2), AI at Work version 3 (19 cues, no learners). Checked in
 the four courses a wrong answer to the first cued practice question returns its phrase in Arabic and in English.
 Records identical except the course versions (13 to 16).
 
-## Not verifiable from here
-
-- A real phone and a screen reader (NVDA or VoiceOver) across the product.
-- Outlook and Apple Mail rendering of the emails.
-- Firefox.
-
 ## Second completion pass (25 December 2026, later)
 
 **Found by the rebuilt browser suites, and fixed**
@@ -92,11 +86,15 @@ Records identical except the course versions (13 to 16).
   footer line of every email failed colour contrast; Chrome 158 reported a policy violation while reading pasted markup
   with an event handler (nothing ran; handlers and media are now removed before the editor reads a paste).
 
-**Content production session:** every course it committed is live and verified (above). Its worktree and branch, fully
-merged, were removed. The session itself could not be archived from here: the app keeps it because it is pinned or
-open, so the owner archives it from the sidebar. Its open "internal gaps" (`docs/academy/production/corrections.md`)
-each need a company document; every course already sends the employee to "the way your company approves", so none
-blocks anything.
+**Content production session:** every course it committed is live and verified (above). All five commits of its final
+report (`d3654b6`, `9936f00`, `3c5ecdf`, `151cce0`, `b5e3603`) and every tip its branch ever had are in main. No
+worktree, stash or other branch holds anything of it. The two checks it asked the parent to make before publishing
+(AI at Work questions ت1, ت4, ت5 and ت6; Marketing question ت1) are covered by the independent acceptance checks in
+`docs/academy/production/ai-at-work-v2/acceptance-check.md` and `marketing-basics-v2/acceptance-check.md`. Its full
+transcript was exported on 25 December to the owner's Downloads folder (`session-export-1798183352852.zip`, 56 MB,
+local only). The session itself is idle and kept: the app refused to archive it from here, and it is not
+force-closed. Its open "internal gaps" (`docs/academy/production/corrections.md`) each need a company document. Every
+course already sends the employee to "the way your company approves", so none blocks anything.
 
 **Released 25 December 2026** with `academy.ps1 deploy before-completion-pass` from `1df92d6`: backup
 `academy-deploy-20261224-223720.dump`, empty migration plan, web and worker healthy, records identical before and after
@@ -110,25 +108,49 @@ flags (`--no-recreate --no-deps`) kept it harmless, but it must not act at all d
 MohammedError/EDit#23 a service is started only when it was missing a round ago too, and the lock is checked again
 right before anything is done. A guard test keeps both. The running watcher is restarted through its task to load it.
 
+## Closure pass (25 December 2026, last)
+
+**Production and the watcher reconciled.** Between the release (`1df92d6`) and main (`fea716e`) only the release
+script, a test and this file changed; no application file. Every one of the 378 application files in the running web
+container was compared with main: all identical, three migrations differing only in line endings. The watcher runs
+the race fix and stood aside under a live lock test (above).
+
+**Found by the new checks, and fixed**
+- The Studio sign-in in the browser suites passed even when the sign-in was refused (a refused sign-in also stays at
+  `/studio/`): it now asserts the sign-in form is gone.
+- At 320 pixels the Studio's three tabs pushed the page sideways in English: tighter sides on a phone, a long name wraps.
+- In Windows high contrast the new course field, the editor's titles and the writing area showed no focus: an outline
+  in the system's highlight colour in that mode only. The test was run without the fix to see it fail first.
+- Portrait approval did not look at consent: approval now refuses a portrait whose consent is `hidden` or has no
+  consent note, a changed consent clears approval, and approvals, withdrawals and consent changes are audited.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
 |---|---|---|
-| Studio, learner journey, refinements, account pages | Done | Browser suites in Edge 159 and Chrome 158, Arabic and English |
+| Browsers used | Two installed browsers | Microsoft Edge 159.0.4402.78 and Google Chrome 158.0.8127.108, driven by Playwright without a window. Not Playwright's bundled Chromium, which is not installed |
+| Studio, learner journey, refinements, account pages | Done | Browser suites in both browsers, Arabic and English |
 | Accessibility (automated) | Done | axe WCAG 2.2 A and AA plus best practice on every screen, four sizes, both languages |
-| Phone layout | Done by emulation | 390 by 844 and other sizes in the suites, and the app's browser; not a real device |
-| Lesson page turn (view transition) | Done | Edge: revealed through a transition with motion welcome, none with less motion |
+| Keyboard alone | Done | A lesson answered and moved through with Tab, the arrows, Enter and Space, the focus visible at every stop |
+| Phone | Done by emulation | 390 by 844 and other sizes; a touch phone (touch events, coarse pointer, 3x density) taking a lesson by tapping; not a real device |
+| Reflow at 320 pixels (400 percent zoom) | Done | Signed out, as a learner and as an author, both languages. It found the Studio tabs overflowing in English at 320, fixed |
+| Windows high contrast | Done by emulation | Every control keeps an edge and every focus an outline. It found the new course field, the editor's titles and the writing area showing focus only with a colour or a shadow, fixed for that mode |
+| Lesson page turn (view transition) | Done | Both browsers: revealed through a transition with motion welcome, none with less motion, and on a touch phone with no error |
+| Portraits | Done with synthetic pictures | The band and the welcome drawn in both browsers with gradients, never faces |
 | Emails | Done for rendering | All 26 messages, both languages, at 720 and 375 wide, axe, pictures loading, code messages without links; acceptance by the provider in the outbox |
 | Email delivery events | Not verifiable here | Brevo's per-message API (v4) is not enabled for the account; inbox delivery to Gmail and Outlook was verified by hand on 23 and 24 December |
 | A real phone (Android, iPhone) | Needs a device | Not available here |
 | A screen reader | Needs a person | Narrator exists on this PC but its speech cannot be heard or recorded here; NVDA is not installed |
-| Firefox, Safari | Needs a download or a Mac | Neither is installed; Playwright's Firefox and WebKit would need a download approved by the owner |
+| Firefox | Needs a download | Not installed. Playwright's Firefox build (`.venv\Scripts\python -m playwright install firefox`, from Microsoft's Playwright download servers) would run the same suites once the owner approves the download |
+| Safari | Needs a Mac or an iPhone | Not available on Windows. Playwright's WebKit build is close to Safari but is not Safari |
 | Outlook, Apple Mail rendering | Needs the owner's mailboxes | The new Outlook app is installed but signing in to a mailbox is the owner's to do |
 
 ## Waiting for the owner
 
 1. The `workflow` scope on the GitHub token (one command, above), for CI on GitHub.
 2. A portrait export with a consent manifest (`docs/academy/experience/portraits-runbook.md`), if portraits are wanted.
-3. Archiving the finished content session from the sidebar.
+3. Archiving the finished content session from the sidebar, when the owner wants (its evidence is in main and its
+   transcript in Downloads).
 4. Company documents for the internal gaps in `docs/academy/production/corrections.md`, if and when they exist.
-5. Real-device, screen-reader and mail-client checks, which need a device, a person or the owner's mailboxes.
+5. Approval to download Playwright's Firefox, if Firefox should be checked here.
+6. Real-device, screen-reader and mail-client checks, which need a device, a person or the owner's mailboxes.

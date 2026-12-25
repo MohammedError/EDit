@@ -356,4 +356,16 @@
     min-height: 44px;
     white-space: nowrap;
   }
+  /* Three sections side by side fit 320 pixels in both languages (WCAG 1.4.10): tighter sides, a long name wraps */
+  .console__nav {
+    gap: 0;
+  }
+  .console__nav a {
+    min-width: 0;
+    padding-inline: var(--s2);
+    overflow-wrap: anywhere;
+  }
+  .console__nav a[aria-current="page"]::after {
+    inset-inline: var(--s2);
+  }
 }

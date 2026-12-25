@@ -61,6 +61,8 @@ class Command(BaseCommand):
                 if not dry_run:
                     _, changed = portraits.store(employee, raw, path.name, visibility, row.get("consent_note") or "")
                     result = "imported, waiting for approval" if changed else "unchanged"
+                if visibility != Portrait.Visibility.HIDDEN and not (row.get("consent_note") or "").strip():
+                    result += "; no consent note, so it cannot be approved until one is added"
                 rows.append((employee.full_name, path.name, visibility, f'{found["width"]}x{found["height"]}', found["flags"], result))
         for name, file, visibility, size, flags, result in rows:
             self.stdout.write(f"{name} | {file} | {visibility} | {size} | {' '.join(flags) or 'no findings'} | {result}")

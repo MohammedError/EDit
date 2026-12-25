@@ -299,3 +299,63 @@ def test_the_page_turns_between_lessons_only_where_motion_is_welcome(browser, se
         expect(page.locator("h1")).to_have_text(WORDS["en"]["lessons"][1])
         assert page.evaluate("sessionStorage.getItem('turned')") == turned, motion
     learner.done()
+
+
+SYNTHETIC_PORTRAITS = """
+import io
+from PIL import Image
+from django.utils import timezone
+from apps.people import portraits
+from apps.people.models import Employee, Portrait
+
+def synthetic(i):
+    # A plain coloured gradient, never a face: real portraits come only from the owner with each employee's consent.
+    base = Image.linear_gradient("L").resize((900, 1200)).convert("RGB")
+    out = io.BytesIO()
+    Image.blend(base, Image.new("RGB", (900, 1200), (60 + 30 * i, 120, 200 - 20 * i)), 0.5).save(out, "JPEG", quality=90)
+    return out.getvalue()
+"""
+
+
+def test_the_people_of_eves_arts_and_the_welcome_draw_only_approved_pictures(browser, server):  # noqa: F811
+    """decisions.md D5 in a real browser: three approved public and three approved academy portraits (synthetic
+    gradients) appear as faces only, no names and no words, on the learner's home in both languages and on a phone; the
+    welcome shows only the public three to a visitor. Every picture arrives and both pages pass the accessibility scan."""
+    manage_shell(server, SYNTHETIC_PORTRAITS + """
+for i in range(6):
+    employee, _ = Employee.objects.get_or_create(email=f"synthetic.portrait.{i}@example.test", defaults={
+        "full_name": f"Synthetic Portrait {i}", "source": Employee.Source.ACADEMY, "account_status": Employee.AccountStatus.ACTIVE})
+    portrait, _ = portraits.store(employee, synthetic(i), f"{i}.jpg", "public" if i < 3 else "academy", "synthetic test picture")
+    Portrait.objects.filter(pk=portrait.pk).update(approved_at=timezone.now())
+""")
+    arrived = """(selector) => [...document.querySelectorAll(selector)].map((i) => i.complete && i.naturalWidth > 0 && i.alt === '')"""
+    try:
+        for language, size in (("ar", "desktop"), ("en", "mobile")):
+            learner = Learner(browser, server, f"learner-people-{language}", language, size).sign_in()
+            page = learner.page
+            band = page.locator("section.people")
+            faces = band.locator(".people__faces img")
+            expect(faces).to_have_count(6)
+            faces.last.scroll_into_view_if_needed()
+            page.wait_for_function("(s) => [...document.querySelectorAll(s)].every((i) => i.complete)", arg=".people__faces img")
+            assert page.evaluate(arrived, ".people__faces img") == [True] * 6, language
+            words = [line for line in band.inner_text().splitlines() if line.strip()]
+            assert len(words) == 2 and "Synthetic" not in band.inner_text(), words  # the title and the note, nothing else
+            scan(page, f"the people of EVES ARTS {language} {size}")
+            no_sideways_scroll(page, f"the people of EVES ARTS {language} {size}")
+            learner.done()
+        visitor = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page = visitor.new_page()
+        page.goto(f"{server}/")
+        tiles = page.locator(".welcome-arch__tile--person img")
+        expect(tiles).to_have_count(3)  # only the public three, never the academy ones
+        page.wait_for_function("(s) => [...document.querySelectorAll(s)].every((i) => i.complete)", arg=".welcome-arch__tile--person img")
+        assert page.evaluate(arrived, ".welcome-arch__tile--person img") == [True] * 3
+        assert "Synthetic" not in page.locator("main").inner_text()
+        scan(page, "the welcome with portraits")
+        visitor.close()
+    finally:
+        manage_shell(server, """
+from apps.people.models import Employee
+Employee.objects.filter(email__startswith="synthetic.portrait.").delete()  # their portraits go with them
+""")

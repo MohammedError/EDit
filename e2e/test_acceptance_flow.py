@@ -12,12 +12,17 @@ the email log (masked, no codes), reissue a certificate, remind those who have n
 Steps share state through the `shared` fixture, so run the whole file (pytest keeps file order).
 """
 
+import os
 import re
 from pathlib import Path
 
 import pytest
 from conftest import CONTENT, DESKTOP, FRONTEND, MOBILE, SERVER, end_resend_cooldown, shot
 from playwright.sync_api import expect
+
+
+pytestmark = pytest.mark.skipif(os.environ.get("E2E_PAUSE") != "1", reason="the retired Pause journey: its public API is "
+                                "closed on the academy (deploy/academy/Caddyfile) and its stack no longer exists; E2E_PAUSE=1 runs it there")
 
 QUESTIONS = CONTENT["questions"]
 SCENES = CONTENT["scenes"]
