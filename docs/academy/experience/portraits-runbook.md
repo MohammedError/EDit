@@ -31,6 +31,23 @@ three public ones in its top row, the home showed six in the same arched frame, 
 
    Visibility comes only from what each employee agreed to. Nobody's photograph is public by default.
 
+## From an authorised Snipe-IT export (or any other source)
+
+1. The owner exports the photographs from Snipe-IT as an authorised user, into a folder on this PC. Either each file is
+   named by the employee's address (`name@example.com.jpg`), or a CSV beside it pairs an address column (`email`) with a
+   file column (`file`, `avatar`, `image`, `photo` or `picture`; a path or a link counts by its last part, as in
+   Snipe-IT's avatar paths).
+2. **Preview, nothing stored:** `prepare_portraits <folder> --preview <preview folder>` (below) gives the before and after
+   of every photograph and the verdict.
+3. **The first draft of the manifest:**
+   `prepare_portraits <folder> --draft-manifest <manifest.csv> [--mapping <export.csv>]`. One row per photograph whose
+   address matches an employee record exactly, every row `hidden` with an empty consent note. It lists the photographs
+   that match nobody, the files missing from the folder, and every current employee without a photograph. Nothing is
+   guessed or stored.
+4. **Consent:** the owner sets `academy` or `public` and writes the consent note only for employees who agreed. Every
+   other row stays `hidden`.
+5. The sequence below: the dry run, the import, approval and the check.
+
 ## The sequence
 
 On the live stack the command runs in a one-off container with the folder mounted read-only, so the photographs are
@@ -94,6 +111,8 @@ for "no matching employee record", and nothing was stored.
 approval before anything is shown, visibility respected, the manifest never guessing, the welcome showing only approved
 public portraits without names, the people band appearing only from five and never with names or the viewer's own face,
 academy portraits refused to visitors, approval refused without consent or a consent note, a widened consent needing
-approval again, the audit records, and the import flagging a missing note. `e2e/test_learner.py` draws the band and the
+approval again, the audit records, the import flagging a missing note, grain and orientation, the verdict, approval
+refused for a photograph that needs a better original, the preview touching no database, the five minute cache, and
+the draft manifest matching exact addresses only, from file names or a Snipe-IT style mapping, with every row hidden. `e2e/test_learner.py` draws the band and the
 welcome in a real browser with synthetic gradient pictures (never faces), checks that every picture loads with no
 name or text beside it, and runs the accessibility scan on both.

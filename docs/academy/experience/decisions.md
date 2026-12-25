@@ -96,10 +96,23 @@ experience grows from that signature and from real records, never from effects o
   it is, improved, needs a better original); one that needs a better original (too small, heavily compressed, grainy at
   the size shown, blurred) is not approved, and the employee does not appear until a better copy replaces it. Grain is
   never smoothed away, because denoising a face changes it.
-- **Snipe-IT, asked again (25 December 2026):** the owner asked for the photographs to be taken from Snipe-IT directly.
-  Not done: the project's standing rule forbids any company system (`CLAUDE.md`), no connection or credentials exist,
-  and photographs kept for IT administration carry no consent to be shown. The way in stays an export the owner
-  provides; `prepare_portraits --preview` then assesses all of it with nothing stored.
+- **Snipe-IT, asked again (25 December 2026):** the owner asked for the photographs to be taken from Snipe-IT directly,
+  then asked for the rule to be pinned down before anything connects.
+  - **The rule:** `CLAUDE.md` line 5, "This is the owner's own project, not the company's: never use evesarts.com,
+    GoDaddy or any company system." It was written on 23 December, when the company's domain was about to be moved
+    for the academy and the owner said the project has nothing to do with the company; the reason recorded then is
+    that the company's domain, DNS and accounts belong to the company, so using them is out of bounds.
+  - **Read only does not escape it:** the rule says "use", with no line between reading and writing, and its reason is
+    who the system belongs to, which is the same for a read. Signing in to Snipe-IT, or calling its API with a token,
+    to take photographs out is using a company system.
+  - **What does not conflict:** a file the owner exports from Snipe-IT as an authorised user and places on this PC.
+    The academy and Claude then never touch Snipe-IT; that is the path the runbook describes.
+  - **What would lift it:** only the owner can change the rule, and changing it does not by itself make the use
+    permitted by the company, which owns Snipe-IT and holds the photographs for IT administration. A narrow exception
+    would name Snipe-IT, read only, photographs only, a token the owner places in an environment file that Claude never
+    opens, nothing stored in the project, and the consent rules unchanged.
+  - **Consent is separate either way:** a photograph in an IT record is not consent to show it. Every imported
+    photograph stays hidden until the owner records the employee's consent.
 - **Serving:** images are served through a view that answers 404 to anyone not allowed. The original is never served.
 - **Where they appear:** the welcome gate (public consent) and, since 25 December 2026, "The people of EVES ARTS"
   on the learner's home (academy or public consent): faces only, no names, nothing about anyone's learning, never the

@@ -324,3 +324,49 @@ def test_a_portrait_is_cached_for_minutes_so_a_withdrawal_is_soon_everywhere(cli
     assert response.status_code == 200 and response["Cache-Control"] == "public, max-age=300"
     Portrait.objects.filter(pk=portrait.pk).update(approved_at=None)
     assert client.get(reverse("portrait", args=[portrait.pk, "small"])).status_code == 404
+
+
+# ---- The draft manifest: from an authorized export to the consent the owner records --------------------------------
+
+def _read_manifest(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_the_draft_manifest_matches_exact_addresses_and_keeps_every_row_hidden(tmp_path, person):
+    other = _employee("nophoto")
+    source = tmp_path / "export"
+    source.mkdir()
+    (source / "Person@Example.test.jpg").write_bytes(picture())
+    (source / "stranger@example.test.jpg").write_bytes(picture(tint=(90, 90, 90)))
+    (source / "IMG_0042.jpg").write_bytes(picture(tint=(60, 60, 60)))
+    out, stdout = tmp_path / "manifest.csv", io.StringIO()
+    call_command("prepare_portraits", str(source), "--draft-manifest", str(out), stdout=stdout)
+    assert _read_manifest(out) == [{"email": "person@example.test", "file": "Person@Example.test.jpg", "visibility": "hidden", "consent_note": ""}]
+    said = stdout.getvalue()
+    assert "matches no employee record: stranger@example.test" in said
+    assert "not named by an address: IMG_0042.jpg" in said
+    assert f"current employee without a photograph: {other.email}" in said
+    assert Portrait.objects.count() == 0  # a draft stores nothing
+
+
+def test_the_draft_manifest_reads_a_mapping_and_its_draft_imports_nothing_shown(tmp_path, person):
+    from django.contrib.admin.sites import site
+
+    source = tmp_path / "export"
+    source.mkdir()
+    (source / "a91f3c.jpg").write_bytes(picture())
+    mapping = tmp_path / "users.csv"
+    mapping.write_text("Name,Email,Avatar\nTest Person,PERSON@example.test,https://assets.example.test/uploads/avatars/a91f3c.jpg\n"
+                       "Gone,gone@example.test,uploads/avatars/missing.jpg\n", encoding="utf-8")
+    out, stdout = tmp_path / "manifest.csv", io.StringIO()
+    call_command("prepare_portraits", str(source), "--draft-manifest", str(out), "--mapping", str(mapping), stdout=stdout)
+    assert _read_manifest(out) == [{"email": "person@example.test", "file": "a91f3c.jpg", "visibility": "hidden", "consent_note": ""}]
+    assert "file not in the folder: gone@example.test missing.jpg" in stdout.getvalue()
+    call_command("prepare_portraits", str(source), "--manifest", str(out), stdout=io.StringIO())
+    portrait = Portrait.objects.get()
+    admin_user = User.objects.create_superuser(email="owner@example.test", password="Owner-pass-1", full_name="Owner")
+    site._registry[Portrait].approve(_admin_request(admin_user), Portrait.objects.all())
+    portrait.refresh_from_db()
+    assert portrait.visibility == "hidden" and portrait.approved_at is None  # nothing shows before consent is recorded
+    assert portraits.public_portraits() == [] and portraits.academy_portraits() == []

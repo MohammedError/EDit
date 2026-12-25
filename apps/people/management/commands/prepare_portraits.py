@@ -1,6 +1,7 @@
 """Import and prepare employee portraits from a folder the Administrator provides (apps/people/portraits.py).
 
     python manage.py prepare_portraits <folder> --preview <out folder>
+    python manage.py prepare_portraits <folder> --draft-manifest <manifest.csv> [--mapping <email and file.csv>]
     python manage.py prepare_portraits <folder> --manifest <file.csv> [--dry-run] [--report <file.md>] [--preview <out>]
     python manage.py prepare_portraits --regenerate
 
@@ -8,6 +9,12 @@
 before and after picture, and an index.html and report.md with the measurements, the steps, the original's checksum and
 the verdict (ready as it is, improved, needs a better original). The preview folder then holds real faces: it stays on
 this PC and is deleted after the review.
+
+--draft-manifest writes the consent manifest's first draft: one row per photograph whose address matches an employee
+record exactly, every row `hidden` with an empty consent note, for the owner to complete from each employee's consent.
+The address comes from the file's name (`name@example.com.jpg`) or from --mapping, a CSV with an address column (email)
+and a file column (file, avatar, image, photo or picture; a path or a link counts by its last part). It reports every
+photograph that matches nobody and every current employee without a photograph. Nothing is guessed or stored.
 
 The manifest is UTF-8 CSV with the columns email, file, visibility (hidden, academy or public) and consent_note.
 An address that does not match an employee record exactly is reported and skipped, never guessed. The files in the
@@ -39,17 +46,22 @@ class Command(BaseCommand):
         parser.add_argument("--report", help="write the quality inventory as Markdown to this path")
         parser.add_argument("--regenerate", action="store_true", help="make every derivative again from its original")
         parser.add_argument("--preview", help="write a before and after picture of each photograph, an index and a report here")
+        parser.add_argument("--draft-manifest", help="write a first manifest, every row hidden, from addresses in file names or --mapping")
+        parser.add_argument("--mapping", help="a CSV with an address column and a file column, for --draft-manifest")
 
     def handle(self, *args, folder=None, manifest=None, dry_run=False, report=None, regenerate=False, preview=None,
-               **options):
+               draft_manifest=None, mapping=None, **options):
         if regenerate:
             for portrait in Portrait.objects.all():
                 portraits.regenerate(portrait)
             self.stdout.write(f"regenerated {Portrait.objects.count()}")
             return
-        if not folder or not (manifest or preview):
-            raise CommandError("a folder and --manifest or --preview are needed")
+        if not folder or not (manifest or preview or draft_manifest):
+            raise CommandError("a folder and --manifest, --preview or --draft-manifest are needed")
         base = Path(folder)
+        if draft_manifest:
+            self._draft(base, Path(draft_manifest), Path(mapping) if mapping else None)
+            return
         if not manifest:
             files = sorted(p for p in base.iterdir() if p.is_file() and p.suffix.lower() in portraits.IMAGE_SUFFIXES)
             self._preview([(p.name, p) for p in files], Path(preview))
@@ -91,6 +103,53 @@ class Command(BaseCommand):
             Path(report).write_text("# Portrait inventory\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
         if preview:
             self._preview(previews, Path(preview))
+
+    def _draft(self, base, out, mapping):
+        """The manifest's first draft. Exact addresses only; every row hidden until the owner records consent."""
+        files = {p.name.lower(): p.name for p in base.iterdir() if p.is_file() and p.suffix.lower() in portraits.IMAGE_SUFFIXES}
+        pairs, unnamed = [], []
+        if mapping:
+            with open(mapping, encoding="utf-8-sig", newline="") as handle:
+                reader = csv.DictReader(handle)
+                fields = {name.strip().lower(): name for name in reader.fieldnames or []}
+                email_key = next((fields[k] for k in ("email", "e-mail", "email address") if k in fields), None)
+                file_key = next((fields[k] for k in ("file", "avatar", "image", "photo", "picture") if k in fields), None)
+                if not email_key or not file_key:
+                    raise CommandError("the mapping needs an address column (email) and a file column (file, avatar, image, photo or picture)")
+                for row in reader:
+                    email = (row.get(email_key) or "").strip().lower()
+                    name = (row.get(file_key) or "").strip().replace("\\", "/").rstrip("/").split("/")[-1].split("?")[0]
+                    if email and name:
+                        pairs.append((email, files.get(name.lower(), name)))
+        else:
+            for key, name in sorted(files.items()):
+                stem = name.rsplit(".", 1)[0].strip().lower()
+                if "@" in stem and "." in stem.split("@")[-1]:
+                    pairs.append((stem, name))
+                else:
+                    unnamed.append(name)
+        rows, unmatched, missing_files = [], [], []
+        for email, name in pairs:
+            employee = Employee.objects.filter(email__iexact=email).first()
+            if name.lower() not in files:
+                missing_files.append(f"{email} {name}")
+            elif employee is None:
+                unmatched.append(f"{email} {name}")
+            else:
+                rows.append((employee.email, name))
+        found = {email.lower() for email, _ in rows}
+        without = [e.email for e in Employee.objects.filter(employment_status=Employee.EmploymentStatus.ACTIVE)
+                   .exclude(account_status=Employee.AccountStatus.DISABLED).order_by("email") if e.email.lower() not in found]
+        with open(out, "w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["email", "file", "visibility", "consent_note"])
+            for email, name in rows:
+                writer.writerow([email, name, Portrait.Visibility.HIDDEN, ""])
+        self.stdout.write(f"draft manifest written to {out}: {len(rows)} photographs matched, every row hidden until consent is recorded")
+        for label, items in (("matches no employee record", unmatched), ("file not in the folder", missing_files),
+                             ("not named by an address", unnamed), ("current employee without a photograph", without)):
+            for item in items:
+                self.stdout.write(f"{label}: {item}")
 
     def _preview(self, items, out):
         """Before and after for each (label, path), with the verdict. Reads the files, writes only into out."""
