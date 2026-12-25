@@ -104,3 +104,45 @@ def test_the_welcome_goes_out_once_per_account(settings):
     cache.clear()
     send_account_ready(one.user.pk)
     assert len(django_mail.outbox) == 1
+
+
+def test_people_who_began_move_to_a_new_version_only_when_someone_moves_them(admin, course, client):
+    """The Studio's availability step says how many unfinished learners are on an earlier version and moves them on
+    request (it was reachable only from the hidden training pages before 25 December 2026). Completed results stay."""
+    import json
+
+    from .test_course_learning import Taker, author  # noqa: F401
+    from .test_course_learning import manager as training_manager
+
+    halfway, finishing = person("halfway"), person("finisher")
+    course.open()  # to everyone who works here now
+    taker = Taker(client, halfway, course)
+    taker.see(course.first)
+    finisher = Taker(client, finishing, course)
+    finisher.finish()
+    done = finisher.enrollment
+    course.change(course.text, {"html": "<p>Rewritten</p>"})
+    course.publish()
+    url = reverse("studio:api_share", args=[course.course.pk])
+    manager = training_manager()
+    client.force_login(manager)
+    state = client.get(url).json()["share"]
+    assert state["version"] == 2 and state["behind"] == 1  # the one who has not finished; the finisher is not counted
+    moved = client.post(url, json.dumps({"action": "move"}), content_type="application/json").json()["share"]
+    assert moved["behind"] == 0
+    assert taker.enrollment.version.number == 2
+    after = finisher.enrollment
+    assert (after.version_id, after.completed_at, after.score) == (done.version_id, done.completed_at, done.score)
+
+
+def test_only_someone_who_runs_training_can_move_people(admin, course, client):
+    import json
+
+    course.open()
+    author = User.objects.create_user(email="writer@example.test", password="Long-enough-pass-1", full_name="Writer")
+    author.groups.add(Group.objects.get(name="course_author"))
+    Course.objects.filter(pk=course.course.pk).update(owner=author)
+    client.force_login(author)
+    response = client.post(reverse("studio:api_share", args=[course.course.pk]), json.dumps({"action": "move"}),
+                           content_type="application/json")
+    assert response.status_code in (403, 404)

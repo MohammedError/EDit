@@ -64,8 +64,10 @@ def state(course):
         rows.append({"id": a.pk, "personal": a.personal, "everyone": bool(a.rule.get("everyone")), "required": a.required,
                      "due_on": a.due_on.isoformat() if a.due_on else "", "note": a.note, "people": len(members),
                      "names": [m.employee.full_name for m in members][:20], "sent": sent})
+    # Unfinished learners still on an earlier version: they move only when someone moves them (learning.move_learners)
+    behind = course.enrollments.filter(completed_at=None, version__number__lt=version.number).count() if version else 0
     return {
-        "published": version is not None, "version": version.number if version else None, "ready": ready,
+        "published": version is not None, "version": version.number if version else None, "ready": ready, "behind": behind,
         "first": version.snapshot["course"]["language"] if version else course.language,
         "library": bool(course.library_since), "personal": any(a.personal for a in live), "assignments": rows,
         "recipient": _recipient_state(course),
