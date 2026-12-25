@@ -392,3 +392,22 @@ class DraftBackup(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class LessonExperience(models.Model):
+    """A designed experience shown over one lesson's own content (apps/courses/experiences.py). Presentation only: the
+    lesson's words, activities, answers, progress, assessment and certificates are untouched, and a configuration that
+    no longer fits the lesson (a later version changed its blocks) is ignored, so the lesson shows as usual."""
+
+    class Kind(models.TextChoices):
+        CHANNELS = "channels", "Channel map"
+
+    lesson_id = models.CharField(max_length=36, unique=True)  # the draft lesson's key, the same in every version it publishes
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    config = models.JSONField(default=dict)
+    active = models.BooleanField(default=True)
+    note = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.kind} {self.lesson_id}"

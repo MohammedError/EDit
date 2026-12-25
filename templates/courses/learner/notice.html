@@ -1,1 +1,1 @@
-<aside class="notice" aria-labelledby="n-{{ block.id }}"><h2 id="n-{{ block.id }}">{{ t.l_notice }}</h2><div class="prose">{{ block.data.html|safe }}</div></aside>
+{# A note within the lesson, not a landmark of the page: a lesson may hold several, and identical landmarks confuse navigation #}<div class="notice" role="note" aria-labelledby="n-{{ block.id }}"><h2 id="n-{{ block.id }}">{{ t.l_notice }}</h2><div class="prose">{{ block.data.html|safe }}</div></div>

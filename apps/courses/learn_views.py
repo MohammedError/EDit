@@ -308,6 +308,12 @@ def lesson(request, course_id, lesson_id):
             state = learning.saved_state(enrollment, source[item["id"]], standing.records[item["id"]])
             if state:
                 item["state"] = json.dumps(_worded(state, ctx["t"]), ensure_ascii=False)
+    # A designed experience over this lesson's own content, if one fits it (apps/courses/experiences.py).
+    from . import experiences
+
+    shape = next((x for x in learning.lessons_of(enrollment.version.snapshot) if x["id"] == str(lesson_id)), None)
+    if shape:
+        ctx["experience"] = experiences.for_lesson(shape, learning.reading(request.employee, enrollment.version, enrollment), ctx["t"])
     return render(request, "courses/learner/lesson.html", ctx)
 
 
