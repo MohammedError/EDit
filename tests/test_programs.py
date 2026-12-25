@@ -18,7 +18,7 @@ from apps.people.models import Employee
 pytestmark = pytest.mark.django_db
 HERE = Path(__file__).resolve().parents[1] / "docs" / "academy" / "programs"
 NAMES = ("ai_at_work", "workplace_devices", "security_awareness", "responsible_marketing", "security_awareness_v2",
-         "workplace_devices_v2", "marketing_basics_v2")
+         "workplace_devices_v2", "marketing_basics_v2", "ai_at_work_v2")
 
 
 def load(name):
