@@ -24,7 +24,7 @@ from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NOT_PROGRAMS = {"build.py", "lint.py"}
+NOT_PROGRAMS = {"build.py", "lint.py", "cues_in_place.py"}
 GUESS_LIMIT = Fraction(1, 10)  # the rubric's default limit for passing by guessing; the owner may set another
 LEVELS = ("error", "warning", "note")
 LABELS = {"error": "خطأ", "warning": "تنبيه", "note": "ملاحظة"}
