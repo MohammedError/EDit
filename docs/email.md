@@ -1,5 +1,7 @@
 # Email: Pause transactional mail
 
+> **Earlier product.** This page describes Pause's email, kept for reference. The live academy sends transactional mail only, through Brevo, with 6-digit codes for accounts ([docs/academy/23-codes-instead-of-links.md](academy/23-codes-instead-of-links.md)).
+
 Pause sends a handful of transactional emails, each in the reader's language (Arabic RTL or English LTR), as
 plain text plus HTML:
 

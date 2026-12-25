@@ -1,5 +1,7 @@
 # Moving the academy to a real server
 
+> **Outdated on 2026-12-23.** The academy no longer depends on a quick tunnel: its permanent address is https://academy.fanoun.workers.dev ([docs/academy/19-workers-dev-address.md](academy/19-workers-dev-address.md)). The server options below are still unbought and unapproved.
+
 The academy runs today on the owner's computer, reached through a free Cloudflare quick tunnel. That is a working
 environment, not hosting: it is available only while the computer is on and signed in, the address changes when Docker
 restarts, and nothing guarantees it stays up. This page says what moves to a server, and what has to be decided first.

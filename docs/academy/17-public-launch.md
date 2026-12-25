@@ -23,9 +23,8 @@ A program on the computer watches the connection. When its address changes (afte
 Academy and that page by itself.
 
 This setup is free and needs no new account. It is a **bridge**: Cloudflare offers this kind of connection (a "quick
-tunnel") for testing, with no uptime promise. The permanent setup is **https://academy.evesarts.com**, on the
-company's own domain through a named Cloudflare tunnel. It is also free, but needs two things only the company can do
-(section 7).
+tunnel") for testing, with no uptime promise. The permanent address later became
+**https://academy.fanoun.workers.dev** (doc 19), and this bridge stays as its fallback.
 
 ```
 Employee's browser
@@ -48,8 +47,8 @@ Company computer, Docker project "academy"
 | Self-hosted relay or VPS | Rejected | It needs a server with a public address. The free tiers (Oracle, Google) need a bank card. The owner refused paid hosting. |
 | Tailscale Funnel | Rejected | Its Personal plan is for non-commercial use. |
 | ngrok, zrok, Pinggy, localhost.run free tiers | Rejected | Small quotas, a warning page in front of browser visits, or random names. |
-| Cloudflare named tunnel on `academy.evesarts.com` | **Chosen as the permanent setup** | Free on every plan. Valid HTTPS. Survives restarts. Uses the company's own domain. It needs the domain's DNS on Cloudflare. Cloudflare's docs list the subdomain-only zone as Enterprise only, so the whole evesarts.com zone moves. Its records are copied exactly, with a checker (section 7). |
-| Until then | **Quick tunnel plus a stable entry page on GitHub Pages, kept current by a watcher** | Zero cost and no new account. It was tested by forcing address changes (section 5). GitHub Pages is free for the public repository the company already uses. |
+| Cloudflare named tunnel on the company domain | **Dropped on 2026-12-23** | The Academy is the owner's own project and never uses the company domain. The permanent address is in doc 19. |
+| Until then | **Quick tunnel plus a stable entry page on GitHub Pages, kept current by a watcher** | Zero cost and no new account. It was tested by forcing address changes (section 5). GitHub Pages is free for a public repository. |
 | Where the watcher runs | A Windows task at sign-in | Docker Desktop only runs inside a signed-in session anyway. The watcher uses the computer's existing GitHub sign-in to update the page, so no new secret is stored. |
 
 Sources: Cloudflare quick tunnel limits (testing only, 200 concurrent requests, no server-sent events, address changes):
@@ -94,8 +93,7 @@ The daily cap on sent email is 300, below Gmail's limit.
 |---|---|
 | `deploy/academy/academy.ps1 watch` | Every minute: starts Docker Desktop if it is down, and starts any academy service that is not running. It reads the tunnel's address and checks the site answers. If the address changed, it updates the email links (`SITE_URL`) and restarts web and worker. Then it republishes the entry page. `academy.ps1 down` writes `build/academy.paused`, and the watcher then leaves the academy stopped until `up`. |
 | `deploy/academy/academy.ps1 autostart` | Registers the Windows task "EVES ARTS Academy" (runs `watch` at every sign-in, restarts it if it stops). It also removed the old "Pause public instance" task, whose stack no longer exists. |
-| `scripts/publish_entry.py`, `deploy/academy/entry/` | Builds and pushes the entry page (`/EDit/academy/` on the gh-pages branch only). It accepts only `https://*.trycloudflare.com` or `https://*.evesarts.com`. The page itself has a strict content policy and runs no third-party code. |
-| (a DNS comparison script, removed on 2026-12-23) | Compares every record the company relies on (Google Workspace mail, Brevo, DKIM, DMARC, the Railway sites and their checks), as answered by GoDaddy and by Cloudflare, before the nameservers move. With `-After` it confirms the move and the new address. |
+| `scripts/publish_entry.py`, `deploy/academy/entry/` | Builds and pushes the entry page (`/EDit/academy/` on the gh-pages branch only). It accepts only `https://*.trycloudflare.com` or `https://*.workers.dev` (the company-domain option was removed). The page itself has a strict content policy and runs no third-party code. |
 | `academy.ps1` named mode | With `CLOUDFLARE_TUNNEL_TOKEN` and `ACADEMY_HOSTNAME` in `.env.academy`, `up` starts the named tunnel. It also adds the hostname to Django's allowed hosts and trusted origins, and the watcher points the entry page at it. |
 
 ## 5. Evidence
@@ -153,39 +151,26 @@ while the tests ran.
 |---|---|---|---|
 | The company computer, its power and the STC line | Electricity and the existing line | Outages, Windows updates, a low battery | The Academy is down until power or the line returns and someone signs in |
 | Docker Desktop | Free for organisations under 250 employees **and** under USD 10 million a year | Docker's licence terms | Larger organisations need a paid subscription |
-| Cloudflare quick tunnel | Free, no account | Testing only. It can be limited or withdrawn at any time. 200 requests at once. | The site is unreachable until the tunnel reconnects. The permanent named tunnel removes this risk. |
+| Cloudflare quick tunnel | Free, no account | Testing only. It can be limited or withdrawn at any time. 200 requests at once. | The site is unreachable until the tunnel reconnects. The permanent address in doc 19 removes this risk. |
 | GitHub Pages (entry page) and the owner's GitHub account | Free (public repository) | GitHub terms. Whoever controls the account controls where the link points. | The stable link stops opening the Academy. The current address still works. |
 | Gmail (the owner's account, app password) | Free | About 500 messages a day. The app password can be revoked. | Account and certificate emails stop. The site keeps working. |
-| evesarts.com (for the permanent address) | The existing GoDaddy renewal | **Expires 2027-01-04** | Company email and sites stop too |
 
 Known limits of the bridge, and what fixes them:
 - After an address change, people who were signed in must sign in again. Their cookies belong to the old address.
 - Links in emails sent before an address change point to the old address. Activation and password links expire in 30
   minutes anyway. The certificate email carries the PDF, so the certificate is never lost.
-- All of this ends with `academy.evesarts.com`, whose address never changes.
+- The permanent address in doc 19 ends these limits for visitors. The bridge remains only as a fallback.
 - One computer means no redundancy. **The backups sit on the same computer.** Copying `backups/academy` to another
   place regularly (a company drive or an external disk) is an owner decision that is still open.
 
 ## 7. What only the owner can do
 
-1. **Renew evesarts.com at GoDaddy before 2027-01-04.**
-2. **Permanent address (about 15 minutes, free):**
-   1. Create a free Cloudflare account and add `evesarts.com` (Free plan).
-   2. In GoDaddy's DNS page, export the zone file, then import it into Cloudflare (DNS, Records, Import). Set `www`
-      and `erp` to "DNS only".
-   3. Send me the two Cloudflare nameservers. I then run
-      `deploy\academy\check-dns-move.ps1 -Cloudflare <nameserver>`, and every line must say MATCH.
-   4. Change the nameservers at GoDaddy to Cloudflare's. This step changes the company's DNS, so it needs your
-      explicit approval on the day.
-   5. In Cloudflare, go to Zero Trust, then Networks, then Tunnels. Create a tunnel with the public hostname
-      `academy.evesarts.com` and the service `http://caddy:80`, then copy the token.
-   6. I put the token and the hostname in `.env.academy` and run `academy.ps1 up -SkipBuild`. The watcher then points
-      the stable link at the new address, and I confirm with `check-dns-move.ps1 -After`.
-3. **Recovery after a power cut:** turn on automatic Windows sign-in for this computer, which needs your password.
+The company-domain steps that stood here were dropped on 2026-12-23: the Academy never uses the company domain,
+GoDaddy or company systems (doc 19).
+
+1. **Recovery after a power cut:** turn on automatic Windows sign-in for this computer, which needs your password.
    Keep it on mains power. Docker Desktop is set to start at sign-in, and the "EVES ARTS Academy" task does the rest.
-4. **Off-computer copies of the backups:** choose where they go.
-5. Optional: send from a company mailbox (for example `academy@evesarts.com` in Google Workspace) instead of the
-   Gmail account, so the sender matches the company domain.
+2. **Off-computer copies of the backups:** done since, encrypted, in the Academy's own mailbox (doc 18, section 5).
 
 ## 8. Operating it
 
@@ -196,5 +181,5 @@ Known limits of the bridge, and what fixes them:
 | Backup now | `academy.ps1 backup` (daily backups run by themselves, kept 14 days) |
 | Restore | `academy.ps1 restore backups\academy\<file>.dump` (backs up the current database first) |
 | Deploy a new version | `academy.ps1 backup`, then build `migrate`, then `run --rm --no-deps migrate`, then `up -d --no-deps web worker` (docs/deployment.md) |
-| Roll back the code | `docker tag academy-app:before-transactional academy-app:current`, then `up -d --no-deps web worker`. A schema change also needs the matching backup restored. |
+| Roll back the code | `docker tag academy-app:<tag taken before the deploy> academy-app:current`, then `up -d --no-deps web worker`. A schema change also needs the matching backup restored. `docker image ls academy-app` lists the tags kept. |
 | Stop on purpose | `academy.ps1 down` (the watcher then leaves it stopped). Start again with `academy.ps1 up -SkipBuild`. |

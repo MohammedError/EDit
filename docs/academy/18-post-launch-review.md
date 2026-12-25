@@ -85,8 +85,7 @@ expires. The wait is up to about 10 minutes.
   4. It matched live on users, employees, courses, enrolments, certificates, activity records and the audit log
      (10, 7, 4, 4, 3, 63, 81).
 - **Limits:**
-  - The copy depends on that Gmail account and its app password. A company Google Workspace mailbox would be better
-    and works the same way.
+  - The copy depends on that Gmail account and its app password.
   - Local backups are still kept 14 days.
 
 ## 6. Public evidence after the changes
@@ -131,11 +130,11 @@ it is a third party's. The options and why each stands where it does:
 | Tor or I2P hidden services | Need a special browser. Not an ordinary-browser site. |
 | IPFS or other decentralised storage | Static content only. The Academy is a live application with accounts. |
 | A free cloud VM as our own relay (Oracle, Google) | Needs a bank card, and moves part of the service to a provider. Rejected by the owner's rules. |
-| Cloudflare named tunnel on the company's domain (free account) | **The strongest zero-cost setup.** Permanent `https://academy.evesarts.com`. No changing addresses, sessions or links. Cloudflare's normal production product. It needs the company's Cloudflare account and the evesarts.com nameserver move. The checker (a DNS comparison script, removed on 2026-12-23) is ready, and the code switches with one setting. |
+| Cloudflare named tunnel on the company's domain | **Dropped on 2026-12-23.** The Academy never uses the company domain. Doc 19 reached a permanent address with a Worker on the owner's own workers.dev subdomain instead. |
 
 **Conclusion:** without any account, the current design (two quick tunnels + the stable page + the watcher) is the
 strongest that can be built. Its ceiling is set by Cloudflare's testing-only terms and GitHub Pages' 10-minute cache.
-With one free account and the company's own domain, the named tunnel removes both, and it costs nothing more.
+With one free account, the Worker address in doc 19 removes both, and it costs nothing more.
 
 ## 8. Windows start-up and Docker Desktop licence
 
@@ -193,7 +192,7 @@ change with the time. They are the same tests.
 
 | Layer | How |
 |---|---|
-| Application image | `academy-app:before-transactional` (before the email change). Every deploy is preceded by a backup in `backups/academy`. |
+| Application image | The tag taken before each deploy (`docker image ls academy-app` lists the tags kept). Every deploy is preceded by a backup in `backups/academy`. |
 | Database | `academy.ps1 restore <backup>`, or a mailbox copy through `scripts/decrypt_backup.py` |
 | Second tunnel | `docker compose ... stop tunnel-b` (the watcher and page simply use one) |
 | Entry page | `git revert` of the gh-pages commit (`scripts/publish_pages.py --rollback <commit> --push`) |

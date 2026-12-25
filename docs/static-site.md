@@ -1,5 +1,7 @@
 # Static edition (GitHub Pages)
 
+> **Earlier product.** This static edition belongs to Pause and is kept for reference. The live academy: [docs/academy/19-workers-dev-address.md](academy/19-workers-dev-address.md).
+
 `site/` is a complete, server-free version of the academy for staff. It runs on GitHub Pages at no cost:
 
 - **Content:** 15 bilingual lessons in 5 topics (Arabic RTL / English LTR):

@@ -1,5 +1,7 @@
 # Operations
 
+> **Earlier product.** This page describes Pause's environments, kept for reference. The live academy: [docs/academy/19-workers-dev-address.md](academy/19-workers-dev-address.md).
+
 ## Environments
 
 | Environment | Purpose | Email |

@@ -1,5 +1,7 @@
 # Deployment: GitHub Pages + the production PC + Cloudflare Tunnel
 
+> **Earlier product.** Most of this page describes Pause and an earlier company instance plan, kept for reference. The live academy and how to operate it: [docs/academy/19-workers-dev-address.md](academy/19-workers-dev-address.md).
+
 This runbook covers the instances that share one codebase (the academy's own environment is the last section):
 
 - **The public Pause instance** (independent, free-only). Anyone can register with their own email. It runs on this
