@@ -17,7 +17,7 @@ class PortraitAdmin(admin.ModelAdmin):
     """Portraits wait here for approval (apps/people/portraits.py). Approving shows a portrait only where its employee
     agreed (visibility); a new photograph for the same employee needs approving again."""
 
-    list_display = ("employee", "visibility", "approved_at", "findings", "received_at")
+    list_display = ("employee", "visibility", "approved_at", "quality_verdict", "findings", "received_at")
     list_filter = ("visibility",)
     search_fields = ("employee__full_name", "employee__email")
     readonly_fields = ("employee", "preview", "original_name", "original_sha256", "received_at", "quality", "processing",
@@ -25,6 +25,13 @@ class PortraitAdmin(admin.ModelAdmin):
     fields = ("employee", "preview", "visibility", "consent_note", "focus_x", "focus_y", "approved_at", "approved_by",
               "original_name", "original_sha256", "received_at", "quality", "processing")
     actions = ["approve", "withdraw"]
+
+    @admin.display(description="quality")
+    def quality_verdict(self, obj):
+        from . import portraits
+
+        verdict, reasons = portraits.verdict(obj.quality, obj.processing)
+        return " ".join([verdict, *reasons])
 
     @admin.display(description="findings")
     def findings(self, obj):
@@ -60,8 +67,8 @@ class PortraitAdmin(admin.ModelAdmin):
 
     @admin.action(description="Approve the selected portraits")
     def approve(self, request, queryset):
-        """Approve only what can honestly be shown: a portrait whose consent is hidden or that has no consent note
-        (how and when the employee agreed) stays waiting, and the reason is said."""
+        """Approve only what can honestly be shown: a portrait whose consent is hidden, that has no consent note (how and
+        when the employee agreed) or whose photograph needs a better original stays waiting, and the reason is said."""
         from django.contrib import messages
         from django.utils import timezone
 
@@ -74,6 +81,12 @@ class PortraitAdmin(admin.ModelAdmin):
                 continue
             if not portrait.consent_note.strip():
                 waiting.append(f"{portrait.employee} has no consent note")
+                continue
+            from . import portraits
+
+            verdict, reasons = portraits.verdict(portrait.quality, portrait.processing)
+            if verdict == "needs a better original":
+                waiting.append(f"{portrait.employee} needs a better original because the photograph is {' and '.join(reasons)}")
                 continue
             portrait.approved_at, portrait.approved_by = timezone.now(), request.user
             portrait.save(update_fields=["approved_at", "approved_by"])

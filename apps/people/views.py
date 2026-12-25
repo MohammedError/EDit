@@ -237,6 +237,7 @@ def portrait(request, pk, size):
         raise Http404
     response = HttpResponse(bytes(data), content_type="image/webp")
     public = found.visibility == Portrait.Visibility.PUBLIC and found.approved_at
-    response["Cache-Control"] = "public, max-age=3600" if public else "private, max-age=600"
+    # Short lives, so that a withdrawn or replaced portrait is gone from every browser within minutes.
+    response["Cache-Control"] = "public, max-age=300" if public else "private, max-age=300"
     response["X-Content-Type-Options"] = "nosniff"
     return response

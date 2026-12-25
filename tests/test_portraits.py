@@ -2,6 +2,7 @@
 is shown. Synthetic images only: no photograph of anyone is used in tests."""
 
 import csv
+import hashlib
 import io
 
 import pytest
@@ -231,3 +232,95 @@ def test_the_import_says_when_a_shown_portrait_has_no_consent_note(tmp_path, per
     out = io.StringIO()
     call_command("prepare_portraits", str(tmp_path), "--manifest", str(manifest), stdout=out)
     assert "no consent note, so it cannot be approved until one is added" in out.getvalue()
+
+
+# ---- Grain, orientation, the verdict, the preview (the owner's quality rules of 25 December 2026) -----------------
+
+def grainy(size=(900, 1200), sigma=20):
+    """The same synthetic picture with strong grain added, never a face."""
+    from PIL import ImageChops
+
+    image = Image.open(io.BytesIO(picture(size=size))).convert("RGB")
+    noise = Image.effect_noise(size, sigma).convert("RGB")
+    buffer = io.BytesIO()
+    ImageChops.add(image, noise, 1, -128).save(buffer, "JPEG", quality=92)
+    return buffer.getvalue()
+
+
+def turned(size=(1200, 900)):
+    """A picture stored on its side with an orientation tag saying so (6: turn it clockwise to view)."""
+    image = Image.open(io.BytesIO(picture(size=size))).convert("RGB")
+    data = Image.Exif()
+    data[274] = 6
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", quality=92, exif=data.tobytes())
+    return buffer.getvalue()
+
+
+def test_grain_and_orientation_are_measured_and_named():
+    clean, noisy = portraits.assess(picture()), portraits.assess(grainy())
+    assert "noisy" not in clean["flags"] and clean["shown_grain"] < 3
+    assert "noisy" in noisy["flags"] and noisy["shown_grain"] > 3 and noisy["grain"] > clean["grain"]
+    _, steps = portraits.prepare(grainy(), noisy)
+    assert "sharpen" not in [s["step"] for s in steps]  # sharpening would bring the grain out
+    found = portraits.assess(turned())
+    assert found["orientation"] == 6 and (found["width"], found["height"]) == (900, 1200)
+    _, steps = portraits.prepare(turned(), found)
+    assert steps[0] == {"step": "upright", "orientation": 6}
+
+
+def test_the_verdict_says_what_is_ready_improved_or_needs_a_better_original():
+    small = portraits.assess(picture(size=(300, 400)))
+    assert portraits.verdict(small, portraits.prepare(picture(size=(300, 400)), small)[1]) == ("needs a better original", ["too small"])
+    noisy = portraits.assess(grainy())
+    assert portraits.verdict(noisy, [])[0] == "needs a better original" and "grainy" in portraits.verdict(noisy, [])[1]
+    dark_raw = picture(tint=(10, 10, 10))
+    dark = portraits.assess(dark_raw)
+    verdict, changed = portraits.verdict(dark, portraits.prepare(dark_raw, dark)[1])
+    assert verdict == "improved" and "exposure" in changed
+    assert portraits.verdict({"flags": []}, [{"step": "crop"}, {"step": "resize"}]) == ("ready as it is", [])
+
+
+def test_a_photograph_that_needs_a_better_original_is_not_approved(db):
+    from django.contrib.admin.sites import site
+
+    admin_user = User.objects.create_superuser(email="owner@example.test", password="Owner-pass-1", full_name="Owner")
+    small = portraits.store(_employee("small"), picture(size=(300, 400)), "s.jpg", "academy", "signed form 24 December 2026")[0]
+    request = _admin_request(admin_user)
+    site._registry[Portrait].approve(request, Portrait.objects.all())
+    small.refresh_from_db()
+    assert small.approved_at is None
+    assert "needs a better original because the photograph is too small" in " ".join(_said(request))
+    assert site._registry[Portrait].quality_verdict(small) == "needs a better original too small"
+
+
+def test_the_preview_shows_before_and_after_and_touches_no_database(tmp_path, db, django_assert_num_queries):
+    source, out = tmp_path / "export", tmp_path / "preview"
+    source.mkdir()
+    (source / "good.jpg").write_bytes(picture())
+    (source / "small.jpg").write_bytes(picture(size=(300, 400)))
+    (source / "broken.jpg").write_bytes(b"not a picture")
+    (source / "notes.txt").write_text("not looked at", encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in source.iterdir()}
+    stdout = io.StringIO()
+    with django_assert_num_queries(0):
+        call_command("prepare_portraits", str(source), "--preview", str(out), stdout=stdout)
+    assert {p.name: p.read_bytes() for p in source.iterdir()} == before  # the export is only read
+    assert Portrait.objects.count() == 0
+    assert sorted(p.name for p in out.iterdir()) == ["002.jpg", "003.jpg", "index.html", "report.md"]  # 001 was not a picture
+    sheet = Image.open(out / "002.jpg")
+    assert sheet.height == portraits.SIZES["derived"][1] and sheet.width > portraits.SIZES["derived"][0]
+    report = (out / "report.md").read_text(encoding="utf-8")
+    assert "small.jpg | needs a better original | too small" in report and "not an image" in report
+    assert hashlib.sha256(picture()).hexdigest() in report  # each prepared picture traces back to its original
+    page = (out / "index.html").read_text(encoding="utf-8")
+    assert "http" not in page and page.count("<img") == 2  # nothing is fetched from anywhere
+    assert "needs a better original 1" in stdout.getvalue()
+
+
+def test_a_portrait_is_cached_for_minutes_so_a_withdrawal_is_soon_everywhere(client, person):
+    portrait = _approved(person, "public")
+    response = client.get(reverse("portrait", args=[portrait.pk, "small"]))
+    assert response.status_code == 200 and response["Cache-Control"] == "public, max-age=300"
+    Portrait.objects.filter(pk=portrait.pk).update(approved_at=None)
+    assert client.get(reverse("portrait", args=[portrait.pk, "small"])).status_code == 404

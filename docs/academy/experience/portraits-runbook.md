@@ -16,8 +16,9 @@ three public ones in its top row, the home showed six in the same arched frame, 
 
 ## What the owner provides
 
-1. **A folder of photographs** exported by whoever is allowed to export them. The academy has no connection to
-   Snipe-IT or any company system and must not have one (`CLAUDE.md`); the export is the owner's to obtain.
+1. **A folder of photographs** exported by whoever is allowed to export them, for example the employee photos kept in
+   Snipe-IT. The academy has no connection to Snipe-IT or any company system (`CLAUDE.md`): the export is the owner's
+   to obtain, and a photograph kept for IT administration is not consent to show it in the academy.
 2. **A consent manifest** in UTF-8 CSV, one row per photograph, with exactly these columns
    (`portraits-manifest-template.csv` has the header row):
 
@@ -44,11 +45,23 @@ docker compose --env-file .env.academy -f deploy\academy\compose.yml run --rm --
 the live stack on 25 December 2026 with one synthetic gradient and an address that matches nobody: it was read, skipped
 for "no matching employee record", and nothing was stored.
 
+0. **A preview of the whole export, before any manifest or database:**
+   `python manage.py prepare_portraits <folder> --preview <preview folder>` (locally with the development settings, or
+   in the one-off container with a second, writable mount such as `-v "D:\preview:/preview"`). It looks at every
+   picture in the folder and stores nothing. For each it writes a before and after picture (the original upright and
+   whole beside the prepared portrait), and `index.html` and `report.md` with the measurements, the steps, the
+   original's checksum and one verdict:
+   - **ready as it is:** nothing needed beyond the shared frame;
+   - **improved:** named steps changed it (upright, white balance, exposure, contrast, sharpening);
+   - **needs a better original:** too small, heavily compressed, grainy at the size shown, or blurred beyond a light
+     sharpening. Ask for a better copy from the same source.
+   The preview folder holds real faces: keep it on this PC and delete it after the review.
 1. **A dry run with a report:** `python manage.py prepare_portraits <folder> --manifest <file.csv> --dry-run --report report.md`.
-   Nothing is stored. The report lists each photograph's measured quality (size, sharpness, exposure, compression) and
-   the bounded steps that would be applied, and every row that was skipped and why.
-2. **Read the report.** A photograph too small or too blurred to show well is better left out than shown badly; it can
-   be replaced by a better copy from the same source.
+   Nothing is stored. The report lists each photograph's measured quality (size, sharpness, exposure, contrast, colour,
+   grain, orientation, compression) and the bounded steps that would be applied, and every row that was skipped and why.
+   `--preview <folder>` adds the before and after pictures for the manifest's rows.
+2. **Read the report.** A photograph that needs a better original is better left out than shown badly, and approval
+   refuses it (below).
 3. **The import:** the same command without `--dry-run`. Originals are stored exactly as received, with their checksum.
    Only global, bounded steps are applied to the derivatives (white balance within 8 percent per channel, a bounded
    gamma, half a levels stretch, light sharpening never on heavy compression, the same 4 by 5 crop for everyone, at most
@@ -57,6 +70,7 @@ for "no matching employee record", and nothing was stored.
    shown before approval, and a replaced photograph needs approving again. Approval refuses, and says why, a portrait
    whose consent is `hidden` or that has no consent note. Changing the consent level or the consent note of an approved
    portrait withdraws its approval until it is approved again, so nobody can widen who sees a face by editing one field.
+   Approval also refuses a photograph whose verdict is "needs a better original"; the admin's list shows each verdict.
    Every approval, withdrawal and consent change is kept in the audit log with who did it.
 5. **Check the two places** above, signed out and signed in.
 
@@ -65,6 +79,10 @@ for "no matching employee record", and nothing was stored.
 - An employee who withdraws consent: set the portrait to `hidden` or use "withdraw" in the admin. It disappears from both
   places at once. The original stays stored until the owner decides to delete it.
 - A former or disabled employee's portrait is never shown, whatever its visibility.
+- Browsers keep a portrait for five minutes at most (`Cache-Control: max-age=300`), so a withdrawn or replaced
+  portrait is gone everywhere within minutes, not an hour.
+- To undo an import: withdraw or delete the portrait in the admin. The original the owner provided is untouched in the
+  owner's folder, and running the import again is safe: an unchanged photograph is recognised by its checksum.
 - Moving a focus point in the admin makes that portrait's derivatives again at once. `prepare_portraits --regenerate`
   makes every derivative again from its original, after a change to the preparation steps.
 - The import marks a row shown at `academy` or `public` without a consent note: it is stored, but cannot be approved
