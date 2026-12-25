@@ -395,19 +395,26 @@ class DraftBackup(models.Model):
 
 
 class LessonExperience(models.Model):
-    """A designed experience shown over one lesson's own content (apps/courses/experiences.py). Presentation only: the
-    lesson's words, activities, answers, progress, assessment and certificates are untouched, and a configuration that
-    no longer fits the lesson (a later version changed its blocks) is ignored, so the lesson shows as usual."""
+    """A designed experience shown over one lesson's own content (apps/courses/experiences.py): a list of parts, each
+    of a registered type. Presentation only: the lesson's words, activities, answers, progress, assessment and
+    certificates are untouched. Authors edit the draft in the Creation Center; whoever may publish courses publishes it.
+    On the learner's page every part is checked against the lesson as published, and a part that does not fit (a later
+    version changed the lesson) is left out, so nothing broken is ever shown."""
 
     class Kind(models.TextChoices):
         CHANNELS = "channels", "Channel map"
+        DESIGNED = "designed", "Designed experience"
 
     lesson_id = models.CharField(max_length=36, unique=True)  # the draft lesson's key, the same in every version it publishes
-    kind = models.CharField(max_length=20, choices=Kind.choices)
-    config = models.JSONField(default=dict)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.DESIGNED)
+    config = models.JSONField(default=dict)  # what employees see: {"parts": [...]}
+    draft = models.JSONField(default=dict, blank=True)  # what the author is preparing, the same shape
     active = models.BooleanField(default=True)
     note = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     def __str__(self):
         return f"{self.kind} {self.lesson_id}"

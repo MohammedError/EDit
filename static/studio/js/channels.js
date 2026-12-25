@@ -12,10 +12,8 @@
 import { GLIDE, SCENE, calm } from "./motion.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const data = JSON.parse(document.getElementById("lesson-experience").textContent);
-const words = data.words;
-const learner = document.querySelector(".learner");
-const rtl = getComputedStyle(learner).direction === "rtl";
+let words = {};
+let rtl = false;
 
 const make = (tag, className, text = "") => {
   const el = document.createElement(tag);
@@ -244,5 +242,9 @@ function rule(scene) {
   map.whenSeen(() => map.show("rule", said.slice(1).join("\n"), true));
 }
 
-for (const scene of data.scenes) ({ message, compare, rule })[scene.type]?.(scene);
-learner.classList.add("has-experience");
+// One part of a lesson's experience (experience.js): a situation, the two ways compared, or the closing rule.
+export function mount(part, given) {
+  words = given;
+  rtl = getComputedStyle(document.querySelector(".learner")).direction === "rtl";
+  ({ channel: message, compare, rule })[part.type]?.(part);
+}

@@ -17,7 +17,7 @@ from django.utils import timezone
 from apps.core import audit
 
 from . import audience, blocks, covers, language as lang
-from .models import Asset, Block, Course, CourseVersion, DraftBackup, Lesson, Module
+from .models import Asset, Block, Course, CourseVersion, DraftBackup, Lesson, LessonExperience, Module
 
 MAX_MODULES, MAX_LESSONS, MAX_BLOCKS = 60, 300, 120
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -364,9 +364,24 @@ def state(course, user, code=None):
         ],
         "changed": not versions or versions[0].digest != digest(snapshot(course, draft)),
         "opening": opening_state(course),
+        "experiences": _experiences_state(course, draft, versions),
         "backup": _backup_info(course),
         "saved_at": course.updated_at.isoformat(),
     }
+
+
+def _experiences_state(course, draft, versions):
+    from . import experiences
+
+    shapes = [{"id": str(x.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data} for b in rows]}
+              for _m, lessons in draft for x, rows in lessons]
+    published = set()
+    if versions:
+        from .learning import lessons_of
+
+        latest = CourseVersion.objects.only("snapshot").get(pk=versions[0].pk)
+        published = {x["id"] for x in lessons_of(latest.snapshot)}
+    return experiences.studio_state(shapes, course.offered, published)
 
 
 def _backup_info(course):
@@ -754,6 +769,86 @@ def op_block_duplicate(course, user, payload):
     return {"focus": {"at": "block", "id": str(twin.pk), "lesson": str(block.lesson_id)}}
 
 
+# ---- Designed experiences (apps/courses/experiences.py) -------------------------------------------------------------
+
+def _experience_lesson(course, lesson_id):
+    lesson = Lesson.objects.filter(pk=lesson_id, module__course=course, deleted_at=None, module__deleted_at=None).first() \
+        if isinstance(lesson_id, str) and re.fullmatch(r"[0-9a-f-]{36}", lesson_id) else None
+    if lesson is None:
+        raise CourseError("not_found", 404)
+    return lesson
+
+
+def _experience_shape(lesson):
+    rows = Block.objects.filter(lesson=lesson, deleted_at=None).order_by("position")
+    return {"id": str(lesson.pk), "blocks": [{"id": str(b.pk), "kind": b.kind, "data": b.data} for b in rows]}
+
+
+def _clean_parts(raw, languages):
+    """Only what each part type is made of: known fields, keys as short strings, the real party's words per offered
+    language. Whether it fits the lesson is checked separately (experiences.problems)."""
+    from . import experiences
+
+    key = lambda v: v if isinstance(v, str) and re.fullmatch(r"[0-9A-Za-z-]{1,36}", v) else ""  # noqa: E731
+    clean = []
+    for part in (raw if isinstance(raw, list) else [])[:experiences.MAX_PARTS]:
+        kind = part.get("type") if isinstance(part, dict) else None
+        if kind not in experiences.TYPES:
+            continue
+        made = {"type": kind}
+        if kind in ("decisions", "compare"):
+            made["blocks"] = [key(k) for k in (part.get("blocks") if isinstance(part.get("blocks"), list) else [])][:40]
+        else:
+            made["block"] = key(part.get("block"))
+        if kind == "channel":
+            routes = part.get("routes") if isinstance(part.get("routes"), dict) else {}
+            made["routes"] = {key(k): v for k, v in routes.items() if key(k) and v in experiences.ROUTES}
+        if kind in experiences.CHANNEL_TYPES:
+            real = part.get("real") if isinstance(part.get("real"), dict) else {}
+            made["real"] = {code: " ".join(str(real.get(code) or "").split())[:60] for code in languages}
+        clean.append(made)
+    return clean
+
+
+def op_experience_save(course, user, payload):
+    lesson = _experience_lesson(course, payload.get("lesson"))
+    row, _ = LessonExperience.objects.get_or_create(lesson_id=str(lesson.pk), defaults={"config": {"parts": []}})
+    row.draft = {"parts": _clean_parts(payload.get("parts"), course.offered)}
+    row.save(update_fields=["draft", "updated_at"])
+    _touch(course, user)
+    return {"focus": {"at": "lesson", "id": str(lesson.pk)}}
+
+
+def op_experience_publish(course, user, payload):
+    """The draft becomes what employees see, by whoever may publish courses, and only when nothing is wrong with it."""
+    from . import experiences
+
+    if not user.has_perm("courses.publish_course"):
+        raise CourseError("publish_denied", 403)
+    lesson = _experience_lesson(course, payload.get("lesson"))
+    row = LessonExperience.objects.filter(lesson_id=str(lesson.pk)).first()
+    if row is None:
+        raise CourseError("not_found", 404)
+    parts = experiences.parts_of(row.draft)
+    if experiences.problems(parts, _experience_shape(lesson), course.offered):
+        raise CourseError("experience_problems", 409)
+    row.config, row.kind = {"parts": parts}, LessonExperience.Kind.DESIGNED
+    row.published_at, row.published_by = timezone.now(), user
+    row.save(update_fields=["config", "kind", "published_at", "published_by", "updated_at"])
+    audit.record("experience.published", actor=user, target=course,
+                 details={"lesson": str(lesson.pk), "parts": [p["type"] for p in parts]})
+    return {"focus": {"at": "lesson", "id": str(lesson.pk)}}
+
+
+def op_experience_discard(course, user, payload):
+    lesson = _experience_lesson(course, payload.get("lesson"))
+    row = LessonExperience.objects.filter(lesson_id=str(lesson.pk)).first()
+    if row is not None:
+        row.draft = {"parts": [dict(p) for p in (row.config or {}).get("parts", [])]}
+        row.save(update_fields=["draft", "updated_at"])
+    return {"focus": {"at": "lesson", "id": str(lesson.pk)}}
+
+
 OPS = {
     "course.update": op_course_update,
     "review.confirm": op_review_confirm,
@@ -764,6 +859,7 @@ OPS = {
     "lesson.delete": _delete("lesson"), "lesson.restore": _restore("lesson"), "lesson.duplicate": op_lesson_duplicate,
     "block.add": op_block_add, "block.update": op_block_update, "block.move": _move("block"),
     "block.delete": _delete("block"), "block.restore": _restore("block"), "block.duplicate": op_block_duplicate,
+    "experience.save": op_experience_save, "experience.publish": op_experience_publish, "experience.discard": op_experience_discard,
 }
 
 

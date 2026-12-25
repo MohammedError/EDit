@@ -1,0 +1,257 @@
+/* Parts of a lesson's designed experience (js/experience.js, docs/academy/experience/system.md): the path of decisions
+   and the details explorer. The channel map has its own sheet (channels.css). The shapes of the EVES ARTS mark keep
+   their jobs: the stem carries order and progress, the ring marks focus, navy is a decision that came out right, red is
+   one to rethink. Every line is one continuous stroke: no dots, no dashes. */
+
+/* ---- The path of decisions ---- */
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  padding-block: var(--s2) var(--s3);
+}
+
+.decisions__label {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.decisions__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decisions__nodes li {
+  position: relative;
+}
+
+/* The stem between one decision and the next. Where the path may wrap onto a second row (a phone, a long assessment)
+   the numbers alone carry the order. */
+@media (min-width: 561px) {
+  .decisions__nodes li + li::before {
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: calc(50% - 1px);
+    inline-size: var(--s4);
+    block-size: 2px;
+    background: var(--line);
+    content: "";
+  }
+}
+
+.decisions__node {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border: 2px solid var(--line-control);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+  text-decoration: none;
+  transition: background-color var(--move), border-color var(--move), color var(--move);
+}
+
+.decisions__node[data-state="right"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.decisions__node[data-state="wrong"] {
+  border-color: var(--attention);
+  background: var(--attention-wash);
+  color: var(--attention);
+}
+
+/* Where the learner is: the ring around the node closes in. */
+.decisions__node[aria-current="step"] {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.decisions__case {
+  margin-block-end: var(--s3);
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+}
+
+.decisions__next {
+  margin-block: var(--s4) 0;
+}
+
+.decisions__next[hidden] {
+  display: none;
+}
+
+.decisions__summary {
+  margin-block-start: var(--s7);
+  padding: var(--s5);
+  padding-inline-start: calc(var(--s5) + 4px);
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.decisions__summary::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  content: "";
+}
+
+.decisions__title {
+  margin-block-end: var(--s3);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.decisions__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decisions__line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s1) var(--s4);
+  align-items: baseline;
+  padding-block: var(--s3);
+  border-block-start: var(--rule);
+}
+
+.decisions__line a {
+  color: var(--navy);
+  font-weight: var(--medium);
+}
+
+.decisions__chosen {
+  overflow-wrap: anywhere;
+}
+
+.decisions__state {
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+}
+
+.decisions__line--right .decisions__state {
+  color: var(--navy);
+}
+
+.decisions__line--wrong .decisions__state {
+  color: var(--attention);
+}
+
+.decisions__line--open .decisions__state {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .decisions__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .decisions__chosen {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---- The details explorer ---- */
+.explorer {
+  display: grid;
+  gap: var(--s4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container learner (min-width: 720px) {
+  .explorer {
+    grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr);
+  }
+
+  .explorer__count {
+    grid-column: 1 / -1;
+  }
+}
+
+.explorer__items {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+
+.reading .explorer__item {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--medium);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--quick), background-color var(--quick);
+}
+
+.reading .explorer__item:hover {
+  border-color: var(--navy);
+}
+
+.reading .explorer__item[data-read] {
+  border-inline-start: 4px solid var(--navy);
+}
+
+.reading .explorer__item[data-current] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.explorer__panel {
+  min-block-size: 140px;
+  padding: var(--s5);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.explorer__title {
+  margin-block-end: var(--s3);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.explorer__hint,
+.explorer__count {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+@media (forced-colors: active) {
+  .decisions__node,
+  .reading .explorer__item {
+    border-color: CanvasText;
+  }
+
+  .decisions__node[data-state="right"],
+  .reading .explorer__item[data-current] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

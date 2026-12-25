@@ -1,6 +1,7 @@
 // The editor page: which step is open (from the address) and what each of the five steps shows.
 
 import { editorFor } from "./blocks.js";
+import { experiencePanel } from "./designer.js";
 import { load, paint } from "./artwork.js";
 import { fill, announce, checkbox, config, field, grow, h, icon, listJoin, menu, numberInput, plural, sortable, t, textArea, textInput, uid } from "./dom.js";
 import { setActions } from "./finder.js";
@@ -184,7 +185,8 @@ function lessonView(lesson) {
   return h("div", { class: "canvas" },
     h("div", { class: "lesson-head" }, module.title ? h("p", {}, module.title) : null, title, nextUnwritten(lesson)),
     h("ol", { class: "blocks" }, lesson.blocks.flatMap((block, index) => [index ? inserter(index, lesson.id) : null, blockItem(block, index, lesson)])),
-    palette(lesson.blocks.length, lesson.id, t(lesson.blocks.length ? "add_to_lesson" : "lesson_empty")));
+    palette(lesson.blocks.length, lesson.id, t(lesson.blocks.length ? "add_to_lesson" : "lesson_empty")),
+    experiencePanel(lesson));
 }
 
 // The lessons station before there is a lesson: write the outline as it comes to mind, one title on each line (a

@@ -1,1 +1,1 @@
-<div class="unfold">{% for item in block.data.items %}<details><summary>{{ item.title }}</summary><div class="prose">{{ item.html|safe }}</div></details>{% endfor %}</div>
+<div class="unfold" data-block="{{ block.id }}">{% for item in block.data.items %}<details><summary>{{ item.title }}</summary><div class="prose">{{ item.html|safe }}</div></details>{% endfor %}</div>

@@ -1522,3 +1522,111 @@ ol:not([class]) { list-style: none; }
 .secret input::-ms-clear {
   display: none;
 }
+
+/* ---- The lesson's designed experience (js/designer.js): parts built from the lesson's own blocks ---- */
+.experience-editor {
+  margin-block-start: var(--s7);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.experience-editor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+.experience-editor__head h3 {
+  font-size: var(--text-lg);
+}
+
+.experience-editor__state {
+  font-size: var(--text-sm);
+  font-weight: var(--bold);
+  color: var(--ink-soft);
+}
+
+.experience-editor__state--live {
+  color: var(--navy);
+}
+
+.experience-editor__state--draft {
+  color: var(--attention);
+}
+
+.experience-parts {
+  display: grid;
+  gap: var(--s4);
+  margin-block: var(--s4);
+  padding: 0;
+  list-style: none;
+}
+
+.experience-part {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  padding-inline-start: calc(var(--s4) + 4px);
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.experience-part::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  content: "";
+}
+
+.experience-part__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+.experience-part__head h4 {
+  font-size: var(--text-md);
+  font-weight: var(--bold);
+}
+
+.experience-part__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.experience-part__choices {
+  display: grid;
+  gap: var(--s2);
+}
+
+.experience-part__issues {
+  margin: 0;
+  padding-inline-start: var(--s4);
+  color: var(--attention);
+  font-size: var(--text-sm);
+}
+
+.experience-editor__add,
+.experience-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-block-start: var(--s4);
+}
+
+.experience-editor__empty {
+  margin-block: var(--s4);
+  color: var(--ink-soft);
+}
