@@ -255,6 +255,27 @@ export const run = (op, payload = {}) => enqueue(async () => {
   }
 });
 
+// The same as run(), for a lesson's designed experience: the state comes back, but only the experience editor redraws
+// (an "experience" event), so the lesson around it and the cursor of whoever is typing stay where they are.
+export const quietly = (op, payload = {}) => enqueue(async () => {
+  await saveAll();
+  if (store.status === "signed_out") return null;
+  setStatus("saving");
+  try {
+    const result = await post(config.urls.course, { op, ...payload });
+    accept(result.state);
+    emit("experience", { ...result, op });
+    settle();
+    return result;
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    if (error.status === 401) setStatus("signed_out");
+    else settle();
+    emit("message", error.message);
+    return null;
+  }
+});
+
 export const publish = (note) => enqueue(async () => {
   if (!(await saveAll())) { settle(); return null; }
   try {

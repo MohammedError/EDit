@@ -15,7 +15,8 @@
   <script type="module" src="{% static 'studio/js/learner.js' %}"></script>
   {% if SCENES %}<script type="module" src="{% static 'studio/js/scenes.js' %}"></script>{% endif %}
   {% if experience %}<link rel="stylesheet" href="{% static 'studio/channels.css' %}">
-  <script type="module" src="{% static 'studio/js/channels.js' %}"></script>{% endif %}
+  <link rel="stylesheet" href="{% static 'studio/experience.css' %}">
+  <script type="module" src="{% static 'studio/js/experience.js' %}"></script>{% endif %}
 </head>
 <body>
   <a class="skip" href="#main">{{ frame.skip }}</a>

@@ -42,11 +42,13 @@ services.apply(author, course.pk, "review.confirm", {{"keys": list(services.REVI
 course.refresh_from_db(); services.publish(author, course.pk, course.revision)
 assign_all(course.pk)
 party = {{"ar": "طرف تجريبي", "en": "a placeholder party"}}
-LessonExperience.objects.create(lesson_id=str(lesson), kind="channels", config={{"scenes": [
-    {{"type": "message", "block": str(q1), "real": party, "routes": {{"c": "known", "b": "same", "a": "same"}}}},
+do("experience.save", lesson=str(lesson), parts=[  # as an author builds it in the Creation Center
+    {{"type": "channel", "block": str(q1), "real": party, "routes": {{"c": "known", "b": "same", "a": "same"}}}},
     {{"type": "compare", "blocks": [str(n1), str(n2)], "real": party}},
-    {{"type": "message", "block": str(q2), "real": party, "routes": {{"c": "known", "b": "same", "a": "act"}}}},
-    {{"type": "rule", "block": str(n3), "real": party}}]}})
+    {{"type": "channel", "block": str(q2), "real": party, "routes": {{"c": "known", "b": "same", "a": "act"}}}},
+    {{"type": "rule", "block": str(n3), "real": party}}])
+do("experience.publish", lesson=str(lesson))
+assert LessonExperience.objects.get(lesson_id=str(lesson)).config["parts"]
 print("E2E:" + str(course.pk))
 """)
 
