@@ -124,6 +124,15 @@ the race fix and stood aside under a live lock test (above).
 - Portrait approval did not look at consent: approval now refuses a portrait whose consent is `hidden` or has no
   consent note, a changed consent clears approval, and approvals, withdrawals and consent changes are audited.
 
+**Released 25 December 2026** with `academy.ps1 deploy before-closure-pass` from `98ea103`
+(MohammedError/EDit#25): backup `academy-deploy-20261224-233539.dump`, no migration, web and worker healthy, lock
+removed, records identical before and after (users 6, enrolments 4, attempts 8, visits 14, certificates 1, course
+versions 16, portraits 0). All 378 application files in the running container match `98ea103`. Served live: the high
+contrast rule in the token styles, the wrapping Studio tabs, the consent-bound approval; every public page answers, and
+the retired API stays closed (404). The release fell between two watcher rounds (round ended 23:35:21, backup 23:35:40,
+web started 23:36:02, next round about 23:36:21 with the lock gone), so the watcher had nothing to stand aside from and
+did nothing. Rollback: `academy-app:before-closure-pass`.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
