@@ -6,6 +6,7 @@
 |---|---|---|
 | 3 | 24 December 2026 10 50 UTC | The redesigned course as accepted after review 4. Published from the Administrator account, with the note «إصدار أعيد تصميمه عبر مسار إنتاج الدورات وراجعه مراجع مستقل». |
 | 4 | 24 December 2026 | Version 3 with the two fixes from review 5 (`review-5-wording.md`): the second wrong option of ت2, and the feedback of ت1 option A. Published by Claude under the owner's delegation of 24 December 2026 ("Publish it when your quality and technical checks establish readiness"). |
+| 5 | 24 December 2026 | Wrong-option feedback that names only its own flaw, after an independent review (`review-6-feedback.md`), and an accurate line about the retake. The one learner on version 4 who had not finished was moved, and no certificate exists. Backup `academy-manual-20261224-115821.dump`. Checked live in a rolled-back transaction: a newcomer gets version 5, nine scored questions, and the explanation stays hidden while the retake is undecided. |
 
 Versions 1 and 2 stay as they were, for everyone who took them.
 
@@ -47,5 +48,3 @@ Rollback, if ever needed:
   before changing a password given to a scammer. NCSC "Recovering a hacked account" never says to wait for
   instructions, and FTC S26 says to change it right away. So the safe, sourced guidance stays.
 - The gaps are listed in `brief.md` and `../corrections.md`.
-
-| 5 | 24 December 2026 | Wrong-option feedback that names only its own flaw, after an independent review (`review-6-feedback.md`), and an accurate line about the retake. The one learner on version 4 who had not finished was moved, and no certificate exists. Backup `academy-manual-20261224-115821.dump`. Checked live in a rolled-back transaction: a newcomer gets version 5, nine scored questions, and the explanation stays hidden while the retake is undecided. |

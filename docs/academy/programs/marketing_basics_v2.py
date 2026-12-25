@@ -383,9 +383,9 @@ If you are one right answer short the ones you got wrong come back after three d
                            "رسالة واحدة تخاطب فئتين مختلفتين في وقت واحد", "One message speaks to two different groups at once"),
                     option("رسالة للشركات عن المواعيد وأخرى للأفراد عن السعر", "One message to companies about the times and another to individuals about the price",
                            "كل فئة تقرأ ما يهمها من الخدمة", "Each group reads what matters to it in the service", correct=True),
-                    option("رسالة للشركات عن المواعيد وأخرى للأفراد بأنها أرخص توصيل في المدينة", "One message to companies about the times and another telling individuals it is the cheapest delivery in the city",
-                           "أرخص توصيل في المدينة ادعاء لا تستطيع أن تثبته", "Cheapest delivery in the city is a claim you cannot prove"),
-                ], explanation=S("حدد لمن الرسالة وما حاجته قبل أن تكتبها", "Decide who the message is for and what they need before writing it"),
+                    option("رسالة للشركات عن المواعيد وأخرى تقول للأفراد إنها أرخص توصيل في المدينة", "One message to companies about the times and another telling individuals it is the cheapest delivery in the city",
+                           "أرخص توصيل في المدينة ادعاء لا دليل عليه عندك", "Cheapest delivery in the city is a claim you have no evidence for"),
+                ], explanation=S("حدد لمن الرسالة وما حاجته قبل أن تكتبها واذكر فيها ميزة تستطيع أن تثبتها", "Decide who the message is for and what they need before writing it and state in it an advantage you can prove"),
                    situation=S("""مديرك يطلب أن تكتب إلى كل عملائنا عن خدمة توصيل جديدة مواعيدها ثابتة وسعرها أقل من خدمتنا الحالية
 ونصف عملائنا شركات تطلب التوصيل كل يوم في وقت محدد
 والنصف الآخر أفراد يطلبون أحيانا ويقارنون الأسعار""",
@@ -398,7 +398,7 @@ The other half are individuals who order now and then and compare prices"""), at
                     option("ضماننا سنتان وضمان منافسنا سنة واحدة", "Our warranty is two years and the warranty of our rival is one year",
                            "مقارنة في ميزة رئيسة يستطيع العميل التحقق منها", "A comparison on a main feature the customer can check", correct=True),
                     option("جهازنا يتفوق على جهاز منافسنا في الجودة والضمان", "Our appliance beats the rival appliance on quality and warranty",
-                           "الجودة كلمة عامة لا يستطيع العميل التحقق منها", "Quality is a general word the customer cannot check"),
+                           "الجودة كلمة عامة لا تذكر ميزة بعينها", "Quality is a general word that names no particular feature"),
                 ], explanation=S("قارن بمنافس معروف في ميزة رئيسة يستطيع العميل التحقق منها", "Compare with a known rival on a main feature the customer can check"),
                    situation=S("""زميلك يريد إعلانا يقارن جهازكم بجهاز منافس معروف في المتاجر نفسها
 وضمان جهازكم سنتان وضمان جهاز المنافس سنة كما في موقعيهما""",
@@ -476,7 +476,7 @@ You are asked to make the page look better before a campaign"""), attempts=1),
                                """A customer told you at the exhibition that he does not want offer messages any more
 The current campaign ends in a week"""), attempts=1),
                 question(T("أي خطة تختار", "Which plan do you choose"), [
-                    option("نحسب زيارات صفحة العرض ونحكم بها في آخر الشهر", "Count visits to the offer page and judge by them at the end of the month",
+                    option("نحدد قبل الإطلاق رقما لزيارات صفحة العرض ونحكم به في آخر الشهر", "Set a target number of visits to the offer page before launch and judge by it at the end of the month",
                            "الزيارة لا تعني أن الزائر طلب شيئا", "A visit does not mean the visitor ordered anything"),
                     option("نطلق العرض ونحدد الهدف بعد أسبوع حين نرى أول الأرقام", "Launch the offer and set the goal after a week once we see the first numbers",
                            "الهدف الذي يحدد بعد النتائج لا يقيسها", "A goal set after the results does not measure them"),
