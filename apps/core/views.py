@@ -18,8 +18,9 @@ from apps.accounts.roles import has_management_access, manage_access_required, p
 from .models import AuditLog
 
 
-@login_required
 def home(request):
+    if not request.user.is_authenticated:
+        return welcome(request)
     if has_management_access(request.user):
         return redirect("studio:index" if settings.CONSOLE_FOCUS else "manage:dashboard")
     if request.user.has_perm("courses.author_course"):
@@ -122,3 +123,45 @@ def audit_log(request):
     page = Paginator(entries, 50).get_page(request.GET.get("page"))
     querystring = urlencode({"action": action}) if action else ""
     return render(request, "manage/audit_log.html", {"page": page, "action": action, "querystring": querystring})
+
+
+def welcome(request):
+    """The first page a visitor sees (docs/academy/experience/decisions.md, D2): what the Academy is, how to join and
+    what follows, and what is in the library now. Only public facts: course titles and their paintings, and how many
+    people have joined, said only from WELCOME_PEOPLE_MIN up so that a small number never points at anyone. Portraits
+    appear only when an employee's portrait is approved for this page (apps/people/portraits.py)."""
+    from django.shortcuts import render
+
+    from apps.courses import covers, language
+    from apps.courses.learning import library
+    from apps.courses.strings import count, strings
+    from apps.courses.views import page_language
+    from apps.people.models import Employee
+
+    code = page_language()
+    t = strings(code)
+    courses = []
+    for course in library().order_by("library_since"):
+        latest = course.versions.first()
+        snap = language.snapshot_in(latest.snapshot, language.reading_language(latest.snapshot, code))
+        lessons = sum(len(m.get("lessons", [])) for m in snap.get("modules", []))
+        facts = [count(t["count_lessons"], lessons)]
+        if snap["course"].get("minutes"):
+            facts.append(count(t["count_minutes"], snap["course"]["minutes"]))
+        courses.append({"title": snap["course"]["title"], "art": covers.of(snap["course"]), "facts": facts,
+                        "language": snap["course"]["language"]})
+    people = Employee.objects.filter(account_status=Employee.AccountStatus.ACTIVE, user__is_active=True).count()
+    portraits = []
+    try:
+        from apps.people.portraits import public_portraits
+
+        portraits = public_portraits()
+    except ImportError:  # the portrait module is optional; the welcome works without it
+        pass
+    return render(request, "welcome.html", {
+        "courses": courses, "portraits": portraits,
+        "people": t["w_people"].replace("{n}", str(people)) if people >= WELCOME_PEOPLE_MIN else "",
+        "tiles": list(covers.NAMES)[:max(0, 10 - len(portraits))], "ui_language": code})
+
+
+WELCOME_PEOPLE_MIN = 10

@@ -1,0 +1,43 @@
+{% extends "courses/base.html" %}{% load static studio %}
+{% block title %}{{ frame.j_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">
+<link rel="stylesheet" href="{% static 'studio/journey.css' %}">{% endblock %}
+{% block body %}
+<header class="app-bar">
+  <a class="app-bar__home" href="{% url 'learn:home' %}">{% include "includes/lockup.html" %}<span class="app-bar__label">{{ frame.my_courses }}</span></a>
+  <div class="app-bar__end">{% include "courses/learn/who.html" %}</div>
+</header>
+<main id="main" class="journey-page">
+  <header class="journey-head">
+    <h1>{{ frame.j_title }}</h1>
+    <p>{{ frame.j_lead }}</p>
+    {% if since %}<p class="journey-head__since">{{ since }}</p>{% endif %}
+  </header>
+  {% if months %}
+  <dl class="journey-figures">
+    <div><dt>{{ frame.j_fig_started }}</dt><dd>{{ total.started }}</dd></div>
+    <div><dt>{{ frame.j_fig_completed }}</dt><dd>{{ total.completed }}</dd></div>
+    <div><dt>{{ frame.j_fig_certificates }}</dt><dd>{{ total.certificates }}</dd></div>
+  </dl>
+  <ol class="journey">
+    {% for month in months %}<li class="journey__month">
+      <h2>{{ month.label }}</h2>
+      <ol>{% for row in month.rows %}<li class="milestone milestone--{{ row.kind }}">
+        <i class="mark" aria-hidden="true" data-state="{% if row.kind == 'started' %}partial{% elif row.kind == 'joined' or row.kind == 'returned' %}empty{% else %}ready{% endif %}"></i>
+        <div class="milestone__body">
+          <time>{{ row.date }}</time>
+          <p class="milestone__what">{{ row.text }}</p>
+          {% if row.title %}<p class="milestone__course" lang="{{ row.language }}">{% if row.url %}<a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a>{% else %}<bdi>{{ row.title }}</bdi>{% endif %}</p>{% endif %}
+        </div>
+        {% if row.art %}<span class="milestone__art art" aria-hidden="true">{% if row.kind == 'started' %}{% artwork row.art 0 %}{% else %}{% artwork row.art 1 %}{% endif %}</span>{% endif %}
+      </li>{% endfor %}</ol>
+    </li>{% endfor %}
+  </ol>
+  {% else %}
+  <div class="journey-empty">
+    <p>{{ frame.j_empty }}</p>
+    <p><a class="button" href="{% url 'learn:home' %}#library">{{ frame.j_to_library }}</a></p>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,46 @@
+/* Scenes: the small motion layer of the learning pages (docs/academy/visual/README.md). Loaded only with
+   ACADEMY_SCENES. After an independent critique (docs/academy/visual/validation.md) it keeps only what has a job no
+   existing move already does, and it uses the motion tokens of tokens.css (--move, --scene, --glide):
+   - Order: numbered steps hang on one still line, ending at the last number.
+   - Reveal: an item the learner unfolds opens with the same motion as the sources (cited-open in learner.css).
+   The explanation after an answer is handled in scenes.js. Nothing moves with reduced motion: tokens.css stops every
+   animation then, and the motion below is only declared when motion is welcome. */
+
+/* ---- Order: one still line carries the steps ---- */
+html[data-scenes] .steps {
+  position: relative;
+}
+
+html[data-scenes] .steps::before {
+  position: absolute;
+  inset-block: 0.9em 0;
+  inset-inline-start: 13px;
+  inline-size: 2px;
+  background: var(--navy);
+  content: "";
+}
+
+html[data-scenes] .steps li {
+  position: relative;
+  z-index: 1;
+}
+
+/* The line stops at the last number: the last step's own background covers what is below it. */
+html[data-scenes] .steps li:last-child {
+  background: var(--paper);
+}
+
+html[data-scenes] .steps li::before {
+  justify-self: start;
+  min-inline-size: 28px;
+  padding-block: var(--s1);
+  background: var(--paper);
+  text-align: center;
+}
+
+/* ---- Reveal: what the learner unfolds opens like the sources do ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scenes]:not([data-motion="less"]) .unfold details[open] > .prose {
+    animation: cited-open var(--move) var(--glide);
+  }
+}

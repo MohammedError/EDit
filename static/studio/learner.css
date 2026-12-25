@@ -2006,3 +2006,11 @@ ol:not([class]) { list-style: none; }
   min-height: 24px;
   padding-block: 1px;
 }
+
+/* Presence: how many colleagues are learning, never who (docs/academy/experience/decisions.md D4) */
+.presence {
+  margin-block-start: var(--s2);
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}

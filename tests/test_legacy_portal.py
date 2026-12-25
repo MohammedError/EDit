@@ -15,11 +15,16 @@ def retired(settings):
     settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "login"
 
 
-@pytest.mark.parametrize("path", ["/", "/my-progress/", "/programs/basics/", "/certificates/"])
+@pytest.mark.parametrize("path", ["/my-progress/", "/programs/basics/", "/certificates/"])
 def test_employee_pages_redirect_to_the_experience(client, path):
     response = client.get(path)
     assert response.status_code == 302
     assert response["Location"] == "https://example.test/EDit/"
+
+
+def test_the_root_welcomes_visitors_instead_of_leaving_for_the_old_experience(client):
+    response = client.get("/")
+    assert response.status_code == 200 and b"welcome-hero" in response.content
 
 
 def test_old_verification_links_go_to_the_new_page(client):

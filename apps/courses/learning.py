@@ -165,6 +165,24 @@ class Standing:
         return self.complete and self.reached_mark
 
 
+# Presence (docs/academy/experience/decisions.md, D4): how many colleagues are learning, never who. Below
+# PRESENCE_MIN a number could point at a person, so nothing is said at all. The person asking is never counted.
+PRESENCE_MIN = 3
+
+
+def presence(employee, course_id=None, days=7):
+    """How many other employees opened a lesson or answered a question in the last `days`, or None below
+    PRESENCE_MIN. Counts only: no names, no times, no online status."""
+    since = timezone.now() - datetime.timedelta(days=days)
+    visits = LessonVisit.objects.filter(opened_at__gte=since)
+    answers = Attempt.objects.filter(created_at__gte=since)
+    if course_id is not None:
+        visits, answers = visits.filter(enrollment__course_id=course_id), answers.filter(enrollment__course_id=course_id)
+    people = set(visits.values_list("enrollment__employee_id", flat=True)) | set(answers.values_list("enrollment__employee_id", flat=True))
+    people.discard(employee.pk if employee is not None else None)
+    return len(people) if len(people) >= PRESENCE_MIN else None
+
+
 def retryable(snap, enrollment, standing):
     """Questions not yet passed that still have attempts, for someone who finished below the pass mark. A retake that
     has not opened yet is listed too, marked "later"."""

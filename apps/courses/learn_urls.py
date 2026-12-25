@@ -6,6 +6,7 @@ app_name = "learn"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("journey/", views.journey, name="journey"),
     path("<uuid:course_id>/", views.course, name="course"),
     path("<uuid:course_id>/enrol/", views.enrol, name="enrol"),
     path("<uuid:course_id>/certificate/", views.certificate, name="certificate"),

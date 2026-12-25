@@ -8,7 +8,7 @@
 </header>
 <main id="main" class="home">
   <div class="home-title"><h1>{{ greeting }}</h1>
-    {% if owed %}<p>{{ owed }}</p>{% endif %}</div>
+    {% if owed %}<p>{{ owed }}</p>{% endif %}{% if presence %}<p class="presence">{{ presence }}</p>{% endif %}</div>
   {% if focus %}
   <section class="focus sheet art--{{ focus.art }}" aria-labelledby="focus">
     <a class="focus__art art" href="{{ focus.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ focus.id }}">{% artwork focus.art focus.painted %}</a>
@@ -34,6 +34,7 @@
         <h3><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
         {% if row.summary %}<p class="volume__about">{{ row.summary }}</p>{% endif %}
         <p class="volume__facts">{% for f in row.facts %}<span>{{ f }}</span>{% endfor %}<span>{% for l in row.languages %}{{ l }}{% if not forloop.last %} {% endif %}{% endfor %}</span></p>
+        {% if row.presence %}<p class="presence">{{ row.presence }}</p>{% endif %}
         <a class="button{% if row.state != 'new' %} button--line{% endif %}" href="{% if row.state == 'going' and row.resume_url %}{{ row.resume_url }}{% else %}{{ row.url }}{% endif %}">{% if row.state == "going" %}{{ frame.home_continue }}{% else %}{{ frame.lib_open }}{% endif %}</a>
       </div>
     </li>{% endfor %}</ol>

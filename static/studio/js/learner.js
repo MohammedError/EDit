@@ -119,8 +119,11 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
     result.replaceChildren(verdict, heard, ...(reply.explanation ? [line(reply.explanation)] : []),
       ...(reply.left_text ? [line(reply.left_text)] : []));
     const out = preview ? used >= limit : reply.left === 0;
+    const hadFocus = document.activeElement === button;
     button.hidden = reply.passed || out;
     button.textContent = button.dataset.again;
+    // A button that disappears under the keyboard would leave focus on the page itself: it moves to the result.
+    if (hadFocus && button.hidden && !before) { result.tabIndex = -1; result.focus({ preventScroll: true }); }
   };
 
   const reset = () => {

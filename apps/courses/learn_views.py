@@ -66,6 +66,36 @@ def _due(t, due):
 
 @learner_page
 @require_GET
+def journey(request):
+    """The learner's own journey, from their own records only (apps/courses/journey.py)."""
+    from . import journey as path
+
+    ctx = frame(request)
+    t = ctx["frame"]
+    found = path.milestones(request.employee)
+    months = []
+    for month, items in path.by_month(found):
+        rows = []
+        for kind, when, details in items:
+            if kind == "passed":
+                text = t["j_passed"].replace("{score}", str(details["score"])) if details.get("score") is not None else t["j_passed_plain"]
+            elif kind == "certificate":
+                text = t["j_certificate"].replace("{number}", details.get("number", ""))
+            elif kind == "returned":
+                text = t["j_returned"].replace("{days}", str(details["days"]))
+            else:
+                text = t[f"j_{kind}"]
+            rows.append({"kind": kind, "text": text, "date": _day(when), "title": details.get("title", ""),
+                         "art": details.get("art", ""), "language": details.get("language", ""),
+                         "url": reverse("learn:course", args=[details["course_id"]]) if details.get("course_id") else ""})
+        months.append({"label": date_format(month, "F Y"), "rows": rows})
+    total = path.summary(request.employee, found)
+    ctx.update(months=months, total=total, since=t["j_since"].replace("{date}", _day(timezone.localtime(total["since"]))) if total["since"] else "")
+    return render(request, "courses/learn/journey.html", ctx)
+
+
+@learner_page
+@require_GET
 def home(request):
     """What is asked of this person first (required, by its date), then what they may take, then what they finished.
     Each course says why it reached them, from the facts their assignment matched."""
@@ -125,6 +155,12 @@ def home(request):
     # The library lists what is not already shown above it, so no course appears twice on the page
     above = {r["id"] for r in required + optional + ([focus] if focus else [])}
     ctx["library"] = [r for r in _library(request, begun, t) if r["id"] not in above]
+    # Presence: how many colleagues, never who, and nothing below learning.PRESENCE_MIN (decisions.md D4)
+    for row in ctx["library"]:
+        n = learning.presence(request.employee, row["id"], days=30)
+        row["presence"] = t["presence_course"].replace("{n}", str(n)) if n else ""
+    week = learning.presence(request.employee)
+    ctx["presence"] = t["presence_week"].replace("{n}", str(week)) if week else ""
     ctx["library_any"] = learning.library().exists()
     greeting = t["greet_morning" if timezone.localtime().hour < 12 else "greet_evening"]
     owed = sum(1 for r in ([focus] if focus and focus["required"] else []) + required)
