@@ -327,8 +327,14 @@
   .console {
     padding-inline: var(--s4);
   }
+  /* Hidden from sight only: the words stay the link's name for screen readers, as in the learner's bar */
   .console .lockup__words {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .console__me {
     gap: var(--s3);

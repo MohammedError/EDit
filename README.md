@@ -50,6 +50,14 @@ Tests:
 $env:DJANGO_SECRET_KEY = "dev-local-test-key"; $env:DATABASE_URL = "sqlite:///:memory:"; $env:DJANGO_DEBUG = "true"; .venv\Scripts\python -m pytest tests -q
 ```
 
+Browser suites (Edge through Playwright; they start their own server and database, so the live stack is never
+touched): the Studio, the learner's journey and the refinements, in Arabic and English, with accessibility scans at
+four sizes.
+
+```powershell
+.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e/test_studio.py e2e/test_learner.py e2e/test_refinement.py
+```
+
 ## Operating the live academy
 
 - **Status, backup, restore, watcher:** `deploy\academy\academy.ps1` (`status`, `backup`, `restore`, `watch`).

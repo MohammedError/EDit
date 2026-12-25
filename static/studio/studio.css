@@ -1022,9 +1022,14 @@
 
 .signin__top {
   display: flex;
+  flex-wrap: wrap; /* on a narrow phone the language switch goes below the name instead of pushing the page sideways */
   align-items: center;
   justify-content: space-between;
-  gap: var(--s4);
+  gap: var(--s3) var(--s4);
+}
+
+.signin__top .lockup {
+  min-width: 0;
 }
 
 .signin__form {

@@ -94,16 +94,15 @@ def test_cover_trash_search_and_older_versions(browser, server):  # noqa: F811
     course = build_course(server, "en", f"History {secrets.token_hex(2)}")
     author = Author(browser, server, "gallery", "en").sign_in()
     page = author.page
-    page.goto(f"{server}/studio/courses/{course}/#publish/cover")  # the cover is chosen at the review
-    expect(page.locator("#check-cover")).to_have_attribute("open", "")
-    page.locator("#check-cover .covers__item", has_text="Spiral").click()
+    page.goto(f"{server}/studio/courses/{course}/#about")  # the cover is chosen with the course's name and summary
+    page.locator("#canvas details summary").first.click()
+    page.locator(".covers__item", has_text="Spiral").click()
     author.saved()
-    expect(page.locator("#check-cover .facet__value")).to_have_text("Spiral")
-    page.locator('#journey a[href="#identity"]').click()  # the poster beside the idea wears it too
-    expect(page.locator(".poster__sheet")).to_have_class(re.compile("art--spiral"))
-    look(page, "identity with artworks")
-    page.goto(f"{server}/studio/")
-    expect(page.locator("li", has_text="History").locator(".ledger__art svg")).to_have_attribute("data-art", "spiral")
+    expect(page.locator(".covers__item input:checked")).to_have_count(1)
+    expect(page.locator(".poster__sheet")).to_have_class(re.compile("art--spiral"))  # the painting beside it wears it
+    look(page, "about with artworks")
+    page.goto(f"{server}/studio/courses/")
+    expect(page.locator("li", has_text="History").locator(".shelf__art svg").first).to_have_attribute("data-art", "spiral")
     page.goto(f"{server}/studio/courses/{course}/#structure")
     page.locator(".lesson__open").nth(1).click()
     page.locator(".block .menu .icon").first.click()
@@ -113,7 +112,7 @@ def test_cover_trash_search_and_older_versions(browser, server):  # noqa: F811
     expect(page.locator(".trash li")).to_have_count(1)
     look(page, "trash")
     page.get_by_role("button", name=re.compile("Put back")).click()
-    expect(page.locator(".block")).to_have_count(2)
+    expect(page.locator(".block")).to_have_count(3)  # its text, its question and its sources, all back
 
     page.locator(".title-input").fill("Changed lesson title")
     author.saved()
@@ -147,7 +146,7 @@ def test_from_passing_to_a_checked_certificate(browser, server, language, tmp_pa
     learner = Learner(browser, server, f"graduate-{language}", language).sign_in().enter()
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
-    page.locator(".cover .button").click()
+    page.locator(".course-head__go .button").click()
     expect(page.locator(".rail a[aria-current]")).to_contain_text(w["lessons"][0])
     look(page, f"{language} lesson")
     page.locator(".onward .button").click()
@@ -187,7 +186,7 @@ def test_from_passing_to_a_checked_certificate(browser, server, language, tmp_pa
     learner.done()
 
 
-def test_results_and_the_restyled_administration(browser, server):  # noqa: F811
+def test_results_in_counts_and_the_focused_console(browser, server):  # noqa: F811
     title = f"نتائج {secrets.token_hex(2)}"
     course = build_course(server, "ar", title)
     manage_shell(server, COURSE + f"""
@@ -208,6 +207,9 @@ take("passed", ["b"]); take("stuck", ["a"])
 user, _ = User.objects.get_or_create(email="manager@example.test", defaults={{"full_name": "Test Manager"}})
 user.set_password({PASSWORD!r}); user.save(); user.groups.add(Group.objects.get(name="campaign_admin"))
 """)
+    # Since 23 December 2026 (the owner's console focus) management pages lead back to the console, and how a course
+    # is going is shown to its people in counts only, never names (docs/academy/execution-inventory.md).
+    numbers = {"ar": "بدأها 2 وأكملها 2 واجتازها 1", "en": "Started 2 completed 2 passed 1"}
     for language in ("ar", "en"):
         manager = Author(browser, server, "manager", language)
         page = manager.page
@@ -215,48 +217,53 @@ user.set_password({PASSWORD!r}); user.save(); user.groups.add(Group.objects.get(
         page.locator("#id_username").fill("manager@example.test")
         page.locator("#id_password").fill(PASSWORD)
         page.locator("main form .button").click()
-        expect(page).to_have_url(re.compile("/manage/$"))
-        look(page, f"{language} admin home")
-        page.goto(f"{server}/manage/courses/")
-        look(page, f"{language} results")
-        page.locator("tbody a", has_text=title).click()
-        look(page, f"{language} results course")
-        page.locator("tbody a", has_text="Stuck").click()
-        look(page, f"{language} results stuck")
-        if language == "en":
-            page.get_by_role("button", name=re.compile("Give one more attempt")).click()
-            expect(page.get_by_role("button", name=re.compile("Give one more attempt"))).to_have_count(0)
-        page.go_back() if language == "ar" else page.goto(f"{server}/manage/courses/{course}/")
-        page.locator("tbody a", has_text="Passed").click()
-        page.locator("details summary").first.click()
-        look(page, f"{language} results person")
-        for path in ("employees", "email-log", "email-provider", "audit"):
-            assert page.goto(f"{server}/manage/{path}/").ok
-            scan(page, f"{language} {path}")
-            shot(page, f"new-{language}-admin-{path}")
+        expect(page).to_have_url(re.compile("/studio/$"))
+        look(page, f"{language} console home")
+        for path in ("courses", "employees", "email-log", "email-provider", "audit", "training"):
+            page.goto(f"{server}/manage/{path}/")
+            expect(page).to_have_url(re.compile("/studio/courses/$"))
+        look(page, f"{language} courses")
+        page.goto(f"{server}/studio/courses/{course}/#publish")
+        counts = page.locator(".panel section").last
+        expect(counts).to_contain_text(numbers[language])
+        expect(counts).not_to_contain_text("Sample")  # neither of the two people is named
+        look(page, f"{language} results in counts")
         manager.done()
 
 
 def test_the_messages_look_right_in_a_mail_program(browser, server):  # noqa: F811
-    """The HTML as a mail program shows it: at two widths, with pictures blocked, and scanned for accessibility."""
-    html = manage_shell(server, """
-import base64, json
-from apps.courses import covers, mail
-def one(kind, lang):
-    facts = [("رقم الشهادة" if lang == "ar" else "Certificate number", "AC-0000-SAMP-1E00", "ltr")] if kind == "course_passed" else ()
-    message, _ = mail.compose(kind, lang, name={"ar": "اسم", "en": "Name"}[lang], url="https://example.test/learn/", facts=facts,
-        values={"title": {"ar": "دورة تجريبية لعرض الرسالة", "en": "Placeholder course in a message"}[lang], "minutes": 15},
-        art="art" if kind == "course_passed" else "")
-    return message.html.replace("cid:academy-logo", "data:image/png;base64," + base64.b64encode(mail.logo()).decode()).replace(
-        "cid:course-art", "data:image/png;base64," + base64.b64encode(mail.artwork(covers.NAMES[0], 1, lang)).decode())
-print("E2E:" + json.dumps({f"{k}-{l}": one(k, l) for k in mail.COPY for l in ("ar", "en")}))
-""")
+    """Every message as a mail program shows it, in both languages: at two widths, scanned for accessibility. The
+    pictures are the site's own email assets (apps/courses/mail.py), loaded here from the test server. A message that
+    carries a code shows the code and no link at all (apps/accounts/codes.py)."""
     import json
 
+    data = json.loads(manage_shell(server, """
+import json
+from apps.core.site import public_url
+from apps.courses import mail
+def one(kind, lang):
+    copy = mail.COPY[kind][lang]
+    facts = [("رقم الشهادة" if lang == "ar" else "Certificate number", "AC-0000-SAMP-1E00", "ltr")] if kind == "course_passed" else ()
+    message, _ = mail.compose(kind, lang, name={"ar": "اسم", "en": "Name"}[lang], url="https://example.test/learn/", facts=facts,
+        values={"title": {"ar": "دورة تجريبية لعرض الرسالة", "en": "Placeholder course in a message"}[lang], "minutes": 15,
+                "state": {"ar": "مطلوبة", "en": "required"}[lang]},
+        art=({"ar": "لوحة الدورة مكتملة", "en": "The course picture complete"}[lang] if kind == "course_passed" else ""),
+        art_name="spiral", code="482913" if copy.get("code_label") else "")
+    return {"html": message.html, "text": message.text, "code": bool(copy.get("code_label"))}
+print("E2E:" + json.dumps({"base": public_url("/"), "mail": {f"{k}-{l}": one(k, l) for k in mail.COPY for l in ("ar", "en")}}))
+"""))
+    assert len(data["mail"]) == 26
     page = browser.new_page(viewport={"width": 720, "height": 900})
-    for name, body in json.loads(html).items():
+    for name, message in data["mail"].items():
+        body = message["html"].replace(data["base"], server + "/")
+        if message["code"]:
+            assert "482913" in message["text"] and "482913" in body
+            assert "https://example.test/learn/" not in body and "https://example.test/learn/" not in message["text"]
         page.set_viewport_size({"width": 720, "height": 900})
         page.set_content(body)
+        page.wait_for_load_state("networkidle")
+        broken = page.evaluate("() => [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src)")
+        assert broken == [], (name, broken)
         scan_mail(page, name)
         shot(page, f"mail-{name}")
         page.set_viewport_size({"width": 375, "height": 800})

@@ -582,7 +582,12 @@ function shareView() {
         h("div", {}, h("strong", {}, a.personal ? `${t("share_row_personal")} ${a.names[0] ?? ""}` : a.everyone ? t("share_row_everyone") : plural("count_employees", a.people)),
           h("p", { class: "hint" }, [a.required ? t("share_required") : t("share_optional"), a.due_on ? `${t("share_due")} ${a.due_on}` : "", a.personal ? t("share_private") : ""].filter(Boolean).join(" و")),
           a.sent ? h("p", { class: "hint" }, `${t("share_email_status")} ${t(a.sent.status === "accepted" || a.sent.status === "delivered" ? "share_sent" : a.sent.status === "failed" ? "share_failed" : "share_waiting")}`) : null),
-        h("button", { type: "button", class: "plain", onclick: () => act({ action: "end", assignment: a.id }) }, t("share_end")))));
+        h("button", { type: "button", class: "plain", onclick: () => act({ action: "end", assignment: a.id }) }, t("share_end")))),
+      // A new version reaches people who already began only when someone moves them, after saying what it does
+      share.behind ? h("div", { class: "share__row" }, h("span", {}, t("share_behind", { n: share.behind })),
+        h("button", { type: "button", class: "button button--line", onclick: () => {
+          if (window.confirm(t("share_move_confirm", { version: share.version }))) act({ action: "move" });
+        } }, t("share_move", { version: share.version }))) : null);
     // A training for one employee: no choice of who, only its review and one send (docs/academy/individual-training.md)
     if (share.recipient) {
       box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now, share.personal ? null : personalForm(share)].filter(Boolean));
@@ -719,7 +724,8 @@ function openingView() {
   section.append(h("p", {}, now.open ? t("who_assigned", { count: plural("count_employees", now.reach), n: now.assignments }) : t("who_none")));
   if (now.started) section.append(h("p", {}, t("open_numbers", now)));
   if (now.behind) section.append(h("p", { class: "hint" }, plural("count_behind", now.behind)));
-  section.append(config.urls.assign ? h("p", {}, h("a", { class: "button button--line", href: config.urls.assign }, t("who_assign"))) : h("p", { class: "hint" }, t("who_by_manager")));
+  // Making it available, and moving people to a new version, happen in the availability step
+  section.append(course.can_assign ? h("p", {}, stepLink("share", "who_assign", "button button--line")) : h("p", { class: "hint" }, t("who_by_manager")));
   return section;
 }
 
@@ -848,6 +854,7 @@ function publishView() {
       h("div", {}, v.note ? h("p", {}, h("bdi", {}, v.note)) : null, h("p", { class: "hint" }, `${day(v.at)} ${clock(v.at)} ${t("version_by", { name: v.by })}`)),
       h("div", { class: "actions" }, h("a", { href: `${config.urls.preview}?version=${v.number}`, "aria-label": `${t("version_open")} ${t("version_n", { n: v.number })}` }, t("version_open")),
         v.number === versions[0].number && !changed ? null : restoreButton(v.number)))))));
+    if (store.state.opening) panel.append(openingView());  // how it is going, in counts only, never names
   }
   return panel;
 }

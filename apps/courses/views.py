@@ -454,8 +454,8 @@ def api_links(request, course_id):
 @require_http_methods(["GET", "POST"])
 @author_api
 def api_share(request, course_id):
-    """Who a published course reaches: GET the state; POST one action (library, general, preview, personal, end, status)."""
-    from . import assigning, sharing
+    """Who a published course reaches: GET the state; POST one action (library, general, preview, personal, end, move)."""
+    from . import assigning, learning, sharing
 
     course = services.editable_courses(request.user).filter(pk=course_id).first()
     if course is None:
@@ -481,6 +481,8 @@ def api_share(request, course_id):
         if assignment is None:
             raise services.CourseError("not_found", 404)
         assigning.end(request.user, assignment.pk, request=request)
+    elif action == "move":  # unfinished learners to the newest version; completed results are never touched
+        learning.move_learners(request.user, course.pk, request)
     else:
         raise services.CourseError("not_found", 404)
     course.refresh_from_db()
