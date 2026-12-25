@@ -6,7 +6,9 @@ Sources, each a fact with its own date:
 - joined: the account was created (User.date_joined)
 - started, completed, passed: Enrollment.started_at, completed_at, passed_at (with the score it recorded)
 - certificate: a valid CourseCertificate (issued_at, its shown number)
-- returned: the first lesson opened after at least BREAK_DAYS without opening any (LessonVisit.opened_at)
+- returned: the first lesson opened or question answered after at least BREAK_DAYS without either (LessonVisit.opened_at,
+  Attempt.created_at). A lesson is recorded as opened only the first time, so a return to a lesson opened before shows
+  in its answers.
 """
 
 import datetime
@@ -21,7 +23,7 @@ BREAK_DAYS = 14
 def milestones(employee):
     """[(kind, when, details)] oldest first. details: course title and art when it belongs to a course, plus what
     the kind needs (score, certificate number, days away)."""
-    from .models import CourseCertificate, Enrollment, LessonVisit
+    from .models import Attempt, CourseCertificate, Enrollment, LessonVisit
 
     found = []
     user = employee.user
@@ -42,9 +44,9 @@ def milestones(employee):
     for certificate in CourseCertificate.objects.filter(enrollment__employee=employee, status="valid"):
         course = about.get(certificate.enrollment_id, {"title": certificate.title, "art": certificate.cover})
         found.append(("certificate", certificate.issued_at, {**course, "number": certificate.shown_id}))
-    visits = list(LessonVisit.objects.filter(enrollment__employee=employee).order_by("opened_at")
-                  .values_list("opened_at", "enrollment_id"))
-    for (before, _), (after, enrollment_id) in zip(visits, visits[1:]):
+    moments = sorted([*LessonVisit.objects.filter(enrollment__employee=employee).values_list("opened_at", "enrollment_id"),
+                      *Attempt.objects.filter(enrollment__employee=employee).values_list("created_at", "enrollment_id")])
+    for (before, _), (after, enrollment_id) in zip(moments, moments[1:]):
         away = (after - before).days
         if away >= BREAK_DAYS:
             found.append(("returned", after, {**about.get(enrollment_id, {}), "days": away}))

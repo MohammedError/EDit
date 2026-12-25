@@ -13,12 +13,18 @@
     <p>{{ frame.j_lead }}</p>
     {% if since %}<p class="journey-head__since">{{ since }}</p>{% endif %}
   </header>
+  {% if not learned %}
+  <div class="journey-empty">
+    <p>{{ frame.j_empty }}</p>
+    <p><a class="button" href="{% url 'learn:home' %}#library">{{ frame.j_to_library }}</a></p>
+  </div>
+  {% endif %}
   {% if months %}
-  <dl class="journey-figures">
+  {% if learned %}<dl class="journey-figures">
     <div><dt>{{ frame.j_fig_started }}</dt><dd>{{ total.started }}</dd></div>
     <div><dt>{{ frame.j_fig_completed }}</dt><dd>{{ total.completed }}</dd></div>
     <div><dt>{{ frame.j_fig_certificates }}</dt><dd>{{ total.certificates }}</dd></div>
-  </dl>
+  </dl>{% endif %}
   <ol class="journey">
     {% for month in months %}<li class="journey__month">
       <h2>{{ month.label }}</h2>
@@ -33,11 +39,6 @@
       </li>{% endfor %}</ol>
     </li>{% endfor %}
   </ol>
-  {% else %}
-  <div class="journey-empty">
-    <p>{{ frame.j_empty }}</p>
-    <p><a class="button" href="{% url 'learn:home' %}#library">{{ frame.j_to_library }}</a></p>
-  </div>
   {% endif %}
 </main>
 {% endblock %}

@@ -24,7 +24,8 @@ experience grows from that signature and from real records, never from effects o
   reduced motion.
 - **Privacy:**
   - Before sign-in only public facts are shown: course titles and paintings.
-  - How many people have joined is said only from 10 up, so a small number never points at anyone.
+  - How many people have joined is said only from 10 up, so a small number never points at anyone. It counts the
+    same colleagues as presence (D4) whose account is active, so former employees and public sign-ups are not in it.
   - No names, no addresses, and no match of a visitor to an employee.
 - **The old rule it replaces:** the redirect of visitors at `/` to the retired awareness site (LegacyPortalMiddleware).
   Its other redirects stay.
@@ -39,11 +40,14 @@ experience grows from that signature and from real records, never from effects o
   - joining;
   - starting, completing and passing a course (with the score it recorded);
   - a valid certificate;
-  - coming back after at least 14 days away.
+  - coming back after at least 14 days away, seen in a lesson opened or a question answered (a lesson is recorded as
+    opened only the first time, so a return to one opened before shows in its answers).
 - **Layout:** newest first, by month, on one continuous line. Each milestone wears the lesson state mark (empty,
   half, full), and the course picture is shown as it was at that moment: a drawing when the course began, painted when
   it was completed.
 - **Privacy:** only the person sees it. There is no route to anyone else's journey.
+- **Before any learning:** joining is the only milestone, so the page invites to a first course and shows no row of
+  zeros.
 - **Rejected:**
   - Skills, levels, badges and streaks: nothing in the records supports them, and they would be invented.
   - Rankings: competition between colleagues is not the goal.
@@ -52,8 +56,22 @@ experience grows from that signature and from real records, never from effects o
 
 - **What:** counts only, never who.
   - "N of your colleagues are learning this week" on the learner's home.
-  - "N of your colleagues are taking this course" in the library.
-- **Threshold:** below 3 nothing is said, and the person asking is never counted.
+  - "N of your colleagues are taking this course" in the library (the last 30 days).
+- **Who counts (`learning.colleagues`):** current employees with an active academy account, never the person asking.
+  Former, disabled and switched-off accounts and public sign-ups are left out on both sides.
+- **When a number is said (`learning.safe_count`, revised 25 December 2026):** only when at least 5 colleagues were
+  learning **and** at least 5 who could have been were not.
+  - **Why both sides:** colleagues know who works with them. With four employees, "3 of your colleagues" meant every
+    other person, and "all but one" names the one. The rule follows the CMS cell suppression policy: no group from 1 to
+    10 is shown, and no figure is shown from which such a group can be worked out.
+  - **Why 5:** a common minimum group size. With the complement rule it already needs eleven people with the one
+    asking, the same scale as CMS's eleven, while staying useful for a company of about thirty.
+  - **The first rule (3, one side only) was replaced** because it exposed individuals at the current size.
+- **Now (four employee records):** nothing is said anywhere. The feature stays and speaks by itself once the academy
+  grows.
+- **What remains possible, and is accepted:** watching the number change day by day can show that someone started,
+  never who. Two colleagues who compare their numbers learn whether the other is counted, because each excludes
+  themselves; that needs both to share.
 - **Rejected:** online status, last seen, live activity feeds, and anything before sign-in except the joined count (D2).
 
 ## D5. Employee portraits (`apps/people/portraits.py`, `Portrait`, `prepare_portraits`)
