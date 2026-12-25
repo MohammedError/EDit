@@ -53,7 +53,7 @@ its real status and evidence. Built for the owner's master execution directive o
 | Safe watcher and one release command | Done | MohammedError/EDit#13, #17 and #23: starts only what stays missing for two rounds (never migrates, builds or recreates), stands aside while `build/academy.deploying` exists (held by `deploy` and `restore`) and checks it again right before acting; 12 guard tests |
 | Watcher running | Done | Runs through its task from `C:\Projects\EDit\deploy\academy\academy.ps1`. Restarted at 22:43 on 25 December after MohammedError/EDit#23 reached that checkout (22:41), so it runs the race fix. Tested live at 22:54: with the lock present it logged "standing aside", and after removal "back after standing aside". That checkout stays on `phase-1/foundation`: branch work happens in a separate worktree, because the task loads the script from there whenever it restarts |
 | Release of the painted cue | Done | First run of `academy.ps1 deploy` stopped at the build (Windows PowerShell 5.1 turned Docker's progress line into an error under redirection); nothing went live, `academy-app:current` was pointed back at the running image, and MohammedError/EDit#17 fixed it with a test that runs the real functions in PowerShell. The second run: backup `academy-deploy-20261224-210623.dump`, empty migration plan, no migration applied, web and worker healthy, lock removed |
-| CI workflow on GitHub | Blocked, one owner action | Workflow ready on local branch `ci/github-actions`, kept rebased on main; every step run locally against PostgreSQL 17 (deployment check clean, suite passing). GitHub refuses the push: "refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope". After the owner ran `gh auth refresh -h github.com -s workflow` on 25 December, `gh auth status` still listed only `admin:public_key`, `gist`, `read:org`, `repo`, and the push was refused again, so the approval in the browser did not complete. Owner action: run it again and finish the browser step until `gh auth status` lists `workflow`. Then the branch is pushed, merged, and the first GitHub Actions run read. A new SSH key or other credential to get around it was rejected on purpose |
+| CI workflow on GitHub | Done, running | `.github/workflows/ci.yml` (MohammedError/EDit#29), on every push to phase-1/foundation and every pull request, ubuntu-24.04 with PostgreSQL 17: translations, migrations check, the lint of the four live programs, the production deployment check, the unit suite. Unblocked on 25 December: the owner approved, the `workflow` scope was authorised in the built-in browser and confirmed by the owner in GitHub Mobile. First run (pull request, run 51753015448): success, 743 passed and 1 skipped (the test that needs Windows PowerShell), deployment check without issues, no missing migration. On the main branch after the merge (run 51753685413): success. The next pull request (MohammedError/EDit#30, run 51753758457): success, 745 passed |
 | Browser suites (`e2e/`) | Done | 28 tests pass in the installed Microsoft Edge 159.0.4402.78 and the same 28 in the installed Google Chrome 158.0.8127.108 (Playwright's bundled Chromium is not installed). Every run ends with a `browser:` line naming which. The 20 tests of the two Pause suites cover the retired public journey, whose API is closed on the academy (`deploy/academy/Caddyfile`); they are kept and skipped with that reason unless `E2E_PAUSE=1` |
 
 ## The in-place cue update
@@ -143,6 +143,13 @@ about 23:57:52); the watcher took no action.
 authorization page for `gh auth refresh -h github.com -s workflow`, but auto mode refused to type the device code
 there ("Unauthorized Access"). The refresh was stopped; the token still has no `workflow` scope.
 
+**Portrait intake, released 25 December 2026** with `academy.ps1 deploy before-portrait-intake` from `fd09a8f`
+(MohammedError/EDit#30): backup `academy-deploy-20261225-002100.dump`, no migration, records identical (portraits 0),
+all 378 application files in the running container match `fd09a8f`. On the live stack, `--draft-manifest` with one
+synthetic picture named by an address that matches nobody: 0 matched, the picture listed as matching no record, the
+other file listed as not named by an address, the four current employees listed as without a photograph, nothing
+stored. A watcher round overlapped the release (about 00:20:30 to 00:24:09) and took no action.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
@@ -166,8 +173,9 @@ there ("Unauthorized Access"). The refresh was stopped; the token still has no `
 
 ## Waiting for the owner
 
-1. The `workflow` scope on the GitHub token (one command, above), for CI on GitHub.
-2. A portrait export with a consent manifest (`docs/academy/experience/portraits-runbook.md`), if portraits are wanted.
+1. Snipe-IT: decide the route for the photographs (D5). An export made as an authorised user needs no change to any
+   rule; a direct connection needs the rule in `CLAUDE.md` changed and the company's permission.
+2. The photographs, then each employee's consent in the drafted manifest (`docs/academy/experience/portraits-runbook.md`).
 3. Archiving the finished content session from the sidebar, when the owner wants (its evidence is in main and its
    transcript in Downloads).
 4. Company documents for the internal gaps in `docs/academy/production/corrections.md`, if and when they exist.
