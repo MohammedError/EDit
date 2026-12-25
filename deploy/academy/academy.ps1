@@ -59,7 +59,19 @@ function Write-Env([hashtable]$values, [string[]]$header) {
     $lines = @($header) + ($values.Keys | ForEach-Object { "$_=$($values[$_])" })
     [IO.File]::WriteAllLines($envFile, $lines, (New-Object Text.UTF8Encoding $false))
 }
-function Invoke-Compose { & docker @compose @args; if ($LASTEXITCODE) { throw "docker compose $($args -join ' ') failed" } }
+# Docker writes its progress to stderr. When this script's output is redirected, Windows PowerShell 5.1 turns each such
+# line into an error, and with "Stop" the first one would end the script halfway (as it did on 25 December 2026, during
+# a build). So native commands run with "Continue" and success is judged by the exit code alone.
+function Invoke-Native([scriptblock]$run) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try { & $run } finally { $ErrorActionPreference = $saved }
+}
+function Invoke-Compose {
+    $rest = $args  # inside the script block $args would be the block's own, empty
+    Invoke-Native { & docker @compose @rest }
+    if ($LASTEXITCODE) { throw "docker compose $($rest -join ' ') failed" }
+}
 function Alias([string]$inbox, [string]$name) {
     if ($inbox -notmatch "@") { return "$name@preview.example" }
     $local, $domain = $inbox.Split("@", 2)
@@ -369,17 +381,21 @@ switch ($Command) {
     }
     "deploy" {
         if ($Target -notmatch "^[a-z0-9][a-z0-9.-]{2,60}$") { throw "Give a rollback tag for the image running now: academy.ps1 deploy before-<change>" }
+        # The rollback point is the image web runs now, not whatever academy-app:current points to (a build that ran
+        # without being released would have moved that). An existing tag is never moved to another image.
+        $running = (Invoke-Native { & docker inspect -f "{{.Image}}" academy-web-1 }) | Select-Object -Last 1
+        if ($LASTEXITCODE -or "$running" -notmatch "^sha256:") { throw "could not read the image web is running" }
+        $tagged = (Invoke-Native { & docker image inspect -f "{{.Id}}" "academy-app:$Target" 2>$null }) | Select-Object -Last 1
+        if ("$tagged" -match "^sha256:" -and "$tagged" -ne "$running") { throw "academy-app:$Target already names another image; choose a new rollback tag" }
         Set-Lock "academy.ps1 deploy $Target"
         try {
             Save-Backup "deploy" | Out-Null
-            & docker tag academy-app:current "academy-app:$Target"
+            Invoke-Native { & docker tag "$running" "academy-app:$Target" }
             if ($LASTEXITCODE) { throw "could not tag the running image" }
-            Write-Output "Rollback image: academy-app:$Target"
+            Write-Output "Rollback image: academy-app:$Target ($("$running".Substring(7, 12)))"
             Invoke-Compose build migrate
             Write-Output "Migration plan:"
-            # stdout only: in Windows PowerShell 5.1, redirecting docker's progress lines would stop the release
-            & docker @compose run --rm --no-deps migrate python manage.py migrate --plan
-            if ($LASTEXITCODE) { throw "the migration plan could not be read" }
+            Invoke-Compose run --rm --no-deps migrate python manage.py migrate --plan
             Invoke-Compose run --rm --no-deps migrate
             Invoke-Compose up -d --no-deps --wait web worker
             Write-Output "Deployed. Roll back: docker tag academy-app:$Target academy-app:current, then docker compose ... up -d --no-deps web worker (a schema change also needs the backup restored)."
