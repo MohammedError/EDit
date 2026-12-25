@@ -34,9 +34,10 @@ three public ones in its top row, the home showed six in the same arched frame, 
 ## From an authorised Snipe-IT export (or any other source)
 
 1. The owner exports the photographs from Snipe-IT as an authorised user, into a folder on this PC. Either each file is
-   named by the employee's address (`name@example.com.jpg`), or a CSV beside it pairs an address column (`email`) with a
-   file column (`file`, `avatar`, `image`, `photo` or `picture`; a path or a link counts by its last part, as in
-   Snipe-IT's avatar paths).
+   named by the employee's address (`name@example.com.jpg`), or a list beside it pairs each address with its file: a CSV
+   with an address column (`email`) and a file column (`file`, `avatar`, `image`, `photo` or `picture`), or JSON records
+   with the same fields, as a list or under `rows`, which is the shape of Snipe-IT's user list. A path or a link counts
+   by its last part, as in Snipe-IT's avatar links.
 2. **Preview, nothing stored:** `prepare_portraits <folder> --preview <preview folder>` (below) gives the before and after
    of every photograph and the verdict.
 3. **The first draft of the manifest:**
