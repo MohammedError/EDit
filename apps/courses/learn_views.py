@@ -90,7 +90,9 @@ def journey(request):
                          "url": reverse("learn:course", args=[details["course_id"]]) if details.get("course_id") else ""})
         months.append({"label": date_format(month, "F Y"), "rows": rows})
     total = path.summary(request.employee, found)
-    ctx.update(months=months, total=total, since=t["j_since"].replace("{date}", _day(timezone.localtime(total["since"]))) if total["since"] else "")
+    # Joining is always there, so the page invites to a first course until something besides it has happened
+    learned = any(kind != "joined" for kind, _, _ in found)
+    ctx.update(months=months, total=total, learned=learned, since=t["j_since"].replace("{date}", _day(timezone.localtime(total["since"]))) if total["since"] else "")
     return render(request, "courses/learn/journey.html", ctx)
 
 

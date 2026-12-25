@@ -165,22 +165,37 @@ class Standing:
         return self.complete and self.reached_mark
 
 
-# Presence (docs/academy/experience/decisions.md, D4): how many colleagues are learning, never who. Below
-# PRESENCE_MIN a number could point at a person, so nothing is said at all. The person asking is never counted.
-PRESENCE_MIN = 3
+# Presence (docs/academy/experience/decisions.md, D4): how many colleagues are learning, never who. A number is said
+# only when it cannot point at anyone: at least PRESENCE_MIN colleagues were learning AND at least PRESENCE_MIN who could
+# have been were not, so "all of them", "all but one" or "only two" is never said. With fewer than 2 x PRESENCE_MIN
+# colleagues (eleven people with the one asking) nothing is said at all. The person asking is never counted.
+PRESENCE_MIN = 5
+
+
+def colleagues(employee=None):
+    """Everyone a count can include: current employees with an active academy account, never `employee` themselves.
+    People who could not have been learning (former, disabled, switched off, public sign-ups) are left out on both
+    sides, so they never pad the group of people not learning."""
+    found = _current(Employee.objects.filter(source__in=Employee.ACADEMY_SOURCES, user__is_active=True))
+    return found.exclude(pk=employee.pk) if employee is not None else found
+
+
+def safe_count(active, pool):
+    """`active` out of `pool` when neither those counted nor the rest are fewer than PRESENCE_MIN, otherwise None."""
+    return active if active >= PRESENCE_MIN and pool - active >= PRESENCE_MIN else None
 
 
 def presence(employee, course_id=None, days=7):
-    """How many other employees opened a lesson or answered a question in the last `days`, or None below
-    PRESENCE_MIN. Counts only: no names, no times, no online status."""
+    """How many colleagues opened a lesson or answered a question in the last `days`, or None when that number or
+    its complement could point at people (safe_count). Counts only: no names, no times, no online status."""
     since = timezone.now() - datetime.timedelta(days=days)
     visits = LessonVisit.objects.filter(opened_at__gte=since)
     answers = Attempt.objects.filter(created_at__gte=since)
     if course_id is not None:
         visits, answers = visits.filter(enrollment__course_id=course_id), answers.filter(enrollment__course_id=course_id)
+    pool = set(colleagues(employee).values_list("pk", flat=True))
     people = set(visits.values_list("enrollment__employee_id", flat=True)) | set(answers.values_list("enrollment__employee_id", flat=True))
-    people.discard(employee.pk if employee is not None else None)
-    return len(people) if len(people) >= PRESENCE_MIN else None
+    return safe_count(len(people & pool), len(pool))
 
 
 def retryable(snap, enrollment, standing):

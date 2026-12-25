@@ -133,7 +133,7 @@ def welcome(request):
     from django.shortcuts import render
 
     from apps.courses import covers, language
-    from apps.courses.learning import library
+    from apps.courses.learning import colleagues, library
     from apps.courses.strings import count, strings
     from apps.courses.views import page_language
     from apps.people.models import Employee
@@ -150,7 +150,8 @@ def welcome(request):
             facts.append(count(t["count_minutes"], snap["course"]["minutes"]))
         courses.append({"title": snap["course"]["title"], "art": covers.of(snap["course"]), "facts": facts,
                         "language": snap["course"]["language"]})
-    people = Employee.objects.filter(account_status=Employee.AccountStatus.ACTIVE, user__is_active=True).count()
+    # Current employees whose account is active: not former, disabled or switched-off accounts, nor public sign-ups
+    people = colleagues().filter(account_status=Employee.AccountStatus.ACTIVE).count()
     portraits = []
     try:
         from apps.people.portraits import public_portraits
