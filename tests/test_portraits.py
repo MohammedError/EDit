@@ -370,3 +370,28 @@ def test_the_draft_manifest_reads_a_mapping_and_its_draft_imports_nothing_shown(
     portrait.refresh_from_db()
     assert portrait.visibility == "hidden" and portrait.approved_at is None  # nothing shows before consent is recorded
     assert portraits.public_portraits() == [] and portraits.academy_portraits() == []
+
+
+def test_the_draft_manifest_reads_a_json_user_list_like_snipe_its(tmp_path, person):
+    import json
+
+    from django.core.management.base import CommandError
+
+    source = tmp_path / "export"
+    source.mkdir()
+    (source / "a91f3c.jpg").write_bytes(picture())
+    users = {"total": 3, "rows": [
+        {"id": 1, "name": "Test Person", "Email": "Person@Example.test", "avatar": "https://assets.example.test/uploads/avatars/a91f3c.jpg"},
+        {"id": 2, "name": "No Photo", "email": "nophoto@example.test", "avatar": None},
+        {"id": 3, "name": "Elsewhere", "email": "elsewhere@example.test", "avatar": "uploads/avatars/zz.jpg"},
+    ]}
+    for shape, data in (("rows", users), ("list", users["rows"])):
+        mapping, out, stdout = tmp_path / f"{shape}.json", tmp_path / f"{shape}.csv", io.StringIO()
+        mapping.write_text(json.dumps(data), encoding="utf-8")
+        call_command("prepare_portraits", str(source), "--draft-manifest", str(out), "--mapping", str(mapping), stdout=stdout)
+        assert _read_manifest(out) == [{"email": "person@example.test", "file": "a91f3c.jpg", "visibility": "hidden", "consent_note": ""}]
+        assert "file not in the folder: elsewhere@example.test zz.jpg" in stdout.getvalue()
+    (tmp_path / "bad.json").write_text(json.dumps([{"name": "No address", "avatar": "x.jpg"}]), encoding="utf-8")
+    with pytest.raises(CommandError):
+        call_command("prepare_portraits", str(source), "--draft-manifest", str(tmp_path / "bad.csv"), "--mapping", str(tmp_path / "bad.json"))
+    assert Portrait.objects.count() == 0

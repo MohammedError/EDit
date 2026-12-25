@@ -12,8 +12,9 @@ this PC and is deleted after the review.
 
 --draft-manifest writes the consent manifest's first draft: one row per photograph whose address matches an employee
 record exactly, every row `hidden` with an empty consent note, for the owner to complete from each employee's consent.
-The address comes from the file's name (`name@example.com.jpg`) or from --mapping, a CSV with an address column (email)
-and a file column (file, avatar, image, photo or picture; a path or a link counts by its last part). It reports every
+The address comes from the file's name (`name@example.com.jpg`) or from --mapping: a CSV with an address column (email)
+and a file column (file, avatar, image, photo or picture), or JSON records with the same fields, as a list or under
+"rows" (the shape of Snipe-IT's user list). A path or a link counts by its last part. It reports every
 photograph that matches nobody and every current employee without a photograph. Nothing is guessed or stored.
 
 The manifest is UTF-8 CSV with the columns email, file, visibility (hidden, academy or public) and consent_note.
@@ -30,6 +31,38 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.people import portraits
 from apps.people.models import Employee, Portrait
+
+
+EMAIL_KEYS = ("email", "e-mail", "email address")
+FILE_KEYS = ("file", "avatar", "image", "photo", "picture")
+
+
+def _mapping_rows(path):
+    """(address, file value) pairs from a mapping: a CSV with an address column and a file column, or JSON, either a list
+    of records or an object whose "rows" holds them (the shape of Snipe-IT's user list), each record with an address
+    field and a file field. Keys are matched without regard to case; nothing else in a record is read."""
+    path = Path(path)
+    if path.suffix.lower() == ".json":
+        import json
+
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        records = data.get("rows", []) if isinstance(data, dict) else data
+        if not isinstance(records, list):
+            raise CommandError("a JSON mapping is a list of records or an object with rows")
+    else:
+        with open(path, encoding="utf-8-sig", newline="") as handle:
+            records = list(csv.DictReader(handle))
+    pairs = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        keys = {str(k).strip().lower(): k for k in record}
+        email_key = next((keys[k] for k in EMAIL_KEYS if k in keys), None)
+        file_key = next((keys[k] for k in FILE_KEYS if k in keys), None)
+        if email_key is None or file_key is None:
+            raise CommandError("the mapping needs an address field (email) and a file field (file, avatar, image, photo or picture)")
+        pairs.append((str(record[email_key] or "").strip().lower(), str(record[file_key] or "").strip()))
+    return pairs
 
 
 def _img(picture):
@@ -109,18 +142,10 @@ class Command(BaseCommand):
         files = {p.name.lower(): p.name for p in base.iterdir() if p.is_file() and p.suffix.lower() in portraits.IMAGE_SUFFIXES}
         pairs, unnamed = [], []
         if mapping:
-            with open(mapping, encoding="utf-8-sig", newline="") as handle:
-                reader = csv.DictReader(handle)
-                fields = {name.strip().lower(): name for name in reader.fieldnames or []}
-                email_key = next((fields[k] for k in ("email", "e-mail", "email address") if k in fields), None)
-                file_key = next((fields[k] for k in ("file", "avatar", "image", "photo", "picture") if k in fields), None)
-                if not email_key or not file_key:
-                    raise CommandError("the mapping needs an address column (email) and a file column (file, avatar, image, photo or picture)")
-                for row in reader:
-                    email = (row.get(email_key) or "").strip().lower()
-                    name = (row.get(file_key) or "").strip().replace("\\", "/").rstrip("/").split("/")[-1].split("?")[0]
-                    if email and name:
-                        pairs.append((email, files.get(name.lower(), name)))
+            for email, value in _mapping_rows(mapping):
+                name = value.replace("\\", "/").rstrip("/").split("/")[-1].split("?")[0]
+                if email and name:
+                    pairs.append((email, files.get(name.lower(), name)))
         else:
             for key, name in sorted(files.items()):
                 stem = name.rsplit(".", 1)[0].strip().lower()

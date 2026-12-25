@@ -113,6 +113,12 @@ experience grows from that signature and from real records, never from effects o
     opens, nothing stored in the project, and the consent rules unchanged.
   - **Consent is separate either way:** a photograph in an IT record is not consent to show it. Every imported
     photograph stays hidden until the owner records the employee's consent.
+  - **Existing access, checked without connecting (25 December 2026):** the owner says the photographs are in each
+    employee's Snipe-IT record and asked whether this PC already has authorised access. Nothing here points to it: the
+    built-in browser has no Snipe-IT tab or address, no environment variable or project file names a Snipe-IT address or
+    setting, and no Snipe-IT export is in the owner's usual folders. Confirming a signed-in session would mean opening
+    Snipe-IT in a browser, which is the use line 5 forbids, so it was not opened; no cookie store or saved credential was
+    looked at. Records seen: none. Photographs counted: none. The owner decides the route.
 - **Serving:** images are served through a view that answers 404 to anyone not allowed. The original is never served.
 - **Where they appear:** the welcome gate (public consent) and, since 25 December 2026, "The people of EVES ARTS"
   on the learner's home (academy or public consent): faces only, no names, nothing about anyone's learning, never the
