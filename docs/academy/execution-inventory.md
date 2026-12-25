@@ -98,6 +98,18 @@ open, so the owner archives it from the sidebar. Its open "internal gaps" (`docs
 each need a company document; every course already sends the employee to "the way your company approves", so none
 blocks anything.
 
+**Released 25 December 2026** with `academy.ps1 deploy before-completion-pass` from `1df92d6`: backup
+`academy-deploy-20261224-223720.dump`, empty migration plan, web and worker healthy, records identical before and after
+(users 6, enrolments 4, attempts 8, visits 14, certificates 1, course versions 16). Checked live: the fixed styles and
+scripts served, the availability state reporting who is behind (nobody: every learner is on the newest version), the
+new email footer colour, no portrait shown because none exist, every page answering.
+
+**The watcher during that release:** its log showed `starting: web` at 22:37:42. A round that began just before the
+release saw web briefly absent while the release recreated it, because docker answered slowly during the build. Its
+flags (`--no-recreate --no-deps`) kept it harmless, but it must not act at all during a release: since
+MohammedError/EDit#23 a service is started only when it was missing a round ago too, and the lock is checked again
+right before anything is done. A guard test keeps both. The running watcher is restarted through its task to load it.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
