@@ -25,6 +25,7 @@ WORDS = {
     "file": (("label",), {}),
     "steps": ((), {"items": ("text",)}),
     "details": ((), {"items": ("title", "html")}),
+    "scenario": ((), {"scenes": ("text",), "choices": ("text", "feedback")}),  # links and endings are shared structure
     "divider": ((), {}),
     "question": (("situation", "prompt", "explanation", "cue"), {"options": ("text", "feedback")}),
     "checklist": (("prompt",), {"items": ("text",)}),

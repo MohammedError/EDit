@@ -135,7 +135,7 @@ def visible_texts(block, code):
     found = []
 
     def walk(value, key=""):
-        if isinstance(value, str) and key not in ("key", "mode", "kind", "url"):
+        if isinstance(value, str) and key not in ("key", "mode", "kind", "url", "scene", "to", "ending"):
             found.append(plain(value))
         elif isinstance(value, dict):
             for k, v in value.items():

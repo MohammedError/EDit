@@ -59,7 +59,7 @@ def test_a_lesson_arrives_and_its_steps_are_drawn_by_the_reading(browser, server
     assert "dome-reveal" in page.evaluate(RUNNING)  # the title rises on arrival
     assert page.evaluate(SCROLL_DRIVEN) > 0  # scenes, the stems and the steps follow the reading
     number = "() => Number(getComputedStyle(document.querySelector('.steps li'), '::before').opacity)"
-    assert page.evaluate(number) == 0  # far below: not yet arrived
+    page.wait_for_function(f"({number})() === 0")  # far below: not yet arrived (waits for the timeline to attach under load)
     page.locator(".steps").scroll_into_view_if_needed()
     page.wait_for_timeout(200)
     assert page.evaluate(number) == 1  # in view: landed
@@ -170,4 +170,72 @@ def test_a_procedure_is_practised_from_memory(browser, server):  # noqa: F811
     expect(page.locator(".practice__answer li[data-mark=right]")).to_have_count(3)
     assert page.evaluate(done) == before  # practice counts toward nothing
     no_sideways_scroll(page, "practising a procedure")
+    learner.done()
+
+
+SCENARIO = """
+scenario = {"scenes": [{"key": "start", "text": w["situation"]}, {"key": "next", "text": w["text"]},
+                       {"key": "good", "text": w["passed"], "ending": "good"}, {"key": "poor", "text": w["again"], "ending": "poor"}],
+            "choices": [{"key": "a", "scene": "start", "text": w["options"][0], "feedback": w["why"] + " 1", "to": "next"},
+                        {"key": "b", "scene": "start", "text": w["options"][1], "feedback": w["why"] + " 2", "to": "poor"},
+                        {"key": "c", "scene": "next", "text": w["item"] + " 1", "feedback": w["why"] + " 3", "to": "good"},
+                        {"key": "d", "scene": "next", "text": w["item"] + " 2", "feedback": w["why"] + " 4", "to": "poor"}]}
+"""
+
+
+def test_a_branching_scenario_is_played_to_either_outcome(browser, server):  # noqa: F811
+    """A decision leads to what follows from it and to the next scene, until an outcome; the path taken is shown and
+    another can be tried. Practice: the lesson's progress does not move."""
+    w = WORDS["en"]
+    title = f"Scenario course {secrets.token_hex(2)}"
+    course = manage_shell(server, COURSE + f"""
+w = {w!r}
+course = services.create_course(author, {title!r}, "en")
+def do(op, **payload): return services.apply(author, course.pk, op, payload)
+def add(lesson, kind, data):
+    pk = do("block.add", lesson=lesson, kind=kind)["focus"]["id"]; do("block.update", id=pk, revision=0, data=data)
+do("course.update", revision=0, data={{"title": {title!r}, "goal": w["goal"], "language": "en", "minutes": 10}})
+lesson = do("lesson.add", title=w["lessons"][0])["focus"]["id"]
+{SCENARIO}
+add(lesson, "scenario", scenario)
+add(lesson, "sources", {{"items": [{{"key": "s", "title": w["text"], "publisher": w["module"], "url": "https://example.test/source", "date": "2026"}}]}})
+services.apply(author, course.pk, "review.confirm", {{"keys": list(services.REVIEW_CHECKS)}})
+course.refresh_from_db(); services.publish(author, course.pk, course.revision)
+assign_all(course.pk)
+print("E2E:" + str(course.pk))
+""")
+    learner = moving(browser, server, "learner-scenario")
+    page = learner.page
+    page.goto(f"{server}/learn/{course}/")
+    page.locator(".contents a", has_text=w["lessons"][0]).first.click()
+    done = "() => document.querySelector('.track i.is-here').style.getPropertyValue('--done')"
+    before = page.evaluate(done)
+    card = page.locator(".scenario__card")
+    expect(page.locator(".scenario__map")).to_be_hidden()  # the readable list gives way to the player
+    expect(card.locator(".scenario__step")).to_have_text("Scene 1")
+    expect(card.locator(".scenario__text")).to_have_text(w["situation"])
+    # The poorer decision, by keyboard: what follows unfolds, and the way on takes the focus.
+    card.locator(".scenario__option", has_text=w["options"][1]).focus()
+    page.keyboard.press("Enter")
+    expect(card.locator(".scenario__consequence")).to_have_text(w["why"] + " 2")
+    expect(card.locator(".scenario__option[data-chosen]")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".scenario__continue")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(card).to_have_attribute("data-ending", "poor")
+    expect(card.locator(".scenario__outcome")).to_have_text("An outcome to rethink")
+    expect(card.locator(".scenario__path li")).to_have_count(1)
+    # Another path, through the second scene to the good outcome.
+    page.locator(".scenario__again").click()
+    expect(card.locator(".scenario__step")).to_have_text("Scene 1")
+    card.locator(".scenario__option", has_text=w["options"][0]).click()
+    page.locator(".scenario__continue").click()
+    expect(card.locator(".scenario__step")).to_have_text("Scene 2")
+    expect(card.locator(".scenario__text")).to_be_focused()  # the new scene is where the reading goes on
+    card.locator(".scenario__option", has_text=w["item"] + " 1").click()
+    page.locator(".scenario__continue").click()
+    expect(card).to_have_attribute("data-ending", "good")
+    expect(card.locator(".scenario__outcome")).to_have_text("A good outcome")
+    expect(card.locator(".scenario__path li")).to_have_count(2)
+    assert page.evaluate(done) == before  # practice counts toward nothing
+    no_sideways_scroll(page, "a branching scenario")
     learner.done()

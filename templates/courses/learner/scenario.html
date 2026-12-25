@@ -1,0 +1,11 @@
+<section class="scenario" id="sc-{{ block.id }}" aria-labelledby="sc-{{ block.id }}-title" data-hint="{{ t.l_scenario_hint }}" data-continue="{{ t.l_scenario_continue }}" data-again="{{ t.l_scenario_again }}" data-good="{{ t.l_scenario_good }}" data-poor="{{ t.l_scenario_poor }}" data-path="{{ t.l_scenario_path }}" data-step="{{ t.l_scenario_step }}">
+  <h2 class="scenario__label" id="sc-{{ block.id }}-title">{{ t.l_scenario }}</h2>
+  <ol class="scenario__map">{% for scene in block.data.scenes %}
+    <li class="scenario__scene" data-key="{{ scene.key }}"{% if scene.ending %} data-ending="{{ scene.ending }}"{% endif %}>
+      <p class="scenario__text">{{ scene.text }}</p>{% if scene.ending %}<p class="scenario__end">{% if scene.ending == "good" %}{{ t.l_scenario_good }}{% else %}{{ t.l_scenario_poor }}{% endif %}</p>{% else %}
+      <ul class="scenario__choices">{% for choice in block.data.choices %}{% if choice.scene == scene.key %}
+        <li data-key="{{ choice.key }}" data-to="{{ choice.to }}"><span class="scenario__choice">{{ choice.text }}</span> <span class="scenario__feedback">{{ choice.feedback }}</span></li>{% endif %}{% endfor %}
+      </ul>{% endif %}
+    </li>{% endfor %}
+  </ol>
+</section>

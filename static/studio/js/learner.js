@@ -5,6 +5,7 @@
 import { paint } from "./artwork.js";
 import { calm, play } from "./motion.js";
 import "./practice.js"; // practising the order of numbered steps (docs/academy/experience-research.md)
+import "./scenario.js"; // branching scenarios, played on the page
 
 const learner = document.querySelector(".learner");
 const csrf = learner.querySelector("[name=csrfmiddlewaretoken]").value;

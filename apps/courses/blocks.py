@@ -5,11 +5,13 @@ import uuid
 
 from .richtext import clean_html
 
-CONTENT_KINDS = ("text", "image", "file", "notice", "steps", "details", "sources", "divider")
+CONTENT_KINDS = ("text", "image", "file", "notice", "steps", "details", "scenario", "sources", "divider")
 ACTIVITY_KINDS = ("question", "checklist", "acknowledgment")
 KINDS = CONTENT_KINDS + ACTIVITY_KINDS
 QUESTION_MODES = ("single", "multiple", "truefalse")
 MAX_ITEMS = 40
+SCENARIO_ENDINGS = ("good", "poor")  # a scene that ends the scenario, and how well
+MAX_SCENES = 12
 
 
 def new_key():
@@ -48,6 +50,10 @@ def default_data(kind, language="ar"):
         "notice": {"html": ""},
         "steps": {"items": [{"text": ""}, {"text": ""}]},
         "details": {"items": [{"title": "", "html": ""}]},
+        "scenario": {"scenes": [{"key": "start", "text": ""}, {"key": "good", "text": "", "ending": "good"},
+                                {"key": "poor", "text": "", "ending": "poor"}],
+                     "choices": [{"key": "c1", "scene": "start", "text": "", "feedback": "", "to": "good"},
+                                 {"key": "c2", "scene": "start", "text": "", "feedback": "", "to": "poor"}]},
         "divider": {},
         "sources": {"items": [{"title": ""}]},
         "question": {"mode": "single", "options": [{"text": ""}, {"text": ""}], "points": 1, "required": True},
@@ -76,6 +82,16 @@ def clean_data(kind, data):
         return steps
     if kind == "details":
         return {"items": _items(data.get("items"), {"title": line(200), "html": clean_html})}
+    if kind == "scenario":
+        # A branching scenario: scenes (the first is where it starts) and choices, each in one scene and leading to
+        # another. Kept as two flat lists so that every language shares the structure (language.py). A link to a scene
+        # that is gone is emptied, never guessed; a choice whose scene is gone is dropped.
+        scenes = _items(data.get("scenes"), {"text": line(1500), "ending": lambda v: v if v in SCENARIO_ENDINGS else ""})[:MAX_SCENES]
+        keys = {s["key"] for s in scenes}
+        key_of = lambda v: v if isinstance(v, str) and v in keys else ""  # noqa: E731
+        choices = [c for c in _items(data.get("choices"), {"scene": key_of, "text": line(400), "feedback": line(800), "to": key_of})
+                   if c["scene"]]
+        return {"scenes": scenes, "choices": choices}
     if kind == "divider":
         return {}
     if kind == "sources":
@@ -165,6 +181,8 @@ def problems(kind, data, assets):
     elif kind == "details":
         if not items or any(not i["title"].strip() or not i["html"] for i in items):
             found.append("details_empty")
+    elif kind == "scenario":
+        found.extend(scenario_problems(data))
     elif kind == "question":
         options = data["options"]
         if not data["prompt"].strip():
@@ -182,12 +200,42 @@ def problems(kind, data, assets):
     return found
 
 
+def scenario_problems(data):
+    """What keeps a branching scenario from being played through: an empty scene, a decision with fewer than two
+    complete choices, a choice leading nowhere (or back to its own scene), a scene nobody reaches, or no good outcome
+    that can be reached from the start."""
+    scenes, choices = data.get("scenes", []), data.get("choices", [])
+    if not scenes:
+        return ["scenario_empty"]
+    found = []
+    if any(not s["text"].strip() for s in scenes):
+        found.append("scenario_empty")
+    of = {s["key"]: [c for c in choices if c["scene"] == s["key"]] for s in scenes}
+    deciding = [s for s in scenes if not s["ending"]]
+    if any(len(of[s["key"]]) < 2 or any(not c["text"].strip() or not c["feedback"].strip() for c in of[s["key"]]) for s in deciding):
+        found.append("scenario_choices")
+    if any(not c["to"] or c["to"] == c["scene"] for s in deciding for c in of[s["key"]]):
+        found.append("scenario_links")
+    reached, waiting = {scenes[0]["key"]}, [scenes[0]["key"]]
+    while waiting:
+        here = waiting.pop()
+        for c in of.get(here, []):
+            if c["to"] and c["to"] not in reached and not next(s for s in scenes if s["key"] == here)["ending"]:
+                reached.add(c["to"])
+                waiting.append(c["to"])
+    if len(reached) < len(scenes):
+        found.append("scenario_unreachable")
+    if not any(s["ending"] == "good" and s["key"] in reached for s in scenes):
+        found.append("scenario_ending")
+    return found
+
+
 def excerpt(kind, data):
     """A few words that help an author recognise a block in a list."""
     import re
     from html import unescape
 
-    rows = data.get("items") or [{}]
+    rows = data.get("items") or data.get("scenes") or [{}]
     text = (data.get("html") or data.get("prompt") or data.get("statement") or data.get("alt") or data.get("label")
             or rows[0].get("text") or rows[0].get("title") or "")
     return unescape(re.sub(r"<[^>]+>", " ", text)).strip()[:80]

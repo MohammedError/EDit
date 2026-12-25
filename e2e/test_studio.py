@@ -389,8 +389,9 @@ COPY = {
     "ar": {"course": "دورة تجريبية لعرض العناصر", "lesson": "درس فيه كل العناصر", "goal": "نص تجريبي يصف هدف الدورة في سطر أو سطرين.", "text": "فقرة تجريبية لقياس شكل النص الطويل وتباعد السطور في صفحة القراءة، وهي مكتوبة للاختبار وحده وستُحذف معه.", "short": "نص تجريبي"},
     "en": {"course": "Placeholder course with every element", "lesson": "A lesson with every element", "goal": "Placeholder text describing a goal in a line or two.", "text": "A placeholder paragraph for judging line length and spacing on the reading page. It exists only for this test.", "short": "Placeholder"},
 }
-KINDS = {"ar": ["نص", "صورة", "ملف", "تنبيه", "خطوات", "تفاصيل", "فاصل", "سؤال", "قائمة تحقق", "إقرار", "المصادر"],
-         "en": ["Text", "Image", "File", "Notice", "Steps", "Details", "Divider", "Question", "Checklist", "Acknowledgment", "Sources"]}
+KINDS = {"ar": ["نص", "صورة", "ملف", "تنبيه", "خطوات", "تفاصيل", "موقف متفرع", "فاصل", "سؤال", "قائمة تحقق", "إقرار", "المصادر"],
+         "en": ["Text", "Image", "File", "Notice", "Steps", "Details", "Branching scenario", "Divider", "Question", "Checklist",
+                "Acknowledgment", "Sources"]}
 
 
 @pytest.mark.parametrize("language", ["ar", "en"])
@@ -437,6 +438,11 @@ def test_every_element_and_screen(browser, server, language, tmp_path):
             block.locator(".option .row__mark input").nth(1).check()
             block.locator("summary").click()
             block.get_by_label(("التفسير" if language == "ar" else "Explanation"), exact=False).fill(words["text"])
+        elif kind == "scenario":  # the words of every scene and choice, and what follows from each; a new one is linked already
+            for area in block.locator("textarea").all():
+                area.fill(words["short"])
+            for choice in block.locator("input[type=text]").all():
+                choice.fill(words["short"])
         elif kind == "sources":  # every lesson names where its facts come from (a lesson without one is not ready)
             fields = block.locator("input")  # publisher, title, link, date: what the review asks of a source
             fields.nth(0).fill(words["short"])
