@@ -150,6 +150,10 @@ synthetic picture named by an address that matches nobody: 0 matched, the pictur
 other file listed as not named by an address, the four current employees listed as without a photograph, nothing
 stored. A watcher round overlapped the release (about 00:20:30 to 00:24:09) and took no action.
 
+**JSON user lists, released 25 December 2026** with `academy.ps1 deploy before-json-mapping` from `4f125bf`
+(MohammedError/EDit#32, GitHub run green): backup `academy-deploy-20261225-005744.dump`, no migration, records identical,
+all 378 application files in the running container match `4f125bf`.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
