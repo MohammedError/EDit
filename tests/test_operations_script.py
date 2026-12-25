@@ -60,8 +60,8 @@ def test_releases_and_restores_hold_the_lock_until_they_end(name):
 
 def test_a_release_backs_up_tags_plans_and_migrates_before_anything_goes_live():
     body = command("deploy")
-    steps = ["Save-Backup", 'docker tag academy-app:current "academy-app:$Target"', "build migrate",
-             "manage.py migrate --plan", "Invoke-Compose run --rm --no-deps migrate", "up -d --no-deps --wait web worker"]
+    steps = ["Save-Backup", 'docker tag "$running" "academy-app:$Target"', "build migrate",
+             "manage.py migrate --plan", "Invoke-Compose run --rm --no-deps migrate\n", "up -d --no-deps --wait web worker"]
     positions = [body.index(step) for step in steps]
     assert positions == sorted(positions)
     assert "2>&1" not in body  # in Windows PowerShell 5.1 redirecting docker's progress lines would stop the release
@@ -88,3 +88,47 @@ def test_monitoring_is_read_only():
     assert '"monitor" { $ErrorActionPreference = "Continue"; Watch-Academy -MonitorOnly }' in SCRIPT
     watch = function("Watch-Academy")
     assert "$acting = -not $MonitorOnly" in watch
+
+
+# ---- Docker's progress lines (the release of 25 December 2026 stopped on one) ----------------------------------------
+
+OLD_INVOKE_COMPOSE = ('function Invoke-Compose { & docker @compose @args; '
+                      'if ($LASTEXITCODE) { throw "docker compose $($args -join \' \') failed" } }')
+
+
+def _powershell():
+    import shutil
+    return shutil.which("powershell.exe") or shutil.which("powershell")
+
+
+def _run_compose(tmp_path, definitions, exit_code):
+    """Run Invoke-Compose as the deploy does, with the script's output redirected and "Stop" in force, against a fake
+    docker that writes a progress line to stderr like `docker compose build` does."""
+    import subprocess
+    (tmp_path / "docker.cmd").write_text(f"@echo off\r\necho  Image academy-app:current Building 1>&2\r\necho ran %*\r\nexit /b {exit_code}\r\n")
+    harness = tmp_path / "harness.ps1"
+    harness.write_text('$ErrorActionPreference = "Stop"\n$compose = @("compose", "-f", "x.yml")\n' + definitions +
+                       '\n& { Invoke-Compose build migrate; "after the build" } 2>&1 | ForEach-Object { "$_" }\n', encoding="utf-8")
+    env = {**__import__("os").environ, "PATH": f"{tmp_path};" + __import__("os").environ["PATH"]}
+    return subprocess.run([_powershell(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(harness)],
+                          capture_output=True, text=True, env=env, timeout=60)
+
+
+@pytest.mark.skipif(not _powershell(), reason="Windows PowerShell is not available here")
+def test_a_progress_line_on_stderr_no_longer_stops_a_release(tmp_path):
+    definitions = function("Invoke-Native") + "\n" + function("Invoke-Compose")
+    done = _run_compose(tmp_path, definitions, 0)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "ran compose -f x.yml build migrate" in done.stdout and "after the build" in done.stdout
+    failed = _run_compose(tmp_path, definitions, 3)  # a real failure is still a failure
+    assert failed.returncode != 0 and "docker compose build migrate failed" in failed.stdout + failed.stderr
+    old = _run_compose(tmp_path, OLD_INVOKE_COMPOSE, 0)  # the definition that stopped the release
+    assert old.returncode != 0 and "after the build" not in old.stdout
+
+
+def test_a_release_tags_the_image_web_runs_and_never_moves_an_existing_tag():
+    body = command("deploy")
+    assert 'docker inspect -f "{{.Image}}" academy-web-1' in body
+    assert 'docker tag "$running" "academy-app:$Target"' in body and "docker tag academy-app:current" not in body
+    assert "already names another image" in body
+    assert body.index("already names another image") < body.index("Set-Lock")  # refused before anything is done
