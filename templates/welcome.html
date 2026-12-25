@@ -1,5 +1,5 @@
 {% extends "courses/base.html" %}{% load static studio %}
-{% block title %}{{ s.w_title }}{% endblock %}
+{% block page_title %}{{ s.w_title }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}">
 <link rel="stylesheet" href="{% static 'studio/welcome.css' %}">{% endblock %}
 {% block body %}{% studio_strings as s %}
