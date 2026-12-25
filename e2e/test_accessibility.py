@@ -4,12 +4,17 @@ prints the moderate/minor ones. Automated checks find only part of the problems:
 passes are still done by hand (docs/qa/acceptance-criteria.md).
 """
 
+import os
 import re
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from conftest import CONTENT, DESKTOP, FRONTEND, MOBILE, SERVER, end_resend_cooldown
 from playwright.sync_api import expect
+
+
+pytestmark = pytest.mark.skipif(os.environ.get("E2E_PAUSE") != "1", reason="the retired Pause journey: its public API is "
+                                "closed on the academy (deploy/academy/Caddyfile) and its stack no longer exists; E2E_PAUSE=1 runs it there")
 
 AXE = Axe()
 OPTIONS = {"runOnly": {"type": "tag", "values": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]}}

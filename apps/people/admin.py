@@ -41,18 +41,53 @@ class PortraitAdmin(admin.ModelAdmin):
                            reverse("portrait", args=[obj.pk, "derived"]))
 
     def save_model(self, request, obj, form, change):
+        from apps.core import audit
+
+        changed = set(form.changed_data) if change else set()
+        reapprove = bool(changed & {"visibility", "consent_note"}) and obj.approved_at is not None
+        if reapprove:
+            # Who may see a face follows the employee's consent: a changed consent level or note is approved again
+            # before the portrait is shown anywhere, so nobody can widen it by editing one field.
+            obj.approved_at = obj.approved_by = None
         super().save_model(request, obj, form, change)
-        if change and {"focus_x", "focus_y"} & set(form.changed_data):
+        if changed & {"visibility", "consent_note"}:
+            audit.record("portrait.consent_changed", request=request, target=obj,
+                         details={"visibility": obj.visibility, "approval_cleared": reapprove})
+        if change and {"focus_x", "focus_y"} & changed:
             from . import portraits
 
             portraits.regenerate(obj)
 
     @admin.action(description="Approve the selected portraits")
     def approve(self, request, queryset):
+        """Approve only what can honestly be shown: a portrait whose consent is hidden or that has no consent note
+        (how and when the employee agreed) stays waiting, and the reason is said."""
+        from django.contrib import messages
         from django.utils import timezone
 
-        queryset.update(approved_at=timezone.now(), approved_by=request.user)
+        from apps.core import audit
+
+        approved, waiting = 0, []
+        for portrait in queryset.select_related("employee"):
+            if portrait.visibility == Portrait.Visibility.HIDDEN:
+                waiting.append(f"{portrait.employee} has not agreed to be shown")
+                continue
+            if not portrait.consent_note.strip():
+                waiting.append(f"{portrait.employee} has no consent note")
+                continue
+            portrait.approved_at, portrait.approved_by = timezone.now(), request.user
+            portrait.save(update_fields=["approved_at", "approved_by"])
+            audit.record("portrait.approved", request=request, target=portrait, details={"visibility": portrait.visibility})
+            approved += 1
+        self.message_user(request, f"approved {approved}")
+        for reason in waiting:
+            self.message_user(request, f"still waiting because {reason}", level=messages.WARNING)
 
     @admin.action(description="Withdraw approval")
     def withdraw(self, request, queryset):
-        queryset.update(approved_at=None, approved_by=None)
+        from apps.core import audit
+
+        for portrait in queryset.exclude(approved_at=None):
+            portrait.approved_at = portrait.approved_by = None
+            portrait.save(update_fields=["approved_at", "approved_by"])
+            audit.record("portrait.withdrawn", request=request, target=portrait, details={})

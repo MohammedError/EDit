@@ -50,12 +50,14 @@ Tests:
 $env:DJANGO_SECRET_KEY = "dev-local-test-key"; $env:DATABASE_URL = "sqlite:///:memory:"; $env:DJANGO_DEBUG = "true"; .venv\Scripts\python -m pytest tests -q
 ```
 
-Browser suites (Edge through Playwright; they start their own server and database, so the live stack is never
-touched): the Studio, the learner's journey and the refinements, in Arabic and English, with accessibility scans at
-four sizes.
+Browser suites (Playwright driving the installed Microsoft Edge; they start their own server and database, so the
+live stack is never touched): the Studio, the learner's journey, the refinements and compatibility (keyboard alone, an
+emulated touch phone, 320 pixel reflow, Windows high contrast), in Arabic and English, with accessibility scans at
+four sizes. `$env:E2E_CHANNEL = "chrome"` runs them in the installed Google Chrome instead. Each run ends with a
+`browser:` line naming the browser and its exact version.
 
 ```powershell
-.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e/test_studio.py e2e/test_learner.py e2e/test_refinement.py
+.venv\Scripts\python -m pytest -c e2e/pytest.ini e2e/test_studio.py e2e/test_learner.py e2e/test_refinement.py e2e/test_compatibility.py
 ```
 
 ## Operating the live academy

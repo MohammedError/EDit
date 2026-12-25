@@ -44,6 +44,13 @@ live site.
 - **Firefox:** its view timeline support is new (Firefox 159). Where a feature is missing the page stays still by
   design, but it was not opened in Firefox here.
 
+**Seen since (25 December 2026):** the turn and the phone question above were checked in the installed browsers,
+driven by Playwright without a window: Microsoft Edge 159.0.4402.78 and Google Chrome 158.0.8127.108 (Playwright's own
+Chromium is not installed). With motion welcome the next lesson is revealed through a transition, with less motion it
+is not, and on an emulated touch phone the turn runs with no console error, so the aborted transition belonged to the
+app's embedded browser (`e2e/test_learner.py`, `e2e/test_compatibility.py`). Firefox, Safari, a real phone and a
+screen reader are still not seen.
+
 ## After the independent critique (24 December 2026)
 
 A separate reviewer read the whole layer against its own rules and found one blocker and six important problems:
