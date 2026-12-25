@@ -1,0 +1,191 @@
+/* The channel map (js/channels.js, docs/academy/experience/verification-lab.md). One model, the shapes of the EVES ARTS
+   mark: you are the ring; the source of a message is the lens, two circles that overlap because the message alone
+   cannot tell the real party from whoever faked it; the message's own channel is a straight stem between them; the
+   channel you already know is the line that goes around it. Navy is what reaches the real party, red is what goes back
+   to whoever sent the message. No dots or dashed lines: every line is one continuous stroke. */
+
+.channels {
+  margin-block: var(--s5) var(--s4);
+  padding: var(--s4) var(--s5) var(--s5);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.channels__name {
+  margin-block-end: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.channels__stage svg {
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.channels__message,
+.channels__known {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke var(--move), stroke-width var(--move), opacity var(--move);
+}
+
+.channels__message {
+  stroke: var(--navy);
+  stroke-width: 3;
+}
+
+.channels__known {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.channels__you {
+  fill: var(--paper);
+  stroke: var(--navy);
+  stroke-width: 7;
+}
+
+.channels__real,
+.channels__fake {
+  fill: var(--wash-strong);
+  fill-opacity: 0.6;
+  stroke: var(--navy);
+  stroke-width: 2;
+  transition: fill var(--move), fill-opacity var(--move), stroke var(--move), opacity var(--move);
+}
+
+.channels__label {
+  fill: var(--ink);
+  font-size: 14px;
+}
+
+.channels__label--strong {
+  font-weight: var(--bold);
+}
+
+.channels__label--soft {
+  fill: var(--ink-soft);
+  font-size: 13px;
+}
+
+.channels__label--known {
+  fill: var(--ink-soft);
+  transition: fill var(--move);
+}
+
+.channels__pulse--navy {
+  fill: var(--navy);
+}
+
+.channels__pulse--attention {
+  fill: var(--attention);
+}
+
+/* Through a channel you know: the line around carries the check to the real party, which fills; the other steps back. */
+.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__known {
+  stroke: var(--navy);
+  stroke-width: 4;
+}
+
+.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__label--known {
+  fill: var(--navy);
+  font-weight: var(--bold);
+}
+
+.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__real {
+  fill: var(--navy);
+  fill-opacity: 1;
+}
+
+.channels:is([data-route="known"], [data-route="real"]) .channels__fake {
+  opacity: 0.3;
+}
+
+/* Back through the message's own channel: whoever sent it is the one who answers. */
+.channels:is([data-route="same"], [data-route="formal"], [data-route="act"]) .channels__fake {
+  fill: var(--attention-wash);
+  fill-opacity: 1;
+  stroke: var(--attention);
+  stroke-width: 3;
+}
+
+.channels:is([data-route="same"], [data-route="formal"], [data-route="act"]) .channels__real {
+  opacity: 0.3;
+}
+
+.channels[data-route="act"] .channels__fake {
+  fill: var(--attention);
+}
+
+/* The closing rule: the message's own channel steps back. */
+.channels[data-route="rule"] .channels__message {
+  opacity: 0.25;
+}
+
+.channels__caption {
+  min-block-size: 1.8em;
+  margin-block-start: var(--s3);
+  padding-inline-start: var(--s3);
+  border-inline-start: 3px solid var(--navy);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  white-space: pre-line;
+  transition: border-color var(--move);
+}
+
+.channels__caption:empty {
+  border-color: transparent;
+}
+
+.channels:is([data-route="same"], [data-route="formal"], [data-route="act"]) .channels__caption {
+  border-color: var(--attention);
+}
+
+.channels__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-block-end: var(--s3);
+}
+
+.channels .channels__way {
+  min-block-size: 44px;
+  padding-inline: var(--s5);
+  font-weight: var(--medium);
+}
+
+/* In a question the model sits between the situation and the choice, as the stage the decision is made on. */
+.channels--message {
+  margin-block: var(--s4);
+}
+
+@media (forced-colors: active) {
+  .channels__message,
+  .channels__known,
+  .channels__you,
+  .channels__real,
+  .channels__fake {
+    stroke: CanvasText;
+  }
+
+  .channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__real,
+  .channels[data-route="act"] .channels__fake {
+    fill: Highlight;
+  }
+
+  .channels__label,
+  .channels__pulse--navy,
+  .channels__pulse--attention {
+    fill: CanvasText;
+  }
+}
+
+/* On a phone the model takes the width it needs. */
+@media (max-width: 560px) {
+  .channels {
+    padding: var(--s3);
+  }
+}

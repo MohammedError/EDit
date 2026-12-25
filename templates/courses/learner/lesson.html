@@ -21,6 +21,7 @@
       {% if previous %}<a rel="prev" href="{{ previous.url }}">{{ t.l_previous }}</a>{% endif %}
       {% if next %}<a rel="next" class="onward__next" href="{{ next.url }}"><span class="button">{{ t.l_next }}</span><span class="onward__title">{{ next.title }}</span></a>{% elif links.summary %}<a class="onward__next" href="{{ links.summary }}"><span class="button">{{ t.l_summary }}</span></a>{% else %}<div><p>{{ t.l_end }}</p><a href="{{ links.cover }}">{{ t.l_to_cover }}</a></div>{% endif %}
     </nav>
+    {% if experience %}{{ experience|json_script:"lesson-experience" }}{% endif %}
     <details class="fold"><summary>{{ t.l_contents }}</summary><div class="contents">{% include "courses/learner/contents.html" %}</div></details>
   </main>
 </div>
