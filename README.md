@@ -50,6 +50,10 @@ Tests:
 $env:DJANGO_SECRET_KEY = "dev-local-test-key"; $env:DATABASE_URL = "sqlite:///:memory:"; $env:DJANGO_DEBUG = "true"; .venv\Scripts\python -m pytest tests -q
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the same suite against PostgreSQL 17 on every push to
+phase-1/foundation and every pull request, with the migrations check, the course lint and the production deployment
+check.
+
 Browser suites (Playwright driving the installed Microsoft Edge; they start their own server and database, so the
 live stack is never touched): the Studio, the learner's journey, the refinements and compatibility (keyboard alone, an
 emulated touch phone, 320 pixel reflow, Windows high contrast), in Arabic and English, with accessibility scans at
