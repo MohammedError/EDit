@@ -133,6 +133,16 @@ the retired API stays closed (404). The release fell between two watcher rounds 
 web started 23:36:02, next round about 23:36:21 with the lock gone), so the watcher had nothing to stand aside from and
 did nothing. Rollback: `academy-app:before-closure-pass`.
 
+**Portrait quality, released 25 December 2026** with `academy.ps1 deploy before-portrait-quality` from `f0a3ecd`
+(MohammedError/EDit#27): backup `academy-deploy-20261224-235706.dump`, no migration, records identical (portraits 0),
+all 378 application files in the running container match `f0a3ecd`, and `prepare_portraits --preview` is present in
+production. The release again fell between two watcher rounds (round ended 23:56:52, web started 23:57:30, next round
+about 23:57:52); the watcher took no action.
+
+**GitHub, the same day:** the built-in browser was signed in to GitHub as MohammedError and reached the device
+authorization page for `gh auth refresh -h github.com -s workflow`, but auto mode refused to type the device code
+there ("Unauthorized Access"). The refresh was stopped; the token still has no `workflow` scope.
+
 ## Validation: done here, and what needs a device or account
 
 | Check | Status | How |
