@@ -51,7 +51,7 @@ its real status and evidence. Built for the owner's master execution directive o
 |---|---|---|
 | Backups, encrypted off-machine copies, restore drill | Done | doc 18 section 5 |
 | Safe watcher and one release command | Implemented, merged | MohammedError/EDit#13: starts only what is missing (never migrates or recreates), stands aside during releases and restores, `deploy`, `monitor`, `-Once -DryRun`; 9 guard tests; a dry run against live changed nothing |
-| Watcher running | Blocked, needs the owner | Starting the "EVES ARTS Academy" task was refused by the automatic safety check on 25 December. Until it runs, Docker Desktop does not start by itself after a Windows sign-in (its own start at sign-in is off) |
+| Watcher running | Done | Started through its own task on 25 December after the owner's approval (the safe version of MohammedError/EDit#13 and #17). First round: every check answered (permanent address, fallback tunnel, email links, entry page), nothing started, no link moved, nothing published, web untouched. It starts again at every sign-in and brings Docker Desktop up |
 | Release of the painted cue | Done | First run of `academy.ps1 deploy` stopped at the build (Windows PowerShell 5.1 turned Docker's progress line into an error under redirection); nothing went live, `academy-app:current` was pointed back at the running image, and MohammedError/EDit#17 fixed it with a test that runs the real functions in PowerShell. The second run: backup `academy-deploy-20261224-210623.dump`, empty migration plan, no migration applied, web and worker healthy, lock removed |
 | CI workflow on GitHub | Blocked | `.github/workflows/ci.yml` waits on local branch `ci/workflow-pending` for a GitHub token with the workflow scope |
 | Browser suites (`e2e/`) | Out of date since the 23 December redesign | They fail on `b13458c` too (before today's work), on selectors of the old Studio; real-browser checks are done by hand meanwhile |
@@ -84,8 +84,7 @@ Records identical except the course versions (13 to 16).
 
 ## Waiting for the owner
 
-1. Approve starting the watcher task.
-2. A portrait export with a consent manifest, if portraits are wanted.
-3. The workflow scope on the GitHub token, for CI.
-4. Archiving the finished content session, after which its worktree `C:\Projects\EDit-content-engine` and branch
+1. A portrait export with a consent manifest, if portraits are wanted.
+2. The workflow scope on the GitHub token, for CI.
+3. Archiving the finished content session, after which its worktree `C:\Projects\EDit-content-engine` and branch
    `content-engine/phase-1` can be removed (merged).
