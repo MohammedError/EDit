@@ -58,3 +58,29 @@ def test_every_animation_waits_for_motion_to_be_welcome(name):
 def test_scenes_names_no_view_transition_of_its_own():
     """The frame names were removed after review: the old page is usually scrolled, so they moved most."""
     assert "view-transition-name" not in (STUDIO / "scenes.css").read_text(encoding="utf-8")
+
+
+def test_the_lesson_bar_holds_where_the_learner_is(lesson_page, settings):
+    """The course line and the track share one bar, which scenes.css keeps in sight while the lesson is read."""
+    settings.ACADEMY_SCENES = True
+    page = lesson_page()
+    bar = page.split('class="lesson-bar"', 1)[1].split('<div class="lesson-title">', 1)[0]
+    assert 'class="course-line"' in bar and 'class="track"' in bar and 'class="is-here"' in bar
+
+
+def test_the_welcome_needs_no_style_attribute(client, db):
+    """The content security policy refuses style attributes (style-src 'self'): the tiles' order lives in welcome.css."""
+    page = client.get("/").content.decode()
+    assert "welcome-arch__tile" in page and 'style="' not in page
+    css = (STUDIO / "welcome.css").read_text(encoding="utf-8")
+    assert ".welcome-arch__tile:nth-child(2) { --i: 1; }" in css
+
+
+def test_every_move_of_the_lesson_uses_only_what_the_compositor_can_move():
+    """Rule 2 of the motion language: keyframes change only transform, opacity and clip-path."""
+    css = re.sub(r"/\*.*?\*/", "", (STUDIO / "scenes.css").read_text(encoding="utf-8"), flags=re.S)
+    found = re.findall(r"@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}", css)
+    assert len(found) >= 9  # every move of the language is read, not none
+    for name, body in found:
+        properties = set(re.findall(r"([a-z-]+)\s*:", body))
+        assert properties <= {"transform", "opacity", "clip-path"}, f"{name} moves {properties}"

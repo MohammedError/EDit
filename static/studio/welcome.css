@@ -262,6 +262,18 @@
 }
 
 /* ---- Once per visit, the arch paints itself in ---- */
+/* Each tile's place in the order. Set here, not in a style attribute, which the content security policy refuses
+   (the attribute was dropped and every tile started at once). */
+.welcome-arch__tile:nth-child(2) { --i: 1; }
+.welcome-arch__tile:nth-child(3) { --i: 2; }
+.welcome-arch__tile:nth-child(4) { --i: 3; }
+.welcome-arch__tile:nth-child(5) { --i: 4; }
+.welcome-arch__tile:nth-child(6) { --i: 5; }
+.welcome-arch__tile:nth-child(7) { --i: 6; }
+.welcome-arch__tile:nth-child(8) { --i: 7; }
+.welcome-arch__tile:nth-child(9) { --i: 8; }
+.welcome-arch__tile:nth-child(10) { --i: 9; }
+.welcome-arch__tile:nth-child(n + 11) { --i: 10; }
 @keyframes tile-paint {
   from { clip-path: inset(100% 0 0 0); }
   to { clip-path: inset(0 0 0 0); }
