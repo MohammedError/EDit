@@ -14,7 +14,7 @@ its real status and evidence. Built for the owner's master execution directive o
 | Marketing Basics redesign | Done, live v3 | MohammedError/EDit#6, the one completed learner and certificate untouched |
 | AI at Work redesign | Done, live v2 | MohammedError/EDit#7 |
 | Customer Service, Workplace Technology | Retired, not a commitment | Kept as content history (`docs/academy/closing-audit.md`); Marketing Basics replaced the customer service course at the final launch (`docs/academy/24-launch-course-sources.md`) |
-| Painted cues in the four courses | Partly live | Security Awareness v6 with 25 cues, live and verified 25 December (its one learner moved with progress kept). Work Devices (22), Marketing Basics (22) and AI at Work (19) are in the program files and wait for the in-place update, which the automatic safety check stopped |
+| Painted cues in the four courses | Done, live | 88 cues, added in place on 25 December and verified: Security Awareness v6 (25), Marketing Basics v4 (22), Work Devices v3 (22), AI at Work v3 (19). Every unfinished learner moved with progress unchanged; the completed learner stays on Marketing Basics v2 with the one certificate |
 
 ## Learning platform
 
@@ -68,8 +68,13 @@ on Work Devices: version 3, 22 cues in both languages, the moved learner's progr
 unfinished learner moved with progress unchanged (the script asserts it). Checked in a rolled-back transaction: no cue
 on the page before an answer; after a wrong practice answer the Arabic and the English phrases; a scored question still
 open shows none. Records identical before and after except one new course version (12 to 13): users 6, enrolments 4,
-attempts 8, lesson visits 14, certificates 1. The same update for the other three courses was refused by the automatic
-safety check and waits.
+attempts 8, lesson visits 14, certificates 1.
+
+**Live, the other three, 25 December (after the owner's approval):** Work Devices version 3 (22 cues, no learners),
+Marketing Basics version 4 (22 cues; its two unfinished learners moved with progress unchanged, the completed one
+untouched on version 2), AI at Work version 3 (19 cues, no learners). Checked in a rolled-back transaction: in each of
+the four courses a wrong answer to the first cued practice question returns its phrase in Arabic and in English.
+Records identical except the course versions (13 to 16).
 
 ## Not verifiable from here
 
@@ -79,9 +84,8 @@ safety check and waits.
 
 ## Waiting for the owner
 
-1. Approve the in-place cue update of Work Devices, Marketing Basics and AI at Work (Security Awareness is done).
-2. Approve starting the watcher task.
-3. A portrait export with a consent manifest, if portraits are wanted.
-4. The workflow scope on the GitHub token, for CI.
-5. Archiving the finished content session, after which its worktree `C:\Projects\EDit-content-engine` and branch
+1. Approve starting the watcher task.
+2. A portrait export with a consent manifest, if portraits are wanted.
+3. The workflow scope on the GitHub token, for CI.
+4. Archiving the finished content session, after which its worktree `C:\Projects\EDit-content-engine` and branch
    `content-engine/phase-1` can be removed (merged).
