@@ -1,5 +1,8 @@
 # Scenes: the visual and motion system of the learning pages
 
+**Since 25 December 2026 the lesson follows `learning-motion.md`, the motion language of the lesson itself.** What
+follows is the research and the earlier, smaller scope it grew from.
+
 **Current scope after review:** the moves listed in `validation.md`, under "After the independent critique". The direction and the evidence below still hold. The earlier list of moves in section 2 is kept as the starting point it was.
 
 Branch `visual/motion-system`, started 24 December 2026, under the owner's direction for an advanced visual

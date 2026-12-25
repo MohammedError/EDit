@@ -19,8 +19,8 @@
     </div>
     <figure class="welcome-arch">
       <div class="welcome-arch__tiles" aria-hidden="true">
-        {% for p in portraits %}<span class="welcome-arch__tile welcome-arch__tile--person" style="--i: {{ forloop.counter0 }}"><img src="{{ p.url }}" alt="" width="240" height="300" decoding="async"></span>{% endfor %}
-        {% for name in tiles %}<span class="welcome-arch__tile" style="--i: {{ forloop.counter0 }}"><img src="{% static 'studio/covers/'|add:name|add:'.svg' %}" alt="" width="400" height="300" decoding="async"></span>{% endfor %}
+        {% for p in portraits %}<span class="welcome-arch__tile welcome-arch__tile--person"><img src="{{ p.url }}" alt="" width="240" height="300" decoding="async"></span>{% endfor %}
+        {% for name in tiles %}<span class="welcome-arch__tile"><img src="{% static 'studio/covers/'|add:name|add:'.svg' %}" alt="" width="400" height="300" decoding="async"></span>{% endfor %}
       </div>
       <figcaption class="sr-only">{{ s.w_art }}</figcaption>
     </figure>

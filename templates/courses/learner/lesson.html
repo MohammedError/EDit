@@ -9,8 +9,8 @@
     <ol>{% for item in module.lessons %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{% if item.state %}<i class="mark" data-state="{{ item.state }}"></i>{% else %}<b>{{ item.number }}</b>{% endif %}<span>{{ item.title }}</span>{% if item.state %}<span class="sr-only">{{ item.state_text }}</span>{% endif %}</a></li>{% endfor %}</ol>{% endfor %}
   </nav>
   <main class="column" id="main">
-    <div class="course-line">{% if standing %}<span class="course-line__art art" aria-hidden="true" data-painting{% if painted_from is not None %} data-from="{{ painted_from }}"{% endif %}>{% artwork art painted live=True %}</span>{% endif %}<a href="{{ links.cover }}">{{ course.title }}</a><span>{{ position }}</span></div>
-    <div class="track" aria-hidden="true">{% for module in modules %}{% for item in module.lessons %}<i{% if item.current %} class="is-here"{% elif item.number < lesson.number %} class="is-before"{% endif %}></i>{% endfor %}{% endfor %}</div>
+    <div class="lesson-bar"><div class="course-line">{% if standing %}<span class="course-line__art art" aria-hidden="true" data-painting{% if painted_from is not None %} data-from="{{ painted_from }}"{% endif %}>{% artwork art painted live=True %}</span>{% endif %}<a href="{{ links.cover }}">{{ course.title }}</a><span>{{ position }}</span></div>
+    <div class="track" aria-hidden="true">{% for module in modules %}{% for item in module.lessons %}<i{% if item.current %} class="is-here"{% elif item.number < lesson.number %} class="is-before"{% endif %}></i>{% endfor %}{% endfor %}</div></div>
     <div class="lesson-title">{% if lesson.module %}<p>{{ lesson.module }}</p>{% endif %}<h1>{{ lesson.title }}</h1><button type="button" class="plain" id="resume" hidden>{{ t.l_resume_reading }}</button></div>
     <div class="flow" id="flow">
       {% for block in blocks %}{% if block.incomplete %}<p class="unfinished">{{ t.l_missing }}</p>{% else %}{% include block.template %}{% endif %}

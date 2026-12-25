@@ -44,9 +44,26 @@ const settled = new Set();
 const paintings = [...learner.querySelectorAll("[data-painting]")].map((el) => ({ svg: el.querySelector("svg"), from: el.dataset.from }));
 paintings.forEach(({ svg, from }) => { if (from !== undefined) paint(svg, Number(svg.dataset.progress), { from: Number(from) }); });
 
+let opened = false; // false while the page fills in what was stored, true once the learner acts
+
+// How far this lesson is, drawn as its part of the course line (scenes.css): every activity answered counts, the
+// practice questions included, since they are most of what a lesson asks. The way on is marked once nothing required
+// is left.
+function drawLesson(open) {
+  const all = [...learner.querySelectorAll("[data-activity]")];
+  const answered = all.filter((el) => settled.has(el.id)).length;
+  learner.querySelector(".track i.is-here")?.style.setProperty("--done", String(all.length ? answered / all.length : 1));
+  const onward = learner.querySelector(".onward");
+  if (!onward) return;
+  if (open.length) delete onward.dataset.ready;
+  else if (!onward.dataset.ready) onward.dataset.ready = opened ? "now" : "still";
+}
+
 function drawHere() {
+  const required = [...learner.querySelectorAll("[data-activity][data-required]")];
+  const open = required.filter((el) => !settled.has(el.id));
+  drawLesson(open);
   if (!here) return;
-  const open = [...learner.querySelectorAll("[data-activity][data-required]")].filter((el) => !settled.has(el.id));
   const { n, total } = here.dataset;
   const parts = [];
   if (open.length) {
@@ -260,6 +277,7 @@ for (const form of document.querySelectorAll("[data-activity=acknowledgment]")) 
   if (stored(form)?.done) { confirmed(); settled.add(form.id); }
 }
 drawHere();
+opened = true;
 
 // ---- Coming back to a long lesson: an offer to go on from the same paragraph, never a jump ----
 const flow = document.getElementById("flow");
