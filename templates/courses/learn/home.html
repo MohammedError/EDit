@@ -48,5 +48,10 @@
     <p class="{% if row.passed %}is-passed{% else %}is-late{% endif %}">{{ row.result }}</p><p>{{ row.when }}</p>
     {% if row.certificate %}<p><a href="{{ row.certificate }}">{{ frame.home_certificate }}</a></p>{% endif %}
   </li>{% endfor %}</ul></section>{% endif %}
+  {% if people %}<section class="home-part people" aria-labelledby="people-title">
+    <h2 id="people-title">{{ frame.people_title }}</h2>
+    <p class="people__note">{{ frame.people_note }}</p>
+    <ul class="people__faces">{% for p in people %}<li><img src="{{ p.url }}" alt="" width="80" height="100" loading="lazy" decoding="async"></li>{% endfor %}</ul>
+  </section>{% endif %}
 </main>
 {% endblock %}

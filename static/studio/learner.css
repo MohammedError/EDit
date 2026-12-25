@@ -2046,3 +2046,28 @@ html[data-motion="less"] mark.cue {
   font-size: var(--text-sm);
   font-weight: var(--medium);
 }
+
+/* The people of EVES ARTS on the learner's home (decisions.md D5): approved portraits only, the same frame for everyone,
+   arched like the dome of the mark. No names and no links: they are company, not a directory. */
+.people__note {
+  color: var(--ink-soft, #4a5d72);
+  margin-block: var(--s2) var(--s4);
+}
+
+.people__faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.people__faces img {
+  display: block;
+  width: 80px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 40px 40px 6px 6px;
+  background: var(--wash);
+}

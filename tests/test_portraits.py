@@ -117,3 +117,48 @@ def test_the_manifest_never_guesses_who_a_photograph_belongs_to(tmp_path, person
     report = (tmp_path / "r.md").read_text(encoding="utf-8")
     assert "no matching employee record" in report and "file not found" in report
     assert (tmp_path / "a.jpg").read_bytes() == picture()  # the source folder is only read
+
+
+# ---- The people of EVES ARTS on the learner's home ----------------------------------------------------------------
+
+def _employee(name, **extra):
+    user = User.objects.create_user(email=f"{name}@example.test", full_name=f"{name.title()} Sample", preferred_language="en")
+    fields = {"source": Employee.Source.ACADEMY, "account_status": Employee.AccountStatus.ACTIVE, "preferred_language": "en"}
+    return Employee.objects.create(full_name=f"{name.title()} Sample", email=user.email, user=user, **{**fields, **extra})
+
+
+def _approved(employee, visibility="academy"):
+    portrait, _ = portraits.store(employee, picture(), f"{employee.pk}.jpg", visibility)
+    Portrait.objects.filter(pk=portrait.pk).update(approved_at=employee.created_at)
+    return portrait
+
+
+def test_the_people_of_eves_arts_appear_from_five_and_never_alone(db):
+    viewer = _employee("viewer")
+    people = [_employee(f"colleague{i}") for i in range(4)]
+    for person in people:
+        _approved(person)
+    _approved(_employee("hidden"), "hidden")  # agreed to nothing being shown
+    portraits.store(_employee("waiting"), picture(), "w.jpg", "academy")  # not approved yet
+    _approved(_employee("former", employment_status=Employee.EmploymentStatus.INACTIVE))
+    _approved(viewer)  # never one's own face in the band
+    assert portraits.academy_portraits(viewer) == []  # four who count: nobody stands alone, so nothing
+    _approved(_employee("public"), "public")  # public includes the academy
+    shown = portraits.academy_portraits(viewer)
+    assert len(shown) == 5 and all(set(p) == {"url"} for p in shown)
+
+
+def test_the_home_shows_the_faces_without_names_and_only_to_signed_in_employees(client, db):
+    viewer = _employee("viewer")
+    people = [_employee(f"colleague{i}") for i in range(5)]
+    for person in people:
+        _approved(person)
+    client.force_login(viewer.user)
+    page = client.get(reverse("learn:home")).content.decode()
+    assert "The people of EVES ARTS" in page and page.count('<img src="/portraits/') == 5
+    assert not any(person.full_name in page or person.email in page for person in people)
+    first = portraits.academy_portraits(viewer)[0]["url"]
+    assert client.get(first).status_code == 200  # a signed-in employee may see an academy portrait
+    client.logout()
+    assert client.get(first).status_code == 404  # a visitor may not
+    assert "/portraits/" not in client.get("/").content.decode()  # and the welcome shows only public ones (none here)

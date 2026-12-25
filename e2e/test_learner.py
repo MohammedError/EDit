@@ -277,3 +277,25 @@ def test_the_sign_in_pages(browser, server):  # noqa: F811
             page.goto(f"{server}{path}")
             no_sideways_scroll(page, f"{language} {path} on a phone")
         visitor.done()
+
+
+def test_the_page_turns_between_lessons_only_where_motion_is_welcome(browser, server):  # noqa: F811
+    """The cross-document view transition between lessons (docs/academy/visual/validation.md): with motion welcome the
+    next lesson is revealed through a transition; with less motion it is simply there."""
+    title = f"Turn course {secrets.token_hex(2)}"
+    course = build_course(server, "en", title)
+    manage_shell(server, COURSE + f'assign_all({course!r})')
+    learner = Learner(browser, server, "learner-turn", "en").sign_in()
+    page = learner.page
+    learner.context.add_init_script(
+        "window.addEventListener('pagereveal', (e) => sessionStorage.setItem('turned', String(Boolean(e.viewTransition))));")
+    for motion, turned in (("no-preference", "true"), ("reduce", "false")):
+        page.emulate_media(reduced_motion=motion)
+        page.goto(f"{server}/learn/{course}/")
+        page.locator(".contents a", has_text=WORDS["en"]["lessons"][0]).first.click()  # always from the first lesson
+        expect(page.locator("h1")).to_have_text(WORDS["en"]["lessons"][0])
+        page.evaluate("sessionStorage.removeItem('turned')")
+        page.locator(".onward .button").click()
+        expect(page.locator("h1")).to_have_text(WORDS["en"]["lessons"][1])
+        assert page.evaluate("sessionStorage.getItem('turned')") == turned, motion
+    learner.done()
