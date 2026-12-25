@@ -276,6 +276,19 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
                 add("error", "question_answer", where, "لا خيار صحيح")
             elif data["mode"] != "multiple" and len(right) > 1:
                 add("error", "question_answer", where, "أكثر من إجابة صحيحة في سؤال بإجابة واحدة")
+            # The painted cue: the same decision in every language, copied word for word from that language's situation
+            cues = {code: [p for p in (block[code].get("cue") or "").split("\n") if p.strip()] for code in CODES}
+            if any(cues.values()):
+                for code in CODES:
+                    lost = [p for p in cues[code] if p not in block[code]["situation"]]
+                    if not cues[code]:
+                        add("error", "question_cue", where, f"كلمات الحسم مكتوبة في لغة دون أخرى ({code} بلا كلمات)")
+                    elif lost:
+                        add("error", "question_cue", where, f"كلمات الحسم ليست في الموقف كما هي ({code}): {lost[0]}")
+                    if len(cues[code]) > 3:
+                        add("error", "question_cue", where, f"أكثر من ثلاث عبارات حسم ({code})")
+                    if any(len(p.split()) > 12 for p in cues[code]):
+                        add("warning", "question_cue_long", where, f"عبارة حسم طويلة تلون الموقف كله تقريبًا ({code})")
             silent = sum(1 for o in options if not plain(o["feedback"]))
             if silent:
                 add("warning", "option_feedback", where, f"{silent} من الخيارات بلا تغذية راجعة تشرح السبب")

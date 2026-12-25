@@ -111,6 +111,10 @@ def review(course, draft=None, assets=None):
             for block in rows:
                 for code in blocks.problems(block.kind, block.data, assets):
                     add(code, "block", block, lesson)
+                # a cue must be found in the situation of every language it is written in, or it paints nothing
+                if block.kind == "question" and not blocks.cue_missing(block.data) and any(
+                        blocks.cue_missing(lang.view(block.kind, block.data, words)) for words in (block.texts or {}).values()):
+                    add("question_cue", "block", block, lesson)
             if need_sources and rows and not any(b.kind == "sources" and any(i["title"].strip() for i in b.data["items"])
                                                  for b in rows):
                 add("lesson_no_source", "lesson", lesson, lesson)

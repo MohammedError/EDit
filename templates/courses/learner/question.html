@@ -5,5 +5,5 @@
     {% for option in block.data.options %}<label class="choice"><input type="{% if block.data.mode == 'multiple' %}checkbox{% else %}radio{% endif %}" name="answer" value="{{ option.key }}"><span>{{ option.text }}</span></label>{% endfor %}
   </fieldset>
   <div class="result" role="status"></div>
-  <button class="button" data-again="{{ t.l_again }}" data-right="{{ t.l_right }}" data-wrong="{{ t.l_wrong }}">{{ t.l_check }}</button>
+  <button class="button" data-again="{{ t.l_again }}" data-right="{{ t.l_right }}" data-wrong="{{ t.l_wrong }}" data-cue="{{ t.l_cue }}">{{ t.l_check }}</button>
 </form>

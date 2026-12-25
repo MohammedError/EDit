@@ -76,18 +76,21 @@ def option(ar, en, feedback_ar, feedback_en, correct=False):
             "fa": _plain(feedback_ar), "fe": _plain(feedback_en)}
 
 
-def question(prompt, options, explanation=None, situation=None, mode="single", points=1, attempts=None, required=True):
+def question(prompt, options, explanation=None, situation=None, mode="single", points=1, attempts=None, required=True,
+             cue=None):
+    """`cue`: S(ar, en) with the words of the situation that decide the question, one phrase a line (at most three),
+    copied exactly. They are painted in the situation once the answer is settled (decisions.md D8)."""
     def side(code, fb):
         return {"mode": mode, "situation": _plain(situation[code]) if situation else "", "prompt": prompt[code],
                 "options": [{"key": f"o{i}", "text": o[code], "correct": o["correct"], "feedback": o[fb]} for i, o in enumerate(options)],
-                "explanation": _plain(explanation[code]) if explanation else "", "points": points, "attempts": attempts,
-                "required": required}
+                "explanation": _plain(explanation[code]) if explanation else "", "cue": _plain(cue[code]) if cue else "",
+                "points": points, "attempts": attempts, "required": required}
     return {"kind": "question", "ar": side("ar", "fa"), "en": side("en", "fe")}
 
 
-def practice(prompt, options, explanation=None, situation=None, mode="single"):
+def practice(prompt, options, explanation=None, situation=None, mode="single", cue=None):
     """A check inside a lesson: feedback straight away, as many tries as wanted, never counted in the result."""
-    return question(prompt, options, explanation, situation, mode, points=1, attempts=None, required=False)
+    return question(prompt, options, explanation, situation, mode, points=1, attempts=None, required=False, cue=cue)
 
 
 def S(ar, en):

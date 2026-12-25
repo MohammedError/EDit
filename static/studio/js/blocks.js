@@ -205,11 +205,33 @@ const editors = {
           changed();
         },
       }), h("span", {}, t(`mode_${mode}`))))));
-    const area = (prop, max) => textArea(data[prop], (v) => { data[prop] = v; changed(); }, { maxlength: max, ...content() });
+    const area = (prop, max) => textArea(data[prop], (v) => { data[prop] = v; changed(); checkCue(); }, { maxlength: max, ...content() });
+    // The painted cue: words copied from the situation, one phrase a line. Selecting them in the situation and pressing
+    // the button copies them exactly; a phrase that is not in the situation as written is named straight away.
+    const phrases = (text) => (text || "").split("\n").map((x) => x.split(/\s+/).filter(Boolean).join(" ")).filter(Boolean);
+    const situation = area("situation", 2000);
+    const cue = area("cue", 400);
+    const missing = h("p", { class: "hint", role: "status" });
+    function checkCue() {
+      const lost = phrases(data.cue).filter((x) => !(data.situation || "").includes(x));
+      missing.textContent = lost.length ? [t("question_cue_missing"), ...lost].join("\n") : "";
+    }
+    const take = h("button", {
+      type: "button", class: "button button--line", onclick: () => {
+        const picked = phrases(situation.value.slice(situation.selectionStart, situation.selectionEnd).replace(/\n/g, " "))[0];
+        const now = phrases(data.cue);
+        if (!picked) { situation.focus(); return; }
+        if (now.includes(picked) || now.length >= 3) return;
+        cue.value = [...now, picked].join("\n");
+        cue.dispatchEvent(new Event("input")); // saves and grows through the box's own handler
+      },
+    }, t("question_cue_take"));
+    checkCue();
     return h("div", { class: "boxed stack" },
       field(t("question_prompt"), area("prompt", 600)), modes, answers.el,
       h("details", { class: "settings" }, h("summary", {}, t("settings")), h("div", { class: "stack" },
-        field(t("question_situation"), area("situation", 2000), t("question_situation_hint")),
+        field(t("question_situation"), situation, t("question_situation_hint")),
+        h("div", { class: "stack" }, field(t("question_cue"), cue, t("question_cue_hint")), take, missing),
         field(t("question_explanation"), area("explanation", 1500), t("question_explanation_hint")),
         h("div", { class: "pair" },
           field(t("question_points"), numberInput(data.points, (v) => { data.points = v ?? 1; changed(); }, { min: 1, max: 100 })),

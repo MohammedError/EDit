@@ -86,7 +86,7 @@ def clean_data(kind, data):
                 option["correct"] = False
         return {
             "mode": mode, "situation": _text(data.get("situation"), 2000), "prompt": _text(data.get("prompt"), 600),
-            "options": options, "explanation": _text(data.get("explanation"), 1500),
+            "options": options, "explanation": _text(data.get("explanation"), 1500), "cue": _cue(data.get("cue")),
             "points": _int(data.get("points"), 1, 100) or 1, "attempts": _int(data.get("attempts"), 1, 20),
             "required": data.get("required") is not False,
         }
@@ -96,6 +96,31 @@ def clean_data(kind, data):
     if kind == "acknowledgment":
         return {"statement": _text(data.get("statement"), 1000), "required": data.get("required") is not False}
     raise ValueError(f"Unknown block kind {kind}")
+
+
+# The painted cue (docs/academy/experience/decisions.md, D8): the few words of a question's situation that should have
+# decided it, painted in the situation once the answer is settled. Each line is one phrase, copied from the situation.
+CUE_PHRASES = 3
+
+
+def _cue(value):
+    """At most CUE_PHRASES distinct phrases, one per line, each on a single line of the situation."""
+    found = []
+    for phrase in _text(value, 400).split("\n"):
+        phrase = " ".join(phrase.split())
+        if phrase and phrase not in found:
+            found.append(phrase)
+    return "\n".join(found[:CUE_PHRASES])
+
+
+def cue_phrases(data):
+    return [p for p in (data.get("cue") or "").split("\n") if p]
+
+
+def cue_missing(data):
+    """Phrases of the cue that are not found word for word in the situation (they could never be painted)."""
+    situation = data.get("situation") or ""
+    return [p for p in cue_phrases(data) if p not in situation]
 
 
 def _url(value):
@@ -144,6 +169,8 @@ def problems(kind, data, assets):
             found.append("question_options")
         elif not any(o["correct"] for o in options):
             found.append("question_answer")
+        if cue_missing(data):
+            found.append("question_cue")
     elif kind == "acknowledgment" and not data["statement"].strip():
         found.append("statement_empty")
     elif kind == "sources" and (not items or any(not i["title"].strip() for i in items)):
@@ -191,5 +218,5 @@ def mark(data, chosen):
         "passed": passed, "score": data["points"] if passed else 0, "points": data["points"],
         "feedback": [{"key": o["key"], "text": o["feedback"]} for o in data["options"]
                      if o["key"] in chosen and o["feedback"].strip()],
-        "explanation": data["explanation"],
+        "explanation": data["explanation"], "cue": cue_phrases(data),
     }

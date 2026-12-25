@@ -115,11 +115,32 @@ experience grows from that signature and from real records, never from effects o
 
 | Idea | Decision | Why |
 |---|---|---|
-| Command palette, universal search | Later | With four courses in one library, search saves nothing yet. Revisit at about twenty courses. |
+| Command palette, universal search | Later for learners | The Studio already has one: Ctrl+K in the course editor finds any lesson or step and runs a few actions (`static/studio/js/finder.js`, since 22 December). For learners, with four courses in one library, search saves nothing yet. Revisit at about twenty courses. |
 | Notification inbox | No | Email stays transactional by an earlier decision, and there is nothing else to notify. |
 | Installable app and offline lessons | Later | Progress is recorded on the server per answer, and offline sync of attempts would weaken their integrity. |
 | AI assistance | No | No AI inside the product, by the owner's rule. |
 | 3D, WebGL, magnetic or physics interactions | No | No learning job, a cost on phones, and decoration under D1. |
 | Leaderboards, public achievements | No | Competition and exposure, not growth (D3 and D4). |
 | Comments on lessons | Later | They need moderation and a clear owner first. |
-| Painted cue: after a question, the words of the situation that should have decided it fill like a painting | Next | The independent critique's proposal. It is evidence-based (signaling, feedback on one's own answer) and carries the academy's own paint into the reasoning. It needs an optional `cues` field on questions, written by authors, so it starts with the course pipeline. |
+| Painted cue: after a question, the words of the situation that should have decided it fill like a painting | Built (D8) | The independent critique's proposal: evidence-based (signaling, feedback on one's own answer) and in the academy's own paint. |
+
+## D8. The painted cue (25 December 2026)
+
+- **What:** once an answer is settled, the few words of the situation that should have decided the question fill with
+  the academy's light paint, one phrase after another, from the side their sentence starts. A screen reader hears the
+  same words with the result. Seen again, or with less motion, they are simply painted.
+- **When it may be seen:**
+  - A practice question shows it after every answer: a hint for the next try, then the reason for a right one.
+  - A scored question shows it only once settled: passed, or no attempt left, and no retake to come. Before that it
+    would be a hint that changes the assessment.
+  - The learner's page never has it before an answer: the server sends it with the result, under the explanation's
+    own rules (`learning._hold_back`).
+- **Written by authors without code:** in the Studio, under the situation, "The words that decide it": one phrase a
+  line, three at most, copied exactly. Selecting words in the situation and pressing the button copies them. A phrase
+  not found in the situation is named at once, stops publishing (`question_cue`), and is checked in every language. In
+  course programs: `question(..., cue=S(ar, en))`, checked by `lint.py`.
+- **Learners keep their work:** the cue is not part of a block's fingerprint (`learning.NOT_ASKED`), so adding or
+  rewording it never asks anyone to answer again, and data from before the cue prints exactly as before.
+- **In the courses:** 88 questions of the four live courses carry a cue. A question whose situation holds no deciding
+  words has none, rather than a painted line for its own sake.
+- **Rejected:** painting the right option (it is already marked), painting before an answer, and painting whole lines.

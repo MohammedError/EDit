@@ -26,7 +26,7 @@ WORDS = {
     "steps": ((), {"items": ("text",)}),
     "details": ((), {"items": ("title", "html")}),
     "divider": ((), {}),
-    "question": (("situation", "prompt", "explanation"), {"options": ("text", "feedback")}),
+    "question": (("situation", "prompt", "explanation", "cue"), {"options": ("text", "feedback")}),
     "checklist": (("prompt",), {"items": ("text",)}),
     "acknowledgment": (("statement",), {}),
     "sources": ((), {"items": ("title", "publisher", "date", "note")}),  # the link is the same in every language
