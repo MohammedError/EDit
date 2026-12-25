@@ -91,8 +91,15 @@ experience grows from that signature and from real records, never from effects o
   - No generated or restored faces, no AI upscaling, no smoothing and no reshaping.
   - Every step is recorded with its values.
 - **Originals:** the original is stored exactly as received, and the derivatives can be made again (`--regenerate`).
-- **Fairness:** everyone gets the same frame and the same sizes. A photograph that cannot be improved is shown as it
-  is, inside the same frame.
+- **Fairness:** everyone gets the same frame and the same sizes.
+- **Quality (the owner, 25 December 2026):** no low quality picture is shown. Each photograph gets a verdict (ready as
+  it is, improved, needs a better original); one that needs a better original (too small, heavily compressed, grainy at
+  the size shown, blurred) is not approved, and the employee does not appear until a better copy replaces it. Grain is
+  never smoothed away, because denoising a face changes it.
+- **Snipe-IT, asked again (25 December 2026):** the owner asked for the photographs to be taken from Snipe-IT directly.
+  Not done: the project's standing rule forbids any company system (`CLAUDE.md`), no connection or credentials exist,
+  and photographs kept for IT administration carry no consent to be shown. The way in stays an export the owner
+  provides; `prepare_portraits --preview` then assesses all of it with nothing stored.
 - **Serving:** images are served through a view that answers 404 to anyone not allowed. The original is never served.
 - **Where they appear:** the welcome gate (public consent) and, since 25 December 2026, "The people of EVES ARTS"
   on the learner's home (academy or public consent): faces only, no names, nothing about anyone's learning, never the

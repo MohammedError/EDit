@@ -17,9 +17,13 @@ What may be done to a photograph, and nothing more: the identity rule. Only glob
 - the same crop for everyone (4 by 5 around a focus point, by default a little above the middle, which the
   Administrator can move) and the same sizes, enlarged by at most one and a half times;
 - saved as WebP without any metadata, so no location or camera data leaves with it.
-Never: generated or restored faces, AI upscaling, smoothing of skin, local retouching, reshaping, or a changed
-expression. If a photograph cannot be improved by these steps it is shown as it is, inside the same frame as everyone
-else's, so nobody is presented as less than anyone else.
+Never: generated or restored faces, AI upscaling, smoothing of skin or denoising, local retouching, reshaping, or a
+changed expression. Every photograph is shown in the same frame and at the same sizes as everyone else's.
+
+Each photograph gets one verdict (`verdict`): ready as it is, improved by the steps above, or needs a better original
+(too small, heavily compressed, grainy at the size shown, or blurred beyond a light sharpening). A photograph that needs
+a better original is not approved (the owner's rule of 25 December 2026: no low quality picture is shown); the employee
+simply does not appear until a better copy from the same source replaces it.
 """
 
 import hashlib
@@ -29,6 +33,9 @@ from PIL import Image, ImageFilter, ImageOps, ImageStat
 
 SIZES = {"derived": (480, 600), "small": (160, 200)}
 MAX_UPSCALE = 1.5
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp"}
+NEEDS_BETTER = {"low_resolution": "too small", "heavy_compression": "heavily compressed", "noisy": "grainy",
+                "blurred": "blurred"}
 
 
 def _open(raw):
@@ -37,11 +44,31 @@ def _open(raw):
     return image
 
 
+def _grain(grey):
+    """Grain where the picture is flat: the mean distance of each pixel from its 3 by 3 median, measured only away from
+    edges (found on a blurred copy, so that grain itself is not taken for edges), on a full resolution centre square."""
+    from PIL import ImageChops
+
+    width, height = grey.size
+    side = min(width, height, 768)
+    left, top = (width - side) // 2, (height - side) // 2
+    square = grey.crop((left, top, left + side, top + side))
+    residual = ImageChops.difference(square, square.filter(ImageFilter.MedianFilter(3)))
+    flat = square.filter(ImageFilter.GaussianBlur(2)).filter(ImageFilter.FIND_EDGES).point(lambda v: 255 if v < 6 else 0)
+    if not ImageStat.Stat(flat).sum[0]:
+        return 0.0
+    return ImageStat.Stat(residual, mask=flat).mean[0]
+
+
 def assess(raw):
     """Measurements and plain findings for one photograph, the same for everyone."""
     image = _open(raw)
+    orientation = image.getexif().get(274, 1) or 1
     upright = ImageOps.exif_transpose(image).convert("RGB")
     width, height = upright.size
+    crop_width = min(width, height * 4 / 5)
+    grain = _grain(upright.convert("L"))
+    shown_grain = grain * min(1.0, SIZES["derived"][0] / max(crop_width, 1))  # shrinking to the shown size hides grain
     sample = upright.copy()
     sample.thumbnail((512, 512))
     grey = sample.convert("L")
@@ -60,13 +87,18 @@ def assess(raw):
     found = {
         "width": width, "height": height, "format": image.format, "brightness": round(stats.mean[0], 1),
         "contrast": round(stats.stddev[0], 1), "sharpness": round(edges.var[0], 1), "cast": round(cast, 3),
-        "clipped": round(clipped, 3), "jpeg_quality": quality,
+        "clipped": round(clipped, 3), "jpeg_quality": quality, "orientation": orientation, "grain": round(grain, 2),
+        "shown_grain": round(shown_grain, 2),
     }
     flags = []
     if min(width, height) < 400:
         flags.append("low_resolution")
     if found["sharpness"] < 60:
         flags.append("soft")
+    if found["sharpness"] < 20:
+        flags.append("blurred")  # beyond what a light sharpening can bring back
+    if shown_grain > 3.0:
+        flags.append("noisy")
     if found["brightness"] < 85:
         flags.append("dark")
     elif found["brightness"] > 185:
@@ -86,7 +118,11 @@ def assess(raw):
 def prepare(raw, found, focus=(0.5, 0.38)):
     """The derivatives (bytes by size name) and the exact steps taken. Only the steps in the module docstring."""
     steps = []
-    image = ImageOps.exif_transpose(_open(raw)).convert("RGB")
+    original = _open(raw)
+    orientation = original.getexif().get(274, 1) or 1
+    image = ImageOps.exif_transpose(original).convert("RGB")
+    if orientation != 1:
+        steps.append({"step": "upright", "orientation": orientation})
     flags = set(found.get("flags", []))
     if "colour_cast" in flags:
         means = ImageStat.Stat(image).mean
@@ -105,7 +141,7 @@ def prepare(raw, found, focus=(0.5, 0.38)):
     if "low_contrast" in flags:
         image = Image.blend(image, ImageOps.autocontrast(image, cutoff=0.5), 0.5)
         steps.append({"step": "contrast", "autocontrast_cutoff": 0.5, "blend": 0.5})
-    if "soft" in flags and "heavy_compression" not in flags and "low_resolution" not in flags:
+    if "soft" in flags and not flags & {"heavy_compression", "low_resolution", "noisy"}:  # sharpening brings grain out
         image = image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=50, threshold=3))
         steps.append({"step": "sharpen", "radius": 1.0, "percent": 50, "threshold": 3})
     width, height = image.size
@@ -123,6 +159,32 @@ def prepare(raw, found, focus=(0.5, 0.38)):
         out[name] = buffer.getvalue()
         steps.append({"step": "resize", "size": name, "to": list(size)})
     return out, steps
+
+
+def verdict(found, steps):
+    """(verdict, reasons) for one photograph: "needs a better original" with what is wrong, "improved" with the steps
+    that changed it, or "ready as it is"."""
+    flags = set((found or {}).get("flags", []))
+    reasons = [words for flag, words in NEEDS_BETTER.items() if flag in flags]
+    if reasons:
+        return "needs a better original", reasons
+    changed = [s["step"] for s in steps or [] if s.get("step") not in ("crop", "resize")]
+    return ("improved", changed) if changed else ("ready as it is", [])
+
+
+def before_after(raw, derived):
+    """One JPEG for the owner's review: the original, upright and whole, beside the prepared portrait, at the same
+    height. Made locally and written only where the owner asks."""
+    before = ImageOps.exif_transpose(_open(raw)).convert("RGB")
+    after = _open(derived).convert("RGB")
+    height = SIZES["derived"][1]
+    before.thumbnail((height * 2, height))
+    sheet = Image.new("RGB", (before.width + after.width + 24, height), (242, 245, 248))
+    sheet.paste(before, (0, (height - before.height) // 2))
+    sheet.paste(after, (before.width + 24, (height - after.height) // 2))
+    buffer = io.BytesIO()
+    sheet.save(buffer, "JPEG", quality=88)
+    return buffer.getvalue()
 
 
 def store(employee, raw, name, visibility, consent_note=""):
