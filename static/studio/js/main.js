@@ -311,7 +311,8 @@ function languagesPanel() {
     })));
 }
 
-// ---- Stage 1, about: the name of the course and what it covers, how it looks, and its languages ----
+// ---- Step 1, the course: its name and its goal are all it needs. A summary helps; the rest waits, optional, with
+// sensible values already in place (docs/academy/studio/five-steps.md). ----
 function aboutView() {
   const { course } = store.state;
   const shown = poster();
@@ -320,18 +321,22 @@ function aboutView() {
   const words = [
     field(t("field_title"), textArea(course.title, (v) => set("title")(v.replace(/\n/g, " ")), { class: "input input--title", maxlength: 200, placeholder: source.title ?? "", ...content(), onkeydown: (e) => { if (e.key === "Enter") e.preventDefault(); } })),
     sourceHint(source.title),
-    field(t("field_summary"), textArea(course.summary, set("summary"), { maxlength: 600, rows: 3, ...content() }), t("summary_hint")),
+    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 2, placeholder: t("goal_hint"), ...content() })),
+    sourceHint(source.goal),
+    field(t("field_summary"), textArea(course.summary, set("summary"), { maxlength: 600, rows: 2, ...content() }), t("summary_hint")),
     sourceHint(source.summary),
   ];
+  const audience = [field(t("aim_audience_words"), textInput(course.audience, set("audience"), { maxlength: 300, placeholder: t("aim_audience_hint"), ...content() })), sourceHint(source.audience)];
   const wrong = h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null));
   if (writingOther()) {
     return h("div", { class: "identity" }, h("div", { class: "identity__form" },
-      h("p", { class: "banner banner--calm" }, t("writing_in", { lang: t(`language_${course.editing}`), first: t(`language_${course.language}`) })), wrong, ...words), shown);
+      h("p", { class: "banner banner--calm" }, t("writing_in", { lang: t(`language_${course.editing}`), first: t(`language_${course.language}`) })), wrong, ...words, ...audience), shown);
   }
   return h("div", { class: "stack stack--wide" },
-    h("div", { class: "identity" }, h("div", { class: "identity__form" }, wrong, ...words, durationLine()), shown),
-    h("details", { class: "disclose", open: course.languages.length > 1 }, h("summary", {}, h("strong", {}, t("appearance")), h("span", { class: "hint" }, t("appearance_hint"))),
-      h("div", { class: "stack" }, coverPicker(course.cover, (name) => { saveDetails({ cover: name }); shown.wear(name, 0.4); drawJourney(view.page); }), languagesPanel())));
+    h("div", { class: "identity" }, h("div", { class: "identity__form" }, wrong, ...words), shown),
+    h("details", { class: "disclose", id: "about-more", open: course.languages.length > 1 }, h("summary", {}, h("strong", {}, t("about_more")), h("span", { class: "hint" }, t("about_more_hint"))),
+      h("div", { class: "stack" }, durationLine(), ...audience,
+        coverPicker(course.cover, (name) => { saveDetails({ cover: name }); shown.wear(name, 0.4); drawJourney(view.page); }), languagesPanel())));
 }
 
 // The duration is worked out from the lessons. The author may set it, and may go back to the estimate at any time.
@@ -354,22 +359,9 @@ function durationLine() {
   return box;
 }
 
-// ---- Aim and audience: two short questions, both in the author's own words ----
-// Who the course was designed for is a description, not a list of people: choosing who receives it is done when it
-// is made available, after approval.
-function aimView() {
-  const { course } = store.state;
-  const set = (name) => (value) => saveDetails({ [name]: value });
-  const source = course.source ?? {};
-  return h("div", { class: "stack stack--wide" },
-    h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)),
-    field(t("field_goal"), textArea(course.goal, set("goal"), { maxlength: 1000, rows: 3, placeholder: t("goal_hint"), ...content() })),
-    sourceHint(source.goal),
-    field(t("aim_audience_words"), textInput(course.audience, set("audience"), { maxlength: 300, placeholder: t("aim_audience_hint"), ...content() })),
-    sourceHint(source.audience));
-}
-
-// ---- Step 4: what the whole course asks for, gathered from its lessons, and what counts as completing and passing ----
+// ---- Step 3, completion and passing: one decision when the course has questions (do they decide a pass), a pass
+// mark already set to the Academy's own (75) once they do, and the certificate. Each activity's points, attempts and
+// whether it is required keep their values unless the author opens the table to change them. ----
 function assessView() {
   const asked = lessons().flatMap((lesson) => lesson.blocks.filter((b) => config.kinds.activity.includes(b.kind)).map((block) => ({ lesson, block })));
   const { course } = store.state;
@@ -398,15 +390,17 @@ function assessView() {
   const required = asked.filter(({ block }) => block.data.required).length;
   return h("div", { class: "assess" },
     h("p", { class: "wrong", id: "details-wrong", role: "alert" }, refusalFor("course", null)),
-    h("section", {}, h("h3", {}, t("assess_activities")), asked.length ? h("ol", { class: "asks" }, asked.map(row)) : h("p", { class: "hint" }, t("assess_none"))),
-    h("section", {}, h("h3", {}, t("complete_rule")), h("p", {}, count ? `${t("complete_lessons", { lessons: plural("count_lessons", count) })}${required ? ` ${t("complete_activities", { n: required })}` : ""}` : t("completion_body"))),
     h("section", {}, h("h3", {}, t("assess_pass")), scoringChoice(scored().length > 0, tell), need),
+    h("section", {}, h("h3", {}, t("complete_rule")), h("p", {}, count ? `${t("complete_lessons", { lessons: plural("count_lessons", count) })}${required ? ` ${t("complete_activities", { n: required })}` : ""}` : t("completion_body"))),
+    asked.length ? h("details", { class: "disclose", id: "assess-each" }, h("summary", {}, h("strong", {}, t("assess_adjust")), h("span", { class: "hint" }, t("assess_adjust_hint"))),
+      h("ol", { class: "asks" }, asked.map(row))) : h("p", { class: "hint" }, t("assess_none")),
     h("section", {}, h("h3", {}, t("certificate_heading")), checkbox(t("certificate_on"), course.certificate, (v) => saveDetails({ certificate: v })), h("p", { class: "hint" }, t("certificate_hint")),
       h("p", {}, h("a", { href: config.urls.certificate, target: "_blank", rel: "noopener" }, t("certificate_see")))));
 }
 
 // Whether the required questions decide a result. Not every training needs a pass mark: practice questions only
 // help people learn, and completing the activities is what counts.
+const PASS_MARK = 75;
 function scoringChoice(hasQuestions, tell) {
   const { course } = store.state;
   if (!hasQuestions && course.scored !== true) return h("p", { class: "hint" }, t("scoring_no_questions"));
@@ -414,7 +408,11 @@ function scoringChoice(hasQuestions, tell) {
   const mark = field(t("field_pass_mark"), numberInput(course.pass_mark, (v) => { saveDetails({ pass_mark: v }); tell(); }, { min: 1, max: 100 }));
   mark.hidden = course.scored !== true;
   const option = (value, key) => h("label", { class: "purpose" }, h("input", { type: "radio", name, checked: course.scored === value, onchange: () => {
-    saveDetails({ scored: value, ...(value ? {} : { pass_mark: null }) });
+    // A scored course starts from the pass mark every Academy course uses; the author may change it.
+    const passMark = value ? (store.state.course.pass_mark ?? PASS_MARK) : null;
+    saveDetails({ scored: value, pass_mark: passMark });
+    store.state.course.pass_mark = passMark;
+    mark.querySelector("input").value = passMark ?? "";
     mark.hidden = !value;
     tell();
   } }), h("span", {}, h("strong", {}, t(`scoring_${key}`)), h("span", {}, t(`scoring_${key}_about`))));
@@ -501,7 +499,7 @@ function reviewList() {
 }
 
 // Notes that do not stop publishing, in two levels, each with why it matters and a way straight to the place.
-const NOTE_STAGE = { note_summary: "#about", note_audience: "#aim", note_no_activity: "#content" };
+const NOTE_STAGE = { note_summary: "#about", note_audience: "#aim", note_no_activity: "#content" }; // #aim opens the optional details
 function noteHref(note) {
   if (note.at === "course") return NOTE_STAGE[note.code] ?? "#content";
   if (note.at === "lesson") return `#lesson/${note.lesson}`;
@@ -547,13 +545,23 @@ function sourcesView() {
     linkChecker(), notesPanel(), reviewList());
 }
 
-// ---- Stage 7, preview: the course as an employee will see it, on a phone or a computer ----
+// ---- Step 4, review and preview: every lesson names its sources, the course is seen as an employee will see it,
+// then the six checks are confirmed. ----
+function reviewView() {
+  if (!lessons().length) return sourcesView();
+  const see = h("section", { class: "stack", id: "review-see" }, h("h3", {}, t("review_see")), previewView());
+  const sources = sourcesView();
+  sources.insertBefore(see, sources.children[1] ?? null); // after the sources, before the links, notes and the six checks
+  return sources;
+}
+
+// The course as an employee will see it, on a phone or a computer.
 function previewView() {
   const { course } = store.state;
   if (!lessons().length) return h("p", { class: "hint" }, t("review_look_empty"));
   const src = `${config.urls.preview}?embed=1&language=${course.editing}`;
-  const box = h("div", { class: "device device--phone" }, h("iframe", { class: "device__frame", title: t("step_preview"), src }));
-  const tools = h("div", { class: "device__tools", role: "group", "aria-label": t("step_preview") });
+  const box = h("div", { class: "device device--phone" }, h("iframe", { class: "device__frame", title: t("review_see"), src }));
+  const tools = h("div", { class: "device__tools", role: "group", "aria-label": t("review_see") });
   const pick = (name) => h("button", { type: "button", class: "chip", "aria-pressed": String(name === "phone"), onclick: () => {
     box.className = `device device--${name}`;
     tools.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.device === name)));
@@ -845,6 +853,7 @@ function publishView() {
         if (number) { published = number; draw(); announce(t("published_now", { n: number })); window.scrollTo(0, 0); stage.querySelector("h2").focus({ preventScroll: true }); }
       } }, versions.length ? field(t("publish_note"), note) : null, h("div", {}, button))));
   }
+  if (versions.length) panel.append(h("section", { class: "stack", id: "availability" }, h("h3", {}, t("step_share")), h("p", { class: "hint" }, t("stage_share_lead")), shareView()));
   if (versions.length) {
     const { backup } = store.state;
     if (backup) {
@@ -886,7 +895,7 @@ function draw() {
   bench.classList.toggle("is-translating", writingOther());
   if (view.page === "trash") stage.replaceChildren(h("h2", { tabindex: "-1" }, t("trash")));
   else drawStage(stage, view.page);
-  const body = { trash: trashView, about: aboutView, aim: aimView, assess: assessView, sources: sourcesView, preview: previewView, publish: publishView, share: shareView,
+  const body = { trash: trashView, about: aboutView, assess: assessView, review: reviewView, publish: publishView,
     structure: () => (lessons().length ? null : startView()), content: () => (lesson ? lessonView(lesson) : startView()) }[view.page]();
   outline.hidden = !["structure", "content", "trash"].includes(view.page);
   bench.classList.toggle("has-outline", !outline.hidden);
@@ -896,6 +905,12 @@ function draw() {
   drawJourney(view.page);
   drawOnward(lesson);
   if (view.page === "publish" && opened) { document.getElementById(`check-${opened}`)?.scrollIntoView({ block: "start" }); opened = null; }
+  if (wanted) { // an older address: the place inside its step where that content now lives
+    const spot = document.getElementById(wanted);
+    if (spot?.tagName === "DETAILS") spot.open = true;
+    spot?.scrollIntoView({ block: "start" });
+    wanted = null;
+  }
   const asks = null;
   const seen = lesson?.id ?? asks;
   look.follow(() => `${config.urls.preview}${seen ? `${seen}/` : ""}`);
@@ -911,7 +926,7 @@ function draw() {
 function drawOnward(lesson) {
   const at = STEPS.indexOf(stationOf(view.page));
   if (view.page === "trash") { onward.replaceChildren(stepLink("content", "step_back", "button button--line")); return; }
-  if (view.page === "structure") { onward.replaceChildren(stepLink("aim", "step_back", "onward__back"), stepLink("content", "step_on", "button button--big")); return; }
+  if (view.page === "structure") { onward.replaceChildren(stepLink("about", "step_back", "onward__back"), stepLink("content", "step_on", "button button--big")); return; }
   const all = lessons();
   const here = lesson ? all.indexOf(lesson) : -1;
   const to = (x, key, cls) => h("a", { class: cls, href: `#lesson/${x.id}` }, t(key, { name: lessonName(x) }));
@@ -929,12 +944,18 @@ function focusOn({ at, id, tool }) {
   el.scrollIntoView({ block: "center" });
 }
 
-const ALIAS = { details: "about", idea: "about", identity: "about", outline: "structure", edit: "structure", lesson: "content", lessons: "content", module: "structure", review: "sources", completion: "assess" };
+// Older addresses still arrive where their content now lives: the aim is in the first step, sources and the preview
+// in the review, sharing in the last step.
+const ALIAS = { details: "about", idea: "about", identity: "about", aim: "about", outline: "structure", edit: "structure", lesson: "content", lessons: "content",
+  module: "structure", sources: "review", preview: "review", completion: "assess", share: "publish" };
+const SPOT = { share: "availability", preview: "review-see", aim: "about-more" };
+let wanted = null;
 
 function route() {
   if (!store.state) return;
   const [word, id, block] = window.location.hash.slice(1).split("/");
   const page = ALIAS[word] ?? (STEPS.includes(word) || word === "trash" || word === "structure" ? word : firstOpen());
+  wanted = SPOT[word] ?? null;
   const before = view;
   view = { page, lesson: word === "lesson" && id ? id : before.lesson };
   if (word === "module") focusNext = { at: "module", id };

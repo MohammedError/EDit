@@ -191,42 +191,38 @@ def review_confirmed(course, draft=None):
             and found.get("digest") == digest(snapshot(course, tree(course) if draft is None else draft)))
 
 
-# The stages of writing a course, in order. The editor draws the same rule (static/studio/js/journey.js).
-STEPS = ("about", "aim", "structure", "content", "assess", "sources", "preview", "publish", "share")
+# The five steps of making a course, in order (docs/academy/studio/five-steps.md). The editor draws the same rule
+# (static/studio/js/journey.js). Arranging the outline, the sources, the preview and sharing are parts of their step.
+STEPS = ("about", "content", "assess", "review", "publish")
 STRUCTURE_CODES = {"no_lessons", "module_title", "module_empty", "lesson_title"}
 
 
 def stage_of(issue):
     code = issue["code"]
-    if code == "course_title":
+    if code in ("course_title", "course_goal"):
         return "about"
-    if code == "course_goal":
-        return "aim"
     if code in ("scoring", "pass_mark"):
         return "assess"
     if code in ("lesson_no_source", "review_unconfirmed"):
-        return "sources"
-    if code in STRUCTURE_CODES:
-        return "structure"
-    return "content"
+        return "review"
+    return "content"  # the outline and every lesson
 
 
 def steps_done(draft, issues, published, changed, shared=False):
-    """Which stages are done. A stage counts as done when nothing in it, or before it, stops publishing."""
+    """Which steps are done. A step counts as done when nothing in it, or before it, stops publishing. Sharing is
+    optional, inside the last step, so `shared` no longer decides anything (kept for callers)."""
     has_lessons = any(rows for _, rows in draft)
     left = {name: [i for i in issues if stage_of(i) == name] for name in STEPS}
     done = {}
     for name in STEPS:
-        if name in ("about", "aim"):
+        if name == "about":
             done[name] = not left[name]
-        elif name == "preview":
-            done[name] = done["sources"]
         elif name == "publish":
             done[name] = published and not changed and not issues
-        elif name == "share":
-            done[name] = done["publish"] and shared
+        elif name == "content":
+            done[name] = has_lessons and not left[name]
         else:
-            done[name] = has_lessons and not left[name] and done.get(STEPS[STEPS.index(name) - 1], True)
+            done[name] = has_lessons and not left[name] and done[STEPS[STEPS.index(name) - 1]]
     return done
 
 

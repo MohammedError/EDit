@@ -1,24 +1,25 @@
-// Eight stages from an idea to a published course. Each has its own workspace; together they make one course.
-// A stage is done when nothing in it, or before it, stops publishing (the same rule as services.steps_done).
-// Stages can be opened in any order: the rail shows the way and what is left, it never locks a stage.
+// Five steps from an idea to a published course (docs/academy/studio/five-steps.md): the course, its lessons,
+// completion and passing, review and preview, publish and share. A step is done when nothing in it, or before it,
+// stops publishing (the same rule as services.steps_done). Steps open in any order: the rail shows the way and what
+// is left, it never locks one. Arranging the outline, the sources and the preview are parts of their step, not steps.
 
 import { config, h, plural, t } from "./dom.js";
 import { load, paint } from "./artwork.js";
 import { lessonName, moduleName } from "./outline.js";
 import { find, lessons, store } from "./store.js";
 
-export const STEPS = ["about", "aim", "structure", "content", "assess", "sources", "preview", "publish", "share"];
-export const stationOf = (page) => ({ trash: "content", identity: "about", idea: "about", review: "sources" })[page] ?? page;
+export const STEPS = ["about", "content", "assess", "review", "publish"];
+export const stationOf = (page) => ({ trash: "content", structure: "content", identity: "about", idea: "about", aim: "about",
+  sources: "review", preview: "review", share: "publish" })[page] ?? page;
 const HOME = Object.fromEntries(STEPS.map((name) => [name, `#${name}`]));
 const STRUCTURE = new Set(["no_lessons", "module_title", "module_empty", "lesson_title"]);
 
 export function stepOf(issue) {
   const { code } = issue;
-  if (code === "course_title") return "about";
-  if (code === "course_goal") return "aim";
+  if (code === "course_title" || code === "course_goal") return "about";
   if (code === "scoring" || code === "pass_mark") return "assess";
-  if (code === "lesson_no_source" || code === "review_unconfirmed") return "sources";
-  if (STRUCTURE.has(code)) return "structure";
+  if (code === "lesson_no_source" || code === "review_unconfirmed") return "review";
+  if (STRUCTURE.has(code)) return "content";
   return "content";
 }
 
@@ -28,14 +29,12 @@ export function progress() {
   const left = Object.fromEntries(STEPS.map((name) => [name, issues.filter((i) => stepOf(i) === name)]));
   const done = {};
   STEPS.forEach((name, n) => {
-    if (name === "about" || name === "aim") done[name] = !left[name].length;
-    else if (name === "preview") done[name] = done.sources;
+    if (name === "about") done[name] = !left[name].length;
     else if (name === "publish") done[name] = versions.length > 0 && !changed && !issues.length;
-    else if (name === "share") done[name] = done.publish && Boolean(store.state.opening?.open || store.state.opening?.library);
-    else done[name] = hasLessons && !left[name].length && (n === 0 || done[STEPS[n - 1]]);
+    else done[name] = hasLessons && !left[name].length && (n === 1 || done[STEPS[n - 1]]);
   });
-  // A stage nobody could have started yet is "later", never an error: nobody is told off for what they have not begun.
-  const begun = { about: true, aim: true, structure: true, content: hasLessons, assess: hasLessons, sources: hasLessons, preview: hasLessons, publish: hasLessons, share: versions.length > 0 };
+  // A step nobody could have started yet is "later", never an error: nobody is told off for what they have not begun.
+  const begun = { about: true, content: true, assess: hasLessons, review: hasLessons, publish: hasLessons };
   return STEPS.map((name) => ({ name, left: begun[name] ? left[name] : [], done: done[name], begun: begun[name] }));
 }
 
@@ -58,7 +57,7 @@ const tick = () => {
   return svg;
 };
 
-// The rail: eight stages, each with its number, its name and whether it is done, has something left, or comes later.
+// The rail: five steps, each with its number, its name and whether it is done, has something left, or comes later.
 const nav = document.getElementById("journey");
 export function drawJourney(current) {
   const here = stationOf(current);
@@ -78,7 +77,7 @@ export function drawJourney(current) {
   paintCourse(steps.filter((s) => s.done).length);
 }
 
-// The course's artwork in the header fills by one eighth for each stage that is done.
+// The course's artwork in the header fills by one fifth for each step that is done.
 const art = document.getElementById("art");
 let shown = null;
 async function paintCourse(done) {
@@ -102,7 +101,7 @@ export function drawStage(stage, current) {
   const here = stationOf(current);
   const n = STEPS.indexOf(here);
   const { left } = progress()[n];
-  const rows = ["publish", "sources", "share"].includes(here) ? [] : left.slice(0, 3);
+  const rows = ["publish", "review"].includes(here) ? [] : left.slice(0, 3);
   stage.replaceChildren(...[
     h("h2", { tabindex: "-1" }, t(`step_${here}`)),
     t(`stage_${here}_lead`) ? h("p", { class: "stage__lead" }, t(`stage_${here}_lead`)) : null,
