@@ -983,6 +983,11 @@ html[data-motion="less"] .ring { animation: none; }
   padding-inline: var(--s5);
   font-size: var(--text-sm);
 }
+@media (max-width: 420px) {
+  .theme--wide .theme__choice {
+    padding-inline: var(--s3);
+  }
+}
 /* The switch itself: the page cross fades instead of sliding (tokens.css, View transitions). */
 :root[data-switching]::view-transition-old(root),
 :root[data-switching]::view-transition-new(root) {

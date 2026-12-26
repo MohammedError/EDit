@@ -210,9 +210,12 @@
     padding-inline-start: var(--s2);
   }
 
+  /* The name wraps onto two short lines rather than being cut mid word beside the account menu. */
   .app-bar .lockup__words strong {
-    overflow: hidden;
     font-size: var(--text-sm);
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: normal;
   }
 
   .app-bar .lockup__words .lockup__tagline {

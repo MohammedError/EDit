@@ -1,10 +1,10 @@
-{% extends "courses/learner/base.html" %}{% load static studio %}
+{% extends "courses/learner/base.html" %}{% load static studio l10n %}
 {% block title %}{% if done %}{{ t.l_summary }}{% else %}{{ t.l_left_title }}{% endif %}{% endblock %}
 {% block learner %}
 <main class="summary" id="main">
   {% if done and passed %}
   {# Passed: the unveiling (learner.js). The painting hangs framed under a veil with its wall label; the result itself is never behind the veil #}
-  <section class="finale stage-night art--{{ art }}{% if unveil.veiled %} is-veiled{% endif %}" data-unveil="{{ unveil.url }}" data-before="{{ unveil.before }}"{% if unveil.sound %} data-sound{% endif %}>
+  <section class="finale stage-night art--{{ art }}{% if unveil.veiled %} is-veiled{% endif %}" data-unveil="{{ unveil.url }}" data-before="{{ unveil.before|unlocalize }}"{% if unveil.sound %} data-sound{% endif %}>
     <figure class="unveil">
       <div class="unveil__frame">
         <div class="finale__art art" data-art-of="{{ course.id }}" aria-hidden="true">{% if unveil.veiled %}{% artwork art unveil.before live=True %}{% else %}{% artwork art 1 live=True %}{% endif %}</div>

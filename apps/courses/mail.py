@@ -227,6 +227,25 @@ COMMON = {
 }
 
 
+# The certificate email as a recognition: the finished painting hung on the night stage with its wall label, then the
+# certificate itself (attached) and how anyone can check it. Same facts as the result page, nothing invented.
+RECOGNITION = {
+    "ar": {"kicker": "شهادة إتمام", "heading": "تهانينا {name}", "heading_plain": "تهانينا",
+           "lead": "أتممت دورة {title}\nوأضفت إلى مجموعتك لوحة جديدة",
+           "by": "أنجزها {holder}", "when": "اكتملت في {date}", "place": "اللوحة {ordinal} في مجموعتك",
+           "place_n": "اللوحة رقم {n} في مجموعتك",
+           "ordinals": "الأولى الثانية الثالثة الرابعة الخامسة السادسة السابعة الثامنة التاسعة العاشرة",
+           "body": "شهادتك مرفقة بهذه الرسالة بصيغة PDF\nوتجدها أيضا في صفحة الدورة متى احتجتها",
+           "button": "عرض شهادتك في الأكاديمية", "art": "لوحة دورة {title} مكتملة"},
+    "en": {"kicker": "Certificate of completion", "heading": "Congratulations {name}", "heading_plain": "Congratulations",
+           "lead": "You have completed {title}\nAnd added a new painting to your collection",
+           "by": "Completed by {holder}", "when": "Completed on {date}", "place": "The {ordinal} painting in your collection",
+           "place_n": "Painting number {n} in your collection",
+           "ordinals": "first second third fourth fifth sixth seventh eighth ninth tenth",
+           "body": "Your certificate is attached to this email as a PDF\nYou can also find it on the course page whenever you need it",
+           "button": "View your certificate in the Academy", "art": "The finished painting of {title}"},
+}
+
 KICKER = {
     "ar": {"account": "حسابك في الأكاديمية", "passed": "شهادتك", "admin": "إدارة الأكاديمية", "course": "دورة مخصصة لك"},
     "en": {"account": "Your Academy account", "passed": "Your certificate", "admin": "Academy administration", "course": "A course for you"},
@@ -305,6 +324,47 @@ def personal_course(course, employee, language, *, required, due, note):
     return rendered
 
 
+def exhibit_url(name, language):
+    """The course painting in its true proportion, read in the direction of the text (scripts/build_email_assets.py)."""
+    return asset_url(f"exhibit-{covers.known(name) or covers.NAMES[0]}-{'rtl' if language == 'ar' else 'ltr'}.png")
+
+
+def recognition(certificate, employee, language):
+    """The certificate email: subject and the after line as before, the rest a small exhibition of the finished painting."""
+    from . import certificates
+    from .models import Enrollment
+
+    language = "en" if language == "en" else "ar"
+    words, common, old = RECOGNITION[language], COMMON[language], COPY["course_passed"][language]
+    enrollment = certificate.enrollment
+    place = Enrollment.objects.filter(employee=enrollment.employee, passed_at__isnull=False,
+                                      passed_at__lte=enrollment.passed_at or certificate.completed_at).count() or 1
+    ordinals = words["ordinals"].split()
+    name = employee.first_name if employee else ""
+    title = certificate.title
+    context = {
+        "lang": language, "dir": "rtl" if language == "ar" else "ltr", "align": "right" if language == "ar" else "left",
+        "start": "right" if language == "ar" else "left",
+        "font": "'Segoe UI',Tahoma,Arial,sans-serif" if language == "ar" else "'Segoe UI',Helvetica,Arial,sans-serif",
+        "serif": "'Sakkal Majalla','Traditional Arabic','Times New Roman',serif" if language == "ar" else "Georgia,'Times New Roman',serif",
+        "subject": " ".join(old["subject"].format(title=title).split()),
+        "kicker": words["kicker"], "heading": words["heading"].format(name=name) if name else words["heading_plain"],
+        "lead": words["lead"].format(title=title), "title": title,
+        "by": words["by"].format(holder=certificate.holder_name), "when": words["when"].format(date=_day(certificate.completed_at, language)),
+        "place": words["place"].format(ordinal=ordinals[place - 1]) if place <= len(ordinals) else words["place_n"].format(n=place),
+        "body": words["body"], "number_label": common["number"], "number": certificates.shown(certificate.public_id),
+        "button": words["button"], "url": public_url(reverse("learn:summary", args=[enrollment.course_id])),
+        "after": old["after"], "link_note": common["link"], "sign": common["sign"], "contact": common["contact"],
+        "why": common["why"], "academy": common["academy"], "tagline": common["tagline"],
+        "logo": asset_url("logo.png"), "logo_alt": LOGO_ALT[language],
+        "art": exhibit_url(certificate.art, language), "art_alt": words["art"].format(title=title),
+    }
+    context["preheader"] = " ".join(f"{context['lead']} {context['by']}".split())[:180]
+    html = render_to_string("emails/academy/recognition.html", context)
+    text = render_to_string("emails/academy/recognition.txt", context)
+    return RenderedEmail(context["subject"], text.strip() + "\n", html, language), context["preheader"]
+
+
 def build(email):
     """The certificate notice for the outbox worker. Rows of kinds the Academy no longer sends are cancelled."""
     from apps.outbox.render import Cancel, Message
@@ -318,12 +378,7 @@ def build(email):
         certificate = CourseCertificate.objects.select_related("enrollment").filter(public_id=email.options.get("certificate")).first()
         if certificate is None or certificate.status != CourseCertificate.Status.VALID:
             raise Cancel("certificate_not_valid")
-        common = COMMON[language]
-        rendered, preheader = compose(
-            email.kind, language, name=name, url=public_url(reverse("learn:summary", args=[certificate.enrollment.course_id])),
-            values={"title": certificate.title}, art=common["art_full"], art_name=certificate.art,
-            facts=[(common["course"], certificate.title, ""), (common["holder"], certificate.holder_name, ""), (common["completed"], _day(certificate.completed_at, language), ""),
-                   (common["number"], certificates.shown(certificate.public_id), "ltr")])
+        rendered, preheader = recognition(certificate, employee, language)
         return Message(rendered, preheader, [(f"certificate-{certificate.public_id}.pdf", certificates.render(certificate), "application/pdf")])
 
     if email.kind == "personal_course":
