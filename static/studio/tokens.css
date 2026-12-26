@@ -52,7 +52,7 @@
 }
 
 :root {
-  color-scheme: light dark; /* "system": the device decides; data-theme on the html element can fix either one */
+  color-scheme: light; /* light dark where light-dark() exists (below): "system" lets the device decide */
 
   /* ---- Colour ---- */
   /* Surfaces: the page is white; a quiet band is a navy tint so greys belong to the brand. */
@@ -153,17 +153,20 @@
    the paintings so actions stay visible, the red lifted until small text reads, and occasions lit from above.
    The choice is the server's (apps/core/theme.py): data-theme fixes the scheme, "system" leaves it to the device.
    A browser without light-dark() keeps the light values above. Contrast of every pair: scripts/build_design_rationale.py */
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
 :root {
   --stage-glow: rgb(255 255 255 / 0.05);
   --logo-dome: #0d4170;
 }
 @supports (color: light-dark(#fff, #000)) {
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
   :root {
     --paper: light-dark(#ffffff, #0c1724);
     --surface: light-dark(#ffffff, #111f2e);

@@ -347,6 +347,7 @@ if (stage) {
     const veil = stage.querySelector(".unveil__veil");
     if (stage.hasAttribute("data-sound")) chime(); // inside the press itself, as browsers require
     stage.classList.remove("is-veiled");
+    label.focus({ preventScroll: true }); // the pressed button goes away: focus moves to what is being revealed
     if (calm() || !veil) {
       paint(svg, 1, { from: before });
       if (veil) veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }).finished.then(settle, settle);

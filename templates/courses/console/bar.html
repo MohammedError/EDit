@@ -8,9 +8,9 @@
     <a href="{% url 'studio:courses' %}"{% if section == 'courses' %} aria-current="page"{% endif %}>{{ t.section_courses }}</a>
     <a href="{% url 'studio:individual' %}"{% if section == 'individual' %} aria-current="page"{% endif %}>{{ t.section_individual }}</a>
   </nav>
+  <div class="console__theme">{% include "includes/theme.html" %}</div>
   <div class="console__me">
     {% include "courses/language.html" %}
-    {% include "includes/theme.html" %}
     <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form>
   </div>
 </header>

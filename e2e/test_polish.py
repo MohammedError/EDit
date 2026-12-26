@@ -103,3 +103,28 @@ def test_the_unveiling_respects_less_motion(browser, server):  # noqa: F811
     expect(page.locator(".unveil__veil")).to_have_count(0, timeout=1500)  # the veil simply goes
     expect(page.locator(".label")).to_be_focused()
     learner.done()
+
+
+@pytest.mark.parametrize("language", ["ar", "en"])
+def test_a_dark_device_gets_dark_pages_that_pass_axe(browser, server, language):  # noqa: F811
+    """No choice made: the device's dark setting alone (emulated) themes the sign in page, the certificate check and
+    the Creation Center, and each passes axe."""
+    from test_studio import Author
+
+    context = browser.new_context(color_scheme="dark", reduced_motion="reduce", viewport={"width": 1440, "height": 900})
+    context.add_cookies([{"name": "academy_language", "value": language, "url": server}])
+    page = context.new_page()
+    for address in ("/accounts/login/", "/check/"):
+        page.goto(server + address)
+        expect(page.locator("html")).to_have_attribute("data-theme", "system")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(12, 23, 36)"  # the dark wall
+        scan(page, f"{language} {address} dark device")
+    context.close()
+    author = Author(browser, server, f"night-{language}", language)
+    author.page.emulate_media(color_scheme="dark")
+    author.sign_in()
+    for address in ("/studio/", "/studio/courses/"):
+        author.page.goto(server + address)
+        assert author.page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(12, 23, 36)"
+        scan(author.page, f"{language} {address} dark device")
+    author.done()

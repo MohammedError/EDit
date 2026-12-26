@@ -396,7 +396,7 @@ def _unveiling(request, enrollment, standing, t, certificate):
     begun, waiting, _ = learning.courses_of(request.employee)
     open_courses = set(learning.library().values_list("id", flat=True)) - {e.course_id for e in begun}
     unfinished = [e for e in begun if not e.passed_at]
-    name = certificate.holder_name if certificate else request.user.get_full_name() or request.employee.first_name
+    name = certificate.holder_name if certificate else request.employee.full_name or request.employee.first_name
     return {
         "veiled": enrollment.unveiled_at is None,
         "url": reverse("learn:unveil", args=[enrollment.course_id]),
@@ -415,10 +415,12 @@ def _unveiling(request, enrollment, standing, t, certificate):
 def unveil(request, course_id):
     """The employee unveiled their painting: kept once, so the ceremony waits for them on any device until it happens."""
     _, enrollment = learning.find(request.employee, course_id)
-    if enrollment is not None and enrollment.passed_at and enrollment.unveiled_at is None:
+    unveiled = False
+    if enrollment is not None and enrollment.passed_at:
         Enrollment.objects.filter(pk=enrollment.pk, unveiled_at__isnull=True).update(unveiled_at=timezone.now())
+        unveiled = True
     if request.headers.get("Accept", "").startswith("application/json"):
-        return JsonResponse({"unveiled": True})
+        return JsonResponse({"unveiled": unveiled})
     return redirect("learn:summary", course_id)
 
 

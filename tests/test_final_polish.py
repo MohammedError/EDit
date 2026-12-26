@@ -149,3 +149,53 @@ def test_the_new_words_carry_no_punctuation(table):
     assert len(keys) >= 20
     for key in keys:
         assert not re.search(r"[.,:;!?\"'()\-–—…«»،؛؟]", table[key].replace("{name}", "").replace("{ordinal}", "").replace("{n}", "")), key
+
+
+# ---- What the independent code review asked to be held by tests ----------------------------------------------------
+
+def test_the_new_actions_refuse_a_post_without_its_csrf_token(taker):  # noqa: F811
+    from django.test import Client
+
+    taker.finish()
+    strict = Client(enforce_csrf_checks=True)
+    strict.force_login(taker.employee.user)
+    for url, data in ((reverse("set_theme"), {"theme": "dark"}), (reverse("set_sound"), {"sound": "on"}),
+                      (reverse("learn:unveil", args=[taker.draft.course.pk]), {})):
+        assert strict.post(url, data).status_code == 403, url
+    assert taker.enrollment.unveiled_at is None
+
+
+def test_no_one_unveils_another_persons_painting(client, taker):  # noqa: F811
+    taker.finish()
+    other = person("salem")
+    client.force_login(other.user)
+    response = client.post(reverse("learn:unveil", args=[taker.draft.course.pk]), HTTP_ACCEPT="application/json")
+    assert response.status_code in (200, 302) and response.json() == {"unveiled": False}
+    assert taker.enrollment.unveiled_at is None
+
+
+def test_the_new_columns_keep_a_database_default_so_a_rollback_keeps_working():
+    from apps.courses.models import Enrollment as E
+
+    fields = {f.name: f for f in User._meta.get_fields()}
+    plain = lambda d: getattr(d, "value", d)  # noqa: E731 (a Value expression or the plain default, by Django version)
+    assert plain(fields["theme"].db_default) == "system" and plain(fields["celebration_sound"].db_default) is False
+    assert E._meta.get_field("unveiled_at").null
+
+
+def test_the_device_setting_chosen_on_the_account_holds_on_every_device(client, db):
+    reader = person("amal")
+    client.force_login(reader.user)
+    client.cookies[COOKIE] = "dark"  # what this device was set to before
+    client.post(reverse("set_theme"), {"theme": "system"})
+    other = type(client)()
+    other.force_login(reader.user)
+    other.cookies[COOKIE] = "dark"
+    assert 'data-theme="system"' in other.get(reverse("learn:home")).content.decode()
+
+
+def test_reading_a_lesson_again_ends_the_welcome_back(taker):  # noqa: F811
+    taker.see(taker.draft.first)
+    Enrollment.objects.filter(pk=taker.enrollment.pk).update(last_activity_at=timezone.now() - datetime.timedelta(days=40))
+    taker.see(taker.draft.first)  # a visit, no answer
+    assert AR["greet_back"].replace("{name}", taker.employee.first_name) not in taker.client.get(reverse("learn:home")).content.decode()

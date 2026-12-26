@@ -7,7 +7,7 @@
   top: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: var(--s6);
   padding: var(--s3) clamp(var(--s4), 4vw, var(--s7));
@@ -75,6 +75,13 @@
     grid-row: 1;
     grid-column: 2;
     gap: var(--s2);
+  }
+  /* The appearance gets its own row under the places, so the first row keeps to the screen. */
+  .console__theme {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-block: var(--s2);
   }
 }
 .console__me {
@@ -324,7 +331,7 @@
 
 @media (max-width: 860px) {
   .console {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     gap: var(--s3);
   }
   .console__nav {

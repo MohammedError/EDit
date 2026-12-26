@@ -18,8 +18,7 @@ SCHEME = {"system": "light dark", "light": "light", "dark": "dark"}
 def chosen(request):
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and getattr(user, "theme", "") in THEMES:
-        if user.theme != "system":
-            return user.theme
+        return user.theme  # the account decides, "the device itself" included, on every device
     found = request.COOKIES.get(COOKIE, "")
     return found if found in THEMES else "system"
 
