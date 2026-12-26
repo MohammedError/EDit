@@ -119,6 +119,7 @@ def test_from_opening_to_passing(browser, server, language):  # noqa: F811
     desk.goto(f"{server}/studio/courses/{course}/#share")  # the availability step of the published course
     expect(desk.locator(".share__row")).to_have_count(0)  # nobody yet
     scan(desk, f"{language} availability with nobody")
+    desk.locator(".share__extras summary").click()  # the due date and the note are folded until wanted
     desk.locator(".share input[name=due]").fill("2035-05-20")  # every employee and required are the defaults
     scan(desk, f"{language} availability")
     shot(desk, f"learn-{language}-assign")

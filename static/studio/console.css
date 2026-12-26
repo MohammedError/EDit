@@ -409,3 +409,22 @@
     inset-inline: var(--s2);
   }
 }
+
+/* The optional parts of making a course available, folded under one line each. */
+.share__extras,
+.share__again {
+  border-block: var(--rule);
+}
+.share__extras > summary,
+.share__again > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 48px;
+  color: var(--navy);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+.share__extras[open] > .stack,
+.share__again[open] > section {
+  padding-block: var(--s3) var(--s5);
+}

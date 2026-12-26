@@ -83,6 +83,7 @@ def test_a_decision_is_answered_in_one_short_sequence(browser, server):  # noqa:
     form.locator(".button").click()
     expect(form.locator(".result")).to_have_attribute("data-passed", "false")
     expect(form.locator(".choice[data-mark=wrong]")).to_have_count(1)  # the stem along its edge turns red, in words too
+    expect(form.locator(".choice[data-mark=wrong]")).to_have_css("background-color", "rgb(248, 233, 232)")  # red, not the chosen navy
     assert page.evaluate(done) == "1"  # the lesson's one activity is answered: its part of the line is full
     form.locator(".button").click()  # try again
     form.locator(".choice").nth(1).click()

@@ -129,6 +129,27 @@ def test_the_course_in_progress_is_not_repeated_in_the_library(client):
     assert home.content.decode().count(f'data-art-of="{draft.course.pk}"') == 1
 
 
+
+def test_a_completed_course_is_not_repeated_in_the_library_and_a_finished_library_says_so(client):
+    from django.utils import timezone
+
+    from apps.courses.models import Enrollment
+    from apps.courses.strings import AR
+
+    admin = User.objects.create_superuser(email="root@example.test", password="Long-enough-pass-1")
+    draft = Draft(admin)
+    draft.publish()
+    sharing.open_library(admin, draft.course.pk, True)
+    reader = person("omar")
+    client.force_login(reader.user)
+    client.get(reverse("learn:lesson", args=[draft.course.pk, draft.first]))
+    now = timezone.now()
+    Enrollment.objects.filter(employee=reader, course=draft.course).update(completed_at=now, passed_at=now, score=100)
+    home = client.get(reverse("learn:home"))
+    assert str(draft.course.pk) not in [row["id"] for row in home.context["library"]]
+    assert str(draft.course.pk) in [row["id"] for row in home.context["done"]]
+    assert AR["lib_all_done"].split("\n")[0] in home.content.decode()
+
 # ---- Pictures and styles ------------------------------------------------------------------------------------------
 
 def test_a_picture_not_painted_yet_is_still_a_whole_composition():

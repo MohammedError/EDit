@@ -60,8 +60,37 @@ fit (see `research/htb-academy.md`), sign up flow and per field sign in errors d
 | Every static reference in the production manifest | automated | `scripts/check_static_references.py` after collectstatic with production settings |
 | Contrast of every token pair incl. night stage | automated | `scripts/build_design_rationale.py` refuses a pair below its threshold |
 
+## Final pass (26 December 2026, branch `refoundation/final`)
+
+The owner asked for one last walk through the whole product and for the four rewritten courses to be properly prepared
+in the Creation Center; "I trust your judgment on the remaining decisions" answered the open question above, read as
+approval to load v3 into the live database as drafts, never to publish them.
+
+What the walk found and changed:
+
+| Found | Change |
+|---|---|
+| A wrong answer showed the navy "chosen" style, not the red "wrong" one | mark rules outrank the chosen rule (`learn.css`), asserted in `e2e/test_motion.py` |
+| A completed course was listed again in the library | the library excludes completed courses; a finished library says so (`lib_all_done`), unit test added |
+| The publish and share step showed every option at once | due date and note fold under one line; once a course is available, making it available another way folds too |
+| The Arabic verdict and file size line used the mono face | added to the Arabic exception list with the other labels |
+| The card's new entry was bold throughout | only the rule, its last line, is bold |
+| Emails kept 8 to 14 px corners and a pill label | 2 px corners and a red ruled label, as in the product |
+
+The v3 experiences, authored through the Creation Center operations by `scripts/replica/prepare_v3_experiences.py`:
+the growing card on Security lessons 1 to 7; five of the eight channel maps the owner approved in v2, carried only where
+v3 kept the question word for word (same situation, same answers under the same keys), so their routes and channel names
+still hold; and the improving draft on every Marketing practice draft. The three other v2 maps sat on questions the
+rewrite replaced, and the one comparison needed two notices in a lesson, which v3 no longer has; neither is re-invented.
+Devices and AI had only retired kinds in v2 and gain nothing. 13 lessons, 34 parts; experience gate 64 pages, 0 failures.
+
+Loading: `scripts/replica/load_v3_drafts.py` refuses unless every draft equals its last published version, builds the
+four drafts with `NEXT_VERSION`, authors the experiences and checks that no existing experience or version changed, all
+in one transaction. Rehearsed on a fresh copy of production course content: drafts equal, four built, 13 experiences
+added, 30 existing unchanged, 16 versions unchanged, every count identical, a second run refused, the drafts invisible to
+employees (the course page links the 9 published lessons and none of the draft) and visible in the author preview.
+
 ## Next actions
 
-1. The owner's one step: decide whether v3 is loaded into the live database as drafts (an exception to CLAUDE.md),
-   then confirm the six checks and publish each course.
-2. Re-author the card, the draft and the channel map on v3 lessons once v3 is published.
+1. The owner confirms the six review checks of each course in the Creation Center and publishes it. Learners already
+   in a course stay on their version until someone moves them; experiences on the new lessons appear with publishing.

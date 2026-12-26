@@ -588,6 +588,7 @@ function shareView() {
     return data;
   };
   let mode = "general";
+  let againOpen = false; // once the author opens "make it available another way", it stays open while they work in it
   const draw = (share, message) => {
     if (store.state.opening) { store.state.opening.library = share.library; store.state.opening.open = share.assignments.length > 0; drawJourney(view.page); }
     const now = h("section", { class: "stack" }, h("h3", {}, t("share_now")),
@@ -611,15 +612,21 @@ function shareView() {
     }
     const pick = (value, key) => h("label", { class: "purpose" }, h("input", { type: "radio", name: "share-kind", checked: mode === value, onchange: () => { mode = value; draw(share); } }),
       h("span", {}, h("strong", {}, t(`share_${key}`)), h("span", {}, t(`share_${key}_about`))));
-    box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now,
-      h("section", { class: "stack" }, h("h3", {}, t("share_kind")), h("div", { class: "purposes__grid purposes__grid--two" }, pick("general", "general"), pick("personal", "personal")),
-        mode === "general" ? generalForm(share) : personalForm(share))].filter(Boolean));
+    const how = h("section", { class: "stack" }, h("h3", {}, t("share_kind")), h("div", { class: "purposes__grid purposes__grid--two" }, pick("general", "general"), pick("personal", "personal")),
+      mode === "general" ? generalForm(share) : personalForm(share));
+    // Already available: making it available again is a second, rarer task, folded under one line until it is wanted.
+    const shared = share.library || share.assignments.length > 0;
+    const again = shared ? h("details", { class: "share__again", open: againOpen || undefined, ontoggle: (e) => { againOpen = e.currentTarget.open; } },
+      h("summary", {}, t("share_again")), how) : how;
+    box.replaceChildren(...[message ? h("p", { class: "wrong", role: "alert" }, message) : null, now, again].filter(Boolean));
   };
   const act = async (body) => { try { last = (await call(body)).share; draw(last); } catch (error) { draw(last, error.message); } };
   let last = null;
   const status = (name, about) => h("label", { class: "purpose" }, h("input", { type: "radio", name: "share-status", value: name, checked: name === "required" }), h("span", {}, h("strong", {}, t(`share_${name}`)), h("span", {}, t(about))));
-  const extras = () => [field(t("share_due"), h("input", { class: "input", type: "date", name: "due", min: new Date().toISOString().slice(0, 10) }), t("share_due_hint")),
-    field(t("share_note"), h("textarea", { class: "input", name: "note", rows: 2, maxlength: 400 }), t("share_note_hint"))];
+  // A due date and a note are optional: folded under one line, so the step asks only who and whether it is required.
+  const extras = () => [h("details", { class: "share__extras" }, h("summary", {}, t("share_extras")), h("div", { class: "stack" },
+    field(t("share_due"), h("input", { class: "input", type: "date", name: "due", min: new Date().toISOString().slice(0, 10) }), t("share_due_hint")),
+    field(t("share_note"), h("textarea", { class: "input", name: "note", rows: 2, maxlength: 400 }), t("share_note_hint"))))];
   const read = (form) => ({ required: form.querySelector("[name=share-status]:checked")?.value !== "optional", due_on: form.querySelector("[name=due]").value, note: form.querySelector("[name=note]").value });
   const langNote = (share, people) => {
     const away = people.filter((p) => !share.ready.includes(p.language));

@@ -39,7 +39,7 @@
 <table role="presentation" class="dm-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef2f6" style="background:#eef2f6;">
 <tr><td class="outer" align="center" style="padding:32px 12px;">
 
-  <table role="presentation" class="sheet dm-sheet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" dir="{{ dir }}" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dde5ec;border-radius:14px;overflow:hidden;">
+  <table role="presentation" class="sheet dm-sheet" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" dir="{{ dir }}" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #dde5ec;border-radius:2px;overflow:hidden;">
     <!-- The brand's two colours, as in the symbol -->
     <tr><td style="padding:0;line-height:0;font-size:0;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -51,7 +51,7 @@
     <!-- The official logo, linked from the site over HTTPS; its words are in the alt text for apps that hold pictures back -->
     <tr><td align="center" style="padding:30px 24px 6px 24px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-        <td align="center" bgcolor="#ffffff" style="background:#ffffff;border-radius:12px;padding:6px;">
+        <td align="center" bgcolor="#ffffff" style="background:#ffffff;border-radius:2px;padding:6px;">
           <img src="{{ logo }}" width="132" height="132" alt="{{ logo_alt }}" style="display:block;width:132px;height:132px;border:0;font-family:{{ font }};font-size:18px;line-height:24px;font-weight:700;color:#0d4170;">
         </td>
       </tr></table>
@@ -65,7 +65,7 @@
     {% if art %}<tr><td style="padding:24px 0 0 0;line-height:0;font-size:0;"><img src="{{ art }}" width="600" height="250" alt="{{ art_alt }}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;background:#eef2f6;"></td></tr>{% endif %}
 
     <tr><td class="pad dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:28px 44px 4px 44px;font-family:{{ font }};text-align:{{ align }};">
-      {% if kicker %}<p style="margin:0 0 16px 0;font-family:{{ font }};font-size:13px;line-height:18px;"><span class="dm-panel" style="display:inline-block;background:#edf2f6;border-radius:999px;padding:5px 14px;font-weight:700;color:#0d4170;">{{ kicker }}</span></p>{% endif %}
+      {% if kicker %}<p style="margin:0 0 16px 0;font-family:{{ font }};font-size:13px;line-height:18px;"><span style="display:inline-block;border-{% if dir == 'rtl' %}right{% else %}left{% endif %}:2px solid #be202f;padding-{% if dir == 'rtl' %}right{% else %}left{% endif %}:10px;font-weight:700;color:#0d4170;">{{ kicker }}</span></p>{% endif %}
       {% if hello %}<p style="margin:0 0 8px 0;font-size:17px;line-height:28px;color:#10263d;">{{ hello|linebreaksbr }}</p>{% endif %}
       <h1 class="heading" style="margin:0 0 16px 0;font-size:27px;line-height:38px;font-weight:800;color:#10263d;">{{ heading|linebreaksbr }}</h1>
       {% if lead %}<p style="margin:0 0 12px 0;font-size:17px;line-height:29px;color:#10263d;">{{ lead|linebreaksbr }}</p>{% endif %}
@@ -74,7 +74,7 @@
 
     {% if steps %}
     <tr><td class="pad" style="padding:14px 44px 0 44px;">
-      <table role="presentation" class="dm-panel" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f8fa" dir="{{ dir }}" style="background:#f5f8fa;border-radius:12px;">
+      <table role="presentation" class="dm-panel" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f8fa" dir="{{ dir }}" style="background:#f5f8fa;border-radius:2px;">
         <tr><td colspan="2" class="dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:18px 22px 6px 22px;font-family:{{ font }};font-size:15px;line-height:22px;font-weight:700;color:#0d4170;text-align:{{ align }};">{{ steps_title }}</td></tr>
         {% for step in steps %}<tr>
           <td width="34" valign="top" dir="{{ dir }}" align="{{ align }}" style="padding-top:14px;padding-{% if dir == 'rtl' %}right{% else %}left{% endif %}:22px;line-height:0;font-size:0;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:{% if forloop.last %}#be202f{% else %}#0d4170{% endif %};">&nbsp;</span></td>
@@ -104,21 +104,21 @@
     <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 4px 44px;font-family:{{ font }};text-align:{{ align }};">
       <p class="dm-soft" style="margin:0 0 10px 0;font-size:14px;line-height:22px;color:#4a5d72;">{{ code_label }}</p>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="{{ align }}"><tr>
-        <td class="dm-panel" bgcolor="#f5f8fa" dir="ltr" align="center" style="background:#f5f8fa;border:1px solid #d5dee7;border-radius:10px;padding:14px 22px 14px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:34px;line-height:40px;font-weight:700;letter-spacing:10px;color:#0d4170;">{{ code }}</td>
+        <td class="dm-panel" bgcolor="#f5f8fa" dir="ltr" align="center" style="background:#f5f8fa;border:1px solid #d5dee7;border-radius:2px;padding:14px 22px 14px 32px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:34px;line-height:40px;font-weight:700;letter-spacing:10px;color:#0d4170;">{{ code }}</td>
       </tr></table>
     </td></tr>
     {% elif url %}
     <!-- One button, drawn for Outlook as VML so it stays a button there too -->
     <tr><td class="pad" dir="{{ dir }}" align="{{ align }}" style="padding:26px 44px 4px 44px;text-align:{{ align }};">
       <table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" align="{{ align }}" dir="{{ dir }}"><tr>
-        <td align="center" bgcolor="#0d4170" style="background:#0d4170;border-radius:8px;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ url }}" style="height:52px;v-text-anchor:middle;width:300px;" arcsize="15%" strokecolor="#0d4170" fillcolor="#0d4170"><center style="color:#ffffff;font-family:{{ font }};font-size:16px;font-weight:bold;">{{ button }}</center></v:roundrect><![endif]--><!--[if !mso]><!--><a href="{{ url }}" target="_blank" style="display:inline-block;padding:16px 40px;border:1px solid #0d4170;border-radius:8px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">{{ button }}</a><!--<![endif]--></td>
+        <td align="center" bgcolor="#0d4170" style="background:#0d4170;border-radius:2px;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ url }}" style="height:52px;v-text-anchor:middle;width:300px;" arcsize="4%" strokecolor="#0d4170" fillcolor="#0d4170"><center style="color:#ffffff;font-family:{{ font }};font-size:16px;font-weight:bold;">{{ button }}</center></v:roundrect><![endif]--><!--[if !mso]><!--><a href="{{ url }}" target="_blank" style="display:inline-block;padding:16px 40px;border:1px solid #0d4170;border-radius:2px;font-family:{{ font }};font-size:16px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">{{ button }}</a><!--<![endif]--></td>
       </tr></table>
     </td></tr>
     {% endif %}
     {% if expires %}<tr><td class="pad dm-soft" dir="{{ dir }}" align="{{ align }}" style="padding:12px 44px 0 44px;font-family:{{ font }};font-size:14px;line-height:22px;color:#4a5d72;text-align:{{ align }};">{{ expires|linebreaksbr }}</td></tr>{% endif %}
 
     {% if safety %}<tr><td class="pad" style="padding:22px 44px 0 44px;">
-      <table role="presentation" class="dm-panel" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f8fa" dir="{{ dir }}" style="background:#f5f8fa;border-radius:10px;"><tr>
+      <table role="presentation" class="dm-panel" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f8fa" dir="{{ dir }}" style="background:#f5f8fa;border-radius:2px;"><tr>
         <td width="4" bgcolor="#0d4170" style="background:#0d4170;font-size:0;line-height:0;">&nbsp;</td>
         <td class="dm-text" dir="{{ dir }}" align="{{ align }}" style="padding:14px 18px;font-family:{{ font }};font-size:14px;line-height:23px;color:#10263d;text-align:{{ align }};">{{ safety|linebreaksbr }}</td>
       </tr></table>

@@ -44,6 +44,9 @@
   </section>
   {% elif not library_any and not focus and not done %}
   <section class="part"><div class="part__head"><h2>{{ frame.lib_title }}</h2></div><p class="empty">{{ frame.lib_empty }}</p></section>
+  {% elif done and not focus and not required and not optional %}
+  {# Everything in the library is finished: said once, quietly, instead of listing the same courses twice #}
+  <section class="part"><div class="part__head"><h2>{{ frame.lib_title }}</h2></div><p class="empty">{{ frame.lib_all_done }}</p></section>
   {% endif %}
 
   {% if done %}<section class="part"><div class="part__head"><h2>{{ frame.home_done }}</h2><span class="measure">{{ done|length|stringformat:"02d" }}</span></div><ul class="kept">{% for row in done %}<li>
