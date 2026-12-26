@@ -36,16 +36,14 @@ Directive steps 16 to 19: "Integrate changes. Back up production. Deploy. Verify
 | Phase | State |
 |---|---|
 | Research (design, learning and editorial, authoring and motion, app audit, content audit, HTB Academy) | done, `research/` |
-| Direction, quality bar, plan, independent plan review | done; review findings folded into `creative-direction.md` 11 and `plan.md` 8 and 9 |
-| Foundation (`tokens.css`) | done: white, Rubik, Markazi and Newsreader as a composite reading family, Plex Mono, night stage |
-| Employee platform (`learn.css`, templates) | done: bar, home, course dossier, lesson player, results with ring, journey, account |
-| Entry, errors, welcome (`entry.css`, `welcome.css`) | done |
-| Reveal (predict then reveal) | done, tested (`tests/test_reveal.py`) |
-| Experiences | three retired in code, four restyled; gate passes on the replica (64 pages, 38 parts, 0 errors) |
-| Creation Center | rail rebuilt (five numbered steps), sheet flattened, pills and badges replaced, writing in the reading serif, reveal option only after a practice question |
-| Courses v3 | all four written, lint clean; blind reviews running (pass A and B per course) |
-| Tests | unit suite green; browser suites running in Edge; then Chrome |
-| Release | pending: PR, CI, backup, deploy, verification |
+| Direction, quality bar, plan, independent plan review | done; findings folded into `creative-direction.md` 11 and 12 and `plan.md` 8 and 9 |
+| Foundation, employee platform, entry, welcome, errors, certificate check | done |
+| Creation Center | done: five step rail, white page, serif step titles, writing in the reading serif, card on the night stage |
+| Reveal, experiences (three retired in code, four restyled, retired parts carried through save and publish) | done |
+| Courses v3 | all four written, blind reviewed (A and B), revised, claims checked and fixed; Security second review accepted |
+| Independent gates | plan review, visual gate (`review-visual-gate.md`), code gate (`review-code-gate.md`); critical and high findings fixed |
+| Tests | unit 793; browser 45 in Edge 159 and 45 in Chrome 158; reveal in 21 v3 lessons; experience gate 64 pages |
+| Release | done: #44 merged as `11828de`, deployed with rollback `academy-app:before-refoundation` and backup `academy-deploy-20261226-040543.dump`, verified in production |
 
 ## Decisions (with reasons in the direction and the reviews)
 
@@ -64,7 +62,6 @@ fit (see `research/htb-academy.md`), sign up flow and per field sign in errors d
 
 ## Next actions
 
-1. Fix what the browser suites report; run them in Chrome too.
-2. Apply the v3 reviews (revise once if asked), then the claims checks.
-3. Final independent quality gate (visual, accessibility, code and data).
-4. Release, production verification, final report.
+1. The owner's one step: decide whether v3 is loaded into the live database as drafts (an exception to CLAUDE.md),
+   then confirm the six checks and publish each course.
+2. Re-author the card, the draft and the channel map on v3 lessons once v3 is published.
