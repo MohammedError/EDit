@@ -57,7 +57,7 @@
   /* ---- Colour ---- */
   /* Surfaces: the page is white; a quiet band is a navy tint so greys belong to the brand. */
   --paper: #ffffff;
-  --sheet: #ffffff;
+  --surface: #ffffff; /* a working surface; not --sheet, which each painting sets for itself (arts.css) */
   --wash: #f3f6f9; /* a quiet band: a row under the pointer, a held answer */
   --wash-strong: #e3e9ef;
   --wash-navy: #e7eef5; /* a band that belongs to an action or a chosen answer */
@@ -540,7 +540,7 @@ ol:not([class]) {
   padding: var(--s2) var(--s3);
   border: var(--edge);
   border-radius: var(--radius);
-  background: var(--sheet);
+  background: var(--surface);
   transition: border-color var(--quick), box-shadow var(--quick);
 }
 
@@ -591,12 +591,13 @@ textarea.input {
   cursor: pointer;
 }
 
+/* 24 by 24 pixels: the target size WCAG 2.5.8 asks for, met by the control itself whatever stands beside it. */
 input[type="checkbox"],
 input[type="radio"] {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 3px 0 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
   accent-color: var(--navy);
 }
 

@@ -122,8 +122,8 @@ course with `NEXT_VERSION=1`. Nothing was built, published or committed.
 - **Opening:** the restart notice in the middle of work and «ذكرني لاحقا كما فعلت أمس», acknowledging the annoyance.
 - **Commit:** what can you safely say about an update whose notice says nothing; the reveal (S10: makers keep finding
   and fixing weaknesses, release fixes as fast as they can, the fix reaches the device only when installed). Then the
-  real trade-off: the third restart request this week (remind me later, restart tonight, silence the notices). Not the
-  scored situation ت3 (critical update before a presentation) and not lesson 8's colleague.
+  decision on scope: the phone system update installed, three app updates left for later (revision 1 replaced a
+  restart-timing practice that previewed ت3). Not ت3 and not lesson 8's colleague.
 - **Ending:** «الإصلاح يصنعه غيرك لكن آخر خطوة فيه بيدك», then rule 6, now worded as the objective ("as soon as you can
   and especially critical ones") instead of "on time".
 - **Changed from v2:** a 91-word stub grew to two decisions, a mechanism and an idea to keep, all from S10, S8 and S3;
@@ -184,3 +184,7 @@ opposite); every company procedure left to the company; one sentence per line; h
 Known limits left for the independent reviewer: the reveal in lesson 2 reasons about the hypothetical email (that its
 last line blocks the real check) rather than stating a sourced fact; the scenario consequences ("the real supplier is
 still waiting", "a quarter of an hour") are hypothetical story beats drawn from the sourced mechanism, not facts.
+
+## Revision 1
+
+What changed after review 1 and why: `revision-1.md`.

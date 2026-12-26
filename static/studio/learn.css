@@ -147,7 +147,7 @@
   padding: var(--s2) 0;
   border: var(--rule-strong);
   border-radius: var(--radius);
-  background: var(--sheet);
+  background: var(--surface);
   box-shadow: var(--float);
 }
 
@@ -227,7 +227,13 @@
     padding-inline: var(--s2);
   }
 
+  .app-bar__end {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
   .app-bar__nav {
+    grid-row: 2;
     grid-column: 1 / -1;
   }
 
@@ -501,6 +507,7 @@
 @media (max-width: 760px) {
   .index > li {
     grid-template-columns: 88px minmax(0, 1fr);
+    align-items: start;
     gap: var(--s3) var(--s4);
   }
 
@@ -840,6 +847,8 @@
 
 /* Where the learner is: kept in sight while reading, slim, one segment per lesson. */
 .lesson-bar {
+  min-inline-size: 0;
+  max-inline-size: 100vw;
   position: sticky;
   inset-block-start: 0;
   z-index: 6;
@@ -857,11 +866,13 @@
   display: flex;
   align-items: baseline;
   gap: var(--s4);
+  min-inline-size: 0;
   min-block-size: 28px;
   font-size: var(--text-sm);
 }
 
 .course-line a {
+  min-inline-size: 0;
   overflow: hidden;
   color: var(--ink-soft);
   text-decoration: none;
@@ -1316,7 +1327,7 @@
   padding: var(--s5) var(--s5) var(--s5) var(--s5);
   border: var(--rule-strong);
   border-radius: var(--radius);
-  background: var(--sheet);
+  background: var(--surface);
   font-size: var(--text-read);
   line-height: 1.75;
   white-space: pre-line;
@@ -1379,10 +1390,6 @@
 .choice:has(input:focus-visible) {
   outline: var(--focus-ring) solid var(--navy);
   outline-offset: -2px;
-}
-
-.choice input:focus-visible {
-  outline: 0;
 }
 
 .choice:has(input:disabled) {
@@ -1546,7 +1553,7 @@ mark.cue[data-still] {
   gap: var(--s3);
   padding: var(--s3) var(--s4);
   border: var(--rule);
-  background: var(--sheet);
+  background: var(--surface);
 }
 
 .practice__answer li::before,
@@ -1591,7 +1598,7 @@ mark.cue[data-still] {
   padding: var(--s2) var(--s4);
   border: var(--edge);
   border-radius: var(--radius);
-  background: var(--sheet);
+  background: var(--surface);
   color: var(--ink);
   text-align: start;
   cursor: pointer;
@@ -1774,7 +1781,7 @@ mark.cue[data-still] {
   max-inline-size: var(--measure);
   padding: var(--s4) var(--s5);
   border: var(--rule-strong);
-  background: var(--sheet);
+  background: var(--surface);
 }
 
 .download span {
@@ -1864,7 +1871,7 @@ mark.cue[data-still] {
   gap: var(--s2) var(--s5);
   padding: var(--s6);
   border-block-start: 2px solid var(--navy);
-  background: var(--sheet);
+  background: var(--surface);
   color: var(--ink);
   text-decoration: none;
   transition: background-color var(--move);
@@ -2333,6 +2340,88 @@ mark.cue[data-still] {
 .account__try {
   inline-size: 160px;
   aspect-ratio: 4 / 3;
+}
+
+/* ===================================================================================================================
+   7b. The public check of a certificate: a document set on white, the painting whole when it is valid
+   =================================================================================================================== */
+.checking {
+  display: grid;
+  gap: var(--s6);
+  max-inline-size: 52rem;
+}
+
+.checking h1 {
+  font-size: var(--text-3xl);
+}
+
+.check__sheet {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+  padding: var(--s6);
+  border-block-start: 2px solid var(--navy);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.check__sheet.is-revoked {
+  border-block-start-color: var(--attention);
+}
+
+.check__art {
+  aspect-ratio: 4 / 5;
+}
+
+.check__sheet dl {
+  display: grid;
+}
+
+.check__sheet dl > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-block-end: var(--rule);
+}
+
+.check__sheet dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.check__sheet dd {
+  font-weight: var(--medium);
+}
+
+.check__sheet dd bdi[dir="ltr"] {
+  font-family: var(--font-mono);
+}
+
+.check__form {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: 28rem;
+}
+
+.check__form .button {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .check__sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check__art {
+    max-inline-size: 180px;
+  }
+
+  .check__sheet dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
 }
 
 /* ===================================================================================================================

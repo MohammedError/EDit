@@ -65,20 +65,20 @@ Set one measurable goal before launch and review the result afterwards"""),
         module(T("قبل أن تكتب", "Before you write"),
             # Lesson 1, objective م1. The workshop: the learner rewrites the draft, then describes a reader before writing.
             lesson(T("لمن هذه الرسالة", "Who is this message for"),
-                text("""أول مسودة على مكتبك منشور من سطر واحد
+                text("""لنفترض أن أول مسودة على مكتبك منشور طوله سطر واحد
 عرض لكل الناس خصم على كل خدماتنا هذا الأسبوع
 ليس فيه خطأ
 لكنه لا يقول لأحد إن العرض له""",
-                     """The first draft on your desk is a post of one line
+                     """Say the first draft on your desk is a post just one line long
 An offer for everyone with a discount on all our services this week
 Nothing in it is wrong
 Yet it tells no one that the offer is for them"""),
                 practice(T("أي سطر يأخذ مكانه", "Which line takes its place"), [
                     option("عرض لكل الناس خصم كبير على كل خدماتنا فلا تفوته", "An offer for everyone with a big discount on all our services so do not miss it",
                            """صار السطر أعلى صوتا ولم يصر أوضح
-ومن لم يطلب منا من قبل لا يجد فيه ما يقول له إن العرض له""",
+فالقارئ الجديد يمر عليه كما مر على المسودة""",
                            """The line got louder but not clearer
-Someone who has never ordered from us still finds nothing in it that says the offer is for them"""),
+A new customer scrolls past it just as they did the draft"""),
                     option("أول طلب لك عندنا بخصم هذا الأسبوع", "Your first order with us comes with a discount this week",
                            """القارئ الذي يقصده مديرك يرى نفسه في أول الكلمات
 ويعرف ما الذي يحصل عليه إن جرب""",
@@ -104,13 +104,11 @@ What changed is the reader
 The new line speaks to one particular person who has never ordered from us
 And tells them the one thing that matters to them
 Their first try will cost less""", reveal=True),
-                text("""لن يناسب العرض كل الناس مهما وسعت الكلمات
-فاعرف قبل أن تكتب لمن هو
+                text("""قبل أن تكتب أي مسودة أجب عن ثلاثة أسئلة
 من هذا القارئ بالتحديد
 وما الذي يحتاجه منك
 وأين سيقرأ ما تكتب""",
-                     """An offer will not suit everyone however broad the wording
-So before you write be clear who it is for
+                     """Before you write any draft answer three questions
 Who this reader is exactly
 What they need from you
 And where they will read what you write"""),
@@ -120,19 +118,19 @@ And where they will read what you write"""),
 فالوصف لا يقول لك ماذا تكتب ولا لمن""",
                            """People who like offers are nearly everyone
 So the line tells you neither what to write nor for whom"""),
-                    option("من ينتهي دوامه متأخرا ولا يجد وقتا للطلب نهارا", "People whose work ends late and who have no time to order by day",
+                    option("من ينتهي دوامه متأخرا ولا يجد وقتا للطلب نهارا", "People whose work ends late and who have no time to order during the day",
                            """هذا قارئ تستطيع أن تراه وحاجته واضحة
 فالمسودة تعرف من أول سطر ماذا تقول له""",
                            """This is a reader you can picture and their need is clear
 So the draft knows from its first line what to say""", correct=True),
                     option("الشباب والعائلات وكل من يحب أن يطلب من البيت", "Young people and families and anyone who likes to order from home",
                            """ثلاث فئات بثلاث حاجات في سطر واحد
-والسطر الذي يصف الجميع لا يساعدك أن تكتب لأحد""",
+فلا تعرف لأي حاجة تكتب أولا""",
                            """Three groups with three needs in one line
-A line that describes everyone does not help you write for anyone"""),
-                ], situation=S("""عرض آخر يبدأ الشهر القادم على الطلبات التي تصل بعد الساعة 8 مساء
+So you cannot tell which need to write for first"""),
+                ], situation=S("""لنفترض أن عرضا آخر يبدأ الشهر القادم على الطلبات التي تصل بعد الساعة 8 مساء
 ومديرك يطلب منك قبل المسودة سطرا واحدا يصف القارئ""",
-                               """Another offer starts next month on orders placed after 8 in the evening
+                               """Say another offer starts next month on orders placed after 8 in the evening
 Before the draft your manager asks you for one line that describes the reader"""),
                    cue=S("بعد الساعة 8 مساء", "after 8 in the evening")),
                 notice("""اكتب لقارئ واحد تستطيع أن تصفه
@@ -144,16 +142,16 @@ If you cannot describe them the draft has not started yet"""),
             # Lesson 2, objective م2. The investigation: three notes in a case file, only one provable.
             lesson(T("ما الذي يميز العرض فعلا", "What really sets the offer apart"),
                 text("""أي شيء مما يقوله الفريق عن خدمته تستطيع أن تثبته لعميل يسألك
-هذا ما ستبحث عنه في ثلاث ملاحظات وصلت مع العنوان الجديد للمنشور""",
+خذ مثالا ثلاث ملاحظات وصلت مع العنوان الجديد للمنشور وابحث فيها""",
                      """Which of the things the team says about its service could you prove to a customer who asks
-That is what you will look for in three notes that came with the new headline of the post"""),
+Take as an example three notes that came with the new headline of the post and look through them"""),
                 details(
                     ("الملاحظة الأولى", "The first note",
                      "الفريق يرى أن خدمتنا أفضل من كل ما في السوق",
                      "The team believes our service is better than anything else on the market"),
                     ("الملاحظة الثانية", "The second note",
-                     "في سجل الطلبات أن الفريق يصل خلال ساعتين من الطلب داخل الحي",
-                     "The order log shows the team arrives within two hours of an order inside the neighbourhood"),
+                     "في سجل الطلبات في هذا المثال أن الفريق يصل خلال ساعتين من الطلب داخل الحي",
+                     "In this example the order log shows the team arrives within two hours of an order inside the neighbourhood"),
                     ("الملاحظة الثالثة", "The third note",
                      "قال عميلان إن منافسنا المعروف أبطأ منا",
                      "Two customers said our well known rival is slower than us"),
@@ -175,9 +173,9 @@ And the customer can test it on their very first order""", correct=True),
                            """A comparison with a rival that rests on what two customers said
 You cannot prove it and the customer cannot check it"""),
                 ], situation=S("""مسودة العنوان تقول أفضل خدمة في المدينة
-والملاحظات الثلاث أمامك""",
+والملاحظات الثلاث فوق هذا السؤال فافتحها قبل أن تختار""",
                                """The draft headline says the best service in the city
-The three notes are in front of you"""),
+The three notes are above this question so open them before you choose"""),
                    cue=S("أفضل خدمة في المدينة", "the best service in the city")),
                 text("""الملاحظة الأولى رأي
 والثالثة كلام عميلين عن منافس
@@ -197,7 +195,7 @@ What sets an offer apart is something real that you can prove and the customer c
 Claiming an award the service never won misleads the customer"""),
                     option("اذكرها فقط إن حصلنا عليها فعلا ومعك ما يثبتها", "Mention it only if we really won it and you have the proof",
                            """الجائزة الحقيقية ميزة تستطيع أن تثبتها
-والمخترعة تضليل مهما قوت الرسالة""",
+والمخترعة تضليل مهما جعلت الرسالة أقوى""",
                            """A real award is an advantage you can prove
 An invented one misleads however strong it makes the message""", correct=True),
                     option("اكتب بدلها من أفضل الخدمات المعتمدة في المملكة", "Write one of the best approved services in the Kingdom instead",
@@ -213,11 +211,11 @@ So it misleads the customer just as the award would"""),
                      """نشر النظام في 27 نوفمبر 2026 ويبدأ العمل به بعد 180 يوما من نشره
 وحين يعمل به تكون المقارنة بمنافس في ميزة رئيسة أو أكثر يستطيع المستهلك أن يتحقق منها
 ولا تسيء المقارنة إلى المنافس ولا تشوه سمعته
-ومن التضليل الذي يحظره ما يخص الجوائز أو الشهادات أو علامات الجودة التي حصل عليها المنتج أو الخدمة""",
+ويعد من التضليل حين يعمل به ما يخص الجوائز أو الشهادات أو علامات الجودة التي حصل عليها المنتج أو الخدمة""",
                      """The law was published on 27 November 2026 and comes into force 180 days after publication
 Once it is in force a comparison with a rival has to rest on one or more main features that the consumer can check
 The comparison must not insult the rival or harm its reputation
-Among the misleading practices it bans are those about the awards or certificates or quality marks a product or service has received"""),
+Once in force misleading claims about the awards or certificates or quality marks a product or service has received also count as misleading practices"""),
                 ),
                 notice("""قبل أن تكتب ما يميز العرض اسأل سؤالين
 هل أستطيع أن أثبته
@@ -258,7 +256,7 @@ It needs a test or a record that shows it""", correct=True),
                     option("صورة لفريقنا وأحدهم يحمل شهادة مؤطرة", "A picture of our team with one of them holding a framed certificate",
                            """لم تقل الصورة كلمة لكنها توحي بأن الفريق معتمد
 وما يفهمه العميل منها ادعاء يحتاج دليلا كأي جملة""",
-                           """The picture says no word but it suggests the team is certified
+                           """The picture says nothing but it suggests the team is certified
 What the customer takes from it is a claim that needs evidence like any sentence""", correct=True),
                     option("صورة لهاتف على مكتب وبجانبه كوب قهوة", "A picture of a phone on a desk with a cup of coffee beside it",
                            """هذه الصورة لا تعد بشيء عن العرض
@@ -282,13 +280,13 @@ A picture of a phone on a desk with a cup of coffee beside it"""), mode="multipl
 وهذا يكفي ليكون ادعاء
 فالادعاء ما يفهمه العميل ويبني عليه قراره
 مكتوبا كان أو مفهوما من صورة
-ودليله يكون في يدك قبل أن يخرج الإعلان لا بعده""",
+والأسلم أن يكون دليله في يدك قبل أن يخرج الإعلان لا بعده""",
                      """The first picture never says the team is certified
 Yet anyone who sees it understands that
 That is enough to make it a claim
 A claim is whatever the customer takes from the ad and acts on
 Whether it is written or understood from a picture
-Its evidence is in your hands before the ad goes out and not after""", reveal=True),
+The safe course is to have its evidence in hand before the ad goes out and not after""", reveal=True),
                 practice(T("ما الذي يكتب مكانه", "What goes in its place"), [
                     option("بلا رسوم توصيل وتضاف رسوم خدمة عند الدفع", "No delivery fee with a service fee added at checkout",
                            """ظهرت الرسوم لكن مبلغها لم يظهر
@@ -306,24 +304,24 @@ And what they decide on is what they pay""", correct=True),
                            """The fee has moved to a page the customer may never open
 That is information they need shown in a way that is not clear"""),
                 ], situation=S("""مسودة السطر الأخير تقول بلا رسوم
-لكن كل طلب تضاف إليه رسوم خدمة 15 ريالا عند الدفع""",
+لكن كل طلب في هذا المثال تضاف إليه رسوم خدمة 15 ريالا عند الدفع""",
                                """The draft of the last line says no fees
-But every order has a 15 riyal service fee added at checkout"""),
+But in this example every order has a 15 riyal service fee added at checkout"""),
                    cue=S("بلا رسوم\nرسوم خدمة 15 ريالا عند الدفع", "no fees\na 15 riyal service fee added at checkout")),
                 text("""يقرأ العميل بلا رسوم ثم يدفع 15 ريالا لم يرها
 فالسعر الذي قرر عليه ليس السعر الذي دفعه
-لذلك يظهر السعر كاملا بكل ما يضاف إليه في الإعلان نفسه""",
+فالخمسة عشر ريالا جزء من السعر الذي يقرر عليه لا مفاجأة عند الدفع""",
                      """The customer reads no fees and then pays 15 riyals they never saw
 The price they decided on is not the price they paid
-So the full price with everything added to it appears in the ad itself""", reveal=True),
+Those 15 riyals are part of the price they decide on and not a surprise at checkout""", reveal=True),
                 steps("""اقرأ المسودة كما سيقرؤها العميل وضع علامة على كل ادعاء مكتوبا كان أو في صورة
 اطلب دليل كل ادعاء قبل النشر
 احذف ما لا دليل عليه أو أعد صياغته بما تستطيع إثباته
-اكتب السعر كاملا بكل ما يضاف إليه في الإعلان نفسه""",
+اكتب السعر كاملا بكل ما يضاف إليه حيث يراه العميل قبل أن يقرر""",
                       """Read the draft as the customer will and mark every claim whether written or in a picture
 Ask for the evidence behind each claim before it runs
 Cut what has no evidence or rewrite it as something you can prove
-Write the full price with everything added to it in the ad itself"""),
+Write the full price with everything added to it where the customer sees it before deciding"""),
                 details(
                     ("ماذا يقول نظام حماية المستهلك الجديد عن التضليل", "What the new Consumer Protection Law says about misleading ads",
                      """نشر النظام في 27 نوفمبر 2026 ولا يعمل به إلا بعد 180 يوما من نشره
@@ -346,12 +344,10 @@ It looks both at what a claim says outright and at what it implies
 And it reads an ad the way a typical person would looking at its words and phrases and pictures
 We did not find this wording in the Saudi text so here it is an example and not a rule"""),
                 ),
-                text("""اقرأ المسودة بعين العميل لا بعين من كتبها
-فكل ما سيصدقه ويبني عليه قراره يحتاج دليلا في يدك
-قبل أن يقرأه أحد""",
-                     """Read the draft as the customer will and not as the person who wrote it
-Whatever they will believe and act on needs evidence in your hands
-Before anyone reads it"""),
+                notice("""وإن لم تجد دليلا لادعاء فاسأل ما الذي تستطيع أن تثبته منه
+فرقم أصغر من سجلك أصدق من رقم كبير لا تملك دليله""",
+                       """When a claim has no evidence ask which part of it you can prove
+A smaller number from your own records beats a big one you cannot back up"""),
                 sources(CONSUMER_LAW, FTC_FAQ, FTC_ADVERTISING),
             ),
             # Lesson 4, objective م4. The decision path: a colleague proposes reviews; a branching scenario, then a creator draft.
@@ -363,7 +359,7 @@ Before anyone reads it"""),
                      """Two days before launch a colleague writes to you
 The page for the new offer has no reviews and nobody has tried the offer yet
 So he suggests the team writes ten five star reviews tonight
-The offer is good he says so nobody gets hurt"""),
+He says the offer is good so nobody gets hurt"""),
                 scenario(
                     scene("start", "الإطلاق بعد يومين وزميلك ينتظر ردك قبل أن يبدأ الفريق الكتابة",
                           "Launch is two days away and your colleague is waiting for your answer before the team starts writing",
@@ -448,12 +444,12 @@ The post is paid so that promise itself misleads"""),
 A content creator wrote it under a paid agreement with the company"""),
                    cue=S("مقابل مبلغ", "under a paid agreement")),
                 text("""المتابع يقرأ جربت وأنصحكم فيظنها نصيحة لا يدفع لها أحد
-وحين يكون وراء المنشور اتفاق مع الشركة فمن حقه أن يعرف
-بوضوح وحيث يقرأ قبل أن يقتنع
+وحين يكون وراء المنشور اتفاق مع الشركة فمن حقه أن يعرف ذلك بوضوح
+وقبل أن يقتنع
 مدفوعا كان المنشور أو غير مدفوع""",
                      """A follower reads I tried it and I recommend it and takes it as advice nobody paid for
-When there is an agreement with the company behind the post they have a right to know
-Clearly and where they read before they are convinced
+When there is an agreement with the company behind the post they have a right to know it clearly
+And before they are convinced
 Whether the post was paid or not""", reveal=True),
                 details(
                     ("ما يقوله نظام حماية المستهلك الجديد", "What the new Consumer Protection Law says",
@@ -500,10 +496,10 @@ When there is something to gain the reader has a right to know before trusting i
         module(T("قبل أن ترسل", "Before you send"),
             # Lesson 5, objective م5. The discovery sequence again but on one list: three moments, each a prediction then a reveal.
             lesson(T("هل وافق", "Did they agree"),
-                text("""انتهت المسابقة على حساب الشركة وفي الجدول ثلاثمئة رقم جديد
+                text("""لنفترض أن مسابقة على حساب الشركة انتهت وفي الجدول ثلاثمئة رقم جديد
 كل رقم كتبه صاحبه بيده ليدخل السحب
 ورسالة العرض جاهزة للإرسال الليلة""",
-                     """The competition on the company account is over and the sheet holds three hundred new numbers
+                     """Say a competition on the company account has just ended and the sheet holds three hundred new numbers
 Each one typed in by its owner to enter the draw
 The offer message is ready to go out tonight"""),
                 practice(T("ماذا تفعل بالجدول", "What do you do with the sheet"), [
@@ -529,14 +525,14 @@ The offer message is waiting for you to send it"""),
                    cue=S("اسم كل مشارك ورقمه فقط", "only the name and number of each entrant")),
                 text("""الرقم وصل إليك لغرض واحد هو السحب
 أما رسائل العروض فتحتاج موافقة غيرها
-تأخذها الشركة قبل الرسالة الأولى بإرادة حرة من صاحبها ودون طريقة مضللة
-وتحفظ ما يثبتها
-فإن لم تعرف هل وافقوا فاسأل مديرك قبل أي رسالة""",
+يعطيها صاحبها باختياره قبل الرسالة الأولى ولا يخدعه أحد ليعطيها
+والشركة تحفظ ما يثبتها
+والجدول لا يقول شيئا من ذلك""",
                      """The number reached you for one purpose and that was the draw
 Offer messages need a different consent
-The company gets it before the first message freely given and without any misleading method
-And it keeps proof of it
-If you do not know whether they agreed ask your manager before any message goes out""", reveal=True),
+Its owner gives it by choice before the first message and nobody tricks them into it
+The company keeps proof of it
+And the sheet shows none of that""", reveal=True),
                 practice(T("أي هذه يجب أن يكون في الرسالة", "Which of these must be in the message"), [
                     option("اسم الشركة بوضوح", "The name of the company stated clearly",
                            """لا يحتار من تصله الرسالة فيمن أرسلها
@@ -564,10 +560,12 @@ But nothing requires it"""),
 The draft message to them says 20 percent off your next order"""), mode="multiple"),
                 text("""من تصله الرسالة يعرف من أرسلها
 ويستطيع أن يتوقف بخطوة لا تزيد على خطوة الموافقة ولا تكلفه شيئا
-وحين يبدأ العمل بنظام حماية المستهلك الجديد يذكر الإعلان الإلكتروني أيضا أنه إعلان ومن أرسله وكيف يتوقف عنه""",
+ونظام حماية المستهلك الجديد يضيف إلى ذلك حين يبدأ العمل به
+فيذكر الإعلان الإلكتروني أنه إعلان ومن أرسله وكيف يتوقف عنه""",
                      """Whoever receives the message knows who sent it
 They can stop with a step no harder than agreeing was and it costs them nothing
-Once the new Consumer Protection Law is in force an electronic ad will also say that it is an ad and who sent it and how to stop it""", reveal=True),
+The new Consumer Protection Law adds to this once it is in force
+An electronic ad will then say that it is an ad and who sent it and how to stop it""", reveal=True),
                 practice(T("ما الذي تفعله برقمه", "What do you do with his number"), [
                     option("أوقف الإرسال إليه الآن", "Stop sending to him now",
                            """وصل طلب التوقف فيتوقف الإرسال فورا
@@ -592,15 +590,13 @@ The request means stop now and not after one more"""),
 موافقة حرة لا تأتي من طريقة مضللة وتوثقها الشركة بما يمكن التحقق منه
 ثم يظهر اسم الجهة المرسلة بوضوح دون إخفاء
 ويكون التوقف سهلا مثل الموافقة أو أسهل ولا يدفع صاحبه شيئا
-فإذا طلبه توقف الإرسال فورا
-ودورك أن تعرف كيف تطبق شركتك هذا وأن تسأل مديرك حين لا تعرف""",
+فإذا طلبه توقف الإرسال فورا""",
                      """The duties in this lesson sit with the company that sends
 The Personal Data Protection Law and its implementing regulation ask it to get consent before sending
 Consent given freely and not through any misleading method and recorded by the company so that it can be checked later
 The sender is named clearly with nothing hidden
 Stopping is as easy as consenting or easier and costs nothing
-When someone asks to stop the sending stops at once
-Your part is to know how your company does this and to ask your manager when you do not know"""),
+When someone asks to stop the sending stops at once"""),
                     ("نظام حماية المستهلك الجديد والإعلان الإلكتروني", "The new Consumer Protection Law and electronic ads",
                      """نشر في 27 نوفمبر 2026 ولم يبدأ العمل به بعد فهو يعمل به بعد 180 يوما من نشره
 وحين يعمل به يحتاج الإعلان الإلكتروني المباشر إلى بريد المستهلك أو وسيلة اتصاله الخاصة موافقة مسبقة وصريحة منه
@@ -609,12 +605,10 @@ Your part is to know how your company does this and to ask your manager when you
 Once in force a direct electronic ad sent to a consumer by email or another private channel needs their prior and explicit consent
 And the ad says clearly that it is advertising and who the advertiser is and how the consumer can stop receiving ads"""),
                 ),
-                text("""وجود الرقم عندك لا يعني أن صاحبه يريد رسائلك
-فالموافقة قبل الرسالة الأولى
-والتوقف بعد الطلب مباشرة""",
-                     """Having a number does not mean its owner wants your messages
-Consent comes before the first message
-And stopping comes straight after the request"""),
+                text("""دورك أن تعرف كيف تأخذ شركتك الموافقة وكيف توقف الرسائل
+وإن لم تعرف فاسأل مديرك قبل أن تخرج أي رسالة""",
+                     """Your part is to know how your company gets consent and how it stops messages
+If you do not know ask your manager before any message goes out"""),
                 sources(PDPL, PDPL_REGULATION, CONSUMER_LAW),
             ),
         ),
@@ -665,15 +659,15 @@ So each person picked the number that suited their view""", reveal=True),
 Write down where the number will come from and when you will look at it
 Compare what the campaign cost with the revenue it brought in
 Review the result afterwards and change what did not work"""),
-                text("""المقارنة بالتكلفة هي التي تقول هل كانت الحملة تستحق
+                text("""المقارنة بالتكلفة هي التي تقول هل عاد على الحملة أكثر مما صرف عليها
 فحملة جاءت بطلبات كثيرة قد تكون كلفت أكثر مما جاءت به
 وقياس العائد يبين أي جزء من الخطة ينجح وأي جزء يحتاج أن يتغير
 لكن بعض الوسائل يصعب قياسها مثل الإعلان المطبوع وكلام الناس
 فاتفق مع فريقك على طريقة واحدة تقيسون بها والتزموا بها""",
-                     """Comparing against the cost is what tells you whether the campaign was worth it
+                     """Comparing against the cost is what tells you whether the campaign brought back more than it spent
 A campaign that brought many orders may still have cost more than it brought in
 Measuring the return shows which part of the plan is working and which part needs to change
-Some channels are hard to measure though such as print ads or word of mouth
+Some channels are harder to measure such as print ads or word of mouth
 So agree with your team on one way to measure and keep to it"""),
                 practice(T("أي هدف تكتب", "Which goal do you write down"), [
                     option("أن يعرفنا الناس أكثر في المدينة", "That more people in the city know us",
@@ -682,10 +676,10 @@ So agree with your team on one way to measure and keep to it"""),
                            """You do not know how to measure this or when to judge it
 So the Sunday argument comes back after the campaign"""),
                     option("مئة طلب جديد عبر رابط الحملة خلال أسبوعين", "One hundred new orders through the campaign link within two weeks",
-                           """رقم واحد ومن أين يأتي ومتى تنظر إليه
-فيعرف الجميع بعد أسبوعين هل وصلت الحملة إليه""",
-                           """One number and where it comes from and when you will look
-In two weeks everyone will know whether the campaign reached it""", correct=True),
+                           """بعد أسبوعين يعرف الجميع هل وصلت الحملة إليه
+ولا يحتاج أحد أن يختار رقما يناسب رأيه""",
+                           """In two weeks everyone will know whether the campaign reached it
+Nobody needs to pick a number that suits their view""", correct=True),
                     option("أن ينتشر المنشور ويتحدث عنه الجميع", "That the post spreads and everyone talks about it",
                            """الانتشار هو الرقم الذي دافع به أحدهم يوم الأحد
 ولا يقول هل جاءت الحملة بالطلبات""",
@@ -726,10 +720,10 @@ Whether the price is complete with everything added to it
 Whether there is a relationship that must be stated
 Whether everyone it reaches agreed and whether stopping is easy
 How I will know it worked"""),
-                text("""يوم الإطلاق وصلتك أربع مسودات في ساعة واحدة
+                text("""لنفترض أن أربع مسودات وصلتك في ساعة واحدة
 كل واحدة منها تسقط عند سؤال من السبعة
 ابحث عنه قبل أن تقرر""",
-                     """On launch day four drafts reach you within one hour
+                     """Say four drafts reach you within one hour
 Each of them fails at one of the seven questions
 Find which one before you decide"""),
                 practice(T("ماذا تقول له", "What do you tell him"), [
@@ -762,9 +756,9 @@ The relationship belongs in the post itself where people read it"""),
                            "Running it again assumes it worked before you know what it brought in"),
                     option("أقترح أن نقارن تكلفتها بالطلبات التي جاءت بها", "Suggest comparing its cost with the orders it brought in",
                            """التكلفة والطلبات معروفتان
-والمقارنة بينهما هي التي تقول هل كانت تستحق وهذا سؤال القياس من السبعة""",
+والمقارنة بينهما تقول هل جاءت الحملة بأكثر مما كلفت وهذا سؤال القياس من السبعة""",
                            """The cost and the orders are both known
-Comparing them is what tells you whether it was worth it and that is the measuring question among the seven""", correct=True),
+Comparing them tells you whether the campaign brought in more than it cost and that is the measuring question among the seven""", correct=True),
                 ], situation=S("""مديرك يقول إن حملة الشهر الماضي نجحت
 فالمنشور حصل على آلاف الإعجابات
 وتكلفتها معروفة وكذلك الطلبات التي جاءت عبر رابطها""",
@@ -789,9 +783,9 @@ Smaller than thousands and it needs no defending""", correct=True),
                            """General praise that nobody can check
 And it is further from the records than the number was"""),
                 ], situation=S("""مسودة تقول يثق بنا الآلاف
-وسجل الفريق يقول إن عدد العملاء نحو أربعمئة وخمسين""",
+والسجل في هذا المثال يقول إن عدد العملاء نحو أربعمئة وخمسين""",
                                """The draft says thousands trust us
-The team records show about four hundred and fifty customers"""),
+In this example the records show about four hundred and fifty customers"""),
                    cue=S("يثق بنا الآلاف\nنحو أربعمئة وخمسين", "thousands trust us\nabout four hundred and fifty customers")),
                 practice(T("ماذا تقترح", "What do you suggest"), [
                     option("أوافق على الاتصال بخدمة العملاء في ساعات الدوام", "Agree to calling customer service during working hours",
@@ -864,8 +858,8 @@ Your appliance has a two year warranty and the rival has one year as both websit
                                """A draft for a new cleaner says it kills 99 percent of germs
 And you have no test report"""), attempts=1, cue=S("يقضي على 99 بالمئة من الجراثيم\nولا يوجد عندكم تقرير اختبار", "kills 99 percent of germs\nyou have no test report")),
                 question(T("ماذا تقول لزميلك", "What do you tell your colleague"), [
-                    option("أطلب أن يذكر الإعلان مبلغ التجديد وشرط الإلغاء بجانب الريال", "Ask that the ad show the renewal amount and the notice needed to cancel next to the one riyal",
-                           "السعر وشرط الإلغاء أمام العميل قبل أن يشترك", "The price and the notice needed to cancel are in front of the customer before they sign up", correct=True),
+                    option("أطلب أن يذكر الإعلان مبلغ التجديد وشرط الإلغاء بجانب الريال", "Ask that the ad show the renewal amount and the notice period next to the one riyal",
+                           "السعر وشرط الإلغاء أمام العميل قبل أن يشترك", "The price and the notice period are in front of the customer before they sign up", correct=True),
                     option("أطلب أن يضاف إلى الإعلان رابط واضح إلى صفحة الشروط", "Ask that a clear link to the terms page be added to the ad",
                            "الرابط يبقي المبلغ خارج الإعلان الذي يقرؤه العميل", "A link keeps the amount outside the ad the customer reads"),
                     option("أطلب أن يكتب أسفل الإعلان بخط صغير 49 ريالا شهريا بعد الشهر الأول", "Ask that 49 riyals a month after the first month go at the bottom of the ad in small print",

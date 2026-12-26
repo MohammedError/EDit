@@ -292,7 +292,7 @@
   border: 0;
   border-inline-start: var(--rule);
   border-radius: 0;
-  background: var(--sheet);
+  background: var(--surface);
   color: var(--navy);
   font: inherit;
   font-size: var(--text-sm);

@@ -139,10 +139,16 @@ function blockItem(block, index, lesson) {
         { label: t("delete"), danger: true, run: () => run("block.delete", { id: block.id }) },
       ])),
     sourceHint(block.source),
-    h("div", { class: "block__body" }, editorFor(block, (data) => edit("block", block.id, data), { insert: {
+    h("div", { class: "block__body" }, editorFor(block, (data) => edit("block", block.id, data), {
+      // A reveal only means something after a practice question: the option is offered there, or kept where it is on.
+      revealable: (() => {
+        const asked = lesson.blocks.slice(0, index).reverse().find((b) => b.kind === "question");
+        return Boolean(asked && asked.data.required === false);
+      })(),
+      insert: {
       items: [...config.kinds.content, ...config.kinds.activity].filter((kind) => kind !== "text").map((kind) => ({ name: kind, label: t(`kind_${kind}`) })),
       pick: (kind, empty) => run("block.add", { lesson: lesson.id, kind, index: index + 1, ...(empty ? { replace: block.id } : {}) }),
-    } })));
+      } })));
   item.addEventListener("keydown", (e) => {
     if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();

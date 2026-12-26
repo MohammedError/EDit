@@ -110,7 +110,7 @@ one. Company matters stay gaps (G1 to G10).
 | A battery is not left in a hot car even out of the sun; unplugging does not change that | S13, KM19 (version 2 correction: not "the whole car is hot") |
 | Locking is needed even for minutes and in the office; locking is what the guidance asks for | S20, S25, KM26 (version 2 correction: no claim that turning off loses work) |
 | A long rare break does less good than short frequent ones; changing task on the same screen leaves you seated in one position | S3, S7, KM9, KM11 |
-| Closing: a habit for slow harm, stop sudden harm the moment you notice it, prepare for loss before it happens | Editorial restatement of the course concept; each part rests on KM7 to KM11, KM21 and KM22, KM32 and KM33 |
+| (Removed in revision 1) Closing: a habit for slow harm, stop sudden harm the moment you notice it, prepare for loss before it happens | Editorial restatement of the course concept; each part rests on KM7 to KM11, KM21 and KM22, KM32 and KM33 |
 
 ## Lesson 8 Assessment
 
@@ -130,3 +130,15 @@ reworded lines add none:
 - "Closing your eyes rests them": not in any opened source, so the lesson 2 feedback says only that you have not moved.
 - "Electric shock" from a fake charger (version 2): not in the quoted sources; now "a fire or an injury".
 - The NCA sentence in the lesson 5 text: kept only as a source, to avoid authority-first exposition.
+
+## Revision 1 (26 December 2026)
+
+| Line | Support |
+|---|---|
+| Lesson 2: even when the minutes add up to about the same, short breaks taken often do more good than long ones taken rarely | S3, KM9: the HSE example compares close totals. It no longer claims that totals do not matter |
+| Lesson 2: breaks that come often stop the sitting before it runs long | S3, KM9, S7, KM7 |
+| Lesson 3 notice: at home charge where you can see the device, and unplug it when you go to sleep or go out | S12, KM18 ("not ... while you are asleep or away from home"). Charging at the office is gap G6 and is not stated |
+| Lesson 3: a charger for a different laptop was not made or approved for yours | S10, S15, S18, KM14 |
+| Lesson 4: the laptop goes on running on the same battery; a light press is still a press; it goes back into use with a battery that showed a sign | S12, S15, KM22; S10, S14, KM23; S12, KM25 |
+| Lesson 7: the sofa traps heat while charging; the glove box keeps only the sun off a battery left in a hot car; an open screen in the office is there for anyone who walks past | S14, KM17; S13, KM19; S20, KM26 |
+| ت7 right feedback: locking the screen protects what is on it | S20, KM26 |

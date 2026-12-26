@@ -82,7 +82,8 @@ Slowly through how you sit and how long you stay at the screen
 Suddenly through charging and batteries
 And in a moment when a device and its data go missing
 Each one asks you to act at a different time"""),
-    "goal": T("""أن تضبط مكان عملك قبل أن تبدأ فتكون الشاشة ولوحة المفاتيح أمامك وأعلى الشاشة بمستوى عينيك ويسند الكرسي ظهرك وتستند قدماك وأن ترفع شاشة الحاسوب المحمول بما توفره شركتك
+    "goal": T("""أن تضبط مكان عملك قبل أن تبدأ فتكون الشاشة ولوحة المفاتيح أمامك وأعلى الشاشة بمستوى عينيك ويسند الكرسي ظهرك وتستند قدماك
+وأن ترفع شاشة الحاسوب المحمول بما توفره شركتك
 أن تقطع العمل الطويل أمام الشاشة بفترات قصيرة متكررة أو بتغيير نشاط تقوم فيه وتتحرك
 أن تشحن أجهزتك بشاحنها الأصلي أو بشاحن تعتمده الشركة المصنعة على سطح صلب مكشوف فلا تتركها تشحن وأنت نائم ولا تترك بطارية في الشمس المباشرة أو في سيارة حارة
 أن تتوقف عن استعمال جهاز تظهر على بطاريته علامة خطر فلا تضغط البطارية ولا تثقبها وتبلغ شركتك
@@ -115,7 +116,7 @@ Now look down at your feet
 Are they resting on the floor
 Two small questions
 Yet a badly set up desk can give you neck and back pain and tired eyes"""),
-                checklist(T("اضبط مكانك الآن وأنت تقرأ", "Set up your desk now as you read"),
+                checklist(T("اضبط مكانك الآن أو حين تجلس إلى مكتبك", "Set up your desk now or when you next sit at it"),
                           """اضبط الكرسي حتى يسند مقعده فخذيك ويسند ظهره أسفل ظهرك
 إن لم تصل قدماك إلى الأرض فضع تحتهما مسندا
 اجعل لوحة المفاتيح تحت مستوى المرفق قليلا والفأرة على خطه وكتفيك مرتاحتين
@@ -136,7 +137,7 @@ On a laptop raise the screen and type on a separate keyboard and mouse if you ha
 وتبقى يداه على الطاولة قريبتين من مستوى المرفق""",
                            """His head comes up with the screen
 And his hands stay on the table close to elbow height""", correct=True),
-                    option("يبعد الحاسوب عنه قليلا لترتاح عيناه من قرب الشاشة", "Push the laptop a little farther away to rest his eyes from the close screen",
+                    option("يبعد الحاسوب عنه قليلا لترتاح عيناه من قرب الشاشة", "Push the laptop a little farther away to give his eyes a rest",
                            """ابتعدت الشاشة لكنها بقيت منخفضة
 فيبقى رأسه منحنيا كما كان""",
                            """The screen is farther away but just as low
@@ -166,7 +167,7 @@ That is why a laptop needs a separate keyboard and mouse
 The laptop goes up on a riser or something like it
 And your hands stay down on the desk""", reveal=True),
                 practice(T("بماذا تبدأ يومك على هذا المكتب", "How do you start your day at this desk"), [
-                    option("أنزل الشاشة وأضبط الكرسي على مقاسي وأضع مسندا لقدمي إن لم تصلا", "Lower the screen and adjust the chair for me and use a footrest if my feet still do not reach",
+                    option("أنزل الشاشة وأضبط الكرسي على مقاسي وأضع مسندا لقدمي إن لم تصلا", "Lower the screen and adjust the chair to fit me and use a footrest if my feet still do not reach",
                            """صار أعلى الشاشة بمستوى عينيك
 وقدماك تستندان إلى الأرض أو إلى المسند""",
                            """The top of the screen is at eye level now
@@ -176,7 +177,7 @@ And your feet rest on the floor or on the footrest""", correct=True),
 والجلسة التي لا تناسبك قد تسبب ألما وتعبا""",
                            """You spend the day with your head tipped up to the screen and your feet hanging
 A position that does not fit you can cause pain and tiredness"""),
-                    option("أرفع الكرسي أكثر حتى أصل إلى الشاشة العالية", "Raise the chair higher to reach the tall screen",
+                    option("أرفع الكرسي أكثر حتى أصل إلى الشاشة العالية", "Raise the chair higher to reach the high screen",
                            """تصل عيناك إلى الشاشة لكن قدميك تبتعدان عن الأرض أكثر
 والذي ينزل هنا هو الشاشة""",
                            """Your eyes reach the screen but your feet move even further from the floor
@@ -214,22 +215,20 @@ Holding the same position for a long time is not healthy however good it is"""),
                            """Each break is longer
 But it comes after two hours of sitting without a pause"""),
                     option("لا فرق بينهما ما دام وقت الراحة متقاربا", "There is no difference since the rest adds up to about the same",
-                           """مجموع الدقائق ليس ما يصنع الفرق
-بل عدد المرات التي تقطع فيها الجلوس""",
-                           """The total of the minutes is not what makes the difference
-It is how many times you break up the sitting"""),
+                           """حتى لو تقارب مجموع الدقائق
+فالفترات القصيرة المتكررة أنفع من الطويلة المتباعدة""",
+                           """Even when the minutes add up to about the same
+Short breaks taken often do more good than long ones taken rarely"""),
                 ], situation=S("""تخيل يومين كاملين من العمل أمام الشاشة
 في اليوم الأول تقوم خمس دقائق إلى عشر كل ساعة
 وفي اليوم الثاني تقوم عشرين دقيقة كل ساعتين""",
                                """Imagine two full days of work at the screen
 On the first day you get up for five to ten minutes every hour
 On the second day you get up for twenty minutes every two hours""")),
-                text("""الفترات القصيرة المتكررة أنفع من الطويلة المتباعدة
-وهذا صحيح ولو كان مجموع الدقائق متقاربا
+                text("""الفترات القصيرة المتكررة تقطع الجلوس قبل أن يطول
 أما الدقائق في المثال فتوضيح لا حد تلتزم به
 لأن ما تحتاجه يختلف من عمل إلى آخر""",
-                     """Short breaks taken often do more good than long ones taken rarely
-This holds even when the minutes add up to about the same
+                     """Breaks that come often stop the sitting before it runs long
 The minutes in the example only show the idea and are not a limit to keep to
 What you need depends on the work you do""", reveal=True),
                 practice(T("ماذا تفعل في الدقائق القادمة", "What do you do in the next few minutes"), [
@@ -257,20 +256,18 @@ You also owe a colleague a call you put off earlier"""),
 فتغيير النشاط يحسب أيضا
 وأنفعه ما يجعلك تقوم وتتحرك أو يغير وضعيتك على الأقل
 فتستطيع أن تجري مكالمة وأنت واقف
-أو تقرأ ورقة بعيدا عن المكتب
-أو تحضر اجتماعا قصيرا واقفا""",
+أو تقرأ ورقة بعيدا عن المكتب""",
                      """You do not have to stop working to take a break
 A change of activity counts too
 The best kind gets you up and moving or at least changes your position
 You can take a call standing up
-Or read a printed page away from your desk
-Or stand through a short meeting""", reveal=True),
+Or read a printed page away from your desk""", reveal=True),
                 text("""حين تقوم انظر إلى شيء بعيد
 فطول النظر إلى الشاشة يتعب العينين وإن لم يضرهما ضررا دائما
 أما جسمك فأفضل جلسة له هي التي ينتقل إليها بعد قليل""",
                      """When you get up look at something far away
 Long spells at a screen tire the eyes even if they do them no lasting harm
-As for the rest of you the best position is always the next one"""),
+For your body the best position is the next one"""),
                 sources(HSE_BREAKS, OSHA_POS, HSE_EYES, OSHA_MON),
             ),
         ),
@@ -297,7 +294,7 @@ And can make the phone overheat""", correct=True),
 والشواحن المقلدة قد تسبب حرائق وإصابات""",
                            """Nobody knows who made the stall charger
 And fake chargers can cause fires and injuries""", correct=True),
-                    option("يفصل الشاحن قبل النوم لا في الصباح", "The charger is unplugged before you sleep and not in the morning",
+                    option("يفصل الشاحن قبل النوم", "The charger is unplugged before you go to sleep",
                            """الشحن وأنت نائم شحن لا يراقبه أحد
 والأسلم أن تفصله حين يكتمل الشحن""",
                            """Charging while you sleep is charging that nobody watches
@@ -315,15 +312,9 @@ It is on a cheap charger you bought from a street stall after the original was l
 And it stays plugged in until morning"""), mode="multiple",
                    cue=S("تحت وسادتك ليشحن\nبشاحن رخيص اشتريته من بسطة\nويبقى موصولا حتى الصباح",
                          "under the pillow to charge\na cheap charger you bought from a street stall\nit stays plugged in until morning")),
-                text("""الوسادة حبست الحرارة حول البطارية
-الشاحن جاء من بسطة لا تعرف من صنعه
-الشحن استمر حتى الصباح دون أن يراقبه أحد
-ثم إن هناك خطرا رابعا لا تراه في غرفة النوم
+                text("""هناك خطر رابع لا تراه في غرفة النوم
 فترك البطارية في الشمس المباشرة أو في سيارة حارة خطر حريق أيضا""",
-                     """The pillow kept the heat in around the battery
-The charger came from a stall and nobody knows who made it
-The charging went on until morning with nobody watching
-There is a fourth risk you will not see in a bedroom
+                     """There is a fourth risk you will not see in a bedroom
 Leaving a battery in direct sun or in a hot car is a fire risk too""", reveal=True),
                 practice(T("ماذا تستعمل حتى تعود", "What do you use until you get back"), [
                     option("شاحنا أصليا أو معتمدا من الشركة المصنعة من متجر موثوق", "A genuine charger or one the maker approves from a shop you trust",
@@ -333,22 +324,22 @@ Leaving a battery in direct sun or in a hot car is a fire risk too""", reveal=Tr
 And it comes from a shop you know sells the genuine product""", correct=True),
                     option("أرخص شاحن متوافق من بسطة في السوق", "The cheapest compatible charger from a market stall",
                            """يناسب المنفذ ويشحن الحاسوب
-لكن الشاحن المقلد قد يسبب حريقا أو إصابة""",
+لكنك لا تعرف من صنع شاحن البسطة""",
                            """It fits and it charges
-But a fake charger can cause a fire or an injury"""),
-                    option("شاحنا أستعيره من زميل في الفندق ويناسب قابسه منفذ الحاسوب", "A charger I borrow from a colleague at the hotel whose plug fits the laptop",
+But nobody knows who made a stall charger"""),
+                    option("شاحنا لحاسوب آخر أستعيره من زميل ويناسب قابسه منفذ حاسوبي", "A charger for a different laptop that I borrow from a colleague and whose plug fits mine",
                            """القابس يدخل في المنفذ
-لكن ذلك لا يعني أن الشاحن صنع لهذا الحاسوب أو اعتمده صانعه""",
+لكن الشاحن صنع لحاسوب آخر ولم يعتمده صانع حاسوبك""",
                            """The plug fits the port
-But that does not mean the charger was made or approved for this laptop"""),
+But the charger was made for another laptop and the maker of yours has not approved it"""),
                 ], situation=S("""تعطل شاحن حاسوب العمل وأنت مسافر وأمامك يومان من العمل
 وطلب منك مديرك أن تشتري بديلا وتحتفظ بالفاتورة""",
                                """Your work laptop charger stops working while you are travelling with two days of work left
 Your manager asks you to buy a replacement and keep the receipt""")),
-                notice("""اشحن حيث ترى الجهاز
-وحين تنام أو تبتعد عنه افصله""",
-                       """Charge where you can see the device
-And unplug it when you go to sleep or move away from it"""),
+                notice("""في البيت اشحن حيث ترى الجهاز
+وافصله حين تنام أو تخرج""",
+                       """At home charge where you can see the device
+And unplug it when you go to sleep or go out"""),
                 sources(LFB, SFRS, HEALTH_CANADA, SINGAPORE, ESSEX, PHILADELPHIA, USFA),
             ),
             lesson(T("توقف حين تظهر علامة الخطر", "Stop when a battery shows a warning sign"),
@@ -389,8 +380,8 @@ The laptop is still hissing and still hot""", choices=(
                                """You have stopped now
 The sign meant stop from the first moment and not after saving""", to="off"),
                         choice("أكمل الاجتماع وأنظر في أمره بعده", "Carry on with the meeting and look into it afterwards",
-                               """العلامة تعني التوقف الآن لا بعد الاجتماع""",
-                               """The sign means stop now and not after the meeting""", to="later"),
+                               """الحاسوب يبقى يعمل على البطارية نفسها طوال الاجتماع""",
+                               """The laptop keeps running on the same battery for the whole meeting""", to="later"),
                     )),
                     scene("off", """الحاسوب مطفأ ومفصول عن الكهرباء
 وما زال ساخنا
@@ -399,16 +390,18 @@ The sign meant stop from the first moment and not after saving""", to="off"),
 It is still hot
 A colleague suggests pressing on the base to feel whether the battery has swollen""", choices=(
                         choice("أضغط على القاعدة برفق لأتأكد", "Press gently on the base to check",
-                               """البطارية التي تظهر عليها علامة خطر لا تضغط ولا تثقب ولو برفق""",
-                               """A battery showing a warning sign is not pressed or punctured however gently""", to="pressed"),
-                        choice("أتركه كما هو وأبلغ شركتي بالطريقة التي تعتمدها", "Leave it as it is and report it to my company the way it approves",
+                               """ضغطت على بطارية تظهر عليها علامة خطر
+والضغط الخفيف ضغط أيضا""",
+                               """You pressed on a battery that is showing a warning sign
+And a light press is still a press""", to="pressed"),
+                        choice("أتركه كما هو وأبلغ شركتي", "Leave it as it is and report it to my company",
                                """لم تمس البطارية
 وشركتك تعرف الآن ما حدث فتقرر ما يحدث للجهاز""",
                                """You left the battery alone
 And now your company knows what happened and can decide what happens to the laptop""", to="reported"),
                         choice("أضعه في درج مكتبي حتى يبرد ثم أعود إلى استعماله", "Put it in my desk drawer until it cools down and then use it again",
-                               """الجهاز الذي ظهرت عليه علامة خطر لا يعود إلى الاستعمال ولا إلى الشحن""",
-                               """A device that has shown a warning sign does not go back into use or onto a charger""", to="drawer"),
+                               """سيعود الحاسوب إلى الاستعمال والشحن وبطاريته أظهرت علامة خطر""",
+                               """The laptop will go back into use and onto a charger with a battery that has shown a warning sign""", to="drawer"),
                     )),
                     scene("unplugged", """يمضي الاجتماع والحاسوب يعمل على البطارية نفسها
 والهسهسة ما زالت تسمع
@@ -417,13 +410,13 @@ And now your company knows what happened and can decide what happens to the lapt
 The hiss is still there
 You stopped the charging but you did not stop using it""", ending="poor"),
                     scene("later", """ينتهي الاجتماع بعد ساعة
-وطوال تلك الساعة بقي الحاسوب يعمل على بطارية تظهر عليها علامة خطر""",
+والحاسوب بقي يعمل طوالها ولم يعرف أحد بأمره بعد""",
                           """The meeting ends an hour later
-And for that whole hour the laptop kept running on a battery showing a warning sign""", ending="poor"),
+The laptop ran the whole time and nobody has been told about it yet""", ending="poor"),
                     scene("pressed", """القاعدة ساخنة تحت يدك
-وقد ضغطت على بطارية تظهر عليها علامة تلف""",
+ولم يبلغ أحد عن الحاسوب بعد""",
                           """The base is hot under your hand
-And you have pressed on a battery that is showing signs of damage""", ending="poor"),
+And nobody has reported the laptop yet""", ending="poor"),
                     scene("drawer", """في اليوم التالي يعود الحاسوب إلى الشاحن على مكتبك
 وهو الحاسوب نفسه الذي هسهس أمس""",
                           """The next day the laptop is back on its charger at your desk
@@ -449,7 +442,7 @@ Any one of these is enough to stop using and charging the device"""),
 أبلغ شركتك بالطريقة التي تعتمدها واسأل مديرك إن لم تعرفها
 أبقه بعيدا عن الاستعمال والشحن ولا ترمه مع النفايات العادية""",
                       """Turn the device off and unplug it without pressing the battery or opening the case
-Report it to your company the way it approves and ask your manager if you do not know how
+Report it through the route your company uses and ask your manager if you do not know it
 Keep it out of use and off the charger and do not throw it away with ordinary rubbish"""),
                 notice("""وإن رأيت دخانا أو نارا فلم يعد الأمر جهازا تتعامل معه
 اخرج وحذر من حولك
@@ -498,7 +491,7 @@ It does not stop anyone from picking up the device and walking off
 In a public place it can be tempting to leave it for a moment
 It is safer to take it with you""", reveal=True),
                 practice(T("أين تكون الحقيبة وأنت في الداخل", "Where is the bag while you are inside"), [
-                    option("في صندوق السيارة حيث لا يراها أحد", "In the trunk where nobody can see it",
+                    option("في صندوق السيارة حيث لا يراها أحد", "In the car boot where nobody can see it",
                            """لا يراها أحد لكنها ما زالت في السيارة
 والسيارات يسهل اقتحامها وتسرق منها الأجهزة كثيرا
 والسيارة الحارة خطر حريق على البطارية""",
@@ -520,10 +513,10 @@ And the heat in the car is a risk for the battery"""),
                                """On the way home you stop to pray and pick up a few things
 The bag with your work laptop is on the back seat and the day is hot"""),
                    cue=S("على المقعد الخلفي\nوالجو حار", "on the back seat\nthe day is hot")),
-                notice("""قبل أن تقوم من مكانك في المكتب أقفل الشاشة ولو لدقائق
+                notice("""قبل أن تقوم من مكانك في المكتب أقفل الشاشة مهما قصرت غيبتك
 وخارج المكتب خذ الجهاز معك
 فلا تتركه في السيارة ولا في غرفة الفندق""",
-                       """Before you get up from your desk at work lock the screen even for a few minutes
+                       """Before you get up from your desk at work lock the screen however short the break
 Away from the office take the device with you
 And do not leave it in a car or a hotel room"""),
                 sources(CISA_PHYSICAL, NCA_ASSETS, NCSC_END_USERS, USFA),
@@ -533,16 +526,12 @@ And do not leave it in a car or a hotel room"""),
 فلم تجد حاسوب العمل
 لمن تبلغ
 وكيف تصل إليه
-وما الحسابات التي كانت مفتوحة عليه
-إن لم تعرف الجواب الآن فلن تجده بسهولة في تلك اللحظة
-واليوم وكل شيء في مكانه تجده في دقائق""",
+وما الحسابات التي كانت مفتوحة عليه""",
                      """Imagine you reach into your bag one day
 And the work laptop is not there
 Who do you tell
 How do you reach them
-Which accounts were signed in on it
-If you do not know the answers now they will be hard to find in that moment
-Today while nothing is missing they take minutes to find"""),
+Which accounts were signed in on it"""),
                 practice(T("ما الذي كان سيوفر عليك تلك الساعة", "What would have saved you that hour"), [
                     option("أن أسأل مديري من قبل كيف أبلغ شركتي عن الفقد", "Asking my manager beforehand how to report a loss to the company",
                            """كنت ستبلغ بالطريقة الصحيحة في الدقائق الأولى
@@ -564,22 +553,11 @@ And if your manager is away from the phone the report waits with them"""),
                                """Suppose the loss has happened
 And you spend the first hour after it asking around who you should tell"""),
                    cue=S("قضيت الساعة الأولى بعده تسأل من حولك لمن تبلغ", "you spend the first hour after it asking around")),
-                checklist(T("استعد اليوم", "Get ready today"),
-                          """أعرف كيف أبلغ شركتي عن فقد جهاز العمل
-أعرف الحسابات التي تبقى مفتوحة على أجهزتي مثل البريد وتطبيقات الرسائل
-أعرف أين تحفظ نسخة احتياطية من بيانات عملي
-أعرف هل أعدت شركتي تحديد موقع الجهاز وقفله ومسحه عن بعد
-وما لم أعرفه من ذلك أسأل عنه مديري اليوم""",
-                          """I know how to report a lost work device to my company
-I know which accounts stay signed in on my devices such as email and messaging apps
-I know where a backup of my work data is kept
-I know whether my company has set up finding and locking and erasing the device remotely
-Whatever I do not know yet I ask my manager about today""", required=False),
                 practice(T("بماذا تبدأ", "Where do you start"), [
                     option("أبلغ شركتي الآن وأغير كلمات مرور الحسابات المفتوحة عليه", "Tell my company now and change the passwords for the accounts signed in on it",
-                           """تستطيع شركتك أن تتصرف بعد دقائق لا بعد ساعات
+                           """تستطيع شركتك أن تتصرف الآن
 وكلمات المرور الجديدة تغلق الحسابات أمام من يجد الجهاز""",
-                           """Your company can act within minutes rather than hours
+                           """Your company can act straight away
 And the new passwords shut out whoever finds the laptop""", correct=True),
                     option("أعود أولا إلى نقطة التفتيش أسأل عنه ثم أبلغ إن لم أجده", "Go back to the security check first and report it only if it is not there",
                            """قد تجده وقد لا تجده
@@ -587,9 +565,9 @@ And the new passwords shut out whoever finds the laptop""", correct=True),
                            """You may find it or you may not
 Either way another hour has gone by with your email open on it"""),
                     option("أمسحه عن بعد من تطبيق تحديد الموقع في حسابي الشخصي", "Erase it remotely through the find app on my personal account",
-                           """مسح جهاز العمل قرار شركتك لا قرارك
+                           """مسح جهاز العمل قرار تتخذه شركتك
 ولا يغني عن إبلاغها""",
-                           """Erasing a work device is for your company to decide
+                           """Erasing a work device is a decision your company makes
 And it does not replace telling them"""),
                 ], situation=S("""في المطار انتبهت إلى أنك نسيت حاسوب العمل عند نقطة التفتيش قبل ساعة
 وعليه بريد العمل مفتوح""",
@@ -603,14 +581,21 @@ Your work email is signed in on it"""),
 أما مسحه عن بعد والنسخ الاحتياطي لبياناته فيحدان من الضرر
 لكن شركتك هي التي تقرر كيف يكونان في جهاز العمل""",
                      """The sooner a loss is reported the more can be done to keep anyone out of the data
-So tell your company at once the way it approves
+So tell your company at once through the route it uses
 And change the password for every account that was signed in on the device
 Erasing it remotely and keeping backups also limit the harm
 But on a work device your company decides how both are done""", reveal=True),
-                notice("""الفقد لا يمهلك حتى تسأل لمن تبلغ
-فاعرف قبل أن تحتاج""",
-                       """A loss gives you no time to ask around
-Know before you need to"""),
+                checklist(T("استعد اليوم واعرف قبل أن تحتاج", "Get ready today and know before you need to"),
+                          """أعرف كيف أبلغ شركتي عن فقد جهاز العمل
+أعرف الحسابات التي تبقى مفتوحة على أجهزتي مثل البريد وتطبيقات الرسائل
+أعرف أين تحفظ نسخة احتياطية من بيانات عملي
+أعرف هل أعدت شركتي تحديد موقع الجهاز وقفله ومسحه عن بعد
+وما لم أعرفه من ذلك أسأل عنه مديري اليوم""",
+                          """I know how to report a lost work device to my company
+I know which accounts stay signed in on my devices such as email and messaging apps
+I know where a backup of my work data is kept
+I know whether my company has set up finding and locking and erasing the device remotely
+Whatever I do not know yet I ask my manager about today""", required=False),
                 sources(NCSC_END_USERS, CISA_PHYSICAL, NCSC_PROTECT, NCA_MOBILE, NCSC_ADVISING),
             ),
         ),
@@ -634,8 +619,8 @@ You get a better position to work in and a hard surface to charge on""", correct
                            """The cushion lifts it a little
 But it is a soft surface that traps heat while the laptop charges"""),
                     option("أكمل ساعة أخرى ثم أتحرك", "Carry on for another hour and then move",
-                           """الشحن على الكنبة خطر الآن لا بعد ساعة""",
-                           """Charging on a soft sofa is a risk now and not in an hour"""),
+                           """الكنبة تحبس الحرارة والحاسوب يشحن الآن""",
+                           """The sofa traps heat while the laptop is charging right now"""),
                 ], situation=S("""تعمل مساء على الكنبة والحاسوب على ركبتيك
 وهو موصول بالشاحن""",
                                """It is evening and you are working on the sofa with the laptop on your knees
@@ -648,11 +633,13 @@ It is plugged in and charging"""),
                            """The screen is locked now
 And when he comes back he knows why""", correct=True),
                     option("أتركه فالمكتب لا يدخله غير الزملاء", "Leave it since only colleagues come into the office",
-                           """القفل مطلوب ولو لدقائق ولو في المكتب""",
-                           """The screen needs locking even for minutes and even in the office"""),
+                           """حتى في المكتب تبقى الشاشة المفتوحة متاحة لكل من يمر بها""",
+                           """Even in the office an open screen is there for anyone who walks past"""),
                     option("أطفئ جهازه حتى لا يراه أحد", "Turn his laptop off so nobody sees it",
-                           """قفل الشاشة هو ما تطلبه الإرشادات حين يترك أحد جهازه""",
-                           """Locking the screen is what the guidance asks for when someone leaves a device"""),
+                           """المشكلة شاشة مفتوحة
+وقفلها هو ما يحلها""",
+                           """The problem is an open screen
+And locking it is what solves that"""),
                 ], situation=S("زميلك قام إلى القهوة وترك حاسوبه دون أن يقفل الشاشة", "A colleague has gone for coffee and left his laptop without locking the screen"),
                    cue=S("ترك حاسوبه دون أن يقفل الشاشة", "left his laptop without locking the screen")),
                 practice(T("ماذا تفعل ببطارية الشحن", "What do you do with the power bank"), [
@@ -660,8 +647,10 @@ And when he comes back he knows why""", correct=True),
                            """تبقى البطارية معك بعيدا عن حر السيارة""",
                            """The battery stays with you and out of the hot car""", correct=True),
                     option("أضعها في درج السيارة بعيدا عن الشمس", "Put it in the glove box away from the sun",
-                           """البطارية لا تترك في سيارة حارة ولو كانت بعيدة عن الشمس""",
-                           """A battery is not left in a hot car even out of the sun"""),
+                           """تركت البطارية في سيارة حارة
+والدرج يحجب عنها الشمس وحدها""",
+                           """You have left the battery in a hot car
+And the glove box only keeps the sun off it"""),
                     option("أفصلها عن الهاتف وأتركها مكانها", "Unplug it from the phone and leave it where it is",
                            """الفصل لا يغير أن البطارية باقية في سيارة حارة""",
                            """Unplugging does not change that the battery stays in a hot car"""),
@@ -687,12 +676,6 @@ And then you are back at the spreadsheet""", correct=True),
                                """You have been working on a long spreadsheet since the morning
 And your shoulders are starting to feel stiff"""),
                    cue=S("منذ الصباح\nتيبس في كتفيك", "since the morning\nyour shoulders are starting to feel stiff")),
-                text("""ما يؤذيك ببطء تمنعه عادة صغيرة تكررها
-وما يؤذيك فجأة توقفه في لحظته
-وما يضيع في لحظة تستعد له قبل أن يقع""",
-                     """What harms you slowly you prevent with a small habit you repeat
-What harms you suddenly you stop the moment you notice it
-What is lost in a moment you prepare for before it happens"""),
                 sources(HSE_POSTURE, HEALTH_CANADA, SINGAPORE, ESSEX, USFA, OSHA_POS, HSE_BREAKS, CISA_PHYSICAL, NCA_ASSETS),
             ),
             lesson(T("التقييم", "Assessment"),
@@ -773,7 +756,7 @@ The nearest socket is next to the bed"""), attempts=1, cue=S("وأقرب مقب�
 وأنت تنتظر زميلا في السيارة""",
                                """Your phone is charging on the dashboard in the midday sun
 And you are waiting in the car for a colleague"""), attempts=1, cue=S("على لوحة القيادة تحت شمس الظهيرة", "on the dashboard in the midday sun")),
-                question(T("ماذا تفعل", "What do you do"), [
+                question(T("كيف تتعامل مع الهاتف", "How do you deal with the phone"), [
                     option("أتوقف عن استعماله وأفتح الغطاء الخلفي وأنظر إلى البطارية", "Stop using it and open the back cover and look at the battery",
                            "لا تفتح غطاء الجهاز ولا تعبث به", "Do not open or tamper with the device cover"),
                     option("أتوقف عن شحنه وأكمل عليه إلى نهاية الأسبوع", "Stop charging it and keep using it until the end of the week",
@@ -786,9 +769,9 @@ Now the phone is off and not charging and your company knows""", correct=True),
                 ], explanation=S("الانتفاخ علامة خطر فتوقف وأطفئ الجهاز ولا تفتحه ولا تضغطه وأبلغ", "Swelling is a warning sign so stop and turn the device off and do not open or press it and report it"),
                    situation=S("لاحظت أن الغطاء الخلفي لهاتف العمل بدأ يرتفع من أحد أطرافه", "You notice that the back cover on your work phone is starting to lift at one edge"), attempts=1,
                    cue=S("الغطاء الخلفي لهاتف العمل بدأ يرتفع", "the back cover on your work phone is starting to lift")),
-                question(T("ماذا تفعل", "What do you do"), [
+                question(T("ماذا تفعل بالجهاز", "What do you do with the device"), [
                     option("أقفل الشاشة قبل أن أقوم", "Lock the screen before I get up",
-                           "قفل الشاشة يحمي الجهاز ولو غبت دقيقتين", "Locking the screen protects the device even for two minutes", correct=True),
+                           "قفل الشاشة يحمي ما عليها في الدقيقتين اللتين تغيب فيهما", "Locking the screen protects what is on it for the two minutes you are away", correct=True),
                     option("أسجل خروجي من البريد وأترك الجهاز", "Sign out of my email and leave the device",
                            "الخروج من البريد لا يقفل الجهاز", "Signing out of email does not lock the device"),
                     option("أضبط الشاشة لتقفل وحدها بعد عشر دقائق ثم أقوم", "Set the screen to lock by itself after ten minutes and then get up",

@@ -140,9 +140,26 @@ class Author:
         assert not self.errors, self.errors
 
 
+COVERED = """(targets) => targets.map((t) => { const e = document.querySelector(t); if (!e) return t + ' gone';
+  const b = e.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + 2; const on = document.elementFromPoint(x, y);
+  return t + ' at ' + Math.round(b.top) + ' covered by ' + (on ? on.tagName + '.' + on.className : 'nothing') + ' scrollY ' + Math.round(scrollY); })"""
+
+
+FOCUS_HIDDEN = """() => { const e = document.activeElement; if (!e || e === document.body) return null;
+  const b = e.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > innerHeight) return null;
+  const on = document.elementFromPoint(b.left + b.width / 2, Math.max(0, b.top) + Math.min(b.height, 8) / 2);
+  return on && (on === e || e.contains(on) || on.contains(e) || on.closest('label') === e.closest('label')) ? null : (on ? on.tagName + '.' + on.className : 'nothing'); }"""
+
+
 def scan(page, label):
+    # WCAG 2.4.11: whatever has focus is never hidden under the sticky header or rail. Then axe runs from the top of the
+    # page, so a control that merely scrolled under a sticky header at that moment is not read as too small.
+    hidden = page.evaluate(FOCUS_HIDDEN)
+    assert hidden is None, f"{label}: the focused element is covered by {hidden}"
+    page.evaluate("window.scrollTo(0, 0)")
     violations = Axe().run(page, options=AXE_TAGS).response["violations"]
-    assert not violations, f"{label}: " + "; ".join(
+    covered = [page.evaluate(COVERED, [n["target"][0] for n in v["nodes"]][:3]) for v in violations if v["id"] == "target-size"]
+    assert not violations, f"{label}: {covered} " + "; ".join(
         f"{v['id']} ({v['impact']}) {v['help']}: {[(n['target'], n.get('failureSummary', '')[:300]) for n in v['nodes']][:3]}" for v in violations)
 
 

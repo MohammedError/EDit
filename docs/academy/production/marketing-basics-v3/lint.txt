@@ -1,6 +1,6 @@
 
 marketing_basics_v3  أساسيات التسويق
-  خطأ 0  تنبيه 0  ملاحظة 10
+  خطأ 0  تنبيه 0  ملاحظة 14
   [ملاحظة] guess_pass  الدورة
       احتمال بلوغ درجة النجاح بالتخمين وحده 4 بالمئة مع إعادة الأسئلة لمن يبعد عن النجاح سؤالا واحدا، والحد 10 بالمئة، قبل احتساب ما يكشفه الشرح بين المحاولتين
   [ملاحظة] no_image  الدورة
@@ -10,14 +10,22 @@ marketing_basics_v3  أساسيات التسويق
   [ملاحظة] shared_phrases  الدورة
       5 عبارة من ست كلمات مشتركة مع ai_at_work_v2 (en)، منها: in the name of the company و to pass the course if you
   [ملاحظة] shared_phrases  الدورة
-      628 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (ar)، منها: العروض عملاء اعطونا ارقامهم لاشعارات التوصيل و رسائل العروض عملاء اعطونا ارقامهم لاشعارات
+      5 عبارة من ست كلمات مشتركة مع ai_at_work_v3 (en)، منها: in the name of the company و goes out in the name of
+  [ملاحظة] shared_phrases  الدورة
+      620 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (ar)، منها: العروض عملاء اعطونا ارقامهم لاشعارات التوصيل و الاخر افراد يطلبون احيانا ويقارنون الاسعار
   [ملاحظة] shared_phrases  الدورة
       1034 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (en)، منها: false information and hiding relevant information و riyal the subscription renews automatically after
   [ملاحظة] shared_phrases  الدورة
-      4 عبارة من ست كلمات مشتركة مع responsible_marketing (en)، منها: cost with the revenue it brought و you do not know whether someone
+      5 عبارة من ست كلمات مشتركة مع responsible_marketing (en)، منها: cost with the revenue it brought و you do not know whether someone
   [ملاحظة] shared_phrases  الدورة
-      7 عبارة من ست كلمات مشتركة مع security_awareness_v2 (en)، منها: you are one right answer short و if you are one right answer
+      7 عبارة من ست كلمات مشتركة مع security_awareness_v2 (en)، منها: you are one right answer short و course if you are one right
+  [ملاحظة] shared_phrases  الدورة
+      8 عبارة من ست كلمات مشتركة مع security_awareness_v3 (en)، منها: you are one right answer short و course if you are one right
   [ملاحظة] shared_phrases  الدورة
       1 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (ar)، منها: ما اخطات فيه بعد ثلاثه ايام
   [ملاحظة] shared_phrases  الدورة
       2 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (en)، منها: means stop now and not after و what do you do with the
+  [ملاحظة] shared_phrases  الدورة
+      1 عبارة من ست كلمات مشتركة مع workplace_devices_v3 (ar)، منها: ما اخطات فيه بعد ثلاثه ايام
+  [ملاحظة] shared_phrases  الدورة
+      2 عبارة من ست كلمات مشتركة مع workplace_devices_v3 (en)، منها: means stop now and not after و what do you do with the

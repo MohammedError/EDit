@@ -1,5 +1,6 @@
-"""The motion language of the lesson (docs/academy/visual/learning-motion.md) in a real browser: the arc of a lesson
-told with motion where motion is welcome, and every state simply there where it is not.
+"""The motion of the lesson after the creative refoundation (docs/academy/refoundation/creative-direction.md, section 5) in
+a real browser: functional motion where it is welcome (an answer marked, the way on, a reveal), reading text that
+never moves, and every state simply there where motion is not welcome.
 
 Runs in the installed browser E2E_CHANNEL names, on its own server and throwaway database like the other suites. The
 course is placeholder wording made up for the test.
@@ -12,7 +13,6 @@ from test_learner import COURSE, WORDS, Learner
 from test_studio import manage_shell, no_sideways_scroll, server  # noqa: F401
 
 RUNNING = "() => document.getAnimations().map((a) => a.animationName || 'script')"
-SCROLL_DRIVEN = "() => document.getAnimations().filter((a) => a.timeline && a.timeline.constructor.name !== 'DocumentTimeline').length"
 
 
 def scene_course(server):
@@ -48,23 +48,22 @@ def moving(browser, server, name):
     return learner
 
 
-def test_a_lesson_arrives_and_its_steps_are_drawn_by_the_reading(browser, server):  # noqa: F811
+def test_a_lesson_arrives_in_place_and_its_bar_stays_in_sight(browser, server):  # noqa: F811
+    """Reading text never moves once it is in view (creative-direction.md, section 5): the lesson opens with nothing
+    of its reading animating, and where the learner is stays in sight while they read."""
     w = WORDS["en"]
     course = scene_course(server)
     learner = moving(browser, server, "learner-arc")
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
     page.locator(".contents a", has_text=w["lessons"][0]).first.click()
-    expect(page.locator("h1")).to_have_text(w["lessons"][0])
-    assert "dome-reveal" in page.evaluate(RUNNING)  # the title rises on arrival
-    assert page.evaluate(SCROLL_DRIVEN) > 0  # scenes, the stems and the steps follow the reading
-    number = "() => Number(getComputedStyle(document.querySelector('.steps li'), '::before').opacity)"
-    page.wait_for_function(f"({number})() === 0")  # far below: not yet arrived (waits for the timeline to attach under load)
+    expect(page.locator(".plate__title")).to_have_text(w["lessons"][0])
+    flow_moving = "() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#flow')).length"
+    assert page.evaluate(flow_moving) == 0
     page.locator(".steps").scroll_into_view_if_needed()
-    page.wait_for_timeout(200)
-    assert page.evaluate(number) == 1  # in view: landed
     assert page.evaluate("getComputedStyle(document.querySelector('.lesson-bar')).position") == "sticky"
     assert page.evaluate("Math.round(document.querySelector('.lesson-bar').getBoundingClientRect().top)") == 0
+    assert page.evaluate("getComputedStyle(document.querySelector('.steps li'), '::before').content").startswith('"') is False
     no_sideways_scroll(page, "a moving lesson")
     learner.done()
 
@@ -79,26 +78,21 @@ def test_a_decision_is_answered_in_one_short_sequence(browser, server):  # noqa:
     form = page.locator("[data-activity=question]")
     done = "() => document.querySelector('.track i.is-here').style.getPropertyValue('--done')"
     assert page.evaluate(done) == "0"
-    button = form.locator(".button")
-    assert button.evaluate("(b) => getComputedStyle(b).backgroundColor") == "rgb(255, 255, 255)"  # nothing to check yet
     form.locator(".choice").first.click()
-    expect(button).to_have_css("background-color", "rgb(13, 65, 112)")  # stands up in navy
-    button.click()
+    expect(form.locator(".choice").first).to_have_css("background-color", "rgb(231, 238, 245)")  # the chosen row, in the navy tint
+    form.locator(".button").click()
     expect(form.locator(".result")).to_have_attribute("data-passed", "false")
-    assert "edge-draw" in page.evaluate(RUNNING)  # the wrong choice is outlined from where its sentence starts
-    assert form.locator(".choice[data-mark=wrong][data-now]").count() == 1
+    expect(form.locator(".choice[data-mark=wrong]")).to_have_count(1)  # the stem along its edge turns red, in words too
     assert page.evaluate(done) == "1"  # the lesson's one activity is answered: its part of the line is full
-    button.click()  # try again
+    form.locator(".button").click()  # try again
     form.locator(".choice").nth(1).click()
-    button.click()
+    form.locator(".button").click()
     expect(form.locator(".result")).to_have_attribute("data-passed", "true")
-    expect(form.locator("mark.cue")).to_have_text(w["cue"])
-    assert form.locator(".activity__situation[data-met]").count() == 1  # the answer and the scene meet
+    expect(form.locator("mark.cue")).to_have_text(w["cue"])  # the words that decide it are painted
     expect(page.locator(".onward")).to_have_attribute("data-ready", "now")  # done in this visit: the way on is marked
-    assert "ring-ready" in page.evaluate(RUNNING)
+    assert "ready" in page.evaluate(RUNNING)
     page.reload()
-    expect(page.locator(".onward")).to_have_attribute("data-ready", "still")  # seen again later: no ring
-    assert form.locator("[data-now]").count() == 0 and form.locator(".activity__situation[data-met]").count() == 0
+    expect(page.locator(".onward")).to_have_attribute("data-ready", "still")  # seen again later: nothing replays
     learner.done()
 
 
@@ -109,10 +103,10 @@ def test_with_less_motion_every_state_is_simply_there(browser, server):  # noqa:
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
     page.locator(".contents a", has_text=w["lessons"][0]).first.click()
-    expect(page.locator("h1")).to_have_text(w["lessons"][0])
-    assert page.evaluate("document.getAnimations().length") == 0
+    expect(page.locator(".plate__title")).to_have_text(w["lessons"][0])
+    page.wait_for_timeout(50)
+    assert page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length") == 0
     assert page.evaluate("[...document.querySelectorAll('#flow > *, .steps li')].every((e) => getComputedStyle(e).opacity === '1')")
-    assert page.evaluate("Number(getComputedStyle(document.querySelector('.steps li'), '::before').opacity)") == 1
     page.goto(f"{server}/learn/{course}/")
     page.locator(".contents a", has_text=w["lessons"][1]).first.click()
     form = page.locator("[data-activity=question]")
@@ -121,7 +115,6 @@ def test_with_less_motion_every_state_is_simply_there(browser, server):  # noqa:
     expect(form.locator(".result")).to_have_attribute("data-passed", "false")
     page.wait_for_timeout(50)
     assert page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length") == 0
-    assert form.locator(".choice[data-mark=wrong]").evaluate("(c) => getComputedStyle(c, '::after').clipPath") == "none"  # drawn whole
     learner.done()
 
 

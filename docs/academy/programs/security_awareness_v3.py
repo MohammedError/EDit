@@ -66,10 +66,12 @@ PROGRAM = {
     "title": T("الوعي الأمني", "Security Awareness"),
     "summary": T("""لن تكشف كل رسالة احتيالية من شكلها
 لكنك تستطيع أن تتحقق منها بطريق لا يتحكم فيه المحتال
-وأن تعرف ماذا تفعل حين يطلب أحد رمزك أو كلمة مرورك وفي الدقائق الأولى بعد الخطأ""",
+وأن تعرف ماذا تفعل حين يطلب أحد رمزك أو كلمة مرورك
+وماذا تفعل في الدقائق الأولى بعد الخطأ""",
                  """You will not spot every scam by how it looks
 But you can check it through a route the scammer does not control
-And you will know what to do when someone asks for your code or your password and in the first minutes after a mistake"""),
+And you will know what to do when someone asks for your code or your password
+And what to do in the first minutes after a mistake"""),
     "goal": T("""أن تتحقق من أي طلب غير معتاد لمال أو بيانات أو تصرف عاجل عبر قناة تعرفها أنت لا ببيانات الرسالة ولو بدا من مدير أو جهة رسمية
 وألا تضغط روابط الرسالة المريبة ولا تفتح مرفقاتها ولا ترد عليها بل تبلغ عنها وتحذفها
 وألا تعطي رمز تحقق أو كلمة مرور لأحد بمكالمة أو رسالة أو وجها لوجه ولو كان زميلا تعرفه
@@ -99,19 +101,21 @@ You could catch them by a spelling mistake or an odd address or a design that fe
 But scams have got smarter
 Some even fool the experts"""),
                 text("""فلم يعد البحث عن الأخطاء يكفي
-لكن كل رسالة احتيالية تريد منك أن تفعل شيئا
+لكن الرسالة الاحتيالية كثيرا ما تطلب منك أن تفعل شيئا
 فانظر فيما تطلبه منك الرسالة وكيف تطلبه
-جرب قبل أن تقرأ الشرح فأسئلة التدريب لا تحسب والخطأ فيها متوقع""",
+جرب قبل أن تقرأ الشرح
+فأسئلة التدريب لا تحسب والخطأ فيها متوقع""",
                      """So looking for mistakes is no longer enough
-But every scam wants you to do something
+But a scam often asks you to do something
 So look at what a message asks of you and how it asks
-Try before you read on because practice questions do not count and mistakes in them are expected"""),
+Try before you read on
+Practice questions do not count and mistakes in them are expected"""),
                 practice(T("ما الذي في هذه الرسالة يدعوك إلى التوقف", "What in this message should make you stop"), [
                     option("أنها تهدد بإيقاف حسابك اليوم", "It threatens to suspend your account today",
-                           "نعم هذا ضغط بالوقت\nمهلة تنتهي اليوم تدفعك إلى التصرف قبل أن تسأل أحدا", "Yes this is pressure of time\nA deadline of today pushes you to act before you ask anyone", correct=True),
+                           "نعم هذا ضغط الوقت\nمهلة تنتهي اليوم تدفعك إلى التصرف قبل أن تسأل أحدا", "Yes this is time pressure\nA deadline of today pushes you to act before you ask anyone", correct=True),
                     option("أنها تطلب تأكيد بياناتك عبر رابط", "It asks you to confirm your details through a link",
                            "نعم وهذا ما تريده الرسالة كلها\nطلب البيانات الشخصية أو المالية عبر رابط من علامات الاحتيال", "Yes and this is what the whole message is for\nA request for personal or financial details through a link is a sign of a scam", correct=True),
-                    option("أنها تحمل اسم إدارة الموارد البشرية", "It carries the name of human resources",
+                    option("أنها موقعة باسم إدارة الموارد البشرية", "It is signed by human resources",
                            "نعم فالاسم مستعار من جهة تثق بها\nوالمحتال كثيرا ما يتظاهر بشخص أو جهة تعرفها", "Yes the name is borrowed from a department you trust\nScammers often pretend to be someone you know", correct=True),
                     option("أنها خالية من الأخطاء الإملائية", "It has no spelling mistakes",
                            "هذه ليست علامة في أي اتجاه\nالرسالة السليمة اللغة قد تكون احتيالا وقد تكون حقيقية", "This is not a sign either way\nA well written message can be a scam or genuine"),
@@ -125,13 +129,15 @@ It has a link and is signed by human resources and the language is correct"""), 
 وتمهلك إلى نهاية اليوم فلا تجد وقتا لتسأل أحدا
 ثم تضع بين يديك الرابط الذي تتصرف منه
 ولا شيء من ذلك خطأ في الإملاء
-وهذه الحيل تتكرر في الاحتيال كثيرا والأسئلة التالية تساعدك على التقاطها في أي رسالة""",
+وهذه الحيل تتكرر في الاحتيال كثيرا
+والأسئلة التالية تساعدك على التقاطها في أي رسالة""",
                      """The message borrows the name of a department you trust so you do not ask who sent it
 It gives you until the end of today so there is no time to ask anyone
 Then it hands you the link to act through
 None of this is a spelling mistake
-Scams use these tricks often and the questions below help you catch them in any message""", reveal=True),
-                details(("هل تدعي الرسالة سلطة", "Does it claim authority",
+Scams use these tricks often
+The questions below help you catch them in any message""", reveal=True),
+                details(("هل تتكلم باسم جهة رسمية أو شخص كبير", "Does it speak for an official body or someone senior",
                          "المحتال كثيرا ما يتظاهر بجهة رسمية أو بشخص في موقع مسؤولية ليجعلك تفعل ما يريد", "Scammers often pretend to be an official body or someone senior so that you do what they want"),
                         ("هل تستعجلك", "Does it rush you",
                          "مهلة قصيرة مثل خلال 24 ساعة أو فورا تدفعك إلى التصرف قبل أن تفكر", "A short deadline such as within 24 hours or immediately pushes you to act before you think"),
@@ -139,13 +145,13 @@ Scams use these tricks often and the questions below help you catch them in any 
                          "الخوف والقلق والأمل والفضول مشاعر تستعملها الرسائل الاحتيالية", "Fear and worry and hope and curiosity are all feelings that scams use"),
                         ("هل تعرض شيئا نادرا", "Does it offer something scarce",
                          "شيء محدود أو فرصة تقول إنها لن تتكرر", "Something in short supply or a chance it says will not come again"),
-                        ("هل كنت تتوقعها", "Were you expecting it",
+                        ("هل يجعلها توقيتها تبدو متوقعة", "Does its timing make it seem expected",
                          "المحتال يستغل الأخبار والمناسبات وأوقاتا معينة من السنة ليبدو طلبه في وقته", "Scammers use news and big events and certain times of year to make a request seem timely"),
                         ("ماذا عن الرابط والعنوان", "What about the link and the address",
                          "رابط مختصر لا تثق به\nأو عنوان يختلف حرفا عن العنوان الصحيح", "A shortened link you cannot trust\nOr an address one letter away from the real one")),
                 practice(T("أي الرسالتين أحق بأن تتوقف عندها", "Which of the two messages should make you stop"), [
                     option("الأولى لأنها تستعجلك وتطلب دفعا عبر رابط", "The first because it rushes you and asks for a payment through a link",
-                           "مهلة ساعتين ودفع عبر رابط ضغط وطلب في رسالة واحدة\nفتوقف وتابع الشحنة من موقع شركة التوصيل نفسها", "Two hours and a payment through a link are pressure and a request in one message\nSo stop and track the parcel on the website of the delivery company itself", correct=True),
+                           "الأولى تستعجلك بمهلة ساعتين وتطلب منك أن تدفع عبر رابط\nفتوقف وتابع الشحنة من موقع شركة التوصيل نفسها", "The first one gives you two hours and asks you to pay through a link\nSo stop and track the parcel on the delivery company website itself", correct=True),
                     option("الثانية لأن رسائل الزملاء أسهل ما ينتحله المحتال", "The second because messages from colleagues are the easiest for a scammer to fake",
                            "قد يتظاهر المحتال بزميل\nلكنك تنتظر هذا الملف وهو لا يطلب مالا ولا بيانات ولا يستعجلك", "A scammer may pretend to be a colleague\nBut you were expecting this file and it asks for no money or details and does not rush you"),
                     option("لا هذه ولا تلك فكلتاهما مكتوبة بلغة سليمة", "Neither because both are well written",
@@ -167,17 +173,17 @@ Pressure and urgency are a reason to stop not to hurry"""),
             # Lesson 2, the decision path: the right move competes with two checks that look careful, and the branching
             # scenario lets the false check fail visibly before the lesson names the difference.
             lesson(T("التحقق الحقيقي والتحقق الشكلي", "A check that protects and one that only looks careful"),
-                text("""هذا الاحتيال يشبه يوم عمل عادي
-يرسل إليك مورد تتعامل معه منذ سنوات بريدا
-ويطلب أن تذهب دفعة هذا الشهر إلى حساب بنكي جديد""",
-                     """This fraud looks like an ordinary working day
-A supplier you have worked with for years sends you an email
-They ask for the payment this month to go to a new bank account"""),
-                text("""وهو احتيال معروف بين الشركات
+                text("""يصلك بريد من مورد تتعامل معه منذ سنوات
+يشبه رسائله السابقة كلها
+إلا أنه يطلب هذه المرة أن تذهب الدفعة إلى حساب بنكي جديد""",
+                     """An email arrives from a supplier you have worked with for years
+It reads like all their others
+Except that this time it asks for the payment to go to a new bank account"""),
+                text("""وهذا احتيال معروف بين الشركات
 ينتحل فيه المجرم جهة تتراسل معها بانتظام ثم يطلب الدفع إلى حساب آخر
 افترض أن الدفع لهذا المورد جزء من عملك
 وأنك قررت أن تتحقق قبل أن تحول""",
-                     """It is a known fraud against businesses
+                     """This is a known fraud against businesses
 The criminal poses as someone you write to regularly and then asks you to pay into a different account
 Say that paying this supplier is part of your job
 And you decide to check before you pay"""),
@@ -189,11 +195,11 @@ And you decide to check before you pay"""),
 At the end there is a phone number for confirmation
 How do you check""", choices=(
                         choice("أتصل بالرقم المكتوب في آخر البريد", "Call the number at the end of the email",
-                               "الرقم جاء مع البريد نفسه", "That number came with the email itself", to="footer"),
+                               "تتصل فيرد عليك أحد من أول رنة", "You dial and someone answers on the first ring", to="footer"),
                         choice("أرد على البريد وأطلب تأكيدا مكتوبا", "Reply and ask for written confirmation",
-                               "الرد يذهب إلى من أرسل البريد", "A reply goes to whoever sent the email", to="reply"),
+                               "ترسل ردك وتنتظر", "You send your reply and wait", to="reply"),
                         choice("أتصل بالمورد على رقمه المحفوظ عندنا", "Call the supplier on the number we already have",
-                               "هذا رقم كان عندك قبل البريد فلا يتحكم فيه من أرسله", "You had this number before the email so whoever sent it does not control it", to="saved"),
+                               "تبحث عن رقم المورد في سجلاتكم وتتصل", "You look up the supplier number in your own records and call", to="saved"),
                     )),
                     scene("footer", """يرد عليك صوت مهذب ويؤكد الحساب الجديد
 ويذكر رقم الفاتورة كما ورد في البريد
@@ -202,9 +208,9 @@ How do you check""", choices=(
 It even quotes the invoice number from the email
 What do you do now""", choices=(
                         choice("أحول الدفعة فقد تأكدت بالهاتف", "Pay since I checked by phone",
-                               "تأكدت ممن كتب البريد لا من المورد", "You checked with whoever wrote the email and not with the supplier", to="paid"),
+                               "ترسل الدفعة إلى الحساب الجديد", "You send the payment to the new account", to="paid"),
                         choice("أتصل بالمورد على رقمه المحفوظ قبل أن أحول", "Call the supplier on the number we already have before paying",
-                               "تعود إلى رقم لم يأت مع البريد", "You go back to a number that did not come with the email", to="saved"),
+                               "تغلق الخط وتبحث عن رقم المورد في سجلاتكم", "You hang up and look up the supplier number in your own records", to="saved"),
                     )),
                     scene("reply", """بعد دقائق يصلك رد من العنوان نفسه
 يؤكد الحساب الجديد ومعه خطاب يحمل شعار المورد
@@ -213,9 +219,9 @@ What do you do now""", choices=(
 It confirms the new account and attaches a letter with the supplier logo
 What do you do now""", choices=(
                         choice("أحول الدفعة فالتأكيد مكتوب", "Pay since the confirmation is in writing",
-                               "التأكيد جاءك ممن أرسل البريد الأول", "The confirmation came from whoever sent the first email", to="paid"),
+                               "ترسل الدفعة إلى الحساب الجديد", "You send the payment to the new account", to="paid"),
                         choice("أتصل بالمورد على رقمه المحفوظ قبل أن أحول", "Call the supplier on the number we already have before paying",
-                               "تخرج من البريد إلى قناة تعرفها", "You step out of the email to a channel you know", to="saved"),
+                               "تترك الرد جانبا وتتصل بالرقم الذي في سجلاتكم", "You put the reply aside and call the number in your own records", to="saved"),
                     )),
                     scene("saved", """يرد عليك الشخص الذي تتعامل معه عند المورد
 يقول إنهم لم يغيروا حسابهم ولم يرسلوا هذا البريد
@@ -226,28 +232,28 @@ They have not changed their account and did not send that email
 Someone may have made an address that looks like theirs or got into their email
 What do you do with the email""", choices=(
                         choice("أبلغ عنه بالطريقة التي تعتمدها شركتي", "Report it the way my company approves",
-                               "من يتلقى البلاغ يعرف الآن أن أحدا ينتحل هذا المورد", "Whoever receives the report now knows someone is posing as this supplier", to="good"),
+                               "يصل البلاغ إلى من يستطيع أن يتصرف", "The report reaches someone who can act on it", to="good"),
                         choice("أحذفه وأكمل عملي فالمال لم يخرج", "Delete it and carry on since no money has left",
-                               "المال بقي في مكانه هذه المرة", "The money stayed where it was this time", to="kept"),
+                               "يختفي البريد من صندوقك", "The email disappears from your inbox", to="kept"),
                     )),
                     scene("good", """لم تخرج الدفعة إلا إلى حسابها الصحيح
-وصار عند من يتلقى البلاغ ما يحتاجه ليساعد
+ومن يتابع البلاغات يعرف الآن أن أحدا ينتحل هذا المورد
 تحققت برقم كان عندك قبل البريد فوصلت إلى المورد نفسه""",
                           """The payment goes only to the right account
-Whoever receives the report now has what they need to help
+Whoever handles reports now knows someone is posing as this supplier
 You checked on a number you had before the email so you reached the supplier itself""", ending="good"),
                     scene("paid", """ذهبت الدفعة إلى الحساب الجديد
 والمورد الحقيقي ما زال ينتظرها
-الرقم والرد كلاهما مرا عبر من أرسل البريد فلم تتحقق إلا منه""",
+الرقم الذي في البريد والرد عليه يصلان كلاهما إلى من أرسله
+فلم تتحقق إلا منه""",
                           """The payment went to the new account
 The real supplier is still waiting for it
-The number and the reply both went through whoever sent the email so the only one you checked with was them""", ending="poor"),
+The number in the email and a reply to it both reach whoever sent it
+So the only one you checked with was them""", ending="poor"),
                     scene("kept", """الدفعة في أمان هذه المرة
-لكن لا أحد غيرك يعرف بالبريد
-والإبلاغ يحميك ويحمي غيرك""",
+لكن من يستطيع أن يتصرف في هذا البريد لا يعلم بوجوده""",
                           """The payment is safe this time
-But no one else knows about the email
-Reporting protects you and others""", ending="poor"),
+But no one who could act on the email knows it exists""", ending="poor"),
                 ),
                 text("""الفرق بين الطرق الثلاثة في القناة لا في الحرص
 الرقم الذي في البريد جزء منه فإن كان البريد مزيفا كان الرقم مزيفا معه
@@ -280,7 +286,7 @@ It says he is in a meeting and cannot answer the phone"""), cue=S("عنوان ي
 فإن لم تصل إلى مديرك من قناة تعرفها فالطلب ينتظر حتى تصل إليه""",
                      """Go back to the last line of the email
 It says he cannot answer the phone
-That line shuts the road that would expose the request
+That line is there to stop the check that would expose the request
 If you cannot reach your manager through a channel you know the request waits until you can""", reveal=True),
                 notice("""الحرص لا يحميك إن عاد تحققك إلى المحتال نفسه
 تحقق من قناة تعرفها أنت لا من بيانات الرسالة""",
@@ -322,11 +328,11 @@ But this time you really are expecting a parcel this week"""), cue=S("رابط �
 But you only know who made one of them""", reveal=True),
                 practice(T("وهذه ماذا تفعل بها", "And what do you do with this one"), [
                     option("أحذفها فورا ولا أفعل شيئا آخر", "Delete it at once and do nothing else",
-                           "الحذف يبعدها عنك وحدك\nوالإبلاغ يحميك ويحمي غيرك", "Deleting keeps it away from you alone\nReporting protects you and others"),
+                           "الحذف يريحك منها\nلكن لا أحد غيرك يعلم بها", "Deleting gets rid of it for you\nBut no one else learns about it"),
                     option("أبلغ عنها من خيار الإبلاغ ثم أحذفها", "Report it with the report option and then delete it",
-                           "البلاغ يحميك ويحمي غيرك\nوالحذف بعده يزيلها من طريقك", "The report protects you and others\nDeleting it afterwards gets it out of your way", correct=True),
+                           "بلاغك يحميك ويحمي غيرك\nثم يزيلها الحذف من طريقك", "Your report protects you and others\nThen deleting it gets it out of your way", correct=True),
                     option("أرد عليها بأنني عرفت أنها احتيال", "Reply to say I know it is a scam",
-                           "الرد حديث مع المحتال نفسه\nوما يحميك ويحمي غيرك هو البلاغ", "A reply is a conversation with the scammer\nWhat protects you and others is a report"),
+                           "الرد يفتح حديثا مع المحتال نفسه\nوهذا ما تتجنبه مع أي رسالة مريبة", "A reply opens a conversation with the scammer\nThat is what you avoid with any suspicious message"),
                 ], situation=S("""وصلتك رسالة بريد تطلب تحديث بياناتك البنكية عبر رابط
 وأنت متأكد أنها احتيالية""",
                                """An email asks you to update your bank details through a link
@@ -342,18 +348,18 @@ Delete it after reporting it"""),
                 practice(T("ماذا تفعل بالمرفق", "What do you do with the attachment"), [
                     option("أفتحه لأنه من زميل أعرفه وأعمل معه يوميا", "Open it because it is from a colleague I know and work with every day",
                            "الاسم المعروف لا يكفي فالمحتال يتظاهر بشخص تثق به\nوالمرفق قد يحمل برنامجا ضارا", "A familiar name is not enough because scammers pretend to be someone you trust\nAnd an attachment may carry harmful software"),
-                    option("أتصل به على رقمه المعروف قبل أن أفتحه", "Call them on their known number before opening it",
-                           "زميلك يعرف هل أرسله أم لا\nوسؤاله على رقم تعرفه لا يمر عبر البريد المريب", "Your colleague knows whether they sent it\nAnd asking on a number you know does not go through the suspicious email", correct=True),
-                    option("أرد على البريد نفسه وأسأله هل أرسله فعلا", "Reply to the same email and ask whether they really sent it",
+                    option("أتصل به على رقمه المعروف قبل أن أفتحه", "Call him on his known number before opening it",
+                           "زميلك يعرف هل أرسله أم لا\nوسؤاله على رقم تعرفه لا يمر عبر البريد المريب", "Your colleague knows whether he sent it\nAnd asking on a number you know does not go through the suspicious email", correct=True),
+                    option("أرد على البريد نفسه وأسأله هل أرسله فعلا", "Reply to the same email and ask whether he really sent it",
                            "الرد يمر عبر البريد نفسه\nفإن كان منتحلا جاءك الجواب ممن انتحله", "A reply goes through the same email\nIf it is faked the answer comes from whoever faked it"),
                 ], situation=S("""وصلك بريد باسم زميل تعرفه فيه مرفق بعنوان جدول المكافآت
 لم تكن تنتظر منه شيئا وأسلوب البريد لا يشبه أسلوبه""",
                                """An email in the name of a colleague you know has an attachment called bonus table
-You were not expecting anything from them and the email does not sound like them"""), cue=S("لم تكن تنتظر منه شيئا\nأسلوب البريد لا يشبه أسلوبه", "You were not expecting anything from them\nthe email does not sound like them")),
+You were not expecting anything from him and the email does not sound like him"""), cue=S("لم تكن تنتظر منه شيئا\nأسلوب البريد لا يشبه أسلوبه", "You were not expecting anything from him\nthe email does not sound like him")),
                 text("""مكالمة قصيرة لزميلك تحسم في دقيقة هل أرسل الجدول
 وإن لم يرسله صار البريد رسالة مريبة تعرف ما تفعل بها""",
-                     """A short call to your colleague settles in a minute whether they sent the table
-If they did not the email is a suspicious message and you know what to do with it""", reveal=True),
+                     """A short call to your colleague settles in a minute whether he sent the table
+If he did not the email is a suspicious message and you know what to do with it""", reveal=True),
                 notice("""إن كانت الرسالة قد تكون حقيقية فتحقق منها خارجها
 وإن عرفت أنها مزيفة فلا تفعل بها إلا أن تبلغ عنها
 وفي الحالين لا تتصرف من داخلها
@@ -369,17 +375,17 @@ With a suspicious message do not open its links or attachments or reply but repo
             lesson(T("حين يطلب أحد الرمز", "When someone asks for the code"),
                 text("""جماعة إجرامية وصفتها وكالة الأمن السيبراني الأمريكية كانت تتصل بالموظفين هاتفيا وبالرسائل
 تقول إنها الدعم التقني في شركتهم
-ثم تطلب منهم الرمز الذي يصل إلى هواتفهم
+ثم تطلب منهم رمز الدخول الذي يستعمل مرة واحدة
 فلماذا يريد أحد رمزا من أرقام قليلة""",
                      """One criminal group described by the US cyber security agency CISA reached employees by phone and text
 It said it was the IT help desk of their own company
-Then it asked them for the code sent to their phones
+Then it asked them for their one time sign in code
 So why would anyone want a code of a few digits"""),
                 practice(T("ما الذي تفعله الآن", "What do you do now"), [
                     option("أقرأ له الرمز فهو يعرف اسمي ويريد أن يحمي حسابي", "Read him the code since he knows my name and wants to protect my account",
-                           "لو قرأته لدخل حسابك باسمك\nفمعرفة اسمك لا تثبت من هو", "Had you read it he could sign in to your account as you\nKnowing your name does not prove who he is"),
+                           "لو قرأته لدخل حسابك باسمك\nواسمك ليس سرا يصعب على المحتال أن يعرفه", "Had you read it he could sign in to your account as you\nYour name is no secret to a scammer"),
                     option("أطلب منه أن يذكر رقمي الوظيفي ليثبت أنه من الشركة", "Ask him to state my employee number to prove he is from the company",
-                           "رقمك الوظيفي قد يكون عنده من قبل\nفما يعرفه المتصل لا يثبت من هو", "He may already have your employee number\nSo what a caller knows does not prove who he is"),
+                           "رقمك الوظيفي قد يكون عنده من قبل\nفمثل هذه الأرقام قد تتسرب أو تنشر", "He may already have your employee number\nNumbers like that can leak or be published"),
                     option("أنهي المكالمة وأتحقق من الطلب عبر قناة أعرفها", "Hang up and check the request through a channel I know",
                            "انتهت المكالمة والرمز معك\nوإن كانت في حسابك مشكلة فعلا فستعرفها من الدعم عبر قناة تعرفها", "The call is over and the code is still yours\nIf there really is a problem with your account support will tell you through a channel you know", correct=True),
                 ], situation=S("""افترض أن هاتفك رن صباح اليوم
@@ -404,10 +410,12 @@ The code proves you are you
 So whoever takes it from you can sign in as you""", reveal=True),
                 text("""والطلب قد يأتي بأي وجه
 قد يكون مكالمة أو رسالة أو شخصا يطلبه منك وجها لوجه
-والجواب واحد في كل مرة فالرمز لا يعطى لأحد
+وحتى الرقم الظاهر على الشاشة قد يزيف فلا تأخذه دليلا على من يتصل
+والجواب واحد في كل مرة فلا تعط الرمز لأحد
 وكلمة المرور مثله فلا تعطها لأحد ولو كان مديرك أو الدعم التقني أو زميلا تعرفه""",
                      """The request can come in any form
 It may be a call or a message or someone asking you face to face
+Even the number on your screen can be faked so do not take it as proof of who is calling
 The answer is the same every time and the code goes to no one
 Your password is the same so never give it to anyone even your manager or IT support or a colleague you know"""),
                 practice(T("ماذا تفعل", "What do you do"), [
@@ -416,7 +424,7 @@ Your password is the same so never give it to anyone even your manager or IT sup
                     option("أرسلها في رسالة تختفي بعد قراءتها", "Send it in a message that disappears after it is read",
                            "الرسالة تختفي لكن كلمة مرورك صارت عند غيرك", "The message disappears but someone else now has your password"),
                     option("لا أرسلها وأتصل بمديري على رقمه المحفوظ", "Keep it and call my manager on the number I already have",
-                           "إن كان مديرك هو المرسل فسيخبرك بنفسه\nوإن لم يكن فقد انكشفت الرسالة دون أن تخسر شيئا", "If your manager really sent it he will tell you himself\nIf he did not you have exposed the message and lost nothing", correct=True),
+                           "كلمة المرور تبقى عندك ولو كان مديرك هو المرسل فعلا\nواتصالك برقمه المحفوظ يكشف هل أرسل الرسالة أصلا", "Your password stays with you even if your manager really sent the message\nA call to his saved number shows whether he sent it at all", correct=True),
                 ], situation=S("""وصلتك رسالة من رقم يحمل اسم مديرك وصورته
 يقول إنه في المطار ويطلب كلمة مرور بريدك ليرسل منه عرضا عاجلا لعميل""",
                                """A message arrives from a number that shows your manager by name and photo
@@ -425,7 +433,7 @@ He says he is at the airport and asks for your email password to send an urgent 
 الرمز وكلمة المرور لا يعطيان لأحد""",
                        """The code proves you are you and that is exactly why a scammer wants it
 Never give a code or a password to anyone"""),
-                sources(CISA_SPIDER, FTC_CODE, NCSC_END_USERS, NCSC_SPOT, NCSC_PHISHING),
+                sources(CISA_SPIDER, FTC_CODE, NCSC_END_USERS, FTC_SMALL, NCSC_SPOT, NCSC_PHISHING, NCSC_BREACHES),
             ),
             # Lesson 5, the working model: three ways someone else gets into an account, and what protects you from
             # each, each part with a prediction before its reveal; it ends by explaining the call of lesson 4.
@@ -444,7 +452,7 @@ Each way has something that protects you from it"""),
                     option("اسم قريب لي مع حرف كبير ورقم في آخره", "The name of a relative with a capital letter and a number at the end",
                            "اسم من عائلتك يسهل تخمينه على من يعرف عنك قليلا\nوالحرف الكبير والرقم لا يغيران ذلك", "A family name is easy to guess for anyone who knows a little about you\nA capital letter and a number do not change that"),
                     option("ثلاث كلمات عشوائية لا صلة لها بي", "Three random words with no link to me",
-                           "ثلاث كلمات لا صلة بينها ولا صلة لها بك يسهل عليك تذكرها ويصعب على غيرك تخمينها", "Three words with no link to each other or to you are easy for you to remember and hard for others to guess", correct=True),
+                           "يسهل عليك تذكرها\nولا يجد فيها من يعرفك شيئا يخمنه", "Easy for you to remember\nAnd nothing in it for someone who knows you to guess", correct=True),
                     option("كلمة مرور قوية أستعملها في حسابي البنكي", "A strong password I already use for my bank",
                            "قوية لكنها صارت مفتاحا لحسابين\nفمن يحصل عليها من أحدهما قد يجربها في الآخر", "Strong but it now opens two accounts\nWhoever gets it from one may try it on the other"),
                 ], situation=S("""تختار كلمة مرور جديدة لبريد العمل
@@ -534,17 +542,17 @@ Until then the weakness stays where it was""", reveal=True),
                      """So install updates as soon as you can and especially critical ones
 Turn on automatic updates where you can so the fix arrives without waiting for you to remember
 If your company manages the updates on your work device do not put off what it asks of you"""),
-                practice(T("ماذا تختار هذه المرة", "What do you choose this time"), [
-                    option("أختار ذكرني لاحقا حتى ينتهي عمل الأسبوع", "Choose remind me later until this week of work is over",
-                           "كل يوم تؤجل فيه تبقى الثغرة التي يسدها التحديث مفتوحة\nوالأسبوع وقت طويل لإصلاح جاهز", "Every day you put it off the weakness it closes stays open\nA week is a long time to leave a fix that is ready"),
-                    option("أجعله يعيد التشغيل الليلة بعد أن أنهي عملي", "Set it to restart tonight once I have finished work",
-                           "تكمل تقريرك ويصل الإصلاح اليوم لا بعد أيام", "You finish your report and the fix arrives today and not days from now", correct=True),
-                    option("أطفئ إشعارات التحديث حتى لا تقاطعني", "Turn off update notices so they stop interrupting me",
-                           "إطفاء الإشعار لا يطفئ الثغرة\nبل يترك الإصلاح ينتظر أن تتذكره", "Turning off the notice does not turn off the weakness\nIt leaves the fix waiting for you to remember"),
-                ], situation=S("""تعمل على تقرير حين يطلب التحديث إعادة تشغيل الحاسوب
-وقد ضغطت ذكرني لاحقا مرتين هذا الأسبوع""",
-                               """You are working on a report when the update asks to restart the computer
-You have already pressed remind me later twice this week"""), cue=S("ضغطت ذكرني لاحقا مرتين هذا الأسبوع", "pressed remind me later twice this week")),
+                practice(T("ماذا تفعل بتحديثات التطبيقات", "What do you do about the app updates"), [
+                    option("أتركها فتحديث النظام يكفي لحماية الهاتف", "Leave them since the system update protects the phone",
+                           "تحديث النظام يحمل إصلاحات النظام وحده\nوثغرات التطبيقات تبقى حتى يصلحها صانعوها في تحديثاتها", "The system update carries fixes for the system alone\nWeaknesses in the apps stay until their makers fix them in their own updates"),
+                    option("أثبتها هي أيضا", "Install them too",
+                           "لكل تطبيق صانع يجد ثغراته ويصلحها\nوإصلاحه لا يصل إلا بتحديث التطبيق نفسه", "Each app has a maker who finds and fixes its weaknesses\nThat fix arrives only in the update for that app", correct=True),
+                    option("أثبت منها ما أستعمله كثيرا فقط", "Install only the ones I use most",
+                           "التطبيق الذي تستعمله قليلا يبقى على هاتفك بثغرته\nوقلة استعماله لا تغلقها", "An app you rarely use still sits on your phone with its weakness\nUsing it less does not close it"),
+                ], situation=S("""على هاتفك تحديث للنظام وتحديثات لثلاثة تطبيقات تعمل بها
+فثبت تحديث النظام وتركت التطبيقات لوقت آخر""",
+                               """Your phone has a system update and updates for three apps you work with
+You installed the system update and left the apps for later"""), cue=S("تحديثات لثلاثة تطبيقات تعمل بها\nوتركت التطبيقات لوقت آخر", "updates for three apps you work with\nleft the apps for later")),
                 notice("""الإصلاح يصنعه غيرك لكن آخر خطوة فيه بيدك
 ثبت التحديثات في أقرب وقت وخاصة الحرجة منها""",
                        """Someone else makes the fix but the last step is yours
@@ -567,7 +575,7 @@ It happens and what you do now matters more than the click
 What do you do first""", choices=(
                         choice("أشغل فحص الفيروسات أولا ثم أرى", "Run a virus scan first and then see",
                                "الفحص ينظر في جهازك وكلمة المرور الآن خارجه", "The scan looks at your device and the password is now outside it", to="scan"),
-                        choice("أغير كلمة المرور فورا من موقع الحساب الذي أعرفه", "Change the password at once on the site of the account I know",
+                        choice("أغير كلمة المرور فورا من موقع الحساب الحقيقي", "Change the password now on the real site of that account",
                                "كلمة المرور التي كتبتها لم تعد تفتح حسابك", "The password you typed no longer opens your account", to="changed"),
                         choice("أحذف البريد وأراقب الحساب في الأيام القادمة", "Delete the email and watch the account over the next days",
                                "المراقبة تترك الحساب مفتوحا لمن أخذ كلمة المرور", "Watching leaves the account open to whoever took the password", to="open"),
@@ -578,7 +586,7 @@ What do you do first""", choices=(
                           """The scan finishes after a quarter of an hour and finds nothing
 But the password is still the one you typed on that page
 What do you do now""", choices=(
-                        choice("أغير كلمة المرور الآن من موقع الحساب الذي أعرفه", "Change the password now on the site of the account I know",
+                        choice("أغير كلمة المرور الآن من موقع الحساب الحقيقي", "Change the password now on the real site of that account",
                                "تأخرت ربع ساعة لكن كلمة المرور القديمة لم تعد تفتح حسابك", "A quarter of an hour late but the old password no longer opens your account", to="changed"),
                         choice("أطمئن فالفحص لم يجد شيئا", "Relax since the scan found nothing",
                                "الفحص لم ينظر في كلمة المرور التي خرجت", "The scan never looked at the password that got out", to="open"),
@@ -591,10 +599,10 @@ What do you do now""", choices=(
 The one you typed on that page no longer opens your account
 If you use it on another account change it there too
 What is the next step""", choices=(
-                        choice("أبلغ شركتي الآن بالطريقة التي تعتمدها", "Tell my company now the way it approves",
-                               "من يتلقى البلاغ يعرف مبكرا فيستطيع أن يساعد مبكرا", "Whoever receives the report knows early and can help early", to="good"),
+                        choice("أبلغ شركتي الآن بالطريقة المعتمدة", "Report it to my company now the approved way",
+                               "يصل بلاغك الآن لا بعد ساعات", "Your report arrives now and not hours later", to="good"),
                         choice("لا أبلغ أحدا فقد غيرتها وانتهى الأمر", "Tell no one since I changed it and that is the end of it",
-                               "التغيير أغلق الباب لكن لا أحد غيرك يعرف أنه فتح", "The change shut the door but no one else knows it was opened", to="quiet"),
+                               "تغلق البريد وتعود إلى عملك", "You close the email and go back to work", to="quiet"),
                     )),
                     scene("open", """بقي الحساب مفتوحا لمن أخذ كلمة المرور
 وكل ساعة تمر تعطيه وقتا أطول فيه
@@ -602,16 +610,18 @@ What is the next step""", choices=(
                           """The account stayed open to whoever took the password
 Every hour that passes gives them more time inside it
 Changing the password is what shuts that door""", ending="poor"),
-                    scene("good", """غيرت كلمة المرور فورا وأبلغت فورا
-وصار عند من يتلقى البلاغ وقت ليساعدك ويحمي غيرك""",
-                          """You changed the password at once and reported it at once
-Whoever receives the report has time to help you and to protect others""", ending="good"),
+                    scene("good", """كلمة المرور القديمة لا تفتح حسابك الآن
+وشركتك تعرف ما حدث وتستطيع أن تساعد
+وكل دقيقة بين الخطأ وتغيير كلمة المرور كانت وقتا في يد من أخذها""",
+                          """The old password no longer opens your account
+Your company knows what happened and can help
+Every minute between the mistake and the change was time in the hands of whoever took it""", ending="good"),
                     scene("quiet", """حسابك مغلق الآن أمام كلمة المرور القديمة
 لكن لا أحد في شركتك يعرف أن الرسالة وصلت ولا ما حدث بعدها
-والإبلاغ المبكر يتيح لمن يتلقاه أن يساعد مبكرا""",
+وكلما عرفوا أبكر استطاعوا أن يساعدوا أبكر""",
                           """Your account is now closed to the old password
 But no one at your company knows the message arrived or what happened next
-An early report lets whoever receives it help early""", ending="poor"),
+The sooner they know the sooner they can help""", ending="poor"),
                 ),
                 steps("""غير كلمة مرور الحساب المتأثر فورا من موقعه أو تطبيقه الذي تعرفه لا من الرابط
 وإن كنت تستعمل كلمة المرور نفسها في حساب آخر فغيرها هناك أيضا
@@ -673,9 +683,9 @@ If something goes wrong change the password at once and report it"""),
 In each one a line of the card settles it"""),
                 practice(T("ما الأسلم", "What is safest"), [
                     option("أدخل بياناتي ما دام الحساب يحمل شعار الجهة", "Enter my details since the account carries the official logo",
-                           "الشعار لا يثبت من أرسل الرسالة فقد يستعمل المحتال الشعار الحقيقي", "A logo does not prove who sent the message because a scam can use the real logo"),
+                           "قد يستعمل المحتال الشعار الحقيقي للجهة\nفوجود الشعار لا يدلك على المرسل", "A scam can use the real logo\nSo the logo is no sign of who sent it"),
                     option("أتحقق من الاسترداد في الموقع الرسمي للجهة", "Check the refund on the official website of the organisation",
-                           "إن كان لك مبلغ فعلا فستجده في الموقع الرسمي للجهة\nوهذا هو السطر الثاني من البطاقة", "If you really are owed money you will find it on the official website\nThat is the second line of the card", correct=True),
+                           "إن كان لك مبلغ فعلا فستجده في الموقع الرسمي للجهة\nولا تحتاج الرابط الذي في الرسالة لتعرف ذلك", "If you really are owed money you will find it on the official website\nYou do not need the link in the message to find out", correct=True),
                     option("أرسل بيانات البطاقة دون الرقم السري", "Send the card details but not the PIN",
                            "بيانات البطاقة نفسها بيانات مالية لا ترسلها عبر رسالة مريبة", "The card details themselves are financial details you do not send through a suspicious message"),
                 ], situation=S("""رسالة على وسائل التواصل من حساب يحمل شعار جهة حكومية
@@ -707,7 +717,7 @@ Check through a channel you already know not with the details in the message""",
                     option("يبقيه معطلا ويثبت التحديثات حين يتذكر", "Keep it off and install updates when he remembers",
                            "التذكر يتأخر والثغرة تبقى مفتوحة إلى أن يكتمل تثبيت التحديث", "Remembering comes late and the weakness stays open until the update is installed"),
                     option("يبقيه معطلا لأن جهاز العمل محمي أصلا", "Keep it off because a work device is protected anyway",
-                           "الشركات المصنعة تجد الثغرات وتصلحها باستمرار والتحديثات هي ما يوصل الإصلاح إلى جهازك", "The companies that make devices and apps keep finding and fixing weaknesses and updates are how the fixes reach your device"),
+                           "جهاز العمل يحتاج الإصلاحات نفسها التي يحتاجها أي جهاز\nولا يصل إليه الإصلاح إلا بالتحديث", "A work device needs the same fixes as any other device\nThe fix reaches it only through an update"),
                 ], situation=S("""زميلك عطل التحديث التلقائي في حاسوبه
 لأنه يقاطعه في أثناء العمل""",
                                """A colleague turned off automatic updates on his computer
@@ -814,7 +824,7 @@ The caller says there is a suspicious payment on your account and asks for the c
 At the end it asked for your work email password and you typed it
 This afternoon you read a warning about fake surveys with that name
 Your manager is in a long meeting"""), attempts=1, cue=S("طلب كلمة مرور بريد العمل فكتبتها\nتحذيرا من استبيانات مزيفة\nومديرك في اجتماع طويل", "asked for your work email password and you typed it\na warning about fake surveys\nYour manager is in a long meeting")),
-                question(T("ماذا تفعل بهذا البريد", "What do you do with this email"), [
+                question(T("ماذا تفعل بهذه الرسالة", "What do you do with this message"), [
                     option("أضغط الرابط وأتوقف إن طلب كلمة المرور", "Open the link and stop if it asks for my password",
                            "الرابط نفسه قد يقودك إلى صفحة ضارة قبل أن يطلب منك شيئا", "The link itself may take you to a harmful page before it asks you for anything"),
                     option("أستعمل زر الإبلاغ في البريد ثم أتخلص منه", "Use the report button in my email and then get rid of it",
@@ -858,7 +868,7 @@ It has a link to a form asking for your bank account number before the end of th
 ويقول إنه يخص حسابه في نظام العمل ويطلب أن تقرأه له""",
                                """A colleague at the next desk says a code came to your phone by mistake
 He says it belongs to his account in a work system and asks you to read it to him"""), attempts=1, cue=S("رمزا وصل إلى هاتفك بالخطأ\nيطلب أن تقرأه له", "a code came to your phone by mistake\nasks you to read it to him")),
-                question(T("ماذا تفعل في هذا النظام", "What do you do in this system"), [
+                question(T("ماذا تفعل", "What do you do"), [
                     option("أبدأ استعماله الآن في هذا النظام", "Start using it now in this system",
                            "من يسرق كلمة مرور هذا النظام سيحتاج أيضا إلى الطريقة الثانية", "Anyone who steals the password for this system will also need the second way in", correct=True),
                     option("أغير كلمة المرور إلى أقوى وأؤجل التحقق بخطوتين", "Change the password to a stronger one and leave two step verification for later",
@@ -870,10 +880,10 @@ He says it belongs to his account in a work system and asks you to read it to hi
                                  """A second way to sign in makes getting into the account much harder even after its password is stolen
 So use it on every account that offers it"""),
                    situation=S("يتيح نظام جديد في العمل التحقق بخطوتين ويتركه اختياريا", "A new system at work offers two step verification and leaves it optional"), attempts=1, cue=S("ويتركه اختياريا", "leaves it optional")),
-                notice("""حين تنتهي من هذه المواقف احتفظ ببطاقة توقف وتحقق حيث تراها في عملك
-وإن لم تعرف بعد طريقة الإبلاغ في شركتك فاسأل مديرك اليوم""",
-                       """When you have finished these situations keep the pause and check card where you can see it at work
-If you do not yet know how to report in your company ask your manager today"""),
+                notice("""إن لم تعرف بعد طريقة الإبلاغ في شركتك فاسأل مديرك اليوم
+فستحتاجها في الدقائق الأولى بعد أي خطأ""",
+                       """If you do not yet know how to report in your company ask your manager today
+You will need it in the first minutes after any mistake"""),
                 sources(NCSC_SPOT, CISA_PHISHING, FTC_PHISHING, FTC_CODE, FTC_SMALL, FTC_TECH, NCSC_PAYMENT, NCSC_END_USERS, NCSC_BREACHES, NCSC_ACCOUNTS, CISA_PASSWORDS, CISA_MFA, NCSC_SHARED, CISA_UPDATES),
             ),
         ),

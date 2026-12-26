@@ -1219,7 +1219,7 @@ html[dir="rtl"][data-scene="back"]::view-transition-new(bench) {
 .intended .units { display: grid; gap: var(--s3); }
 .units__kind h4 { font-size: var(--text-sm); color: var(--ink-soft); font-weight: var(--medium); margin-block-end: var(--s1); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.chip { display: inline-flex; align-items: center; gap: var(--s2); min-block-size: 2.5rem; padding: 0 var(--s3); border: 1px solid var(--line-control); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--quick) var(--glide), border-color var(--quick) var(--glide), color var(--quick) var(--glide); }
+.chip { display: inline-flex; align-items: center; gap: var(--s2); min-block-size: 2.5rem; padding: 0 var(--s3); border: 1px solid var(--line-control); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--quick) var(--glide), border-color var(--quick) var(--glide), color var(--quick) var(--glide); }
 .chip:hover { border-color: var(--navy); }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
 .chip__n { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: var(--text-xs); }
@@ -1235,7 +1235,7 @@ html[dir="rtl"][data-scene="back"]::view-transition-new(bench) {
 @media (max-width: 620px) { .languages__list li { grid-template-columns: 1fr auto; } .languages__list progress { grid-column: 1 / -1; inline-size: 100%; } .languages__list .actions { grid-column: 1 / -1; justify-content: start; } }
 
 /* The language being written, beside the journey. */
-.writing { display: inline-flex; border: 1px solid var(--line-control); border-radius: 999px; overflow: hidden; }
+.writing { display: inline-flex; border: 1px solid var(--line-control); border-radius: var(--radius); overflow: hidden; }
 .writing[hidden] { display: none; }
 .writing__one { display: inline-flex; align-items: baseline; gap: var(--s1); min-block-size: 2.25rem; padding: 0 var(--s3); border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .writing__one + .writing__one { border-inline-start: 1px solid var(--line-control); }

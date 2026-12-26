@@ -146,7 +146,7 @@ def test_from_passing_to_a_checked_certificate(browser, server, language, tmp_pa
     learner = Learner(browser, server, f"graduate-{language}", language).sign_in().enter()
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
-    page.locator(".course-head__go .button").click()
+    page.locator(".dossier__go .button").click()
     expect(page.locator(".rail a[aria-current]")).to_contain_text(w["lessons"][0])
     look(page, f"{language} lesson")
     page.locator(".onward .button").click()

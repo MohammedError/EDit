@@ -36,6 +36,8 @@ assessment are unchanged. What changed is how each lesson opens, makes the learn
 - **The seven pre-send questions** are now exactly seven (version 2 had six lines with two ideas in one) and open L7 as
   the tool the four drafts are judged with.
 - **Lint:** 0 errors, 0 warnings (`lint.txt`). The notes are explained at the end of this file.
+- **Revision 1** (`revision-1.md`) applied the review cycle 1 findings: every figure marked as an example on its own
+  line, ت4 English rebalanced, L5 ending on the manager line, repetition cut in L1, L3 and L6, English and Arabic line fixes.
 
 ## Lessons
 

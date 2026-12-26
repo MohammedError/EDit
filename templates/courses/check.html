@@ -1,15 +1,15 @@
 {% extends "courses/base.html" %}{% load static studio %}
 {% block title %}{{ t.check_title }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/learn.css' %}">{% endblock %}
 {% block body %}
 <header class="app-bar">
   <span class="app-bar__home">{% include "includes/lockup.html" %}</span>
   <div class="app-bar__end">{% include "courses/language.html" %}</div>
 </header>
-<main class="checking" id="main">
+<main class="page checking" id="main">
   {% if found %}
   <h1>{% if valid %}{{ t.check_valid }}{% else %}{{ t.check_revoked }}{% endif %}</h1>
-  <div class="check__sheet {% if valid %}sheet art--{{ found.art }}{% else %}is-revoked{% endif %}">
+  <div class="check__sheet{% if not valid %} is-revoked{% endif %}">
     <div class="check__art art" aria-hidden="true">{% if valid %}{% artwork found.art 1 %}{% else %}{% artwork found.art 0 %}{% endif %}</div>
     <dl>
       <div><dt>{{ t.check_holder }}</dt><dd><bdi>{{ found.holder_name }}</bdi></dd></div>

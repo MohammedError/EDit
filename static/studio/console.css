@@ -85,13 +85,13 @@
   padding: var(--s2);
   background: var(--paper);
   border: 1px solid var(--line-control);
-  border-radius: 10px;
-  box-shadow: 0 18px 40px -30px rgb(16 38 61 / 0.45);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  border-block-end: 2px solid var(--navy);
+  border-radius: var(--radius);
+  transition: border-color var(--quick);
 }
 .begin__field:focus-within {
   border-color: var(--navy);
-  box-shadow: 0 0 0 3px var(--wash-strong), 0 18px 40px -30px rgb(16 38 61 / 0.45);
+  box-shadow: inset 0 -2px 0 var(--navy);
 }
 .begin__input {
   flex: 1;
@@ -105,7 +105,7 @@
   outline: none;
 }
 .begin__go {
-  border-radius: 7px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 .resume__head {
@@ -235,27 +235,35 @@
   gap: var(--s2);
   margin-top: var(--s2) !important;
 }
+/* A state written as a word with a small mark before it, never a coloured pill. */
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--s3);
+  gap: var(--s2);
   font-size: var(--text-xs);
   font-weight: var(--medium);
   color: var(--ink-soft);
-  background: var(--wash);
-  border-radius: 99px;
+}
+.tag::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid currentColor;
 }
 .tag--on {
   color: var(--navy);
-  background: var(--wash-strong);
 }
 .tag--open {
-  color: var(--on-navy);
-  background: var(--navy);
+  color: var(--navy);
+}
+.tag--open::before {
+  background: currentColor;
 }
 .tag--due {
   color: var(--attention);
-  background: var(--attention-wash);
+}
+.tag--due::before {
+  background: currentColor;
 }
 .shelf__do {
   display: flex;

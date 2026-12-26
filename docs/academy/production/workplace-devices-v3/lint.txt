@@ -6,26 +6,26 @@ workplace_devices_v3  الاستخدام المهني لأجهزة العمل و
   [ملاحظة] no_image  الدورة
       لا صورة في الدورة. مسار البناء لا يحمل الصور اليوم
   [ملاحظة] shared_phrases  الدورة
-      1 عبارة من ست كلمات مشتركة مع ai_at_work (en)، منها: is for your company to decide
+      1 عبارة من ست كلمات مشتركة مع ai_at_work_v3 (en)، منها: what do you do with the
   [ملاحظة] shared_phrases  الدورة
-      1 عبارة من ست كلمات مشتركة مع customer_service (en)، منها: if you do not know the
+      1 عبارة من ست كلمات مشتركة مع customer_service (en)، منها: if you do not know it
   [ملاحظة] shared_phrases  الدورة
       1 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (ar)، منها: ما اخطات فيه بعد ثلاثه ايام
   [ملاحظة] shared_phrases  الدورة
-      2 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (en)، منها: means stop now and not after و what do you do with the
+      1 عبارة من ست كلمات مشتركة مع marketing_basics_v2 (en)، منها: what do you do with the
   [ملاحظة] shared_phrases  الدورة
       1 عبارة من ست كلمات مشتركة مع marketing_basics_v3 (ar)، منها: ما اخطات فيه بعد ثلاثه ايام
   [ملاحظة] shared_phrases  الدورة
-      3 عبارة من ست كلمات مشتركة مع marketing_basics_v3 (en)، منها: means stop now and not after و what do you do with the
+      1 عبارة من ست كلمات مشتركة مع marketing_basics_v3 (en)، منها: what do you do with the
   [ملاحظة] shared_phrases  الدورة
-      7 عبارة من ست كلمات مشتركة مع security_awareness_v2 (en)، منها: approves and ask your manager if و and ask your manager if you
+      7 عبارة من ست كلمات مشتركة مع security_awareness_v2 (en)، منها: and ask your manager if you و manager if you do not know
   [ملاحظة] shared_phrases  الدورة
-      8 عبارة من ست كلمات مشتركة مع security_awareness_v3 (en)، منها: approves and ask your manager if و and ask your manager if you
+      10 عبارة من ست كلمات مشتركة مع security_awareness_v3 (en)، منها: your company knows what happened and و company knows what happened and can
   [ملاحظة] shared_phrases  الدورة
       27 عبارة من ست كلمات مشتركة مع workplace_devices (en)، منها: screen and keyboard straight in front و keep the screen and keyboard straight
   [ملاحظة] shared_phrases  الدورة
-      489 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (ar)، منها: اكتب باللوحه والفاره المنفصلتين والحاسوب مسطح و باللوحه والفاره المنفصلتين والحاسوب مسطح علي
+      468 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (ar)، منها: اكتب باللوحه والفاره المنفصلتين والحاسوب مسطح و باللوحه والفاره المنفصلتين والحاسوب مسطح علي
   [ملاحظة] shared_phrases  الدورة
-      963 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (en)، منها: its instructions before changing any passwords و yourself and follow the evacuation procedure
+      896 عبارة من ست كلمات مشتركة مع workplace_devices_v2 (en)، منها: its instructions before changing any passwords و follow the evacuation procedure your company
   [ملاحظة] shared_phrases  الدورة
-      9 عبارة من ست كلمات مشتركة مع workplace_technology (en)، منها: turn the device off and unplug و the device off and unplug it
+      10 عبارة من ست كلمات مشتركة مع workplace_technology (en)، منها: turn the device off and unplug و the device off and unplug it

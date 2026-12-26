@@ -343,6 +343,11 @@
 }
 
 @media (max-width: 480px) {
+  .welcome-bar {
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
   .welcome-bar .lockup__words .lockup__tagline {
     display: none;
   }

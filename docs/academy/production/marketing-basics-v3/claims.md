@@ -31,7 +31,7 @@ page.
 | L2 | Details: misleading practices include those about awards, certificates, quality marks | S4 Art 18 ح | |
 | L2 | Award practice: claiming an award not won misleads; wording suggesting an approval misleads | S4 Art 18 ح (when in force), S13 implied claims | Feedback gives the harm, not a legal duty in force |
 | L3 | A claim is what the customer understands and acts on, stated or implied, including a picture | S13 (express and implied; words, phrases and pictures; reasonable consumer) | Foreign example, labelled in details |
-| L3 | Evidence in hand before the ad runs | S13 ("proof before the ad runs") | Labelled as an example, not Saudi rule |
+| L3 | The safe course is evidence in hand before the ad runs | S13 ("proof before the ad runs") | Framed as a safeguard in the reveal (revision 1) and labelled as a foreign example in the details |
 | L3 | A discount that is not real misleads | S4 Art 18 ي | Feedback states the harm |
 | L3 | A market claim needs data; a number needs a test or record | S13 (proof for claims), S15 ASA 3.7 in the pack | Principle level |
 | L3 | Full price with every added amount in the ad itself; hiding or unclear showing of relevant information is misleading | S4 Art 18 opening and د | Conditional in details |
@@ -46,14 +46,14 @@ page.
 | L4 | Details: FTC, disclose clearly and conspicuously; employees say they work there; holding back only negative reviews could create a biased picture | S14 | Foreign example |
 | L4 | Steps: ask the manager about creator rules and personal accounts | Gap ف3 (`corrections.md`) | No company rule invented |
 | L5 | A number given for a draw is not consent to offers; consent before the first message, freely given, no misleading method, kept as proof | S1 Art 25, S2 Art 28(1), 28(2), 28(3)ه | Written as the company's duty |
-| L5 | If you do not know whether they agreed, ask your manager | Brief م5, gap ف2 | The regulation's "no prior dealing" wording (Art 28(1) vs Art 29) is not taught as an exception, as in v2 |
+| L5 | Closing: know how your company gets consent and stops messages; if you do not know, ask your manager | Brief م5, gaps ف2 and ف1 | The regulation's "no prior dealing" wording (Art 28(1) vs Art 29) is not taught as an exception, as in v2 |
 | L5 | Sender named clearly; stopping as easy as consenting or easier and free | S2 Art 28(3)أ, ب, د | |
 | L5 | A sign-in link to stop is harder than consenting | S2 Art 28(3)ب (easy, equal or easier) | Applied reasoning |
 | L5 | Once in force, an electronic ad says it is an ad, who sent it and how to stop; direct electronic ads need prior explicit consent | S4 Art 20(2), 20(3) | Conditional |
 | L5 | Stop at once when asked | S2 Art 28(3)ج | |
 | L5 | Details: "The duties in this lesson sit with the company that sends" | S2 Art 28 addresses «جهة التحكم» | Required by the brief |
 | L6 | Set one measurable goal before launch, such as subscribers or orders | S11 (goals such as email subscribers; "set clear goals") | |
-| L6 | Compare cost with revenue; measuring the return shows which part works and which needs to change | S11 | |
+| L6 | Compare cost with revenue (whether the campaign brought back more than it spent); measuring the return shows which part works and which needs to change | S11 | |
 | L6 | Some channels are hard to measure, such as print ads or word of mouth; be consistent in how you measure | S11 | New in v3 from the reopened page |
 | L6 | The Sunday meeting, twenty thousand views, unchanged orders | None needed | Hypothetical, opened with «تخيل» |
 | L7 | Naming the employer on the profile page is not enough | S14 ("Listing your employer on your profile page isn't enough") | New in v3 |
@@ -63,6 +63,8 @@ page.
 | L8 | All scored items | As in `../marketing-basics-v2/sources.md` and its claim checks | English-only changes in `scored-changes.md` change no claim |
 
 ## Exercise data, not claims
+
+Since revision 1 each figure is marked on its own line as an example («لنفترض», «في هذا المثال»).
 
 Two hours inside the neighbourhood, 15 riyals, 50 percent, half your time, 20 percent, 450 customers, 300 numbers, a
 hundred consents, twenty thousand views, 8 in the evening, one hundred orders in two weeks: invented inside clearly

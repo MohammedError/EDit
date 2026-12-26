@@ -37,3 +37,14 @@ each situation, six of eight to pass, a retry after three days for someone one a
 - The new stems carry no condition and no word from any right option or its feedback.
 - The Arabic option texts are unchanged, so the length check is unchanged (lint: no `length_cue`, no `reason_cue`).
 - The scored situations were not reused in any lesson (lint: no `assessment_repeats_practice`).
+
+## Added in revision 1 (26 December 2026, `revision-1.md`)
+
+| Item | Field | Before | After | Reason |
+|---|---|---|---|---|
+| ت6 | prompt | ماذا تفعل / What do you do | كيف تتعامل مع الهاتف / How do you deal with the phone | Review B finding 4. Neutral, echoes no option |
+| ت7 | prompt | ماذا تفعل / What do you do | ماذا تفعل بالجهاز / What do you do with the device | Same. «قبل أن تقوم» avoided because it echoes the right option |
+| ت7 | right feedback | قفل الشاشة يحمي الجهاز ولو غبت دقيقتين / Locking the screen protects the device even for two minutes | قفل الشاشة يحمي ما عليها في الدقيقتين اللتين تغيب فيهما / Locking the screen protects what is on it for the two minutes you are away | Review A finding 2: aligned with lesson 5, where a lock protects the screen, not the device. Seen only after a right answer |
+
+Declined: the reviewer's rewordings of the ت6 A and ت7 B wrong-option feedback. Each would state a fact that also rules
+out the other wrong option, which would break the retake rule (`revision-1.md`).

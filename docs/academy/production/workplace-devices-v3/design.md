@@ -1,6 +1,6 @@
 # Design: Using and Caring for Work Devices, version 3
 
-Written 25 December 2026 for the creative refoundation. Program: `docs/academy/programs/workplace_devices_v3.py`.
+Written 25 December 2026 for the creative refoundation. Revised once on 26 December 2026 after the blind review; the changes, including the lesson 6 ending (now the checklist) and the removed lesson 7 closing, are in `revision-1.md`. Program: `docs/academy/programs/workplace_devices_v3.py`.
 It is the next version of the published course of the same Arabic title and is built with `NEXT_VERSION=1`.
 
 ## What stays from version 2

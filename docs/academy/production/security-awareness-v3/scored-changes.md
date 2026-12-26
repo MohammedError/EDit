@@ -29,15 +29,15 @@ The editorial audit (`docs/academy/refoundation/research/content-audit.md`) name
 | ت4 | right feedback | You kept the code and checked with a call you started yourself | The code stayed with you / A call you start on the bank number reaches the bank and not whoever called | Consequence and why |
 | ت5 | stem | ماذا تفعل | ما خطوتك التالية / What is your next step | Stem variety; all three options are next steps |
 | ت5 | right feedback | You changed the password at once and reported it straight away the way your company approves | The password you typed into the survey no longer opens your email / Whoever receives the report knows early and can help | Consequence; the company-procedure wording stays in the option and the explanation |
-| ت6 | stem | ماذا تفعل | ماذا تفعل بهذا البريد / What do you do with this email | Stem variety |
+| ت6 | stem | ماذا تفعل | ماذا تفعل بهذه الرسالة / What do you do with this message | Stem variety. Revision 1: «بهذا البريد» / "this email" shared a word with the right option only; «الرسالة» / "message" is in no option |
 | ت6 | right feedback | You did not engage with it and reported it before getting rid of it | The sender got nothing from you / The report protects you and others | Consequence |
 | ت7 | stem | ماذا تفعل | كيف تتعامل مع النموذج / How do you handle the form | Stem variety; all options handle the form |
 | ت7 | right feedback | A request for financial details is checked through a channel you know | Your account number did not leave before you knew who was asking / Finance on its known number can tell you whether it sent this form | Consequence and why |
 | ت8 | right feedback | A code is never handed over in any way and anyone who needs access sorts it out with whoever runs the system | The code that came to your phone stayed with you / Whoever runs the system sorts out access for your colleague and your phone stays out of it | Consequence; same two ideas |
-| ت9 | stem | ماذا تفعل | ماذا تفعل في هذا النظام / What do you do in this system | Stem variety; all options concern this system |
+| ت9 | stem | ماذا تفعل | ماذا تفعل (restored in revision 1) | The first v3 stem «في هذا النظام» echoed the right option «أبدأ استعماله الآن في هذا النظام» and stayed on screen at the retake (review 1 pass A, gate ب4). Restored to the v2 stem |
 | ت9 | right feedback | You protected this account with a second way so its password alone is not enough for anyone who steals it | Anyone who steals the password for this system will also need the second way in | Consequence without "You ..." |
 
-Stems of ت2, ت4 and ت8 stay «ماذا تفعل». Arabic was changed in the same places with the same meaning (see the program file).
+Stems of ت2, ت4, ت8 and ت9 are «ماذا تفعل». Arabic was changed in the same places with the same meaning (see the program file).
 
 ## Retake-path review (done by the writer; an independent pass is still due)
 
@@ -53,3 +53,11 @@ Stems of ت2, ت4 and ت8 stay «ماذا تفعل». Arabic was changed in the 
   every cue is still copied exactly from its situation.
 
 Facts in the new lines and their sources: `claims.md`, lesson 9.
+
+## Revision 1 (after review 1)
+
+Review 1 pass A found the ت9 stem cue (gate ب4, local) and a weak cue in the ت6 stem. Both stems were changed as in the
+table above; no option, feedback, explanation or cue moved. Retake path: the ت9 stem is again the v2 stem, which shares
+no word with any option; the ت6 stem «ماذا تفعل بهذه الرسالة» / "What do you do with this message" shares no content word
+with any of its options in either language. A script re-ran the field-by-field comparison with v2 after the revision:
+situations, options, right answers, wrong-option feedback, explanations, cues, attempts and the pass mark are identical.

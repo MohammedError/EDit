@@ -159,3 +159,17 @@ New right-option feedback:
 - "Deleting lets it reach others" (a mechanism already rejected in v2): not used; "reporting protects you and others" (S3).
 - "One criminal group targets large companies": not in the pack excerpts; the lead says only what S28 excerpts say.
 - No dollar figure from S23 or S24 is used; the pack holds titles, not the measured definitions.
+
+## Revision 1: new or changed factual lines
+
+| Where | Line | Source |
+|---|---|---|
+| L1 text 2 | A scam often asks you to do something (was "every scam wants") | S3 "often designed ... to get you to respond" (KM1); the pack warns sources say "often" |
+| L4 lead | The group asked for the one time sign in code (was "the code that reaches their phones") | S28 "one-time password (OTP), an MFA authentication code"; S28 does not say where the code arrives |
+| L4 text | Even the number on your screen can be faked, so do not take it as proof of who is calling | S27 "Since scammers often fake their phone numbers, don't trust caller ID." FTC_SMALL added to L4 sources |
+| L4 P1 | Your name is no secret to a scammer; an employee number can leak or be published | S1 and S2 information about you online (KM3); S32 data breaches. NCSC_BREACHES added to L4 sources |
+| L4 P2 | Your password stays with you even if your manager really sent the message | S31 never disclose your password to anyone, including your manager |
+| L6 P2 | The system update carries fixes for the system; each app maker fixes its app and the fix arrives in that app update; a rarely used app keeps its weakness | S10 "The people who make your phone, computer and apps are continually finding and fixing security weaknesses"; S8 "Install updates for your devices and apps as soon as they're available"; the per-app delivery is an inference from both |
+| L7 good ending | Every minute between the mistake and the change was time for whoever took the password | Inference from S26 "change your password right away" |
+| L7 quiet ending | The sooner they know the sooner they can help | S21 "the sooner they know, the sooner they can help" |
+| L8 P3 | A work device needs the same fixes as any device and gets them only through an update | S10 (as above) |
