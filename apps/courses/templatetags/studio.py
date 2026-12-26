@@ -33,3 +33,18 @@ def artwork(name, progress=1, live=False):
     from apps.courses import covers
 
     return mark_safe(covers.svg(covers.known(name) or covers.NAMES[0], float(progress), live))
+
+
+@register.filter
+def ring_gap(score):
+    """The part of the ring of completion left open for a score out of 100 (the ring's path length is 100)."""
+    try:
+        return max(0, min(100, 100 - int(score)))
+    except (TypeError, ValueError):
+        return 0
+
+
+@register.filter
+def cut_words(value):
+    """Words of a string, for a short fixed list written in a template."""
+    return str(value).split()

@@ -231,20 +231,9 @@ function compare(scene) {
   map.show("rest", words.compare_hint, false);
 }
 
-// The closing rule: the channel you know stands, the message's own channel steps back.
-function rule(scene) {
-  const notice = noticeOf(scene.block);
-  if (!notice) return;
-  const said = linesOf(notice);
-  const map = new ChannelMap(scene.real, "rule");
-  notice.before(map.figure);
-  map.show("rest", "", false);
-  map.whenSeen(() => map.show("rule", said.slice(1).join("\n"), true));
-}
-
-// One part of a lesson's experience (experience.js): a situation, the two ways compared, or the closing rule.
+// One part of a lesson's experience (experience.js): a situation, or the two ways of checking compared.
 export function mount(part, given) {
   words = given;
   rtl = getComputedStyle(document.querySelector(".learner")).direction === "rtl";
-  ({ channel: message, compare, rule })[part.type]?.(part);
+  ({ channel: message, compare })[part.type]?.(part);
 }

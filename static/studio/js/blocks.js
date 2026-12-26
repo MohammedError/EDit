@@ -109,11 +109,17 @@ function uploader(kind, data, save, after) {
 
 const required = (data, save) => checkbox(t("required"), data.required, (v) => { data.required = v; save(data); });
 
-const editors = {
-  text: (data, save, tools) => richText({ html: data.html, label: t("kind_text"), placeholder: t("slash_hint"), language: language(), insert: tools.insert, onvalue: (v) => { data.html = v; save(data); } }),
+// Predict, then reveal: a paragraph or notice may wait until the employee answers the practice question before it.
+const reveal = (data, save) => checkbox(t("reveal_after"), data.reveal === true, (v) => { if (v) data.reveal = true; else delete data.reveal; save(data); });
 
-  notice: (data, save) => h("div", { class: "boxed boxed--notice" },
+const editors = {
+  text: (data, save, tools) => h("div", { class: "stack" },
+    richText({ html: data.html, label: t("kind_text"), placeholder: t("slash_hint"), language: language(), insert: tools.insert, onvalue: (v) => { data.html = v; save(data); } }),
+    reveal(data, save)),
+
+  notice: (data, save) => h("div", { class: "stack" }, h("div", { class: "boxed boxed--notice" },
     richText({ html: data.html, label: t("kind_notice"), placeholder: t("notice_placeholder"), language: language(), onvalue: (v) => { data.html = v; save(data); } })),
+    reveal(data, save)),
 
   image(data, save) {
     const alt = textArea(data.alt, (v) => { data.alt = v; save(data); }, { ...content(), maxlength: 300 });

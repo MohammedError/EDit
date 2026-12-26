@@ -55,7 +55,7 @@ def parts():
 
 def test_parts_that_fit_the_lesson_have_no_problem():
     assert experiences.problems(parts(), shaped()) == []
-    assert experiences.offered(shaped()) == ["decisions", "explorer", "channel", "compare", "rule", "card", "rewrite"]
+    assert experiences.offered(shaped()) == ["channel", "compare", "card", "rewrite"]
     assert experiences.offered({"id": "x", "blocks": [question("q1")]}) == ["channel", "rewrite"]
 
 
@@ -83,22 +83,23 @@ def test_every_way_a_part_stops_fitting_is_named():
 
 def test_the_first_configuration_is_read_as_parts():
     legacy = {"scenes": [{"type": "message", "block": "q1"}, {"type": "rule", "block": "n3"}]}
-    assert [p["type"] for p in experiences.parts_of(legacy)] == ["channel", "rule"]
+    assert [p["type"] for p in experiences.parts_of(legacy)] == ["channel"]  # the rule layer is retired
     assert experiences.parts_of(None) == [] and experiences.parts_of({"parts": "x"}) == []
 
 
 def test_the_page_gets_the_experience_in_the_language_it_is_read_in(db):
     LessonExperience.objects.create(lesson_id="lesson-1", config={"parts": parts()}, draft={"parts": parts()[:1]})
     seen = experiences.for_lesson(shaped(), "en", strings("en"))
-    assert [p["type"] for p in seen["parts"]] == ["decisions", "explorer", "channel", "compare", "channel", "rule"]
-    assert seen["parts"][2]["real"] == "the party" and seen["words"]["you"] == strings("en")["x_you"]
+    assert [p["type"] for p in seen["parts"]] == ["channel", "compare", "channel"]  # the retired types are not shown
+    assert seen["parts"][0]["real"] == "the party" and seen["words"]["you"] == strings("en")["x_you"]
     assert set(seen["words"]) == set(experiences.WORDS)
-    assert experiences.for_lesson(shaped(), "ar", strings("ar"))["parts"][3]["real"] == "الطرف"
-    assert [p["type"] for p in experiences.for_lesson(shaped(), "en", strings("en"), draft=True)["parts"]] == ["decisions"]
+    assert experiences.for_lesson(shaped(), "ar", strings("ar"))["parts"][1]["real"] == "الطرف"
+    # a draft holding only a retired part has nothing to show, so the preview shows what is published
+    assert [p["type"] for p in experiences.for_lesson(shaped(), "en", strings("en"), draft=True)["parts"]] == ["channel", "compare", "channel"]
     assert experiences.for_lesson(shaped("another"), "en", strings("en")) is None  # nothing designed for it
     changed = shaped()
     changed["blocks"][1]["kind"] = "text"  # a later version changed the lesson: only the parts that still fit show
-    assert [p["type"] for p in experiences.for_lesson(changed, "en", strings("en"))["parts"]] == ["decisions", "explorer", "channel", "channel", "rule"]
+    assert [p["type"] for p in experiences.for_lesson(changed, "en", strings("en"))["parts"]] == ["channel", "channel"]
     LessonExperience.objects.update(active=False)
     assert experiences.for_lesson(shaped(), "en", strings("en")) is None
     LessonExperience.objects.update(active=True, config={"parts": [parts()[3]]})
@@ -133,7 +134,7 @@ class Lesson(Draft):
         return (state or services.state(self.course, self.author))["experiences"][self.first]
 
     def path(self):
-        return [{"type": "decisions", "blocks": [self.question, self.q1, self.q2]}]
+        return [{"type": "card", "block": self.n2, "earlier": []}]
 
 
 @pytest.fixture
@@ -145,7 +146,7 @@ def test_the_studio_offers_what_each_lesson_can_carry(lesson):
     state = services.state(lesson.course, lesson.author)
     seen = lesson.seen(state)
     assert {k: v for k, v in seen.items() if k != "names"} == {
-        "draft": [], "published": [], "changed": False, "offered": ["decisions", "explorer", "channel", "compare", "rule", "card", "rewrite"],
+        "draft": [], "published": [], "changed": False, "offered": ["channel", "compare", "card", "rewrite"],
         "problems": [], "live": False, "published_at": None}
     assert seen["names"][lesson.q1] == {"name": "First placeholder", "situation": True, "lines": ["A placeholder situation"],
                                         "options": {"a": "A", "b": "B", "c": "C"}}
@@ -154,15 +155,16 @@ def test_the_studio_offers_what_each_lesson_can_carry(lesson):
 
 
 def test_an_author_builds_a_draft_from_plain_choices_and_nothing_else(lesson):
-    raw = [{"type": "decisions", "blocks": [lesson.question, lesson.q1, "<script>", 7], "extra": "dropped"},
+    raw = [{"type": "decisions", "blocks": [lesson.question, lesson.q1], "extra": "dropped"},  # retired: not stored
            {"type": "fireworks"}, "not a part",
+           {"type": "card", "block": "<script>", "earlier": [7], "extra": "dropped"},
            {"type": "channel", "block": lesson.q1, "routes": {"a": "known", "b": "teleport", "c": "act"}, "real": {"en": "  the   party ", "fr": "x"}}]
     state = lesson.do("experience.save", lesson=lesson.first, parts=raw)["state"]
     draft = lesson.seen(state)["draft"]
-    assert draft == [{"type": "decisions", "blocks": [lesson.question, lesson.q1, "", ""]},
+    assert draft == [{"type": "card", "block": "", "earlier": [""]},
                      {"type": "channel", "block": lesson.q1, "routes": {"a": "known", "c": "act"}, "real": {"en": "the party"}}]
     codes = [p["code"] for p in lesson.seen(state)["problems"]]
-    assert codes == ["decisions_blocks", "channel_routes"]
+    assert codes == ["card_block", "channel_routes"]
     assert lesson.seen(state)["changed"] and not lesson.seen(state)["published"]
     with pytest.raises(CourseError) as refused:
         lesson.do("experience.publish", lesson=lesson.first)
@@ -177,7 +179,7 @@ def test_whoever_may_publish_publishes_and_can_go_back_to_what_is_published(less
     row = LessonExperience.objects.get(lesson_id=lesson.first)
     assert row.published_by == lesson.author and row.kind == "designed"
     assert AuditLog.objects.filter(action="experience.published").exists()
-    moved = [dict(lesson.path()[0], blocks=[lesson.q2, lesson.q1])]
+    moved = [dict(lesson.path()[0], block=lesson.n1)]
     assert lesson.seen(lesson.do("experience.save", lesson=lesson.first, parts=moved)["state"])["changed"]
     state = lesson.do("experience.discard", lesson=lesson.first)["state"]
     assert lesson.seen(state)["draft"] == lesson.path() and not lesson.seen(state)["changed"]
@@ -210,15 +212,29 @@ def test_employees_see_the_published_experience_and_the_preview_shows_the_draft(
     lesson.do("experience.publish", lesson=lesson.first)
     lesson.publish()
     lesson.open()
-    lesson.do("experience.save", lesson=lesson.first, parts=[{"type": "explorer", "block": lesson.d1}])
+    lesson.do("experience.save", lesson=lesson.first, parts=[{"type": "card", "block": lesson.n1, "earlier": []}])
     taker = Taker(client, learner, lesson)
     page = taker.see(lesson.first)
-    assert [p["type"] for p in json.loads(EXPERIENCE.search(page).group(1))["parts"]] == ["decisions"]
+    assert [p["type"] for p in json.loads(EXPERIENCE.search(page).group(1))["parts"]] == ["card"]
+    assert json.loads(EXPERIENCE.search(page).group(1))["parts"][0]["block"] == lesson.n2  # what is published
     assert "experience.js" in page and 'data-block="' + lesson.d1 + '"' in page
     assert "lesson-experience" not in taker.see(lesson.second)
     client.force_login(lesson.author)
     preview = client.get(reverse("studio:preview_lesson", args=[lesson.course.pk, lesson.first])).content.decode()
-    assert [p["type"] for p in json.loads(EXPERIENCE.search(preview).group(1))["parts"]] == ["explorer"]
+    assert json.loads(EXPERIENCE.search(preview).group(1))["parts"][0]["block"] == lesson.n1  # the draft
+
+
+def test_a_retired_part_is_ignored_and_its_stored_row_is_never_changed(lesson, learner, client):  # noqa: F811
+    """The path, the explorer and the rule layer were retired in code (refoundation/experiences-review.md): rows that
+    hold them stay exactly as stored, and a page simply shows nothing for them."""
+    stored = {"parts": [{"type": "decisions", "blocks": [lesson.q1, lesson.q2]}, {"type": "explorer", "block": lesson.d1}]}
+    LessonExperience.objects.create(lesson_id=lesson.first, config=stored, draft=stored)
+    lesson.publish()
+    lesson.open()
+    page = Taker(client, learner, lesson).see(lesson.first)
+    assert "lesson-experience" not in page and "experience.js" not in page
+    row = LessonExperience.objects.get(lesson_id=lesson.first)
+    assert row.config == stored and row.draft == stored
 
 
 # ---- The migrations ----

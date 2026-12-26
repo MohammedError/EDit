@@ -86,7 +86,6 @@ function inside(lesson) {
   };
   const questions = of("question");
   const notices = of("notice");
-  const details = of("details");
   const save = () => {
     clearTimeout(timers.get(lesson.id));
     timers.delete(lesson.id);
@@ -107,13 +106,11 @@ function inside(lesson) {
   }, { maxlength: 60, data: { field: `real-${at}` }, onchange: () => save(), ...writing })); // sent at once when the field is left
 
   const fresh = (type) => {
-    if (type === "decisions") return { type, blocks: questions.map((q) => q.id) };
-    if (type === "explorer") return { type, block: details[0]?.id || "" };
     if (type === "channel") return { type, block: questions.find(inSituation)?.id || "", routes: {}, real: {} };
     if (type === "compare") return { type, blocks: notices.slice(0, 2).map((n) => n.id), real: {} };
     if (type === "card") return { type, block: notices[notices.length - 1]?.id || "", earlier: earlierRules().map((r) => r.id) };
     if (type === "rewrite") return { type, block: questions.find(rewordable)?.id || "", line: 0 };
-    return { type, block: notices[notices.length - 1]?.id || "", real: {} };
+    return { type, block: "" };
   };
 
   const tool = (label, disabled, key, onclick) => h("button", { type: "button", class: "plain", disabled, data: { field: key }, onclick }, label);
@@ -122,19 +119,7 @@ function inside(lesson) {
   const partView = (part, at) => {
     const name = `${t("e_part_n", { n: at + 1 })} ${t(`e_type_${part.type}`)}`;
     const body = [];
-    if (part.type === "decisions") {
-      body.push(h("fieldset", { class: "experience-part__choices" }, h("legend", {}, t("e_questions")),
-        questions.map((q, i) => {
-          const box = checkbox(nameOf(q) || `${i + 1}`, (part.blocks || []).includes(q.id), (checked) => {
-            part.blocks = questions.filter((x) => (x.id === q.id ? checked : (part.blocks || []).includes(x.id))).map((x) => x.id);
-            save();
-          });
-          box.querySelector("input").dataset.field = `pick-${at}-${q.id}`;
-          return box;
-        })));
-    } else if (part.type === "explorer") {
-      body.push(choose(t("e_details"), part.block, details.map((d) => [d.id, nameOf(d)]), (v) => { part.block = v; save(); }, `block-${at}`));
-    } else if (part.type === "channel") {
+    if (part.type === "channel") {
       body.push(choose(t("e_question"), part.block, questions.filter(inSituation).map((q) => [q.id, nameOf(q)]),
         (v) => { part.block = v; part.routes = {}; save(); }, `block-${at}`));
       const question = questions.find((q) => q.id === part.block);
@@ -145,9 +130,6 @@ function inside(lesson) {
     } else if (part.type === "compare") {
       [0, 1].forEach((i) => body.push(choose(t(i ? "e_notice_second" : "e_notice_first"), part.blocks?.[i], notices.map((n) => [n.id, nameOf(n)]),
         (v) => { const keys = [...(part.blocks || ["", ""])]; keys[i] = v; part.blocks = keys; save(); }, `notice-${at}-${i}`)));
-      body.push(realField(part, at));
-    } else if (part.type === "rule") {
-      body.push(choose(t("e_notice"), part.block, notices.map((n) => [n.id, nameOf(n)]), (v) => { part.block = v; save(); }, `block-${at}`));
       body.push(realField(part, at));
     } else if (part.type === "card") {
       body.push(choose(t("e_card_notice"), part.block, notices.map((n) => [n.id, nameOf(n)]), (v) => { part.block = v; save(); }, `block-${at}`));
@@ -175,7 +157,7 @@ function inside(lesson) {
         h("div", { class: "experience-part__tools" },
           tool(t("move_up"), at === 0, `up-${at}`, go(at - 1 ? `up-${at - 1}` : "down-0", () => parts.splice(at - 1, 0, ...parts.splice(at, 1)))),
           tool(t("move_down"), at === last, `down-${at}`, go(at + 1 === last ? `up-${last}` : `down-${at + 1}`, () => parts.splice(at + 1, 0, ...parts.splice(at, 1)))),
-          tool(t("e_duplicate"), part.type === "decisions", `copy-${at}`, go(`part-${at + 1}`, () => parts.splice(at + 1, 0, structuredClone(part)))),
+          tool(t("e_duplicate"), false, `copy-${at}`, go(`part-${at + 1}`, () => parts.splice(at + 1, 0, structuredClone(part)))),
           tool(t("remove_n", { name }), false, `remove-${at}`, go(last ? `part-${Math.min(at, last - 1)}` : "add", () => parts.splice(at, 1))))),
       h("p", { class: "hint" }, t(`e_about_${part.type}`)),
       ...body,
@@ -196,7 +178,7 @@ function inside(lesson) {
     whole.length ? h("ul", { class: "experience-part__issues" }, whole.map((p) => h("li", {}, t(`e_problem_${p.code}`)))) : null,
     state.offered.length ? h("div", { class: "experience-editor__add", role: "group", "aria-labelledby": `experience-add-${lesson.id}` },
       h("span", { id: `experience-add-${lesson.id}`, tabindex: "-1", data: { field: "add" } }, t("e_add")),
-      state.offered.filter((type) => type !== "decisions" || !parts.some((p) => p.type === "decisions")).map((type) =>
+      state.offered.map((type) =>
         h("button", { type: "button", class: "button button--line", data: { field: `add-${type}` }, onclick: go(`part-${parts.length}`, () => parts.push(fresh(type))) }, t(`e_type_${type}`)))) : null,
     h("p", { class: "hint" }, t("e_preview")),
     h("div", { class: "experience-editor__actions" },

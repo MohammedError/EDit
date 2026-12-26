@@ -1,23 +1,27 @@
 {% extends "courses/learner/base.html" %}{% load static studio %}
 {% block learner %}
 <main id="main" class="course">
-  <header class="course-head sheet art--{{ art }}">
-    <div class="course-head__art art" id="artwork" data-art-of="{{ course.id }}"{% if enrollment %} role="img" aria-label="{{ art_text }}"{% else %} aria-hidden="true"{% endif %}>{% artwork art painted live=True %}</div>
-    <div class="course-head__text">
+  {# The dossier: the course on the night stage, its painting filling with progress, one action #}
+  <header class="dossier stage-night art--{{ art }}">
+    <div class="dossier__text">
+      {% if measures %}<p class="dossier__place measure">{% for value in measures %}<span>{{ value }}</span>{% endfor %}</p>{% endif %}
       <h1>{{ course.title }}</h1>
-      {% if course.summary %}<p class="course-head__about">{{ course.summary }}</p>{% endif %}
-      {% if enrollment.moved %}<p class="cover__note">{{ t.l_updated }}</p>{% endif %}
-      {% if action %}<div class="course-head__go"><a class="button button--big" href="{{ action.url }}">{{ action.label }}</a><p>{% if action.detail %}<bdi>{{ action.detail }}</bdi><br>{% endif %}{{ progress }}{% if left_line %}<br>{{ left_line }}{% endif %}</p></div>
-      {% elif enrol_url and not preview %}<form class="course-head__go" method="post" action="{{ enrol_url }}">{% csrf_token %}<button class="button button--big" type="submit">{{ t.lib_enrol }}</button></form>
-      {% elif first %}<div class="course-head__go"><a class="button button--big" href="{{ first.url }}">{{ t.l_start }}</a></div>{% endif %}
+      {% if course.summary %}<p class="dossier__about">{{ course.summary }}</p>{% endif %}
+      {% if enrollment.moved %}<p class="dossier__note">{{ t.l_updated }}</p>{% endif %}
+      {% if action %}<div class="dossier__go"><a class="button button--big" href="{{ action.url }}">{{ action.label }}</a><p>{% if action.detail %}<bdi>{{ action.detail }}</bdi><br>{% endif %}{{ progress }}{% if left_line %}<br>{{ left_line }}{% endif %}</p></div>
+      {% elif enrol_url and not preview %}<form class="dossier__go" method="post" action="{{ enrol_url }}">{% csrf_token %}<button class="button button--big" type="submit">{{ t.lib_enrol }}</button></form>
+      {% elif first %}<div class="dossier__go"><a class="button button--big" href="{{ first.url }}">{{ t.l_start }}</a></div>{% endif %}
     </div>
+    <div class="dossier__art art" id="artwork" data-art-of="{{ course.id }}"{% if enrollment %} role="img" aria-label="{{ art_text }}"{% else %} aria-hidden="true"{% endif %}>{% artwork art painted live=True %}</div>
   </header>
-  <div class="course-body">
-    <section class="contents" aria-labelledby="contents-title"><h2 id="contents-title">{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
-    <aside class="course-about">
-      {% if course.goal %}<div><h2>{{ t.l_after }}</h2><p>{{ course.goal }}</p></div>{% endif %}
-      {% if facts %}<dl class="course-facts">{% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endif %}
-      {% if rule %}<p class="course-about__rule">{{ rule }}</p>{% endif %}
+  <div class="dossier-body">
+    <div>
+      {% if course.goal %}<section class="able" aria-labelledby="able-title"><h2 id="able-title">{{ t.l_able }}</h2><p class="able__lines">{{ course.goal }}</p></section>{% endif %}
+      <section class="contents" aria-labelledby="contents-title"><h2 id="contents-title">{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
+    </div>
+    <aside class="about">
+      {% if facts %}<section><h2>{{ t.l_course_facts }}</h2><dl class="facts">{% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></section>{% endif %}
+      {% if rule %}<p class="about__rule">{{ rule }}</p>{% endif %}
       {% if reading and not preview %}<form class="reading" method="post" action="{% url 'learn:read_in' course.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
         <span id="reading-label">{{ t.l_read_in }}</span><span class="reading__options">{% for r in reading %}<button name="language" value="{{ r.code }}" lang="{{ r.code }}" aria-describedby="reading-label"{% if r.current %} aria-pressed="true" disabled{% else %} aria-pressed="false"{% endif %}>{{ r.label }}</button>{% endfor %}</span>
       </form>{% endif %}

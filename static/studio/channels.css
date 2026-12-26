@@ -5,17 +5,18 @@
    to whoever sent the message. No dots or dashed lines: every line is one continuous stroke. */
 
 .channels {
-  margin-block: var(--s5) var(--s4);
+  max-inline-size: var(--measure-wide);
   padding: var(--s4) var(--s5) var(--s5);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
+  border-block-start: 2px solid var(--navy);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .channels__name {
   margin-block-end: var(--s2);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   font-weight: var(--medium);
 }
 
@@ -59,6 +60,7 @@
 
 .channels__label {
   fill: var(--ink);
+  font-family: var(--font-ui);
   font-size: 14px;
 }
 
@@ -85,17 +87,17 @@
 }
 
 /* Through a channel you know: the line around carries the check to the real party, which fills; the other steps back. */
-.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__known {
+.channels:is([data-route="known"], [data-route="real"]) .channels__known {
   stroke: var(--navy);
   stroke-width: 4;
 }
 
-.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__label--known {
+.channels:is([data-route="known"], [data-route="real"]) .channels__label--known {
   fill: var(--navy);
   font-weight: var(--bold);
 }
 
-.channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__real {
+.channels:is([data-route="known"], [data-route="real"]) .channels__real {
   fill: var(--navy);
   fill-opacity: 1;
 }
@@ -120,18 +122,14 @@
   fill: var(--attention);
 }
 
-/* The closing rule: the message's own channel steps back. */
-.channels[data-route="rule"] .channels__message {
-  opacity: 0.25;
-}
-
 .channels__caption {
   min-block-size: 1.8em;
   margin-block-start: var(--s3);
   padding-inline-start: var(--s3);
-  border-inline-start: 3px solid var(--navy);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
+  border-inline-start: 2px solid var(--navy);
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  line-height: 1.6;
   white-space: pre-line;
   transition: border-color var(--move);
 }
@@ -159,7 +157,11 @@
 
 /* In a question the model sits between the situation and the choice, as the stage the decision is made on. */
 .channels--message {
-  margin-block: var(--s4);
+  margin-block: var(--s2);
+  box-shadow: none;
+  border-block-start-width: 1px;
+  background: transparent;
+  padding-inline: 0;
 }
 
 @media (forced-colors: active) {
@@ -171,7 +173,7 @@
     stroke: CanvasText;
   }
 
-  .channels:is([data-route="known"], [data-route="real"], [data-route="rule"]) .channels__real,
+  .channels:is([data-route="known"], [data-route="real"]) .channels__real,
   .channels[data-route="act"] .channels__fake {
     fill: Highlight;
   }

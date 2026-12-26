@@ -25,7 +25,11 @@ Part types and their data:
 import re
 
 ROUTES = ("known", "same", "act")
-TYPES = ("decisions", "explorer", "channel", "compare", "rule", "card", "rewrite")
+TYPES = ("channel", "compare", "card", "rewrite")
+# Retired in the creative refoundation (docs/academy/refoundation/experiences-review.md): the lesson's own decision
+# points, question index and closing now carry what the path, the explorer and the rule layer did. Their stored parts
+# stay in the database untouched; they are simply no longer shown or offered.
+RETIRED = ("decisions", "explorer", "rule")
 MAX_EARLIER = 12
 CHANNEL_TYPES = ("channel", "compare", "rule")
 MAX_PARTS = 12
@@ -40,7 +44,8 @@ def parts_of(config):
     if not isinstance(parts, list):
         return []
     named = {"message": "channel"}
-    return [{**p, "type": named.get(p.get("type"), p.get("type"))} for p in parts if isinstance(p, dict)][:MAX_PARTS]
+    found = [{**p, "type": named.get(p.get("type"), p.get("type"))} for p in parts if isinstance(p, dict)]
+    return [p for p in found if p["type"] not in RETIRED][:MAX_PARTS]
 
 
 def _real_problems(part, languages):
@@ -132,16 +137,10 @@ def offered(lesson):
     kinds = [b["kind"] for b in lesson.get("blocks", [])]
     situations = sum(1 for b in lesson.get("blocks", []) if b["kind"] == "question" and b["data"].get("situation"))
     found = []
-    if kinds.count("question") >= 2:
-        found.append("decisions")
-    if any(b["kind"] == "details" and len(b["data"].get("items", [])) >= 2 for b in lesson.get("blocks", [])):
-        found.append("explorer")
     if situations:
         found.append("channel")
     if kinds.count("notice") >= 2:
         found.append("compare")
-    if kinds.count("notice") and situations:
-        found.append("rule")
     if kinds.count("notice"):
         found.append("card")
     if any(b["kind"] == "question" and b["data"].get("mode") != "multiple" and b["data"].get("situation") for b in lesson.get("blocks", [])):

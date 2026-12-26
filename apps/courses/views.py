@@ -344,9 +344,12 @@ def learner_context(snap, links, lesson_id=None):
     for module in snap["modules"]:
         rows = []
         for lesson in module["lessons"]:
+            asks = sum(1 for b in lesson["blocks"] if b["kind"] == "question")
             flat.append({"id": lesson["id"], "title": lesson["title"] or t["l_untitled"], "number": len(flat) + 1,
                          "module": module["title"], "current": lesson["id"] == lesson_id, "source": lesson,
-                         "url": links["lesson"](lesson["id"])})
+                         "url": links["lesson"](lesson["id"]),
+                         # What the lesson asks of the learner, said in the mono voice beside its title (htb-academy.md)
+                         "asks": count(t["count_questions"], asks) if asks else ""})
             rows.append(flat[-1])
         modules.append({"title": module["title"], "lessons": rows})
     at = next((n for n, x in enumerate(flat) if x["current"]), None)
@@ -360,6 +363,12 @@ def learner_context(snap, links, lesson_id=None):
             (t["l_pass_mark"], f"{course['pass_mark']} {t['percent']}" if course["pass_mark"] else ""),
         ) if value],
         "first": flat[0] if flat else None,
+        # The short measures the course's plate shows in the mono: how many lessons, how long, the mark to pass.
+        "measures": [value for value in (
+            count(t["count_lessons"], len(flat)) if flat else "",
+            count(t["count_minutes"], course["minutes"]) if course["minutes"] else "",
+            f"{course['pass_mark']} {t['percent']}" if course["pass_mark"] else "",
+        ) if value],
     }
     if at is not None:
         lesson = flat[at]
@@ -367,9 +376,39 @@ def learner_context(snap, links, lesson_id=None):
         context.update(
             lesson=lesson, previous=flat[at - 1] if at else None, next=flat[at + 1] if at + 1 < len(flat) else None,
             position=t["l_position"].replace("{n}", str(lesson["number"])).replace("{total}", str(len(flat))),
-            blocks=[_learner_block(b, t, known, kinds, links) for b in lesson["source"]["blocks"]],
+            blocks=mark_shape(mark_reveals([_learner_block(b, t, known, kinds, links) for b in lesson["source"]["blocks"]])),
         )
     return context
+
+
+def mark_shape(items):
+    """The parts of a lesson that the page sets apart: its first paragraph is the lead under the title, and the last
+    paragraph or notice before the sources is its closing, the idea to keep. Only plain text can lead and only text that
+    is always shown can lead or close; anything else leaves the lesson as it is."""
+    first = items[0] if items else None
+    if first and first["kind"] == "text" and not first.get("after") and not first["incomplete"]:
+        first["lead"] = True
+    for item in reversed(items):
+        if item["kind"] in {"sources", "divider"}:
+            continue
+        if item["kind"] in {"text", "notice"} and not item.get("after") and not item.get("lead") and not item["incomplete"]:
+            item["closing"] = True
+        break
+    return items
+
+
+def mark_reveals(items):
+    """A reveal waits for the practice question just before it: until that question has an answer the paragraph is
+    sent hidden, and the page shows it the moment an answer is marked. A reveal with no practice question before it,
+    or after a scored one (whose explanation may wait for the retake), is simply shown."""
+    asked = None
+    for item in items:
+        if item["kind"] == "question":
+            asked = item if not item["data"]["required"] else None
+        elif item["kind"] in {"text", "notice"} and item["data"].get("reveal"):
+            item["waits"] = asked["id"] if asked and "state" not in asked else ""
+            item["after"] = asked["id"] if asked else ""
+    return items
 
 
 def _learner_block(block, t, known, kinds, links):

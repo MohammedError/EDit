@@ -1,32 +1,28 @@
 {% extends "courses/base.html" %}{% load static studio %}
 {% block title %}{{ frame.j_title }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'studio/learner.css' %}">
-<link rel="stylesheet" href="{% static 'studio/journey.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/learn.css' %}">{% endblock %}
 {% block body %}
-<header class="app-bar">
-  <a class="app-bar__home" href="{% url 'learn:home' %}">{% include "includes/lockup.html" %}<span class="app-bar__label">{{ frame.my_courses }}</span></a>
-  <div class="app-bar__end">{% include "courses/learn/who.html" %}</div>
-</header>
-<main id="main" class="journey-page">
-  <header class="journey-head">
+{% with here="journey" %}{% include "courses/learn/bar.html" %}{% endwith %}
+<main id="main" class="page journey-page">
+  <header class="desk__head journey-head">
     <h1>{{ frame.j_title }}</h1>
     <p>{{ frame.j_lead }}</p>
     {% if since %}<p class="journey-head__since">{{ since }}</p>{% endif %}
   </header>
   {% if not learned %}
-  <div class="journey-empty">
+  <div class="empty journey-empty">
     <p>{{ frame.j_empty }}</p>
     <p><a class="button" href="{% url 'learn:home' %}#library">{{ frame.j_to_library }}</a></p>
   </div>
   {% endif %}
   {% if months %}
-  {% if learned %}<dl class="journey-figures">
+  {% if learned %}<dl class="figures journey-figures">
     <div><dt>{{ frame.j_fig_started }}</dt><dd>{{ total.started }}</dd></div>
     <div><dt>{{ frame.j_fig_completed }}</dt><dd>{{ total.completed }}</dd></div>
     <div><dt>{{ frame.j_fig_certificates }}</dt><dd>{{ total.certificates }}</dd></div>
   </dl>{% endif %}
-  <ol class="journey">
-    {% for month in months %}<li class="journey__month">
+  <ol class="timeline journey">
+    {% for month in months %}<li class="timeline__month journey__month">
       <h2>{{ month.label }}</h2>
       <ol>{% for row in month.rows %}<li class="milestone milestone--{{ row.kind }}">
         <i class="mark" aria-hidden="true" data-state="{% if row.kind == 'started' %}partial{% elif row.kind == 'joined' or row.kind == 'returned' %}empty{% else %}ready{% endif %}"></i>

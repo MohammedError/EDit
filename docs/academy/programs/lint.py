@@ -256,6 +256,13 @@ def lint(program, others=None, guess_limit=GUESS_LIMIT, base=None):
         for k, block in enumerate(blocks):
             where = place(m, n, lesson, k)
             ar, en = visible_texts(block, "ar"), visible_texts(block, "en")
+            if block["kind"] in ("text", "notice") and block["ar"].get("reveal"):
+                asked = next((x for x in reversed(blocks[:k]) if x["kind"] == "question"), None)
+                if asked is None:
+                    add("error", "reveal_alone", where, "نص يظهر بعد الإجابة ولا سؤال قبله في الدرس فيظهر دائما")
+                elif asked["ar"].get("required", True):
+                    add("error", "reveal_after_scored", where, "نص يظهر بعد سؤال محسوب وقد يكشف الإجابة قبل الإعادة. "
+                        "اجعله بعد سؤال تدريب")
             if block["kind"] in ("text", "notice"):
                 for code, texts in (("ar", ar), ("en", en)):
                     if any(COMPLETE_FOR_PASS.search(normal(t)) for t in texts):

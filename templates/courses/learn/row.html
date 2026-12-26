@@ -1,8 +1,9 @@
 {% load studio %}<li>
-  <a class="shelf__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
-  <div><h3 lang="{{ row.language }}"><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
-    {% if row.why %}<p class="shelf__why">{{ row.why }}</p>{% endif %}
-    {% if not row.started and row.goal %}<p lang="{{ row.language }}"><bdi>{{ row.goal }}</bdi></p>{% endif %}</div>
-  <div>{% if row.started %}<p>{{ row.progress }}</p>{% else %}{% for fact in row.facts %}<p>{{ fact }}</p>{% endfor %}{% endif %}
-    {% if row.due %}<p{% if row.late %} class="is-late"{% endif %}>{{ row.due }}</p>{% endif %}</div>
+  <span class="index__n" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+  <a class="index__art art" href="{{ row.url }}" tabindex="-1" aria-hidden="true" data-art-of="{{ row.id }}">{% artwork row.art row.painted %}</a>
+  <div class="index__text"><h3 lang="{{ row.language }}"><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
+    {% if row.why %}<p class="index__about">{{ row.why }}</p>{% endif %}
+    {% if not row.started and row.goal %}<p class="index__about" lang="{{ row.language }}"><bdi>{{ row.goal }}</bdi></p>{% endif %}
+    <p class="index__facts measure">{% if row.started %}<span>{{ row.progress }}</span>{% else %}{% for fact in row.facts %}<span>{{ fact }}</span>{% endfor %}{% endif %}{% if row.due %}<span{% if row.late %} class="is-late"{% endif %}>{{ row.due }}</span>{% endif %}</p></div>
+  <a class="index__go button button--line" href="{{ row.url }}">{% if row.started %}{{ frame.home_continue }}{% else %}{{ frame.lib_open }}{% endif %}<span class="sr-only"> {{ row.title }}</span></a>
 </li>

@@ -68,7 +68,12 @@ def clean_data(kind, data):
     data = data if isinstance(data, dict) else {}
     line = lambda limit: (lambda v: _text(v, limit))  # noqa: E731
     if kind in {"text", "notice"}:
-        return {"html": clean_html(data.get("html"))}
+        # A reveal waits for the learner to answer the practice question before it (predict, then see what happened).
+        # Only "on" is stored, so every existing block reads as it always did.
+        cleaned = {"html": clean_html(data.get("html"))}
+        if data.get("reveal") is True:
+            cleaned["reveal"] = True
+        return cleaned
     if kind == "image":
         return {"asset": _asset(data), "alt": _text(data.get("alt"), 300), "caption": _text(data.get("caption"), 300),
                 "decorative": data.get("decorative") is True}

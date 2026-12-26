@@ -1,5 +1,5 @@
 {% extends "courses/base.html" %}{% load static studio %}
-{% block head %}{{ block.super }}<script type="module" src="{% static 'studio/js/signin.js' %}"></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/entry.css' %}"><script type="module" src="{% static 'studio/js/signin.js' %}"></script>{% endblock %}
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main" data-show-password="{{ s.pw_show }}" data-hide-password="{{ s.pw_hide }}">
   <div class="signin__side">
@@ -7,6 +7,10 @@
     <div class="signin__form">{% block form %}{% endblock %}</div>
     <p class="signin__purpose">{{ s.academy_purpose }}</p>
   </div>
-  <div class="signin__art art art--horizon" aria-hidden="true">{% block art %}{% artwork "horizon" 1 %}{% endblock %}</div>
+  {# The night stage: a wall of the course paintings and the academy's phrase. The logo stays on white #}
+  <div class="signin__art" aria-hidden="true">
+    <div class="signin__works">{% block art %}{% for name in "horizon gate spiral compass relay summit"|cut_words %}<span class="art">{% artwork name 1 %}</span>{% endfor %}{% endblock %}</div>
+    <p class="signin__motto">{{ s.tagline }}</p>
+  </div>
 </main>
 {% endblock %}

@@ -1,1 +1,1 @@
-<div class="prose">{{ block.data.html|safe }}</div>
+{# A reveal (block.after) waits, hidden, until the learner answers the practice question it follows. The closing is the idea the lesson leaves #}<div class="prose{% if block.closing %} prose--closing{% endif %}"{% if block.after %} data-reveal="{{ block.after }}"{% if block.waits %} hidden{% endif %}{% endif %}>{{ block.data.html|safe }}</div>

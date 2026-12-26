@@ -1,4 +1,5 @@
 {% extends "courses/base.html" %}{% load static studio %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/entry.css' %}">{% endblock %}
 {% block title %}{% studio_strings as s %}{{ s.denied_title }}{% endblock %}
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main">
@@ -10,6 +11,6 @@
     <p><a class="button" href="/">{{ s.account_home }}</a></p>
     </div>
   </div>
-  <div class="signin__art art art--gate" aria-hidden="true">{% artwork "gate" 1 %}</div>
+  <div class="signin__art" aria-hidden="true"><div class="signin__works signin__works--one"><span class="art">{% artwork "gate" 1 %}</span></div>{% studio_strings as w %}<p class="signin__motto">{{ w.tagline }}</p></div>
 </main>
 {% endblock %}
