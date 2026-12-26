@@ -36,7 +36,9 @@ after a practice question; experiences for the kept types; publish unchanged und
 ## 5. Courses
 
 `lessons.md` holds each lesson's presentation. All four courses rewritten as v3, blind reviewed, revised, claims
-checked; scored items identical to v2 by script. Not loaded into the live database (CLAUDE.md); the owner publishes.
+checked; scored items identical to v2 by script. Loaded into the live database as drafts on 26 December at the owner's
+request, with their experiences (the card, five channel maps carried from v2, the improving draft); not published. The
+owner confirms the six checks and publishes each course.
 
 ## 6. Interaction and motion
 
@@ -52,14 +54,14 @@ Situation path, explorer and rule layers (retired in code, rows kept), scenes la
 
 | Claim | Class | Evidence |
 |---|---|---|
-| Released and running | production | MohammedError/EDit#44 merged as `11828de`; `academy.ps1 deploy before-refoundation`; web and worker healthy |
-| Every application file equals the merged code | production | 439 files hashed in the container against `git show 11828de` |
+| Released and running | production | MohammedError/EDit#44 as `11828de`, then the final pass MohammedError/EDit#46 as `c24b33f` (`academy.ps1 deploy before-final-pass`); web and worker healthy |
+| Every application file equals the merged code | production | 439 files hashed in the container against `git show c24b33f` |
 | No record changed | production | users 6, employees 4, enrolments 6, attempts 12, records 9, visits 19, certificates 1, versions 16, portraits 0, identical before and after; the 30 experience rows identical by fingerprint |
 | Every page renders | production | 93 pages in a rolled back transaction (every lesson of the four courses in Arabic and English, home, journey, account, results, Creation Center, public pages), no problem; the one existing certificate verifies on its public page |
 | Public addresses and static files | production | public pages 200; the employee platform, the Creation Center and the course pages redirect to sign in with the return path; hashed stylesheets and the Arabic reading font served |
-| Authenticated journeys (sign in, learning, answering, passing, certificate, five steps, publishing) | production equivalent and automated | browser suites in Edge 159 and Chrome 158 (45 each); the replica of production content |
-| The four rewritten courses | local | built and published in the replica only; not in the live database by CLAUDE.md |
-| Experiences mount | production equivalent | 64 pages, 38 parts, no console error |
+| Authenticated journeys (sign in, learning, answering, passing, certificate, five steps, publishing) | production equivalent and automated | browser suites in Edge 159 and Chrome 158 (45 each, again after the final pass); all four v3 courses completed on the replica in Arabic on desktop and English on a phone |
+| The four rewritten courses | production | loaded as drafts after a backup; drafts equal their last versions first; no lesson shared with the published versions; only the owner's six checks outstanding; not published |
+| Experiences mount | production and production equivalent | 68 draft previews in production delivered all 34 parts; on the replica 64 pages, 34 parts, no console error |
 | Reveal | production equivalent | answered and announced in 21 v3 lessons |
 | Human usability with real authors and employees | not verified | no participants were available |
 | iOS Safari, Firefox | not verified | WebKit and Firefox not installed (a download needs the owner) |
