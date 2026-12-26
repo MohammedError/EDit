@@ -1,4 +1,4 @@
-"""Transactional outbox: idempotency, honest statuses, retries, gates, Postal webhooks, retention, copy, links.
+"""Transactional outbox: idempotency, honest statuses, retries, gates, Postal webhooks, retention, retired kinds.
 
 All addresses are fictitious (example.com / example.test, RFC 2606).
 """
@@ -14,16 +14,11 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from django.core.cache import cache
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.html import escape
 
-from apps.awareness import links
-from apps.awareness.models import AwarenessCertificate
-from apps.outbox.email_service import SendResult
-from apps.outbox import copy, render, service, tasks
+from apps.outbox import render, service, tasks
+from apps.outbox.email_service import RenderedEmail, SendResult
 from apps.outbox.models import DeliveryEvent, OutboundEmail, mask_email
 from apps.people.models import Employee
-from tests.outbox_helpers import deliver_all
-from tests.test_awareness_api import answer_all, api, complete_scenes, current_code, request_code, sign_in
 
 pytestmark = pytest.mark.django_db
 S = OutboundEmail.Status
@@ -36,18 +31,20 @@ def _fresh_cache():
     cache.clear()
 
 
+REAL_BUILD = render.build
+
+
+@pytest.fixture(autouse=True)
+def plain_message(monkeypatch):
+    """The outbox mechanics do not depend on what a message says, so every row renders here as one short message. What
+    the Academy's own kinds say is tested with the courses (apps/courses/mail.py)."""
+    monkeypatch.setattr(render, "build", lambda email: render.Message(
+        RenderedEmail("A message", "Text\n", "<p>Text</p>", email.language), "Preheader"))
+
+
 @pytest.fixture
 def person(db):
     return Employee.objects.create(full_name="Lina Haddad", email="lina@example.com", preferred_language="en")
-
-
-@pytest.fixture
-def certificate(client, person):
-    token = sign_in(client, person, name="Lina Haddad", language="en")
-    complete_scenes(client, token)
-    answer_all(client, token)
-    api(client, "submit", token=token)
-    return AwarenessCertificate.objects.get(participation__employee=person)
 
 
 # ---- Queueing ------------------------------------------------------------------------------------------------
@@ -55,31 +52,13 @@ def certificate(client, person):
 
 def test_enqueue_is_idempotent(person, queued_emails, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
-        first, created = service.enqueue("welcome", to_email="Lina@Example.com", language="en",
-                                         idempotency_key="welcome:test", person=person)
-        again, created_again = service.enqueue("welcome", to_email="lina@example.com", language="en",
-                                               idempotency_key="welcome:test", person=person)
+        first, created = service.enqueue("course_passed", to_email="Lina@Example.com", language="en",
+                                         idempotency_key="passed:test", person=person)
+        again, created_again = service.enqueue("course_passed", to_email="lina@example.com", language="en",
+                                               idempotency_key="passed:test", person=person)
     assert created and not created_again and first.pk == again.pk
     assert OutboundEmail.objects.count() == 1 and queued_emails == [first.pk]
     assert first.to_email == "lina@example.com"
-
-
-def test_rows_never_store_codes_or_bodies(client, person):
-    request_code(client, person.email)
-    row = OutboundEmail.objects.values().get()
-    assert current_code(person) not in json.dumps(row, default=str)
-
-
-def test_a_new_code_cancels_the_queued_email_for_the_old_one(client, person, mailoutbox):
-    request_code(client, person.email, language="en")
-    cache.clear()
-    request_code(client, person.email, language="en")
-    statuses = list(OutboundEmail.objects.order_by("pk").values_list("status", "options"))
-    assert statuses == [(S.CANCELLED, {"resend": False}), (S.QUEUED, {"resend": True})]
-    deliver_all()
-    assert len(mailoutbox) == 1
-    assert mailoutbox[0].subject.startswith("New code ")
-    assert "replaces the one we sent" in mailoutbox[0].body
 
 
 def test_mask_email():
@@ -91,7 +70,7 @@ def test_mask_email():
 # ---- Statuses and retries ------------------------------------------------------------------------------------
 
 
-def _queued(person, kind="welcome", key="k1"):
+def _queued(person, kind="course_passed", key="k1"):
     email, _ = service.enqueue(kind, to_email=person.email, language="en", idempotency_key=key, person=person)
     return email
 
@@ -282,100 +261,18 @@ def test_webhook_is_not_routed_on_the_public_api_instance(client, settings):
     assert client.post("/webhooks/postal/", data="{}", content_type="application/json").status_code == 404
 
 
-# ---- Copy and rendering --------------------------------------------------------------------------------------
+# ---- Retired kinds -------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("language", ["ar", "en"])
-def test_every_message_renders_completely(client, person, certificate, language, settings):
-    person.refresh_from_db()
-    from apps.awareness.models import EmailCode
-
-    cache.clear()
-    assert request_code(client, person.email, language=language).status_code == 202
-    code = EmailCode.objects.filter(employee=person).latest("created_at")
-    rows = [
-        OutboundEmail(kind="signin_code", language=language, to_email=person.email, person=person, code=code,
-                      options={"resend": True}),
-        OutboundEmail(kind="verify_code", language=language, to_email=person.email, person=person, code=code),
-        OutboundEmail(kind="welcome", language=language, to_email=person.email, person=person),
-        OutboundEmail(kind="certificate", language=language, to_email=person.email, person=person,
-                      certificate=certificate),
-        OutboundEmail(kind="certificate_link", language=language, to_email=person.email, person=person,
-                      certificate=certificate),
-    ]
-    for row in rows:
-        message = render.build(row)
-        assert message.rendered.subject and message.preheader
-        assert escape(message.preheader) in message.rendered.html
-        assert f'lang="{language}"' in message.rendered.html
-        assert ('dir="rtl"' in message.rendered.html) == (language == "ar")
-        assert "{" not in message.rendered.text and "None" not in message.rendered.text
-        assert copy.PRODUCT[language] in message.rendered.text
-
-
-def test_copy_has_every_part_in_both_languages():
-    for kind, entry in copy.COPY.items():
-        assert set(entry) == {"ar", "en"}, kind
-        assert set(entry["ar"]) == set(entry["en"]), kind
-        for language in ("ar", "en"):
-            assert {"subject", "preheader", "heading", "lead"} <= set(entry[language])
-            assert 25 <= len(entry[language]["preheader"]) <= 140
-
-
-# ---- Certificate retrieval links -----------------------------------------------------------------------------
-
-
-def test_link_request_is_enumeration_safe(client, person, certificate):
-    known = api(client, "certificate_link", {"email": person.email, "language": "en"})
-    cache.clear()
-    unknown = api(client, "certificate_link", {"email": "nobody@example.com", "language": "en"})
-    assert known.status_code == unknown.status_code == 202 and known.json() == unknown.json()
-    assert OutboundEmail.objects.filter(kind="certificate_link").count() == 1
-
-
-def test_link_requests_are_rate_limited(client, person, certificate):
-    statuses = [api(client, "certificate_link", {"email": person.email}).status_code for _ in range(4)]
-    assert statuses == [202, 202, 202, 429]
-    assert OutboundEmail.objects.filter(kind="certificate_link").count() == 1  # same 10-minute window
-
-
-def test_link_email_opens_the_certificate(client, person, certificate, mailoutbox):
-    api(client, "certificate_link", {"email": person.email, "language": "en"})
-    deliver_all()
-    message = mailoutbox[-1]
-    assert message.subject == "Your Five Pauses certificate Download link inside"
-    assert not message.attachments
-    token = message.body.split("#/download/")[1].split()[0]
-    info = api(client, "certificate_by_link", {"token": token})
-    assert info.status_code == 200 and info.json()["certificate"]["id"] == certificate.public_id
-    pdf = api(client, "certificate_by_link_pdf", {"token": token, "lang": "ar"})
-    assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-"
-    assert pdf["Content-Disposition"].endswith(f'-{certificate.public_id}-ar.pdf"')
-
-
-def test_tampered_expired_and_withdrawn_links(client, certificate, admin_user):
-    token = links.make_token(certificate.public_id, 1)
-    assert api(client, "certificate_by_link", {"token": token[:-2] + "xx"}).json() == {"error": "link_invalid"}
-    forged = links.make_token("PA-0000-0000-0000", 1)
-    assert api(client, "certificate_by_link", {"token": forged}).json() == {"error": "link_invalid"}
-    old = links.make_token(certificate.public_id, 1)
-    later = timezone.now() + timedelta(hours=2)
-    from unittest import mock
-
-    with mock.patch("django.core.signing.time.time", return_value=later.timestamp()):
-        response = api(client, "certificate_by_link", {"token": old})
-    assert response.status_code == 410 and response.json() == {"error": "link_expired"}
-    from apps.awareness import services
-
-    services.revoke_certificate(certificate, actor=admin_user, reason="test")
-    response = api(client, "certificate_by_link", {"token": links.make_token(certificate.public_id, 1)})
-    assert response.status_code == 410 and response.json() == {"error": "certificate_withdrawn"}
-
-
-def test_verification_names_the_independent_issuer(client, certificate, settings):
-    body = api(client, "verify_certificate", method="get", args=[certificate.public_id]).json()
-    assert body["certificate"]["issuer"] == {"ar": settings.BRAND_NAME_AR, "en": settings.BRAND_NAME_EN}
-    assert certificate.public_id.startswith("PA-")
+@pytest.mark.parametrize("kind", ["verify_code", "signin_code", "welcome", "certificate", "certificate_reissued",
+                                  "certificate_link"])
+def test_awareness_kinds_are_cancelled_not_sent(person, mailoutbox, monkeypatch, kind):
+    """The awareness experience is gone: a row of one of its kinds (none can be made now) is cancelled, never sent."""
+    monkeypatch.setattr(render, "build", REAL_BUILD)
+    email = _queued(person, kind=kind)
+    assert tasks.deliver_now(email.pk) == S.CANCELLED
+    email.refresh_from_db()
+    assert email.last_error == "kind_retired" and mailoutbox == []
 
 
 def test_smtp_errors_are_classified(person, monkeypatch):

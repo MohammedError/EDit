@@ -66,8 +66,6 @@ SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 SITE_URL_FILE = env("SITE_URL_FILE", "")
 STABLE_ENTRY_URL = env("STABLE_ENTRY_URL", "")
 COMPANY_NAME = env("COMPANY_NAME", "EVES ARTS")
-# Official logo (PNG/JPG) for certificates. Empty = typographic wordmark. Never generated or guessed.
-BRAND_LOGO_PATH = env("BRAND_LOGO_PATH", "")
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (Caddy in production = 1).
 TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "0"))
 # A header set by the edge that carries the client address, e.g. CF-Connecting-IP behind a Cloudflare Tunnel.
@@ -83,10 +81,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "axes",
     "anymail",
-    "corsheaders",
     "apps.core",
     "apps.accounts",
     "apps.people",
+    # The retired employee portal, its certificates and the awareness experience: models and migrations only, so their
+    # tables (and the outbox's links to the awareness ones) keep their schema. No page, task or command of theirs is left.
     "apps.learning",
     "apps.certificates",
     "apps.awareness",
@@ -96,7 +95,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "apps.core.middleware.TrustedProxyMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -105,22 +103,19 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.core.middleware.UserLanguageMiddleware",
-    "apps.core.middleware.LegacyPortalMiddleware",
     "apps.core.middleware.ConsoleFocusMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
-# config.urls_api serves only /api/v1/ and /healthz: use it for any instance reachable from the internet.
+# config.urls_api answers /healthz only (the API-only instance of the retired Pause stack, docker-compose.prod.yml).
 ROOT_URLCONF = env("DJANGO_ROOT_URLCONF", "config.urls")
 if ROOT_URLCONF not in {"config.urls", "config.urls_api"}:
     raise ImproperlyConfigured("DJANGO_ROOT_URLCONF must be config.urls or config.urls_api")
-# The API-only instance (published through the tunnel) answers /healthz and /api/v1/ only: no static files and
-# no redirects from the retired portal's addresses.
+# That instance serves no static files.
 if ROOT_URLCONF == "config.urls_api":
     MIDDLEWARE.remove("whitenoise.middleware.WhiteNoiseMiddleware")
-    MIDDLEWARE.remove("apps.core.middleware.LegacyPortalMiddleware")
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
@@ -161,8 +156,6 @@ PASSWORD_RESET_TIMEOUT = 30 * 60  # a password reset link works for 30 minutes a
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "apps.accounts.passwords.AcademyPasswordValidator"},
 ]
-# The earlier employee learning portal (lessons, quizzes) is retired: its pages redirect to the awareness experience.
-LEGACY_EMPLOYEE_PORTAL = env_bool("LEGACY_EMPLOYEE_PORTAL", False)
 # The Administrator's console shows two sections only, the authoring center and the courses. Every other management
 # page stays in the code (and its data keeps working) but is not offered: opening one leads back to the console.
 CONSOLE_FOCUS = env_bool("CONSOLE_FOCUS", True)
@@ -170,61 +163,14 @@ CONSOLE_FOCUS = env_bool("CONSOLE_FOCUS", True)
 # A course can be published only when every lesson names its sources and the author has confirmed the review checks.
 COURSE_REQUIRE_SOURCES = env_bool("COURSE_REQUIRE_SOURCES", True)
 COURSE_REQUIRE_REVIEW = env_bool("COURSE_REQUIRE_REVIEW", True)
-# Administrators sign in with a password at /accounts/login/. The earlier portal's employees used an email link.
-LOGIN_URL = "sign_in" if LEGACY_EMPLOYEE_PORTAL else "login"
+# Everyone signs in with a password at /accounts/login/ (the Administrator also has /administrator/sign-in/).
+LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = LOGIN_URL
 
-# Company-specific contact shown in lessons (e.g. where to report a suspicious email). Never invented in content.
-ACADEMY_REPORT_CONTACT_AR = env("ACADEMY_REPORT_CONTACT_AR", "فريق تقنية المعلومات في الشركة")
-ACADEMY_REPORT_CONTACT_EN = env("ACADEMY_REPORT_CONTACT_EN", "your company's IT team")
-
-# ---- Employee awareness experience (frontend on GitHub Pages, API here) ------------------------------------
-# Where employees take the experience (used in invitation emails). Never put personal data in this URL.
-AWARENESS_FRONTEND_URL = env("AWARENESS_FRONTEND_URL", "http://localhost:8090/EDit/")
-# The QR code on every certificate points here, with ?id=<certificate id>. It must stay stable for years, so it
-# is the GitHub Pages verify page, which asks this API for the record.
-CERTIFICATE_VERIFY_BASE_URL = env("CERTIFICATE_VERIFY_BASE_URL", "http://localhost:8090/EDit/verify/")
-# Who employees should tell about a suspicious message or a mistake. Company-specific: set it, never invent it.
-AWARENESS_REPORT_CONTACT_AR = env("AWARENESS_REPORT_CONTACT_AR", "فريق تقنية المعلومات")
-AWARENESS_REPORT_CONTACT_EN = env("AWARENESS_REPORT_CONTACT_EN", "your IT team")
-# Optional concrete channel shown in Scene 5 (for example an internal address or extension). Empty = not shown.
-AWARENESS_REPORT_CHANNEL = env("AWARENESS_REPORT_CHANNEL", "")
-# Per-IP ceilings for the public API. Generous on purpose: a whole office can share one public address and start
-# at the same time. The strict limits are per email address (5 codes an hour, 60 s apart, 5 wrong tries per code).
-AWARENESS_CODE_REQUESTS_PER_IP_HOUR = int(env("AWARENESS_CODE_REQUESTS_PER_IP_HOUR", "300"))
-AWARENESS_CODE_CHECKS_PER_IP_10MIN = int(env("AWARENESS_CODE_CHECKS_PER_IP_10MIN", "300"))
-AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN = int(env("AWARENESS_CERTIFICATE_LOOKUPS_PER_IP_10MIN", "120"))
-# Public, independent registration: anyone may sign up with their own address (Gmail, Outlook, ...). When false, only
-# people already on the roster can sign in (the earlier company mode).
-AWARENESS_OPEN_REGISTRATION = env_bool("AWARENESS_OPEN_REGISTRATION", True)
-# New addresses one IP may register per day. Over the limit the API answers exactly as usual but sends nothing, so
-# the limit cannot be used to find out which addresses already have an account.
-AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY = int(env("AWARENESS_NEW_REGISTRATIONS_PER_IP_DAY", "30"))
-# Unverified sign-ups (an address typed but never confirmed) are deleted after this many days.
+# Self-registered people of the retired awareness experience who never confirmed their address are deleted after this
+# many days (apps/outbox/tasks.apply_retention). The Academy's own sign-up does not create such records.
 AWARENESS_UNVERIFIED_RETENTION_DAYS = int(env("AWARENESS_UNVERIFIED_RETENTION_DAYS", "7"))
-# Certificate download links sent by email stay valid this long.
-CERTIFICATE_LINK_TTL_HOURS = int(env("CERTIFICATE_LINK_TTL_HOURS", "24"))
-# New certificate numbers start with this prefix (older ones keep theirs and still verify).
-CERTIFICATE_ID_PREFIX = env("CERTIFICATE_ID_PREFIX", "PA").upper()[:2]
-
-# ---- Product identity (independent platform) --------------------------------------------------------------
-BRAND_NAME_AR = env("BRAND_NAME_AR", "تمهّل")
-BRAND_NAME_EN = env("BRAND_NAME_EN", "Pause")
-
-# CORS for the API only, exact origins (scheme://host[:port]), no credentials (the API uses bearer tokens).
-CORS_ALLOWED_ORIGINS = env_list(
-    "API_ALLOWED_ORIGINS", "http://localhost:8090,http://127.0.0.1:8090" if DEBUG else ""
-)
-CORS_URLS_REGEX = r"^/api/.*$"
-CORS_ALLOW_METHODS = ("GET", "POST", "OPTIONS")
-CORS_ALLOW_HEADERS = ("authorization", "content-type")
-CORS_EXPOSE_HEADERS = ("content-disposition", "retry-after")
-CORS_ALLOW_CREDENTIALS = False
-CORS_PREFLIGHT_MAX_AGE = 600
-for _origin in CORS_ALLOWED_ORIGINS:
-    if not DEBUG and not _origin.startswith("https://"):
-        raise ImproperlyConfigured("API_ALLOWED_ORIGINS must use https:// outside development")
 
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)

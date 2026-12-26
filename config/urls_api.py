@@ -1,12 +1,12 @@
-"""API-only URLs, for an instance exposed to the internet (for example through a Cloudflare Tunnel).
+"""Health check only, for the API-only instance of the retired Pause stack (docker-compose.prod.yml, service "api").
 
-Run with DJANGO_ROOT_URLCONF=config.urls_api: administration, sign-in pages and the Django admin do not exist on
-that instance, so publishing it exposes only the employee API. Errors are JSON too: the HTML error pages link to
+The awareness API it once published is gone, so this URL configuration answers /healthz and nothing else.
+Administration, sign-in pages and the Django admin do not exist here. Errors are JSON: the HTML error pages link to
 routes that do not exist here.
 """
 
 from django.http import JsonResponse
-from django.urls import include, path
+from django.urls import path
 
 from apps.core import views as core_views
 
@@ -24,5 +24,4 @@ handler500 = server_error
 
 urlpatterns = [
     path("healthz", core_views.healthz, name="healthz"),
-    path("api/v1/", include("apps.awareness.api_urls")),
 ]

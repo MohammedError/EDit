@@ -190,3 +190,16 @@ def test_job_roles_and_start_dates_come_from_the_file_and_absent_columns_clear_n
     importer.apply_batch(importer.create_batch(upload("s.csv", b"name,email,department\nNew Person,new@example.com,Unit B\n"), admin_user))
     person.refresh_from_db()
     assert person.job_role.name == "Role A" and str(person.hired_on) == "2026-03-01" and person.department.name == "Unit B"
+
+
+@pytest.mark.django_db
+def test_roster_filter_by_email_verification(admin_client):
+    from django.utils import timezone
+
+    Employee.objects.create(full_name="Nora Ahmed", email="nora@example.com", email_verified_at=timezone.now())
+    Employee.objects.create(full_name="Layla Hassan", email="layla@example.com")
+    url = reverse("people:list")
+    verified = {e.email for e in admin_client.get(url + "?verified=yes").context["page"].object_list}
+    assert verified == {"nora@example.com"}
+    unverified = {e.email for e in admin_client.get(url + "?verified=no").context["page"].object_list}
+    assert "layla@example.com" in unverified and "nora@example.com" not in unverified

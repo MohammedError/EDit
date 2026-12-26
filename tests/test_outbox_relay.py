@@ -189,20 +189,3 @@ def test_verify_command_reports_failure_without_secrets(relay_settings, monkeypa
     with pytest.raises(CommandError) as exc:
         call_command("verify_mail_relay", timeout=1)
     assert "smtp_535" in str(exc.value) and RELAY["EMAIL_HOST_PASSWORD"] not in str(exc.value)
-
-
-@pytest.mark.parametrize("case, expected", [
-    ("test_mode", "sandbox"), ("postal_sandbox", "sandbox"), ("relay_unverified", "off"), ("relay_verified", "live"),
-])
-def test_the_site_is_told_honestly_where_code_emails_go(client, settings, case, expected):
-    from django.urls import reverse
-
-    settings.EMAIL_TEST_MODE = case == "test_mode"
-    settings.POSTAL_RELAY_IS_SANDBOX = case == "postal_sandbox"
-    if case.startswith("relay"):
-        for key, value in RELAY.items():
-            setattr(settings, key, value)
-    if case == "relay_verified":
-        ProviderVerification.objects.create(fingerprint=email_service.provider_fingerprint(), sent_to="x@example.com",
-                                            code_hash="!", verified_at="2026-12-06T00:00:00Z")
-    assert client.get(reverse("awareness_api:config")).json()["email_delivery"] == expected

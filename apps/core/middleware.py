@@ -76,50 +76,6 @@ class SecurityHeadersMiddleware:
         return response
 
 
-class LegacyPortalMiddleware:
-    """Retires the earlier employee learning portal unless LEGACY_EMPLOYEE_PORTAL is on.
-
-    The old employee pages send people to the awareness experience (the static frontend) and old verification links
-    go to the new verification page. Employees of the Academy sign in by email link at /sign-in/ and learn at
-    /learn/; those, management pages, the API and webhooks are unaffected. Data from the earlier portal is kept.
-    """
-
-    PREFIXES = ("/my-progress/", "/settings/", "/programs/", "/certificates/")
-    # The earlier product's administration (awareness results, email campaigns, programs and their certificates) has
-    # nothing to do with the Academy: while it is retired those pages lead back to the overview. Their data is kept.
-    MANAGE_PREFIXES = ("/manage/awareness/", "/manage/learning/", "/manage/certificates/")
-
-    def __init__(self, get_response):
-        self.get_response = get_response
-
-    def __call__(self, request):
-        if not settings.LEGACY_EMPLOYEE_PORTAL:
-            target = self._redirect_for(request)
-            if target:
-                from django.http import HttpResponseRedirect
-
-                return HttpResponseRedirect(target)
-        return self.get_response(request)
-
-    def _redirect_for(self, request):
-        from urllib.parse import quote
-
-        path = request.path
-        if path == "/":
-            return None  # visitors get the welcome page (apps/core/views.welcome), people signed in their own home
-        if path.startswith("/verify/"):
-            code = path[len("/verify/"):].strip("/")
-            base = settings.CERTIFICATE_VERIFY_BASE_URL
-            if not code:
-                return base
-            return f"{base}{'&' if '?' in base else '?'}id={quote(code)}"
-        if path.startswith(self.PREFIXES):
-            return settings.AWARENESS_FRONTEND_URL
-        if path.startswith(self.MANAGE_PREFIXES):
-            return "/manage/"
-        return None
-
-
 class ConsoleFocusMiddleware:
     """With CONSOLE_FOCUS on, the management pages that are no longer offered lead back to the console when opened
     (GET or HEAD). Their actions and data stay as they are, so nothing behind them breaks; the Django admin is untouched."""
