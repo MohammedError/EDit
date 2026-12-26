@@ -120,7 +120,7 @@ def test_a_dark_device_gets_dark_pages_that_pass_axe(browser, server, language):
         assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(12, 23, 36)"  # the dark wall
         scan(page, f"{language} {address} dark device")
     context.close()
-    author = Author(browser, server, f"night-{language}", language)
+    author = Author(browser, server, "gallery", language)  # an author the suite's server already has
     author.page.emulate_media(color_scheme="dark")
     author.sign_in()
     for address in ("/studio/", "/studio/courses/"):
