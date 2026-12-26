@@ -1,6 +1,6 @@
 {% load static %}<header class="console">
   <a class="lockup" href="{% url 'studio:index' %}">
-    <img class="lockup__mark" src="{% static 'studio/brand/eves-arts-mark.svg' %}" width="40" height="40" alt="">
+    {% include "includes/mark.html" %}
     <span class="lockup__words"><strong>{{ t.lockup_name }}</strong><span class="lockup__tagline">{{ t.tagline }}</span></span>
   </a>
   <nav class="console__nav" aria-label="{{ t.console_label }}">
@@ -10,6 +10,7 @@
   </nav>
   <div class="console__me">
     {% include "courses/language.html" %}
+    {% include "includes/theme.html" %}
     <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="plain">{{ t.sign_out }}</button></form>
   </div>
 </header>

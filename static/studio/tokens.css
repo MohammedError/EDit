@@ -52,7 +52,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark; /* "system": the device decides; data-theme on the html element can fix either one */
 
   /* ---- Colour ---- */
   /* Surfaces: the page is white; a quiet band is a navy tint so greys belong to the brand. */
@@ -144,6 +144,51 @@
   /* ---- Controls ---- */
   --control: 44px;
   --focus-ring: 2px; /* with a 2px gap and the navy outline: WCAG 2.4.13 asks an area at least the perimeter by 2px */
+}
+
+/* ---- Light and dark: two art directed rooms of one gallery ----
+   Light is the gallery by day: white walls, navy ink, the night stage kept for occasions.
+   Dark is the gallery after hours: walls of deep blue black (never pure black), ivory ink (never pure white, so thin
+   serif strokes do not bloom), raised surfaces lighter rather than shadowed, the brand navy turned to the light blue of
+   the paintings so actions stay visible, the red lifted until small text reads, and occasions lit from above.
+   The choice is the server's (apps/core/theme.py): data-theme fixes the scheme, "system" leaves it to the device.
+   A browser without light-dark() keeps the light values above. Contrast of every pair: scripts/build_design_rationale.py */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root {
+  --stage-glow: rgb(255 255 255 / 0.05);
+  --logo-dome: #0d4170;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#ffffff, #0c1724);
+    --surface: light-dark(#ffffff, #111f2e);
+    --wash: light-dark(#f3f6f9, #142335);
+    --wash-strong: light-dark(#e3e9ef, #1b2d42);
+    --wash-navy: light-dark(#e7eef5, #173554);
+    --ink: light-dark(#0b1b2b, #ebe6db);
+    --ink-soft: light-dark(#4a5a6b, #aab6c3);
+    --ink-faint: light-dark(#66737f, #8c9bab);
+    --line: light-dark(rgb(13 65 112 / 0.16), rgb(170 196 222 / 0.15));
+    --line-strong: light-dark(rgb(13 65 112 / 0.34), rgb(170 196 222 / 0.32));
+    --line-control: light-dark(#6e7f90, #7a8da0);
+    --navy: light-dark(#0d4170, #9cc3eb);
+    --navy-deep: light-dark(#082c4d, #c4dcf4);
+    --on-navy: light-dark(#ffffff, #0a1622);
+    --on-navy-soft: light-dark(#c3d3e2, #23415f);
+    --night: light-dark(#071a2c, #050d17);
+    --night-raised: light-dark(#0d2740, #0f2134);
+    --signal: light-dark(#be202f, #e2414f);
+    --attention: light-dark(#a81a28, #f2939b);
+    --attention-wash: light-dark(#f8e9e8, #2b1a24);
+    --float: 0 10px 30px light-dark(rgb(7 26 44 / 0.16), rgb(0 0 0 / 0.5)), 0 0 0 1px light-dark(rgb(7 26 44 / 0.06), rgb(170 196 222 / 0.12));
+    --stage-glow: light-dark(rgb(255 255 255 / 0.05), rgb(126 172 222 / 0.2));
+    --logo-dome: light-dark(#0d4170, #ebe6db);
+  }
 }
 
 /* Each language is set as itself, not mirrored: English reads in Newsreader at 20px, Arabic in Markazi Text at 22px,
@@ -848,4 +893,115 @@ html[data-motion="less"] .ring { animation: none; }
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+/* ---- The appearance switch (templates/includes/theme.html): three segments, one held ----
+   In a bar its legend is read but not shown; on the account page it is shown. Without the script the save button posts
+   the form; with it (theme.js) the page changes at once and the button goes away. */
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+}
+.theme fieldset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.theme__legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.theme__choices {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.theme__choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: var(--s3);
+  color: var(--ink-soft);
+  font: var(--medium) var(--text-xs) / 1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme__choice + .theme__choice {
+  border-inline-start: 1px solid var(--line-strong);
+}
+.theme__choice input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme__choice:hover {
+  color: var(--ink);
+  background: var(--wash);
+}
+.theme__choice:has(input:checked) {
+  color: var(--on-navy);
+  background: var(--navy);
+}
+.theme__choice:has(input:focus-visible) {
+  outline: var(--focus-ring) solid var(--navy);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.theme--live .theme__save {
+  display: none;
+}
+.theme--wide fieldset {
+  display: grid;
+  gap: var(--s3);
+}
+.theme--wide .theme__legend {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  font: var(--bold) var(--text-md) / var(--leading-ui) var(--font-ui);
+  color: var(--ink);
+}
+.theme--wide .theme__choice {
+  min-block-size: var(--control);
+  padding-inline: var(--s5);
+  font-size: var(--text-sm);
+}
+/* The switch itself: the page cross fades instead of sliding (tokens.css, View transitions). */
+:root[data-switching]::view-transition-old(root),
+:root[data-switching]::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: ease;
+}
+@media (forced-colors: active) {
+  .theme__choice:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* The logo's dome follows the theme; the red never changes. */
+.mark__dome {
+  fill: var(--logo-dome);
+}
+
+.pref--live .pref__save {
+  display: none;
 }

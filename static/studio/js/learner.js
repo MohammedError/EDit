@@ -3,7 +3,8 @@
 // address that marks with the same rules and stores nothing.
 
 import { paint } from "./artwork.js";
-import { calm, play } from "./motion.js";
+import { chime } from "./chime.js";
+import { calm, GLIDE, play } from "./motion.js";
 import "./practice.js"; // practising the order of numbered steps (docs/academy/experience-research.md)
 import "./scenario.js"; // branching scenarios, played on the page
 
@@ -317,17 +318,87 @@ if (flow && !preview) {
   }, { passive: true });
 }
 
-// ---- Passing: the artwork is painted from the first line once, the first time the result is seen ----
-const finale = learner.querySelector("[data-finale]");
-if (finale) {
-  const key = `learn:seen:${finale.dataset.finale}`;
-  let seen = true;
-  try { seen = localStorage.getItem(key) === "1"; localStorage.setItem(key, "1"); } catch { /* storage disabled: no scene */ }
-  if (!seen) {
-    paint(finale.querySelector("svg"), 1, { from: 0 });
-    const sheet = learner.querySelector(".award__sheet");
-    if (sheet && !calm()) play(sheet, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900, fill: "backwards" });
-  }
+// ---- The unveiling (templates/courses/learn/summary.html) ----
+// Three beats after the employee's own press: anticipation (the veil lifts like cloth drawn up), reveal (the last part of
+// the painting paints in, the frame settles), and the label (its lines appear one after another). About three seconds;
+// any key or a press on the stage finishes it at once; with less motion the veil simply goes. The server keeps that it
+// happened, so it waits on any device until then, and it can be seen again from the same page.
+const stage = learner.querySelector("[data-unveil]");
+if (stage) {
+  const svg = stage.querySelector(".finale__art svg");
+  const frame = stage.querySelector(".unveil__frame");
+  const label = stage.querySelector(".label");
+  const said = document.getElementById("unveil-said");
+  const again = stage.querySelector(".unveil__again");
+  const before = Number(stage.dataset.before || 0);
+  let running = [];
+
+  const settle = () => {
+    stage.querySelector(".unveil__veil")?.remove();
+    stage.classList.remove("is-veiled");
+    svg.querySelectorAll(".art-fill").forEach((el) => el.getAnimations().forEach((a) => a.finish()));
+    if (again) again.hidden = false;
+    said.textContent = "";
+    requestAnimationFrame(() => { said.textContent = said.dataset.done; });
+    label.focus({ preventScroll: true });
+  };
+
+  const ceremony = () => {
+    const veil = stage.querySelector(".unveil__veil");
+    if (stage.hasAttribute("data-sound")) chime(); // inside the press itself, as browsers require
+    stage.classList.remove("is-veiled");
+    if (calm() || !veil) {
+      paint(svg, 1, { from: before });
+      if (veil) veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }).finished.then(settle, settle);
+      else settle();
+      return;
+    }
+    const lines = [...label.children];
+    running = [
+      veil.animate([{ transform: "none" }, { transform: "translateY(-36%) scaleY(0.82)", offset: 0.45 }, { transform: "translateY(-104%) scaleY(0.55)" }],
+        { duration: 1150, easing: "cubic-bezier(0.65, 0, 0.25, 1)", fill: "forwards" }),
+      frame.animate([{ outlineOffset: "12px" }, { outlineOffset: "4px" }, { outlineOffset: "12px" }], { duration: 1300, delay: 650, easing: GLIDE }),
+      ...lines.map((el, n) => el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+        { duration: 520, delay: 1450 + n * 120, easing: GLIDE, fill: "backwards" })),
+    ];
+    const reveal = setTimeout(() => paint(svg, 1, { from: before }), 600);
+    const finishNow = () => {
+      clearTimeout(reveal);
+      paint(svg, 1, { from: 1 });
+      running.forEach((a) => a.finish());
+    };
+    const early = (event) => { if (event.type === "keydown" || !event.target.closest("a, button")) finishNow(); };
+    document.addEventListener("keydown", early, { once: true });
+    stage.addEventListener("pointerdown", early, { once: true });
+    Promise.all(running.map((a) => a.finished.catch(() => {}))).then(() => {
+      document.removeEventListener("keydown", early);
+      stage.removeEventListener("pointerdown", early);
+      settle();
+    });
+  };
+
+  const form = stage.querySelector(".unveil__form");
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const body = new FormData(form);
+    form.remove();
+    ceremony();
+    fetch(stage.dataset.unveil, { method: "POST", body, headers: { Accept: "application/json" }, credentials: "same-origin" })
+      .catch(() => { /* kept on the page; the next visit asks again */ });
+  });
+
+  // Seeing it again: the veil comes back down where it hung and the ceremony runs from the press, sound included.
+  again?.addEventListener("click", () => {
+    const veil = document.createElement("div");
+    veil.className = "unveil__veil";
+    veil.setAttribute("aria-hidden", "true");
+    frame.append(veil);
+    paint(svg, before, { from: before });
+    stage.classList.add("is-veiled");
+    again.hidden = true;
+    ceremony();
+  });
+  if (again) again.hidden = false;
 }
 
 // Preview width, remembered while moving between lessons.

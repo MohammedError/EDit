@@ -1,8 +1,9 @@
 {% load static %}<!DOCTYPE html>
-<html lang="{{ ui_language }}" dir="{{ TEXT_DIR }}"{% if embedded %} class="embedded"{% endif %}>
+<html lang="{{ ui_language }}" dir="{{ TEXT_DIR }}" data-theme="{{ THEME|default:'system' }}"{% if embedded %} class="embedded"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ THEME_SCHEME|default:'light dark' }}">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}{{ course.title }}{% endblock %} {% if preview %}{{ frame.preview_bar }}{% else %}{{ frame.at_academy }}{% endif %}</title>
   <link rel="icon" href="{% static 'studio/brand/favicon.png' %}" type="image/png">
@@ -12,6 +13,7 @@
   <link rel="stylesheet" href="{% static 'studio/arts.css' %}">
   <link rel="stylesheet" href="{% static 'studio/learn.css' %}">
   <script src="{% static 'studio/js/pages.js' %}"></script>
+  <script src="{% static 'studio/js/theme.js' %}" defer></script>
   <script type="module" src="{% static 'studio/js/learner.js' %}"></script>
   {% if experience %}<link rel="stylesheet" href="{% static 'studio/channels.css' %}">
   <link rel="stylesheet" href="{% static 'studio/experience.css' %}">

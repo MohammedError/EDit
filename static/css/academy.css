@@ -6,28 +6,30 @@
 @font-face { font-family: "Rubik"; src: url("../studio/fonts/Rubik.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 
 :root {
-  /* Colour */
-  --c-ink: #10263d;
-  --c-ink-soft: #33475c;
-  --c-muted: #4a5d72;
-  --c-line: #cbd6e0;
-  --c-line-strong: #73879c;
-  --c-canvas: #ffffff;
-  --c-surface: #ffffff;
-  --c-brand: #0d4170;
-  --c-brand-strong: #0a3259;
-  --c-brand-tint: #edf2f6;
-  --c-accent: #0d4170;
-  --c-accent-tint: #edf2f6;
-  --c-success: #0d4170;
-  --c-success-tint: #edf2f6;
-  --c-warning: #4a5d72;
-  --c-warning-tint: #edf2f6;
-  --c-danger: #a81a28;
-  --c-danger-tint: #fbeaeb;
-  --c-info: #0d4170;
-  --c-info-tint: #edf2f6;
-  --c-focus: #0d4170;
+  /* Colour: every value comes from the one token set (static/studio/tokens.css, loaded first), so the
+     administration pages share both themes with the rest of the Academy. */
+  --c-ink: var(--ink);
+  --c-ink-soft: var(--ink-soft);
+  --c-muted: var(--ink-soft);
+  --c-line: var(--line-strong);
+  --c-line-strong: var(--line-control);
+  --c-canvas: var(--paper);
+  --c-surface: var(--surface);
+  --c-brand: var(--navy);
+  --c-brand-strong: var(--navy-deep);
+  --c-brand-tint: var(--wash-navy);
+  --c-accent: var(--navy);
+  --c-accent-tint: var(--wash-navy);
+  --c-success: var(--navy);
+  --c-success-tint: var(--wash-navy);
+  --c-warning: var(--ink-soft);
+  --c-warning-tint: var(--wash);
+  --c-danger: var(--attention);
+  --c-danger-tint: var(--attention-wash);
+  --c-info: var(--navy);
+  --c-info-tint: var(--wash-navy);
+  --c-focus: var(--navy);
+  --c-on-brand: var(--on-navy);
 
   /* Type */
   --font-sans: "Rubik", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", Tahoma, Arial, sans-serif;
@@ -49,7 +51,7 @@
   --radius: 3px;
   --radius-lg: 3px;
   --shadow-sm: none;
-  --shadow: 0 6px 20px rgb(16 38 61 / 0.18);
+  --shadow: var(--float);
 
   --sidebar-w: 248px;
   --content-max: 1180px;

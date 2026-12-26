@@ -51,6 +51,7 @@
       <span></span>
       <div class="topbar__user">
         {% include "includes/language_switch.html" %}
+        {% include "includes/theme.html" %}
         <a class="user-email" href="{% url 'account' %}">{{ request.user.get_full_name|default:request.user.get_short_name }}</a>
         <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">{% translate "Sign out" %}</button></form>
       </div>

@@ -25,7 +25,7 @@
   min-width: 0;
 }
 
-.frame__home img {
+.frame__home :is(img, svg) {
   width: 46px;
   height: 46px;
 }
@@ -548,7 +548,7 @@
 .poster__sheet {
   display: grid;
   overflow: hidden;
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
 }
 

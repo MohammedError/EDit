@@ -284,7 +284,7 @@
 
 /* The night stage: the few moments that are an occasion. Text on it is light; actions on it are light outlines. */
 .stage-night {
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
 }
 
@@ -1660,7 +1660,7 @@ mark.cue[data-still] {
   display: grid;
   gap: var(--s4);
   padding: var(--s6);
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
 }
 
@@ -1905,6 +1905,45 @@ mark.cue[data-still] {
   grid-row: 1 / span 2;
 }
 
+/* The course painting on the way on: it gains this lesson's part when the lesson is done (learner.js paints it). */
+.onward__next:has(.onward__art) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.onward__art {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  inline-size: 88px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.onward__next:has(.onward__art) :is(.onward__label, .onward__title) {
+  grid-column: 2;
+}
+
+.onward__next:has(.onward__art) .button {
+  grid-column: 3;
+}
+
+/* The lesson's small recognition: one line, only when the lesson was finished on this page, never on a revisit. */
+.onward__grew {
+  display: none;
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.onward[data-ready="now"] .onward__grew {
+  display: block;
+  animation: grew var(--scene, 520ms) var(--glide) both;
+}
+
+@keyframes grew {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
 .onward__next:hover .button::after {
   inline-size: 14px;
 }
@@ -1951,6 +1990,19 @@ mark.cue[data-still] {
     justify-self: start;
     margin-block-start: var(--s3);
   }
+
+  /* On a phone the painting leads the plate, then the label, the title and the action under it. */
+  .onward__next:has(.onward__art) {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .onward__art {
+    inline-size: 72px;
+  }
+
+  .onward__next:has(.onward__art) .button {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---- The Creation Center preview of a lesson ---- */
@@ -1963,7 +2015,7 @@ mark.cue[data-still] {
   align-items: center;
   gap: var(--s2) var(--s5);
   padding: var(--s3) var(--gutter);
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
   font-size: var(--text-sm);
 }
@@ -2044,6 +2096,143 @@ mark.cue[data-still] {
   background: var(--night-raised);
 }
 
+/* ---- The unveiling: a small gallery wall on the stage ----
+   The painting hangs in a frame (a hairline set off from the canvas, like a float frame) with the wall label under it.
+   Before the ceremony a veil of navy cloth hangs over the canvas, lit from above and falling into shade at its edges, a
+   red cord at its hem (no repeated pattern: the owner's visual rule, tests/test_visual_rules.py).
+   The veil and frame keep their colours in both themes: they belong to the stage, which is always night. */
+.unveil {
+  display: grid;
+  align-content: center;
+  gap: var(--s6);
+  margin: 0;
+  padding: var(--s8) var(--gutter);
+}
+
+.unveil__frame {
+  position: relative;
+  outline: 1px solid rgb(243 239 230 / 0.3);
+  outline-offset: 12px;
+  box-shadow: 0 28px 64px rgb(0 0 0 / 0.5);
+}
+
+.unveil .finale__art {
+  min-block-size: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.unveil__veil {
+  position: absolute;
+  inset: -1px;
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 24%, transparent 74%, rgb(0 0 0 / 0.4)),
+    linear-gradient(90deg, rgb(0 0 0 / 0.32), transparent 14%, transparent 86%, rgb(0 0 0 / 0.32)),
+    #0c2c4b;
+}
+
+.unveil__veil::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 10px;
+  block-size: 2px;
+  background: #be202f;
+}
+
+.unveil__form {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s4);
+  padding: var(--s5);
+  text-align: center;
+}
+
+.unveil__ready {
+  color: var(--on-night);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--display-weight);
+  line-height: var(--leading-tight);
+}
+
+/* The wall label: the work, who completed it, when, its place in the collection. Short lines, as gallery text is. */
+.label {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+  padding-inline-start: var(--s4);
+  border-inline-start: 2px solid #be202f;
+  color: var(--on-night-soft);
+  font-size: var(--text-sm);
+}
+
+.label:focus {
+  outline: none;
+}
+
+.label:focus-visible {
+  outline: var(--focus-ring) solid var(--on-night);
+  outline-offset: 6px;
+}
+
+.label__title {
+  color: var(--on-night);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  line-height: var(--leading-tight);
+}
+
+.label__by {
+  color: var(--on-night);
+}
+
+.label__whole {
+  margin-block-start: var(--s2);
+  color: var(--on-night);
+}
+
+.label__kept {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-block-start: var(--s3);
+  list-style: none;
+}
+
+.label__kept a {
+  display: block;
+  inline-size: 52px;
+  aspect-ratio: 4 / 3;
+  outline: 1px solid rgb(243 239 230 / 0.25);
+  outline-offset: 2px;
+}
+
+.label__kept a:hover,
+.label__kept a:focus-visible {
+  outline-color: var(--on-night);
+}
+
+/* Before the ceremony the label is not there yet: the result is in the text beside it, always. */
+.is-veiled .label {
+  visibility: hidden;
+}
+
+.unveil__again[hidden] {
+  display: none;
+}
+
+.stage-night .unveil__again {
+  color: var(--on-night-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .finale__text {
   display: grid;
   align-content: center;
@@ -2097,6 +2286,10 @@ mark.cue[data-still] {
   .finale__art {
     aspect-ratio: 16 / 9;
     min-block-size: 0;
+  }
+
+  .unveil {
+    padding-block: var(--s7) var(--s4);
   }
 
   .finale__text {
@@ -2506,4 +2699,11 @@ html[data-motion="less"] mark.cue {
 :lang(ar) :is(.result > p:first-child strong, .download span, .notice__label, .scenario__label, .scenario__step, .cited__when, .facts dd, .contents__asks, .next__kind, .next__state, .dossier__place, .index__facts, .milestone time, .timeline__month > h2, .standing__score) {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
+}
+
+/* Back after a long time away: one quiet line under the greeting, then the painting as it was left (learn_views.home). */
+.desk__back {
+  color: var(--ink-soft);
+  font-family: var(--font-read);
+  font-size: var(--text-read);
 }

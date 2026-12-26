@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from apps.accounts import views as account_views
 from apps.accounts import admin_views as admin_account_views
+from apps.core import theme as core_theme
 from apps.core import views as core_views
 from apps.outbox import views as outbox_views
 from apps.people import views as people_views
@@ -12,6 +13,8 @@ urlpatterns = [
     path("", core_views.home, name="home"),
     path("healthz", core_views.healthz, name="healthz"),
     path("language/", core_views.set_language, name="set_language"),
+    path("theme/", core_theme.set_theme, name="set_theme"),
+    path("sound/", core_theme.set_sound, name="set_sound"),
     path("accounts/login/", account_views.SignInView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("account/", account_views.account, name="account"),
