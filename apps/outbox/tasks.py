@@ -37,23 +37,6 @@ def _finish(email, status, error="", detail="", **fields):
     return status
 
 
-def _side_effects(email, now):
-    from apps.awareness.models import AwarenessCertificate, EmailCode
-
-    if email.code_id:
-        EmailCode.objects.filter(pk=email.code_id).update(sent_at=now, send_error="")
-    if email.certificate_id and email.kind in (OutboundEmail.Kind.CERTIFICATE,
-                                               OutboundEmail.Kind.CERTIFICATE_REISSUED):
-        AwarenessCertificate.objects.filter(pk=email.certificate_id, emailed_at__isnull=True).update(emailed_at=now)
-
-
-def _record_code_error(email, error):
-    from apps.awareness.models import EmailCode
-
-    if email.code_id:
-        EmailCode.objects.filter(pk=email.code_id).update(send_error=error[:40])
-
-
 def daily_cap_reached():
     """A ceiling under the mail server's own daily limit, so a fault can never get the sending account suspended."""
     since = timezone.now() - timedelta(days=1)
@@ -69,15 +52,12 @@ def deliver_now(email_id):
         status=S.SENDING, claimed_at=now, attempts=F("attempts") + 1, updated_at=now)
     if not claimed:
         return "skipped"
-    email = (OutboundEmail.objects.select_related("person", "code", "certificate__participation")
-             .get(pk=email_id))
+    email = OutboundEmail.objects.select_related("person").get(pk=email_id)
     if not email_service.sending_allowed():
-        _record_code_error(email, "sending_disabled")
         return _finish(email, S.BLOCKED, "sending_disabled", "Test mode is off and no verified mail server is set up")
     if email.person_id and not email.person.can_receive_email:
         return _finish(email, S.BLOCKED, "suppressed", "Address is suppressed after a bounce or complaint")
     if daily_cap_reached():
-        _record_code_error(email, "daily_cap")
         return _finish(email, S.BLOCKED, "daily_cap", f"OUTBOX_DAILY_LIMIT ({settings.OUTBOX_DAILY_LIMIT}) reached")
 
     try:
@@ -102,9 +82,7 @@ def deliver_now(email_id):
             provider_id=("" if result.provider_message_id == message_id else result.provider_message_id or "")[:120],
             sandbox=settings.EMAIL_TEST_MODE,
             last_error="", last_error_detail="")
-        _side_effects(email, done)
         return S.ACCEPTED
-    _record_code_error(email, result.error_code)
     if result.temporary and email.attempts < settings.OUTBOX_MAX_ATTEMPTS:
         OutboundEmail.objects.filter(pk=email.pk, status=S.SENDING).update(
             status=S.QUEUED, last_error=result.error_code[:40], last_error_detail=result.error[:300], updated_at=done)
@@ -122,7 +100,7 @@ def deliver(email_id):
 @shared_task(ignore_result=True)
 def release_stale():
     """Rows stuck in `sending` (worker crashed mid-hand-over) are not resent: we cannot know whether the server
-    accepted them, and a duplicate code email is worse than a missing one the person can request again."""
+    accepted them, and a duplicate email is worse than a missing one."""
     cutoff = timezone.now() - STALE_AFTER
     stuck = OutboundEmail.objects.filter(status=S.SENDING, claimed_at__lt=cutoff)
     count = stuck.update(status=S.FAILED, last_error="outcome_unknown", finished_at=timezone.now(),

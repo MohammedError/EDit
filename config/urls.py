@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from apps.accounts import views as account_views
 from apps.accounts import admin_views as admin_account_views
@@ -16,6 +17,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("account/", account_views.account, name="account"),
     path("portraits/<uuid:pk>/<str:size>/", people_views.portrait, name="portrait"),
+    # Sign-in link addresses of the retired employee portal: they lead to the sign-in page.
     path("sign-in/", account_views.sign_in, name="sign_in"),
     path("sign-in/sent/", account_views.sign_in_sent, name="sign_in_sent"),
     path("sign-in/link/<str:token>/", account_views.magic_link_view, name="magic_link"),
@@ -30,22 +32,18 @@ urlpatterns = [
     path("password/", account_views.password_reset, name="password_reset"),
     path("password/sent/", account_views.password_reset_sent, name="password_reset_sent"),
     path("password/new/<str:uidb64>/<str:token>/", account_views.password_reset_confirm, name="password_reset_confirm"),
-    path("", include("apps.learning.urls")),
-    path("", include("apps.certificates.urls")),
     path("manage/", include("apps.core.manage_urls")),
-    path("manage/certificates/", include("apps.certificates.manage_urls")),
-    path("manage/learning/", include("apps.learning.manage_urls")),
     path("manage/employees/", include("apps.people.urls")),
-    path("manage/awareness/", include("apps.awareness.manage_urls")),
     # The Studio: where course authors write courses. Not routed on the public API instance.
     path("studio/", include("apps.courses.urls")),
     # Where employees take published courses.
     path("learn/", include("apps.courses.learn_urls")),
     path("check/", include("apps.courses.check_urls")),
+    # Certificate links of the retired portal: the certificate check answers for every number now.
+    path("verify/", RedirectView.as_view(pattern_name="check:form", permanent=True)),
+    path("verify/<str:number>/", RedirectView.as_view(pattern_name="check:certificate", permanent=True)),
     path("manage/courses/", include("apps.courses.results_urls")),
     path("manage/training/", include("apps.courses.training_urls")),
-    # Employee awareness API (cross-site JSON for the GitHub Pages frontend).
-    path("api/v1/", include("apps.awareness.api_urls")),
     # Postal delivery reports. Reachable only on the private Docker network: the public API instance does not route it.
     path("webhooks/postal/", outbox_views.postal_webhook, name="postal_webhook"),
     path("manage/email-log/", outbox_views.email_log, name="email_log"),

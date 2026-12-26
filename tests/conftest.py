@@ -30,7 +30,7 @@ def _settings(settings):
 @pytest.fixture(autouse=True)
 def queued_emails(monkeypatch):
     """Outbox rows are scheduled, not sent: this records the ids handed to the worker. Tests deliver them
-    explicitly with tests.outbox_helpers (deliver_code_email, deliver_certificate_email, deliver_all)."""
+    explicitly with apps.outbox.tasks.deliver_now."""
     from apps.outbox import tasks as outbox_tasks
 
     queued = []
@@ -38,15 +38,6 @@ def queued_emails(monkeypatch):
                         lambda args=(), countdown=0, **kwargs: queued.append(args[0]))
     monkeypatch.setattr(outbox_tasks.deliver, "delay", lambda pk: queued.append(pk))
     return queued
-
-
-@pytest.fixture(autouse=True)
-def legacy_portal(settings):
-    """The earlier portal's own tests still exercise its pages; production turns it off."""
-    settings.LEGACY_EMPLOYEE_PORTAL = True
-    settings.LOGIN_URL = settings.LOGOUT_REDIRECT_URL = "sign_in"
-
-
 
 
 def make_user(email, role=None, **extra):

@@ -362,8 +362,7 @@ def welcome(client, language):
 
 
 @pytest.mark.parametrize("joined, said", [(9, False), (10, True), (11, True)])
-def test_the_joined_count_is_said_from_ten_up_in_both_languages(client, settings, joined, said):
-    settings.LEGACY_EMPLOYEE_PORTAL = False
+def test_the_joined_count_is_said_from_ten_up_in_both_languages(client, joined, said):
     people = [member(f"joined{i}") for i in range(joined)]
     english, arabic = welcome(client, "en"), welcome(client, "ar")
     assert (f"{joined} people of EVES ARTS have joined the Academy" in english) is said
@@ -373,8 +372,7 @@ def test_the_joined_count_is_said_from_ten_up_in_both_languages(client, settings
     assert not any(person.full_name in english + arabic for person in people)
 
 
-def test_only_current_employees_with_an_active_account_count_as_joined(client, settings):
-    settings.LEGACY_EMPLOYEE_PORTAL = False
+def test_only_current_employees_with_an_active_account_count_as_joined(client):
     for i in range(9):
         member(f"joined{i}")
     member("invited", account_status=Employee.AccountStatus.INVITED)
