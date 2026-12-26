@@ -6,7 +6,7 @@
     <div class="dossier__text">
       {% if measures %}<p class="dossier__place measure">{% for value in measures %}<span>{{ value }}</span>{% endfor %}</p>{% endif %}
       <h1>{{ course.title }}</h1>
-      {% if course.summary %}<p class="dossier__about">{{ course.summary }}</p>{% endif %}
+      {% if course.summary %}<p class="dossier__about">{{ course.summary|as_lines }}</p>{% endif %}
       {% if enrollment.moved %}<p class="dossier__note">{{ t.l_updated }}</p>{% endif %}
       {% if action %}<div class="dossier__go"><a class="button button--big" href="{{ action.url }}">{{ action.label }}</a><p>{% if action.detail %}<bdi>{{ action.detail }}</bdi><br>{% endif %}{{ progress }}{% if left_line %}<br>{{ left_line }}{% endif %}</p></div>
       {% elif enrol_url and not preview %}<form class="dossier__go" method="post" action="{{ enrol_url }}">{% csrf_token %}<button class="button button--big" type="submit">{{ t.lib_enrol }}</button></form>
@@ -16,7 +16,7 @@
   </header>
   <div class="dossier-body">
     <div>
-      {% if course.goal %}<section class="able" aria-labelledby="able-title"><h2 id="able-title">{{ t.l_able }}</h2><p class="able__lines">{{ course.goal }}</p></section>{% endif %}
+      {% if course.goal %}<section class="able" aria-labelledby="able-title"><h2 id="able-title">{{ t.l_able }}</h2><p class="able__lines">{{ course.goal|as_lines }}</p></section>{% endif %}
       <section class="contents" aria-labelledby="contents-title"><h2 id="contents-title">{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
     </div>
     <aside class="about">

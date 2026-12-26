@@ -1,8 +1,9 @@
 /* The authoring center's eight stages: a slim header, a rail of stages, and one large working sheet in the middle.
    Loaded after workshop.css and overrides its frame, rail and bench. */
 
+/* The page is white like the employee's; the working sheet is set apart by a hairline only. */
 body {
-  background: var(--wash);
+  background: var(--paper);
 }
 
 /* ---- Header: the course and the true state of saving ---- */
@@ -145,8 +146,12 @@ html:has(#journey) {
 .stage-head {
   padding-block: var(--s7) var(--s5);
 }
+/* A step's title speaks in the serif, as every title that carries a page does. */
 .stage-head h2 {
-  font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 1.3rem + 2.4vw, 3.2rem);
+  font-weight: var(--display-weight, var(--bold));
+  line-height: var(--leading-display);
 }
 .stage__lead {
   white-space: pre-line;

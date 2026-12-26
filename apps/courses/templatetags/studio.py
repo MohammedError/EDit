@@ -48,3 +48,13 @@ def ring_gap(score):
 def cut_words(value):
     """Words of a string, for a short fixed list written in a template."""
     return str(value).split()
+
+
+@register.filter
+def as_lines(value):
+    """Text written as one sentence per line, each line its own unit: without punctuation, a sentence that ends and a
+    line that only wraps must look different, so each sentence is set apart with a hanging indent (learn.css .ln)."""
+    from django.utils.html import conditional_escape, format_html_join
+
+    lines = [line.strip() for line in str(value or "").split("\n") if line.strip()]
+    return format_html_join("", '<span class="ln">{}</span>', ((conditional_escape(line),) for line in lines))

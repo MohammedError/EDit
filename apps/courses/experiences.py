@@ -36,6 +36,15 @@ MAX_PARTS = 12
 VISIBLE_SIGNS = re.compile(r"[.,;:!?،؛؟'\"()\[\]{}\-_/\\|*#@&%+=<>~`^$]")
 
 
+def retired_parts(config):
+    """The stored parts of retired types, exactly as they were: kept through every save and publish so that the rows
+    stay as stored and a rollback of the code shows them again."""
+    if not isinstance(config, dict):
+        return []
+    parts = config.get("parts", config.get("scenes"))
+    return [p for p in (parts if isinstance(parts, list) else []) if isinstance(p, dict) and p.get("type") in RETIRED]
+
+
 def parts_of(config):
     """The parts of a stored configuration (the first experience was written as "scenes")."""
     if not isinstance(config, dict):

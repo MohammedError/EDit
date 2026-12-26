@@ -352,11 +352,11 @@ A smaller number from your own records beats a big one you cannot back up"""),
             ),
             # Lesson 4, objective م4. The decision path: a colleague proposes reviews; a branching scenario, then a creator draft.
             lesson(T("التوصيات والمراجعات", "Endorsements and reviews"),
-                text("""قبل الإطلاق بيومين كتب لك زميلك
+                text("""لنفترض أن زميلك كتب لك قبل الإطلاق بيومين
 صفحة العرض الجديد فارغة من التقييمات ولم يجرب العرض أحد بعد
 فيقترح أن يكتب الفريق الليلة عشرة تقييمات بخمس نجوم
 ويقول إن العرض جيد فلن يتضرر أحد""",
-                     """Two days before launch a colleague writes to you
+                     """Say that two days before launch a colleague writes to you
 The page for the new offer has no reviews and nobody has tried the offer yet
 So he suggests the team writes ten five star reviews tonight
 He says the offer is good so nobody gets hurt"""),
@@ -429,9 +429,9 @@ That is what a review page promises the people who read it""",
                            """The follower knows from the first two words that this is an ad
 Then reads the experience knowing who is behind it""", correct=True),
                     option("جربت العرض بنفسي وأنصحكم به وشكرا للشركة", "I tried the offer myself and I recommend it with thanks to the company",
-                           """الشكر لا يقول بالضرورة إن وراء المنشور اتفاقا مدفوعا
+                           """الشكر لا يقول بالضرورة إن صاحبة المنشور حصلت على شيء من الشركة
 فيبقى المتابع يظنه رأيا مستقلا""",
-                           """A thank you does not necessarily say there is a paid agreement behind the post
+                           """A thank you does not necessarily tell the follower that the creator got something from the company
 So the follower still takes it as an independent opinion"""),
                     option("جربت العرض بنفسي وأنصحكم به وهذا رأيي وحدي", "I tried the offer myself and I recommend it and this is my own opinion",
                            """السطر يعد المتابع برأي مستقل
@@ -439,9 +439,9 @@ So the follower still takes it as an independent opinion"""),
                            """The line promises the follower an independent opinion
 The post is paid so that promise itself misleads"""),
                 ], situation=S("""مسودة المنشور تقول جربت العرض بنفسي وأنصحكم به
-وكتبتها صانعة محتوى اتفقت معها الشركة على المنشور مقابل مبلغ""",
+وفي هذا المثال كتبتها صانعة محتوى اتفقت معها الشركة على المنشور مقابل مبلغ""",
                                """The draft post says I tried the offer myself and I recommend it
-A content creator wrote it under a paid agreement with the company"""),
+In this example a content creator wrote it under a paid agreement with the company"""),
                    cue=S("مقابل مبلغ", "under a paid agreement")),
                 text("""المتابع يقرأ جربت وأنصحكم فيظنها نصيحة لا يدفع لها أحد
 وحين يكون وراء المنشور اتفاق مع الشركة فمن حقه أن يعرف ذلك بوضوح
@@ -486,9 +486,9 @@ Ask your manager about company rules for content creators and what you may post 
 If you write about a product of your company say that you work there
 Do not write fake reviews or get anyone else to write them
 Do not hold back only the negative reviews and do not hide them"""),
-                notice("""يثق القارئ بالتوصية لأنه يظنها من شخص لا مصلحة له
+                notice("""من يقرأ التوصية يحتاج أن يعرف العلاقة بين صاحبها والشركة ليحكم عليها
 فإن كانت له مصلحة فمن حق القارئ أن يعرفها قبل أن يثق""",
-                       """A reader trusts a recommendation because they think it comes from someone with nothing to gain
+                       """Anyone weighing a recommendation needs to know about a connection between its writer and the business
 When there is something to gain the reader has a right to know before trusting it"""),
                 sources(CONSUMER_LAW, FTC_ENDORSEMENTS, MEDIA_AUTHORITY, MAWTHOOQ),
             ),
@@ -551,9 +551,9 @@ Stopping has to be as easy as agreeing or easier and cost them nothing""", corre
 Anyone who forgot their password cannot stop at all"""),
                     option("اسم المشارك في أول الرسالة", "The name of the entrant at the start of the message",
                            """قد يجعل الرسالة أقرب إلى قارئها
-لكن لا شيء يطلبه""",
+لكن القواعد التي في هذا الدرس لا تطلبه""",
                            """It may make the message feel closer to its reader
-But nothing requires it"""),
+But the rules in this lesson do not ask for it"""),
                 ], situation=S("""مديرك يؤكد أن عندكم موافقة مئة منهم
 ومسودة الرسالة إليهم تقول خصم 20 بالمئة على طلبك القادم""",
                                """Your manager confirms you have consent from a hundred of them
@@ -685,10 +685,10 @@ Nobody needs to pick a number that suits their view""", correct=True),
 ولا يقول هل جاءت الحملة بالطلبات""",
                            """Spread is the number someone defended on Sunday
 It does not say whether the campaign brought orders"""),
-                ], situation=S("""حملتك القادمة تبدأ بعد أسبوعين على وسائل التواصل
+                ], situation=S("""لنفترض أن حملتك القادمة تبدأ بعد أسبوعين على وسائل التواصل
 ولها رابط خاص يطلب منه العميل
 ومديرك يسأل ماذا نكتب هدفا لها""",
-                               """Your next campaign starts on social media in two weeks
+                               """Say your next campaign starts on social media in two weeks
 It has its own link that customers order through
 Your manager asks what to write down as its goal"""),
                    cue=S("ولها رابط خاص يطلب منه العميل", "It has its own link that customers order through")),
@@ -740,10 +740,10 @@ And the post still promotes the offer"""),
 This is the relationship question among the seven
 He should still ask his manager what the company allows from a personal account""", correct=True),
                     option("لا شيء فصفحة حسابه تذكر أنه يعمل فيها", "Nothing since his profile page says he works there",
-                           """ذكر جهة العمل في صفحة الحساب لا يكفي
+                           """من يقرأ المنشور وحده لا يرى صفحة الحساب
 فالعلاقة تذكر في المنشور نفسه حيث يقرؤه الناس""",
-                           """Naming the employer on the profile page is not enough
-The relationship belongs in the post itself where people read it"""),
+                           """Readers who see only the post never see the profile page
+So the relationship belongs in the post itself where people read it"""),
                 ], situation=S("زميلك كتب على حسابه الشخصي منشورا يمدح عرضا للشركة ولم يذكر في المنشور أنه يعمل فيها",
                                "A colleague wrote a post on his personal account praising a company offer and the post does not say he works there"),
                    cue=S("ولم يذكر في المنشور أنه يعمل فيها", "the post does not say he works there")),

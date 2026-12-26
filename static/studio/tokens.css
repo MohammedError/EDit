@@ -148,7 +148,17 @@
 
 /* Each language is set as itself, not mirrored: English reads in Newsreader at 20px, Arabic in Markazi Text at 22px,
    because the Arabic serif has a smaller body at the same size (matched by measured letter heights). */
+/* Arabic text inside an English page (a course in Arabic, the editor writing Arabic) keeps its own voice. */
+:lang(ar) {
+  --font-read: "Reading", "Rubik", serif;
+  --font-display: "Reading", "Rubik", serif;
+  --text-prose: 1.375rem;
+  --leading-read: 1.7;
+  --leading-display: 1.12;
+  --display-weight: 500; /* Markazi Text reads as a serif at medium; heavier, it nears the sans */
+}
 :lang(en) {
+  --display-weight: 600;
   --font-read: "Newsreader", "Rubik", serif;
   --font-display: "Newsreader", "Rubik", serif;
   --text-prose: 1.25rem;
@@ -211,7 +221,7 @@ legend {
 /* Titles that carry a page speak in the serif; working headings stay in the sans. */
 h1 {
   font-family: var(--font-display);
-  font-weight: var(--bold);
+  font-weight: var(--display-weight, var(--bold));
   line-height: var(--leading-display);
   letter-spacing: -0.005em;
   text-wrap: balance;
@@ -309,6 +319,22 @@ a:hover {
   white-space: pre-wrap; /* the editor keeps every space as typed */
 }
 
+/* One sentence per line, each its own unit: a hanging indent shows where a sentence goes on after a wrap, and a little
+   space shows where the next sentence begins (the visual gate's finding C2). */
+.ln {
+  display: block;
+  padding-inline-start: 1.1em;
+  text-indent: -1.1em;
+}
+
+.ln + .ln {
+  margin-block-start: 0.3em;
+}
+
+:lang(ar) :is(.measure, .label-mono) {
+  font-family: var(--font-ui);
+}
+
 /* No symbols in what people read: the browser's triangle for details and its bullets and "1." for lists are replaced by
    drawn shapes and plain numbers where a list needs them. */
 summary {
@@ -382,7 +408,9 @@ ol:not([class]) {
   background: var(--wash-navy);
 }
 
-/* ---- Measurements: the mono voice. A label that counts, times or places something ---- */
+/* ---- Measurements: the mono voice. A label that counts, times or places something. Arabic words are never set in
+   the mono face (it has no Arabic and its wide spaces split Arabic phrases): in Arabic a measure is Rubik with figures
+   of equal width. ---- */
 .measure,
 .label-mono {
   font-family: var(--font-mono);

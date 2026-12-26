@@ -39,3 +39,22 @@ any scored item changed. Every scored item keeps its meaning, right answer, dist
   their published wording. Recorded for the parallel question bank in `retakes.md` limits.
 - **Anonymous actors:** named characters need the owner's agreement (`content-audit.md`, part F).
 - **L4 details line length:** optional depth; long but not split mid-phrase.
+
+## Claims check fixes
+
+Applied on 26 December 2026 from `claims-check.md`, "What must change", in both languages. No scored item was touched.
+
+1. Row 31, L4 creator practice, second option feedback, first line: «الشكر لا يقول بالضرورة إن صاحبة المنشور حصلت على
+   شيء من الشركة» / "A thank you does not necessarily tell the follower that the creator got something from the company".
+2. Row 41, L4 notice, first line: «من يقرأ التوصية يحتاج أن يعرف العلاقة بين صاحبها والشركة ليحكم عليها» / "Anyone
+   weighing a recommendation needs to know about a connection between its writer and the business". The rule line stays
+   last.
+3. Row 47, L5 P2, fourth option feedback, second line: «لكن القواعد التي في هذا الدرس لا تطلبه» / "But the rules in
+   this lesson do not ask for it".
+4. Row 57, L7 P1, third option feedback: the FTC rule became its reason, «من يقرأ المنشور وحده لا يرى صفحة الحساب» /
+   "Readers who see only the post never see the profile page", then "So the relationship belongs in the post itself".
+5. Row 61, three situations now read as examples: L4 lead («لنفترض أن زميلك كتب لك قبل الإطلاق بيومين»), L4 creator
+   situation second line («وفي هذا المثال كتبتها صانعة محتوى»), L6 P2 situation first line («لنفترض أن حملتك القادمة»).
+   The «مسودة» first line and the cues are unchanged.
+
+Lint after the fixes: 0 errors, 0 warnings.

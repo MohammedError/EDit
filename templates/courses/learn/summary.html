@@ -35,9 +35,9 @@
   <div class="dossier-body">
     <div>
       {% for group in left|default:again %}
-      <section class="left"><h2>{{ group.title }}</h2><ul>{% for row in group.rows %}<li><a href="{{ row.url }}">{{ row.text }}</a>{% if row.detail %}<span>{{ row.detail }}</span>{% endif %}</li>{% endfor %}</ul></section>
+      <section class="left"><h2>{{ group.title }}</h2><ul>{% for row in group.rows %}<li>{% if row.detail %}<span class="left__what">{{ row.text }}</span><a href="{{ row.url }}">{{ row.detail }}</a>{% else %}<a href="{{ row.url }}">{{ row.text }}</a>{% endif %}</li>{% endfor %}</ul></section>
       {% endfor %}
-      <section class="contents"><h2>{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
+      <details class="fold fold--always"><summary>{{ t.l_contents }}</summary><div class="contents">{% include "courses/learner/contents.html" %}</div></details>
     </div>
   </div>
 </main>

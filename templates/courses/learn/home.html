@@ -35,7 +35,7 @@
       <div class="index__text" lang="{{ row.language }}">
         <p class="index__state">{{ row.state_text }}{% if row.state == "going" %}<span class="sep"></span>{{ row.progress }}{% endif %}</p>
         <h3><a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a></h3>
-        {% if row.summary %}<p class="index__about">{{ row.summary }}</p>{% endif %}
+        {% if row.summary %}<p class="index__about">{{ row.summary|as_lines }}</p>{% endif %}
         <p class="index__facts measure">{% for f in row.facts %}<span>{{ f }}</span>{% endfor %}<span>{% for l in row.languages %}{{ l }}{% if not forloop.last %} {% endif %}{% endfor %}</span></p>
         {% if row.presence %}<p class="presence">{{ row.presence }}</p>{% endif %}
       </div>

@@ -183,7 +183,8 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
       el.hidden = false;
       if (!before) play(el, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { delay: 160 + n * 80 });
     });
-    if (revealed.length && !before) heard.textContent = [heard.textContent, ...revealed.map((el) => el.textContent.trim())].join("\n");
+    const sentences = (el) => [...el.querySelectorAll("p, li")].map((x) => x.textContent.trim()).filter(Boolean).join("\n") || el.textContent.trim();
+    if (revealed.length && !before) heard.textContent = [heard.textContent, ...revealed.map(sentences)].join("\n");
     const hadFocus = document.activeElement === button;
     button.hidden = reply.passed || out;
     button.textContent = button.dataset.again;

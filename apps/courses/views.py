@@ -367,7 +367,7 @@ def learner_context(snap, links, lesson_id=None):
         "measures": [value for value in (
             count(t["count_lessons"], len(flat)) if flat else "",
             count(t["count_minutes"], course["minutes"]) if course["minutes"] else "",
-            f"{course['pass_mark']} {t['percent']}" if course["pass_mark"] else "",
+            f"{t['l_pass_mark']} {course['pass_mark']} {t['percent']}" if course["pass_mark"] else "",
         ) if value],
     }
     if at is not None:

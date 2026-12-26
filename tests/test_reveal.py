@@ -99,3 +99,15 @@ def test_the_lint_refuses_a_reveal_with_no_question_or_after_a_scored_one():
     assert "reveal_after_scored" in _codes(scored)
     fine = lint.lint(_program(_question(False), text("يظهر بعد الإجابة", "Shown after the answer", reveal=True)))
     assert not {"reveal_alone", "reveal_after_scored"} & _codes(fine)
+
+
+def test_each_sentence_of_a_situation_is_its_own_line():
+    """Without punctuation a sentence that ends and a line that wraps must look different: every line of a situation,
+    a course goal or a summary becomes its own unit (the visual gate's finding C2)."""
+    t = strings("en")
+    block = {"id": "q1", "kind": "question", "data": {"situation": "A first line\nA second line\n\n<b>not markup</b>",
+             "prompt": "What do you do", "mode": "single", "required": False, "attempts": None,
+             "options": [{"key": "a", "text": "One"}, {"key": "b", "text": "Two"}]}}
+    page = render_to_string("courses/learner/question.html", {"block": block, "t": t})
+    assert page.count('<span class="ln">') == 3
+    assert "&lt;b&gt;not markup&lt;/b&gt;" in page and "<b>" not in page

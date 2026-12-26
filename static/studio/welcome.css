@@ -28,6 +28,7 @@
 
 .welcome-bar__signin {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   min-block-size: 44px;
   padding-inline: var(--s4);
@@ -359,4 +360,10 @@
   .welcome-bar__end {
     gap: var(--s1);
   }
+}
+
+/* Arabic words are never set in the mono face. */
+:lang(ar) :is(.welcome-hero__motto, .welcome-shelf__facts) {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }

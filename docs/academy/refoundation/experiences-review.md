@@ -27,12 +27,15 @@ draft on 3. Security lesson 2 carried six parts at once. The old scenes layer (`
 - `apps/courses/experiences.py`: `TYPES` holds the four kept types; `RETIRED` names the three retired ones, and
   `parts_of` drops them before anything is shown or offered. The rows stay exactly as stored; a code rollback restores
   the retired parts at once. No migration.
-- The Creation Center no longer offers the retired types; saving a lesson's experience drops them from that draft only.
+- The Creation Center no longer offers or shows the retired types; saving or publishing a lesson's experience carries its
+  stored retired parts along untouched (`experiences.retired_parts`, after the independent code review found they would
+  otherwise be dropped).
 - The scripts `decisions.js` and `explorer.js` and the files `scenes.css`, `scenes.js`, `journey.css` were removed.
 
 ## Evidence
 
-- `tests/test_experiences.py::test_a_retired_part_is_ignored_and_its_stored_row_is_never_changed`.
+- `tests/test_experiences.py::test_a_retired_part_is_ignored_and_its_stored_row_is_never_changed` and
+  `::test_saving_and_publishing_carry_the_retired_parts_untouched`.
 - The experience gate on the production replica: 32 lessons in Arabic and English (64 pages), 38 configured parts,
   every one mounted, no console error (`experience_gate.py` in the session scratchpad, to be moved to `scripts/`).
 

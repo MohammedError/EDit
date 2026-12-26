@@ -314,3 +314,16 @@ def test_every_lesson_named_is_designed_and_each_map_names_the_party_in_both_lan
             if isinstance(part, dict):
                 assert set(part["real"]) == {"ar", "en"} and not any(experiences.VISIBLE_SIGNS.search(v) for v in part["real"].values())
                 assert set(part["routes"].values()) <= set(experiences.ROUTES)
+
+
+def test_saving_and_publishing_carry_the_retired_parts_untouched(lesson):
+    """An author who edits a lesson's experience never loses its stored retired parts (review-code-gate.md M1)."""
+    stored = {"parts": [{"type": "decisions", "blocks": [lesson.q1, lesson.q2]}]}
+    LessonExperience.objects.create(lesson_id=lesson.first, config=stored, draft=stored)
+    lesson.do("experience.save", lesson=lesson.first, parts=lesson.path())
+    row = LessonExperience.objects.get(lesson_id=lesson.first)
+    assert row.draft["parts"] == lesson.path() + stored["parts"]
+    assert lesson.seen()["draft"] == lesson.path()  # the author sees only what can be shown
+    lesson.do("experience.publish", lesson=lesson.first)
+    row.refresh_from_db()
+    assert row.config["parts"] == lesson.path() + stored["parts"]

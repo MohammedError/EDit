@@ -292,7 +292,7 @@ And can make the phone overheat""", correct=True),
                     option("يحل شاحن أصلي أو معتمد من الشركة المصنعة محل شاحن البسطة", "A genuine charger or one the maker approves replaces the stall charger",
                            """شاحن البسطة لا تعرف من صنعه
 والشواحن المقلدة قد تسبب حرائق وإصابات""",
-                           """Nobody knows who made the stall charger
+                           """You do not know who made the stall charger
 And fake chargers can cause fires and injuries""", correct=True),
                     option("يفصل الشاحن قبل النوم", "The charger is unplugged before you go to sleep",
                            """الشحن وأنت نائم شحن لا يراقبه أحد
@@ -326,12 +326,12 @@ And it comes from a shop you know sells the genuine product""", correct=True),
                            """يناسب المنفذ ويشحن الحاسوب
 لكنك لا تعرف من صنع شاحن البسطة""",
                            """It fits and it charges
-But nobody knows who made a stall charger"""),
+But you do not know who made a stall charger"""),
                     option("شاحنا لحاسوب آخر أستعيره من زميل ويناسب قابسه منفذ حاسوبي", "A charger for a different laptop that I borrow from a colleague and whose plug fits mine",
                            """القابس يدخل في المنفذ
-لكن الشاحن صنع لحاسوب آخر ولم يعتمده صانع حاسوبك""",
+لكن الشاحن صنع لحاسوب آخر ولا تعرف هل يعتمده صانع حاسوبك""",
                            """The plug fits the port
-But the charger was made for another laptop and the maker of yours has not approved it"""),
+But the charger was made for another laptop and you do not know whether the maker of yours approves it"""),
                 ], situation=S("""تعطل شاحن حاسوب العمل وأنت مسافر وأمامك يومان من العمل
 وطلب منك مديرك أن تشتري بديلا وتحتفظ بالفاتورة""",
                                """Your work laptop charger stops working while you are travelling with two days of work left

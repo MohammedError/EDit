@@ -191,3 +191,9 @@
     padding: var(--s3);
   }
 }
+
+/* Arabic words are never set in the mono face. */
+:lang(ar) :is(.channels__name) {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}

@@ -128,8 +128,8 @@
   content: "";
   inline-size: 7px;
   block-size: 7px;
-  border-inline-end: 1.5px solid currentColor;
-  border-block-end: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--move) var(--glide);
 }
@@ -516,8 +516,9 @@
   }
 
   .index__go {
-    grid-column: 2;
+    grid-column: 1 / -1;
     justify-self: start;
+    white-space: normal;
   }
 }
 
@@ -873,15 +874,8 @@
 
 .course-line a {
   min-inline-size: 0;
-  overflow: hidden;
   color: var(--ink-soft);
   text-decoration: none;
-  white-space: nowrap;
-  mask-image: linear-gradient(to var(--end, right), #000 85%, transparent);
-}
-
-[dir="rtl"] .course-line a {
-  --end: left;
 }
 
 .course-line a:hover {
@@ -1112,12 +1106,18 @@
   line-height: var(--leading-read);
 }
 
+/* Each sentence is a paragraph: it hangs, so a wrap reads as going on, and the next sentence starts after a breath. */
+.prose p {
+  padding-inline-start: 1.1em;
+  text-indent: -1.1em;
+}
+
 .prose p + p,
 .prose p + ul,
 .prose ul + p,
 .prose p + ol,
 .prose ol + p {
-  margin-block-start: 0.15em;
+  margin-block-start: 0.4em;
 }
 
 .prose h3 {
@@ -2067,8 +2067,7 @@ mark.cue[data-still] {
 
 .ring-result .ring-result__done {
   stroke: var(--on-night);
-  stroke-dasharray: 100 100;
-  stroke-dashoffset: 0;
+  stroke-dasharray: 100 100; /* how much is drawn is the stroke-dashoffset attribute: the score */
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
   animation: ring-close 1200ms cubic-bezier(0.65, 0, 0.35, 1) 300ms backwards;
@@ -2188,9 +2187,23 @@ mark.cue[data-still] {
   border-block-end: var(--rule);
 }
 
-.left li span {
+.left li .left__what {
   color: var(--ink-soft);
   font-size: var(--text-sm);
+}
+
+.fold--always {
+  display: block;
+  margin-block-start: var(--s7);
+  border-block: var(--rule);
+}
+
+.fold--always > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 52px;
+  font-weight: var(--medium);
+  cursor: pointer;
 }
 
 .left + .left {
@@ -2201,32 +2214,27 @@ mark.cue[data-still] {
    7. Journey and account
    =================================================================================================================== */
 .figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-block-start: var(--s7);
-  border-block: var(--rule-strong);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  margin-block-start: var(--s5);
 }
 
 .figures > div {
-  display: grid;
-  gap: var(--s1);
-  padding: var(--s5) var(--s4);
-}
-
-.figures > div + div {
-  border-inline-start: var(--rule);
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--s2);
 }
 
 .figures dt {
   color: var(--ink-soft);
-  font-size: var(--text-sm);
 }
 
 .figures dd {
   font-family: var(--font-mono);
-  font-size: var(--text-2xl);
   font-weight: var(--medium);
-  line-height: 1;
 }
 
 .timeline {
@@ -2319,6 +2327,18 @@ mark.cue[data-still] {
 
 .account__facts dt {
   color: var(--ink-soft);
+}
+
+.account__facts dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .account__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
 }
 
 .account__set {
@@ -2475,4 +2495,10 @@ html[data-motion="less"] mark.cue {
   .fold {
     display: none;
   }
+}
+
+/* Arabic words are never set in the mono face. */
+:lang(ar) :is(.notice__label, .scenario__label, .scenario__step, .cited__when, .facts dd, .contents__asks, .next__kind, .next__state, .dossier__place, .index__facts, .milestone time, .timeline__month > h2, .standing__score) {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }

@@ -271,7 +271,7 @@ For payment requests follow the procedure your company approves and ask your man
                     option("أرد على البريد وأسأله عن أمر لا يعرفه إلا مديري", "Reply and ask about something only my manager would know",
                            "المحتال قد يجد عنك وعن مديرك معلومات منشورة\nوسؤالك يصل إليه هو لا إلى مديرك", "A scammer may find information about you and your manager online\nAnd your question reaches the scammer and not your manager"),
                     option("أشتريها وأحتفظ بالإيصال حتى أتأكد منه لاحقا", "Buy them and keep the receipt to check with him later",
-                           "الإيصال لا يعيد المال إن كان الطلب مزيفا\nوالتحقق ينفع قبل الشراء لا بعده", "A receipt does not bring the money back if the request is fake\nChecking helps before you buy and not after"),
+                           "إن كان الطلب مزيفا فقد يضيع المال قبل أن تتأكد\nوالتحقق ينفع قبل الشراء لا بعده", "If the request is fake the money may be gone before you check\nChecking helps before you buy and not after"),
                     option("أتواصل مع مديري برقمه المحفوظ عندي", "Contact my manager on the number I already have",
                            "إن كان الطلب منه فسيؤكده لك بنفسه\nوإن لم يكن فقد انكشف البريد قبل أن تدفع شيئا", "If the request is his he will confirm it himself\nIf it is not the email is exposed before you pay anything", correct=True),
                 ], situation=S("""وصلك بريد من عنوان يشبه عنوان مديرك
@@ -317,7 +317,7 @@ Each one has its own right move"""),
                     option("أرد على الرسالة بكلمة توقف حتى تتوقف الرسائل", "Reply with the word stop so the messages stop",
                            "الرد تفاعل مع رسالة لم تتحقق منها\nفلا ترد عليها ولا تضغط حتى رابط إلغاء الاشتراك", "Replying engages with a message you have not checked\nSo do not reply or open even an unsubscribe link"),
                     option("أتابع الشحنة من موقع شركة التوصيل الرسمي", "Track the parcel on the official website of the delivery company",
-                           "إن كانت هناك رسوم فعلا فستجدها في موقع الشركة نفسها\nوالرسالة لم تلمسها", "If there really is a fee you will find it on the website of the company itself\nAnd you never touched the text", correct=True),
+                           "إن كانت هناك رسوم فعلا فتستطيع أن تتحقق منها في موقع الشركة نفسها\nوالرسالة لم تلمسها", "If there really is a fee you can check it on the website of the company itself\nAnd you never touched the text", correct=True),
                 ], situation=S("""وصلتك رسالة نصية مثل رسالة الشحنة في الدرس الأول وفيها رابط لدفع رسوم التوصيل
 لكنك هذه المرة تنتظر شحنة فعلا هذا الأسبوع""",
                                """A text like the parcel message in the first lesson gives a link to pay a delivery fee
@@ -387,7 +387,7 @@ So why would anyone want a code of a few digits"""),
                     option("أطلب منه أن يذكر رقمي الوظيفي ليثبت أنه من الشركة", "Ask him to state my employee number to prove he is from the company",
                            "رقمك الوظيفي قد يكون عنده من قبل\nفمثل هذه الأرقام قد تتسرب أو تنشر", "He may already have your employee number\nNumbers like that can leak or be published"),
                     option("أنهي المكالمة وأتحقق من الطلب عبر قناة أعرفها", "Hang up and check the request through a channel I know",
-                           "انتهت المكالمة والرمز معك\nوإن كانت في حسابك مشكلة فعلا فستعرفها من الدعم عبر قناة تعرفها", "The call is over and the code is still yours\nIf there really is a problem with your account support will tell you through a channel you know", correct=True),
+                           "انتهت المكالمة والرمز معك\nوإن كانت في حسابك مشكلة فعلا فستعرفها حين تتصل بالدعم عبر قناة تعرفها", "The call is over and the code is still yours\nIf there really is a problem with your account you will find out when you contact support through a channel you know", correct=True),
                 ], situation=S("""افترض أن هاتفك رن صباح اليوم
 المتصل يقول إنه من الدعم التقني في شركتك ويناديك باسمك
 ويقول إن أحدا يحاول الدخول إلى حسابك الآن وإنه يريد أن يوقفه
@@ -544,9 +544,9 @@ Turn on automatic updates where you can so the fix arrives without waiting for y
 If your company manages the updates on your work device do not put off what it asks of you"""),
                 practice(T("ماذا تفعل بتحديثات التطبيقات", "What do you do about the app updates"), [
                     option("أتركها فتحديث النظام يكفي لحماية الهاتف", "Leave them since the system update protects the phone",
-                           "تحديث النظام يحمل إصلاحات النظام وحده\nوثغرات التطبيقات تبقى حتى يصلحها صانعوها في تحديثاتها", "The system update carries fixes for the system alone\nWeaknesses in the apps stay until their makers fix them in their own updates"),
+                           "تحديث النظام لا يغني عن تحديثات التطبيقات\nفصانعو التطبيقات يصلحون ثغراتها ويصدرون إصلاحاتهم في تحديثاتها", "The system update does not replace the app updates\nApp makers fix weaknesses in their apps and release those fixes in app updates"),
                     option("أثبتها هي أيضا", "Install them too",
-                           "لكل تطبيق صانع يجد ثغراته ويصلحها\nوإصلاحه لا يصل إلا بتحديث التطبيق نفسه", "Each app has a maker who finds and fixes its weaknesses\nThat fix arrives only in the update for that app", correct=True),
+                           "لكل تطبيق صانع يجد ثغراته ويصلحها\nويصل إصلاحه حين تثبت تحديث التطبيق", "Each app has a maker who finds and fixes its weaknesses\nThat fix reaches you when you install the app update", correct=True),
                     option("أثبت منها ما أستعمله كثيرا فقط", "Install only the ones I use most",
                            "التطبيق الذي تستعمله قليلا يبقى على هاتفك بثغرته\nوقلة استعماله لا تغلقها", "An app you rarely use still sits on your phone with its weakness\nUsing it less does not close it"),
                 ], situation=S("""على هاتفك تحديث للنظام وتحديثات لثلاثة تطبيقات تعمل بها
@@ -685,7 +685,7 @@ In each one a line of the card settles it"""),
                     option("أدخل بياناتي ما دام الحساب يحمل شعار الجهة", "Enter my details since the account carries the official logo",
                            "قد يستعمل المحتال الشعار الحقيقي للجهة\nفوجود الشعار لا يدلك على المرسل", "A scam can use the real logo\nSo the logo is no sign of who sent it"),
                     option("أتحقق من الاسترداد في الموقع الرسمي للجهة", "Check the refund on the official website of the organisation",
-                           "إن كان لك مبلغ فعلا فستجده في الموقع الرسمي للجهة\nولا تحتاج الرابط الذي في الرسالة لتعرف ذلك", "If you really are owed money you will find it on the official website\nYou do not need the link in the message to find out", correct=True),
+                           "إن كان لك مبلغ فعلا فتستطيع أن تتحقق منه في الموقع الرسمي للجهة\nولا تحتاج الرابط الذي في الرسالة لتعرف ذلك", "If you really are owed money you can check it on the official website of the organisation\nYou do not need the link in the message to find out", correct=True),
                     option("أرسل بيانات البطاقة دون الرقم السري", "Send the card details but not the PIN",
                            "بيانات البطاقة نفسها بيانات مالية لا ترسلها عبر رسالة مريبة", "The card details themselves are financial details you do not send through a suspicious message"),
                 ], situation=S("""رسالة على وسائل التواصل من حساب يحمل شعار جهة حكومية
@@ -712,12 +712,12 @@ Two different channels and two different senders
 One line of the card settles both
 Check through a channel you already know not with the details in the message""", reveal=True),
                 practice(T("بماذا تنصحه", "What do you advise"), [
-                    option("يعيد تشغيل التحديث التلقائي ويختار وقتا يناسبه للتثبيت", "Turn automatic updates back on and choose a convenient time to install",
-                           "يصل التحديث في وقته دون أن ينتظر ذاكرة زميلك\nويبقى له أن يختار وقتا لا يقاطعه", "Updates arrive on time without waiting for your colleague to remember\nAnd he can still choose a time that does not interrupt him", correct=True),
+                    option("يعيد تشغيل التحديث التلقائي في حاسوبه", "Turn automatic updates back on for his computer",
+                           "يصل التحديث في وقته دون أن ينتظر ذاكرة زميلك", "Updates arrive on time without waiting for your colleague to remember", correct=True),
                     option("يبقيه معطلا ويثبت التحديثات حين يتذكر", "Keep it off and install updates when he remembers",
                            "التذكر يتأخر والثغرة تبقى مفتوحة إلى أن يكتمل تثبيت التحديث", "Remembering comes late and the weakness stays open until the update is installed"),
                     option("يبقيه معطلا لأن جهاز العمل محمي أصلا", "Keep it off because a work device is protected anyway",
-                           "جهاز العمل يحتاج الإصلاحات نفسها التي يحتاجها أي جهاز\nولا يصل إليه الإصلاح إلا بالتحديث", "A work device needs the same fixes as any other device\nThe fix reaches it only through an update"),
+                           "جهاز العمل يحتاج الإصلاحات الأمنية كأي جهاز آخر\nولا يصل إليه الإصلاح إلا بالتحديث", "A work device needs security fixes like any other device\nThe fix reaches it only through an update"),
                 ], situation=S("""زميلك عطل التحديث التلقائي في حاسوبه
 لأنه يقاطعه في أثناء العمل""",
                                """A colleague turned off automatic updates on his computer

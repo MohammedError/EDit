@@ -514,7 +514,7 @@
 /* ---- Identity: the form and what it becomes ---- */
 .identity {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  grid-template-columns: minmax(26rem, 1fr) minmax(0, 320px);
   align-items: start;
   gap: var(--s7);
   max-width: 1120px;
@@ -544,12 +544,12 @@
   gap: var(--s2);
 }
 
+/* The course as the employee will meet it: on the night stage, as on the course page. */
 .poster__sheet {
   display: grid;
   overflow: hidden;
-  background: var(--sheet);
-  color: var(--on);
-  transition: background-color var(--move);
+  background: var(--night);
+  color: var(--on-night);
 }
 
 .poster__art {
@@ -574,7 +574,7 @@
 .poster__text p {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--on-soft);
+  color: var(--on-night-soft);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
@@ -1289,4 +1289,15 @@ html[dir="rtl"][data-scene="back"]::view-transition-new(bench) {
 @media (max-width: 620px) {
   .facet > summary { grid-template-columns: minmax(0, 1fr) auto; }
   .facet__value { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Below a wide screen the course's name and goal take the whole width and its card follows them. */
+@media (max-width: 1180px) {
+  .identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poster {
+    position: static;
+    max-inline-size: 360px;
+  }
 }

@@ -46,3 +46,25 @@ ends on its rule.
 - Owner questions from pass B stay open: which scams staff really receive, and one small company detail for L2 or L4.
 
 The items changed here (ت6 and ت9 stems, L4 P2, L6 P2) need the short second review the rubric asks for.
+
+## Claims check fixes
+
+Applied on 26 December 2026 from `claims-check.md`, "What must change", in both languages. No scored item was touched.
+
+1. Row 19, L2 P2 second option feedback, first line: «إن كان الطلب مزيفا فقد يضيع المال قبل أن تتأكد» / "If the
+   request is fake the money may be gone before you check".
+2. Row 23, L3 P1 right feedback, first line: "you will find it" became "you can check it" («فتستطيع أن تتحقق منها»).
+3. Row 34, L4 P1 right feedback, second line: «فستعرفها حين تتصل بالدعم عبر قناة تعرفها» / "you will find out when you
+   contact support through a channel you know".
+4. Rows 57 and 58, L6 P2: first option feedback no longer says "alone" («تحديث النظام لا يغني عن تحديثات التطبيقات»);
+   right feedback second line no longer says "only" («ويصل إصلاحه حين تثبت تحديث التطبيق»).
+5. Row 66, L8 P1 right feedback, first line: "you can check it on the official website of the organisation".
+6. Row 69, L8 P3 right feedback: the unsupported second line about choosing the install time is deleted in both
+   languages.
+7. Row 70, L8 P3 third option feedback, first line: «جهاز العمل يحتاج الإصلاحات الأمنية كأي جهاز آخر» / "A work device
+   needs security fixes like any other device".
+
+Not changed: the L8 P3 right option text still says "choose a convenient time to install"; the check asked only for
+the feedback line. Lint after the fixes: 0 errors, 0 warnings.
+
+- Claims check row 69, completed by the principal: the L8 P3 right option itself no longer says the colleague chooses an install time (no source says automatic updates let a user pick it); it now reads «يعيد تشغيل التحديث التلقائي في حاسوبه» / "Turn automatic updates back on for his computer". Practice item, not scored.

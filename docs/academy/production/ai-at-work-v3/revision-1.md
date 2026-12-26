@@ -50,3 +50,17 @@ the stems of ت2, ت9 and ت10 differ, and the pass mark, title and goal are unc
   the second one names its healthcare focus. "With a focus on healthcare" is S5's own phrase.
 - New practice situation in lesson 2 B7 (a confidential draft contract): hypothetical, with the same support as row 22.
 - No new source and no new external fact.
+
+## Claims check fixes
+
+Applied on 26 December 2026 from `claims-check.md`, "What must change", in both languages. No scored item was touched.
+
+1. Row 5, L1 P1, right option feedback: the finding is credited to the summary, not the researchers. «هذا ما يقوله ملخص
+   الدراسة» / "This is what the summary of the study says", then "It puts the failures down to relying too much on the
+   output and not to a lack of knowledge".
+2. Row 46, L5 details, second line: the accountability finding is now one aviation study in the review («ووجدت إحدى
+   الدراسات التي راجعوها وهي في الطيران») / "One study in the review from aviation found that".
+3. Row 47, L5 details, third line: «ويرجحون أن ضغط العمل وضيق الوقت مما يزيده» / "They name workload and time pressure
+   among the conditions thought to make these errors more likely".
+
+Lint after the fixes: 0 errors, 0 warnings.

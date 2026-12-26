@@ -148,7 +148,8 @@ COVERED = """(targets) => targets.map((t) => { const e = document.querySelector(
 FOCUS_HIDDEN = """() => { const e = document.activeElement; if (!e || e === document.body) return null;
   const b = e.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > innerHeight) return null;
   const on = document.elementFromPoint(b.left + b.width / 2, Math.max(0, b.top) + Math.min(b.height, 8) / 2);
-  return on && (on === e || e.contains(on) || on.contains(e) || on.closest('label') === e.closest('label')) ? null : (on ? on.tagName + '.' + on.className : 'nothing'); }"""
+  const label = e.closest('label');
+  return on && (on === e || e.contains(on) || on.contains(e) || (label && on.closest('label') === label)) ? null : (on ? on.tagName + '.' + on.className : 'nothing'); }"""
 
 
 def scan(page, label):

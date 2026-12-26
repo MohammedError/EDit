@@ -159,3 +159,20 @@ mirrored layouts, animation that does not report a change, any new outside servi
 | Mixed directions | the interface language sets the page; the course language sets the lesson; tested in all four pairs | app audit 7.2 |
 | iOS Safari | not tested (no WebKit installed); every feature degrades without the newest CSS | stated in the report |
 | Hidden management pages, reporting viewer role | out of scope, listed in the report | app audit F3, A3, A4 |
+
+## 12. Decisions from the independent visual gate (`review-visual-gate.md`)
+
+| Finding | Decision |
+|---|---|
+| C2 without punctuation a sentence end and a wrap look the same | every sentence is its own unit: lesson paragraphs, situations, course goals and summaries hang (1.1em hanging indent) with a breath between sentences, the way verse is set |
+| H1 Arabic loses the voice system | Arabic words never in the mono face (its wide spaces split Arabic phrases); Arabic measures use Rubik with equal width figures; Markazi Text at medium for Arabic titles so it reads as a serif |
+| H2 Arabic text in an English page set in Rubik | the Arabic reading voice is declared for every Arabic element, so an Arabic course in an English interface and the editor writing Arabic keep Markazi Text |
+| H3 course name clipped with a fade | the course name may take a second line; nothing is clipped |
+| H4 the Creation Center a second system | white page, serif step titles, the red stem for the current place, the course card on the night stage as on the course page |
+| H6 the journey opens with tiles | its figures are one quiet line of measures |
+| H7 identical links on the results page | each link names its question; the contents fold away |
+| H8 phone wraps | the sign in word never wraps; the Creation Center bar keeps its places on one scrolling row |
+| H9 a pass mark reads as progress | the course plate says Pass mark before the number |
+| H10 the account chevron mirrored | it points down in both languages |
+| H11 the first step squeezed | name and goal take the whole width below wide screens, the card follows |
+| C1 the evidence lacked states | the states are covered by the browser suites (answers, reveals, retakes, passed results with the ring, certificates, codes, errors) and are listed in the report; the designed 404 is shown by the entry frame (the replica runs with DEBUG on) |

@@ -49,3 +49,15 @@ distractor flaws, one attempt and the pass mark are unchanged. Guessing stays at
 
 ت6 prompt; ت7 prompt and right-option feedback. The retake path was checked for each: the right-option feedback is seen
 only after a right answer, and the stems carry no condition. They are recorded in `scored-changes.md`.
+
+## Claims check fixes
+
+Applied on 26 December 2026 from `claims-check.md`, "What must change". No scored item was touched.
+
+1. Row 32, L3 P2, third option feedback, second line, both languages: «لكن الشاحن صنع لحاسوب آخر ولا تعرف هل يعتمده
+   صانع حاسوبك» / "But the charger was made for another laptop and you do not know whether the maker of yours approves
+   it".
+2. Row 28, English only, to match the Arabic «لا تعرف من صنعه»: L3 P1 right feedback, first line, "You do not know who
+   made the stall charger"; L3 P2 second option feedback, second line, "But you do not know who made a stall charger".
+
+Lint after the fixes: 0 errors, 0 warnings.

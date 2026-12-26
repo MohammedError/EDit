@@ -143,7 +143,7 @@ def test_the_library_does_not_hide_pictures_until_scrolled():
 
 
 def test_list_numbers_belong_to_lesson_text_only():
-    for sheet in ("learner.css", "studio.css"):
+    for sheet in ("learn.css", "tokens.css", "studio.css"):
         css = (STATIC / sheet).read_text(encoding="utf-8")
         assert "ol:not([class]) > li::before" not in css, sheet
 
