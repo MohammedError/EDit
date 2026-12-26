@@ -155,7 +155,7 @@ def home(request):
         if not focus["started"]:
             focus["progress"] = (" و" if ctx["ui_language"] == "ar" else " and ").join(focus["facts"])
     # The library lists what is not already shown above it, so no course appears twice on the page
-    above = {r["id"] for r in required + optional + ([focus] if focus else [])}
+    above = {r["id"] for r in required + optional + done + ([focus] if focus else [])}
     ctx["library"] = [r for r in _library(request, begun, t) if r["id"] not in above]
     # Presence: how many colleagues, never who, and nothing below learning.PRESENCE_MIN (decisions.md D4)
     for row in ctx["library"]:

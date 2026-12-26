@@ -92,8 +92,15 @@
   font-weight: var(--bold);
 }
 
-.rule-card__rule--new .prose {
-  font-weight: var(--medium);
+/* This lesson's entry carries its whole notice; the rule itself, its last line, is what joins the card. */
+.rule-card__rule--new .prose p {
+  color: var(--ink-soft);
+  font-weight: var(--regular);
+}
+
+.rule-card__rule--new .prose p:last-child {
+  color: var(--ink);
+  font-weight: var(--bold);
 }
 
 .rule-card__rule--new .prose > :first-child {

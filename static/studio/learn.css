@@ -1400,23 +1400,28 @@
   background: transparent;
 }
 
+/* A marked answer outranks the chosen look (the answer is chosen too, so :has(input:checked) is repeated here). */
 .choice[data-mark="right"],
+.choice[data-mark="right"]:has(input:checked),
 .choice[data-mark="right"]:hover {
   background: var(--wash-navy);
   box-shadow: inset 3px 0 0 var(--navy);
 }
 
-[dir="rtl"] .choice[data-mark="right"] {
+[dir="rtl"] .choice[data-mark="right"],
+[dir="rtl"] .choice[data-mark="right"]:has(input:checked) {
   box-shadow: inset -3px 0 0 var(--navy);
 }
 
 .choice[data-mark="wrong"],
+.choice[data-mark="wrong"]:has(input:checked),
 .choice[data-mark="wrong"]:hover {
   background: var(--attention-wash);
   box-shadow: inset 3px 0 0 var(--attention);
 }
 
-[dir="rtl"] .choice[data-mark="wrong"] {
+[dir="rtl"] .choice[data-mark="wrong"],
+[dir="rtl"] .choice[data-mark="wrong"]:has(input:checked) {
   box-shadow: inset -3px 0 0 var(--attention);
 }
 
@@ -2498,7 +2503,7 @@ html[data-motion="less"] mark.cue {
 }
 
 /* Arabic words are never set in the mono face. */
-:lang(ar) :is(.notice__label, .scenario__label, .scenario__step, .cited__when, .facts dd, .contents__asks, .next__kind, .next__state, .dossier__place, .index__facts, .milestone time, .timeline__month > h2, .standing__score) {
+:lang(ar) :is(.result > p:first-child strong, .download span, .notice__label, .scenario__label, .scenario__step, .cited__when, .facts dd, .contents__asks, .next__kind, .next__state, .dossier__place, .index__facts, .milestone time, .timeline__month > h2, .standing__score) {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
