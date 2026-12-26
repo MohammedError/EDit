@@ -818,8 +818,11 @@ def _clean_parts(raw, languages):
 
 def op_experience_save(course, user, payload):
     lesson = _experience_lesson(course, payload.get("lesson"))
+    from . import experiences
+
     row, _ = LessonExperience.objects.get_or_create(lesson_id=str(lesson.pk), defaults={"config": {"parts": []}})
-    row.draft = {"parts": _clean_parts(payload.get("parts"), course.offered)}
+    # Parts of retired types are never shown or edited, and never lost: they ride along after the parts the author sees.
+    row.draft = {"parts": _clean_parts(payload.get("parts"), course.offered) + experiences.retired_parts(row.draft)}
     row.save(update_fields=["draft", "updated_at"])
     _touch(course, user)
     return {"focus": {"at": "lesson", "id": str(lesson.pk)}}
@@ -839,7 +842,7 @@ def op_experience_publish(course, user, payload):
     every = experiences.course_blocks(_experience_shapes(tree(course)))
     if experiences.problems(parts, _experience_shape(lesson), course.offered, every):
         raise CourseError("experience_problems", 409)
-    row.config, row.kind = {"parts": parts}, LessonExperience.Kind.DESIGNED
+    row.config, row.kind = {"parts": parts + experiences.retired_parts(row.config)}, LessonExperience.Kind.DESIGNED
     row.published_at, row.published_by = timezone.now(), user
     row.save(update_fields=["config", "kind", "published_at", "published_by", "updated_at"])
     audit.record("experience.published", actor=user, target=course,

@@ -166,7 +166,6 @@ LEGACY_EMPLOYEE_PORTAL = env_bool("LEGACY_EMPLOYEE_PORTAL", False)
 # page stays in the code (and its data keeps working) but is not offered: opening one leads back to the console.
 CONSOLE_FOCUS = env_bool("CONSOLE_FOCUS", True)
 # Scenes, the small motion layer of the learning pages (docs/academy/visual/README.md), on after its review.
-ACADEMY_SCENES = env_bool("ACADEMY_SCENES", True)
 # A course can be published only when every lesson names its sources and the author has confirmed the review checks.
 COURSE_REQUIRE_SOURCES = env_bool("COURSE_REQUIRE_SOURCES", True)
 COURSE_REQUIRE_REVIEW = env_bool("COURSE_REQUIRE_REVIEW", True)

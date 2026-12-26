@@ -21,7 +21,7 @@ from .certificates import check_url, picture
 from .results_views import pdf_response
 from .services import CourseError
 from .strings import count, strings
-from .views import asset_response, learner_context, page_language
+from .views import asset_response, learner_context, mark_reveals, page_language
 
 ANSWERS = ratelimit.Limit(120, 600)
 NATIVE = {"ar": "العربية", "en": "English"}  # a language is named in its own script
@@ -308,6 +308,7 @@ def lesson(request, course_id, lesson_id):
             state = learning.saved_state(enrollment, source[item["id"]], standing.records[item["id"]])
             if state:
                 item["state"] = json.dumps(_worded(state, ctx["t"]), ensure_ascii=False)
+    mark_reveals(ctx["blocks"])  # a paragraph that waited for an answer already given is shown at once
     # A designed experience over this lesson's own content, if one fits it (apps/courses/experiences.py).
     from . import experiences
 

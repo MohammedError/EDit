@@ -1,269 +1,167 @@
-/* The welcome: the first page a visitor sees (docs/academy/experience/decisions.md, D2). One composition carries it:
-   an arch, the half dome inside the EVES ARTS mark, built of the academy's own course paintings. People whose portrait
-   is approved for this page take their place among them (apps/people/portraits.py), so the arch becomes the people of
-   EVES ARTS and their courses, never stock faces or generated ones. Type and space do the rest: no cards, no gradients,
-   no glass, no shadows. Once per visit the arch paints itself in, tile by tile, the way a course picture fills
-   (tokens.css, Paint); with reduced motion it is simply there. */
+/* The welcome: the first page a visitor sees (docs/academy/experience/decisions.md, D2, and
+   docs/academy/refoundation/creative-direction.md). The academy's name in the serif on the night stage, one action,
+   and a wall of the course paintings; people whose portrait is approved for this page take their place among them
+   (apps/people/portraits.py), never stock or generated faces. Then how to join on the stem, and the library as an
+   index. The logo stays on white in the bar. Once per visit the wall paints itself in; with reduced motion it is there. */
 
 .welcome-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  max-inline-size: var(--page);
-  margin-inline: auto;
-  padding: var(--s4) var(--s5);
+  min-block-size: 68px;
+  padding: var(--s3) var(--gutter);
+  border-block-end: var(--rule);
+  background: var(--paper);
+}
+
+.welcome-bar .lockup__mark {
+  width: 34px;
+  height: 34px;
 }
 
 .welcome-bar__end {
   display: flex;
   align-items: center;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .welcome-bar__signin {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--s4);
+  border: 1px solid var(--navy);
+  border-radius: var(--radius);
+  font-weight: var(--bold);
+  text-decoration: none;
+}
+
+.welcome-bar__signin:hover {
+  background: var(--wash-navy);
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang__now {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lang__go {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
+  color: var(--navy);
   font-weight: var(--medium);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
 }
 
-.welcome {
-  max-inline-size: var(--page);
-  margin-inline: auto;
-  padding: 0 var(--s5) var(--s8);
-}
-
-/* ---- The hero: words on one side, the arch on the other ---- */
+/* ---- The night stage ---- */
 .welcome-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   gap: var(--s7);
   align-items: center;
-  min-block-size: min(78vh, 760px);
-  padding-block: var(--s6) var(--s7);
+  padding: var(--s9) var(--gutter);
+  background: var(--night);
+  color: var(--on-night);
+}
+
+.welcome-hero__text {
+  display: grid;
+  gap: var(--s5);
+  max-inline-size: 34rem;
+}
+
+.welcome-hero__motto {
+  color: var(--on-night-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .welcome-hero h1 {
-  font-size: clamp(2.6rem, 1.2rem + 5vw, 5rem);
-  font-weight: var(--heavy);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-}
-
-[lang="ar"] .welcome-hero h1 {
-  letter-spacing: 0;
+  font-size: var(--text-4xl);
 }
 
 .welcome-hero__lead {
-  max-inline-size: 30ch;
-  margin-block-start: var(--s5);
-  color: var(--ink-soft);
+  color: var(--on-night-soft);
+  font-family: var(--font-read);
   font-size: var(--text-lg);
-  line-height: var(--leading-read);
-  white-space: pre-line;
+  line-height: 1.6;
 }
 
 .welcome-hero__go {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s4) var(--s5);
-  margin-block-start: var(--s6);
+  gap: var(--s4) var(--s6);
 }
 
-.welcome-hero__go p,
-.welcome-end p {
-  color: var(--ink-soft);
+.welcome-hero .button {
+  border-color: var(--on-night);
+  background: var(--on-night);
+  color: var(--night);
 }
 
-/* ---- The arch ---- */
+.welcome-hero .button:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--night);
+}
+
+.welcome-hero a:not(.button) {
+  color: var(--on-night);
+}
+
+.welcome-hero :focus-visible {
+  outline-color: var(--on-night);
+}
+
+/* The wall of works: paintings edge to edge, portraits first when approved. */
 .welcome-arch {
-  justify-self: center;
-  inline-size: min(100%, 520px);
+  margin: 0;
 }
 
-/* A gate: two full rows under the dome, and at the foot one painting on each side of the opening. Ten places, the
-   ten course paintings, none repeated. Portraits approved for this page take the first places. */
 .welcome-arch__tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-start-start-radius: 50% 46%;
-  border-start-end-radius: 50% 46%;
-}
-
-.welcome-arch__tile:nth-child(9) {
-  grid-area: 3 / 1;
-}
-
-.welcome-arch__tile:nth-child(10) {
-  grid-area: 3 / 4;
-}
-
-.welcome-arch__tile:nth-child(n + 11) {
-  display: none;
+  gap: 2px;
 }
 
 .welcome-arch__tile {
   display: block;
-  min-block-size: 0;
+  aspect-ratio: 1;
   overflow: hidden;
-  background: var(--wash-strong);
+  background: var(--night-raised);
+}
+
+.welcome-arch__tile:nth-child(n + 9) {
+  display: none;
 }
 
 .welcome-arch__tile img {
-  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
 }
 
-/* ---- How to join: the same stem as numbered steps ---- */
-.welcome-how,
-.welcome-library,
-.welcome-end {
-  max-inline-size: var(--measure);
-  padding-block: var(--s7);
-  border-block-start: var(--rule);
+.welcome-arch__tile--person img {
+  filter: grayscale(1) contrast(1.05);
 }
 
-.welcome-how h2,
-.welcome-library h2 {
-  margin-block-end: var(--s5);
-  font-size: var(--text-xl);
-  font-weight: var(--heavy);
-}
-
-.welcome-steps {
-  position: relative;
-  list-style: none;
-  counter-reset: join;
-}
-
-.welcome-steps::before {
-  position: absolute;
-  inset-block: 0.9em 0.9em;
-  inset-inline-start: 13px;
-  inline-size: 2px;
-  background: var(--navy);
-  content: "";
-}
-
-.welcome-steps li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: baseline;
-  padding-block-end: var(--s5);
-  font-size: var(--text-read);
-  counter-increment: join;
-}
-
-.welcome-steps li::before {
-  justify-self: start;
-  min-inline-size: 28px;
-  padding-block: var(--s1);
-  background: var(--paper);
-  color: var(--navy);
-  content: counter(join);
-  font-size: var(--text-xl);
-  font-weight: var(--heavy);
-  line-height: 1;
-  text-align: center;
-}
-
-.welcome-after {
-  color: var(--ink-soft);
-  font-size: var(--text-read);
-  white-space: pre-line;
-}
-
-/* ---- The library as an editorial list, not a grid of cards ---- */
-.welcome-shelf {
-  list-style: none;
-}
-
-.welcome-shelf li {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: var(--s5);
-  align-items: center;
-  padding-block: var(--s4);
-  border-block-end: var(--rule);
-}
-
-.welcome-shelf__art {
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.welcome-shelf__art svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.welcome-shelf__title {
-  font-size: var(--text-lg);
-  font-weight: var(--bold);
-}
-
-.welcome-shelf__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1) var(--s4);
-  color: var(--ink-soft);
-}
-
-.welcome-people {
-  padding-block: var(--s5);
-  color: var(--navy);
-  font-size: var(--text-read);
-  font-weight: var(--medium);
-}
-
-.welcome-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s4) var(--s5);
-}
-
-/* On a narrow screen the bar keeps the mark and the language; signing in is right below in the page itself. */
-@media (max-width: 560px) {
-  .welcome-bar {
-    flex-wrap: wrap;
-    padding-inline: var(--s4);
-  }
-
-  .welcome-bar__signin {
-    display: none;
-  }
-
-  .welcome {
-    padding-inline: var(--s4);
-  }
-}
-
-@media (max-width: 820px) {
-  .welcome-hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s6);
-    min-block-size: 0;
-  }
-
-  .welcome-arch {
-    order: -1;
-    inline-size: min(100%, 420px);
-  }
-}
-
-/* ---- Once per visit, the arch paints itself in ---- */
-/* Each tile's place in the order. Set here, not in a style attribute, which the content security policy refuses
-   (the attribute was dropped and every tile started at once). */
+/* The order each tile paints in, without a style attribute (the content security policy refuses them). */
 .welcome-arch__tile:nth-child(2) { --i: 1; }
 .welcome-arch__tile:nth-child(3) { --i: 2; }
 .welcome-arch__tile:nth-child(4) { --i: 3; }
@@ -271,17 +169,201 @@
 .welcome-arch__tile:nth-child(6) { --i: 5; }
 .welcome-arch__tile:nth-child(7) { --i: 6; }
 .welcome-arch__tile:nth-child(8) { --i: 7; }
-.welcome-arch__tile:nth-child(9) { --i: 8; }
-.welcome-arch__tile:nth-child(10) { --i: 9; }
-.welcome-arch__tile:nth-child(n + 11) { --i: 10; }
-@keyframes tile-paint {
-  from { clip-path: inset(100% 0 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-arrive]:not([data-motion="less"]) .welcome-arch__tile {
-    animation: tile-paint var(--scene) var(--glide) both;
-    animation-delay: calc(120ms + var(--i, 0) * 70ms);
+    animation: tile-arrive var(--scene) var(--glide) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 60ms);
   }
+}
+
+@keyframes tile-arrive {
+  from { opacity: 0; clip-path: inset(100% 0 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* ---- The page below the stage ---- */
+.welcome {
+  display: grid;
+}
+
+.welcome > section:not(.welcome-hero),
+.welcome-people {
+  inline-size: 100%;
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.welcome-how,
+.welcome-library {
+  padding-block-start: var(--s9);
+}
+
+.welcome-how h2,
+.welcome-library h2 {
+  padding-block-end: var(--s3);
+  border-block-end: var(--rule-strong);
+  font-size: var(--text-lg);
+}
+
+/* How to join: three steps on the stem. */
+.welcome-steps {
+  list-style: none;
+  counter-reset: step;
+  margin-block-start: var(--s5);
+}
+
+.welcome-steps li {
+  position: relative;
+  counter-increment: step;
+  padding-inline-start: var(--s7);
+  padding-block-end: var(--s5);
+  font-family: var(--font-read);
+  font-size: var(--text-prose);
+  line-height: 1.5;
+}
+
+.welcome-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.25em;
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.welcome-steps li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.62rem;
+  inset-block: 1.9em 0.4em;
+  inline-size: 1px;
+  background: var(--line-strong);
+}
+
+.welcome-steps li:last-child::after {
+  display: none;
+}
+
+.welcome-after {
+  max-inline-size: var(--measure);
+  color: var(--ink-soft);
+}
+
+/* The library as an index. */
+.welcome-shelf {
+  list-style: none;
+}
+
+.welcome-shelf li {
+  display: grid;
+  grid-template-columns: 3rem 120px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+  padding-block: var(--s5);
+  border-block-end: var(--rule);
+}
+
+.welcome-shelf__n {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.welcome-shelf__art {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--wash);
+}
+
+.welcome-shelf__art svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.welcome-shelf__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--bold);
+  line-height: var(--leading-display);
+}
+
+.welcome-shelf__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin-block-start: var(--s2);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.welcome-people {
+  padding-block-start: var(--s6);
+  color: var(--ink-soft);
+}
+
+.welcome-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4) var(--s6);
+  padding-block: var(--s9);
+}
+
+.welcome-end p {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 860px) {
+  .welcome-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--s7);
+  }
+
+  .welcome-hero h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .welcome-arch__tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .welcome-shelf li {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--s4);
+  }
+
+  .welcome-shelf__n {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome-bar {
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
+  .welcome-bar .lockup__words .lockup__tagline {
+    display: none;
+  }
+
+  .welcome-bar .lockup__words strong {
+    font-size: var(--text-sm);
+  }
+
+  .welcome-bar__end {
+    gap: var(--s1);
+  }
+}
+
+/* Arabic words are never set in the mono face. */
+:lang(ar) :is(.welcome-hero__motto, .welcome-shelf__facts) {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }

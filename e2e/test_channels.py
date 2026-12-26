@@ -58,7 +58,7 @@ def route(locator):
 
 
 @pytest.mark.parametrize("language", ["ar", "en"])
-def test_the_channel_map_follows_the_lesson_from_message_to_rule(browser, server, language):  # noqa: F811
+def test_the_channel_map_follows_the_lesson_from_message_to_comparison(browser, server, language):  # noqa: F811
     w = WORDS[language]
     course = channel_lesson(server, language)
     learner = Learner(browser, server, f"learner-map-{language}", language).sign_in()
@@ -67,7 +67,7 @@ def test_the_channel_map_follows_the_lesson_from_message_to_rule(browser, server
     page.goto(f"{server}/learn/{course}/")
     page.locator(".contents a", has_text=w["lessons"][0]).first.click()
     maps = page.locator(".channels")
-    expect(maps).to_have_count(4)
+    expect(maps).to_have_count(3)  # two situations and the comparison; the stored rule part is retired
     done = "() => document.querySelector('.track i.is-here').style.getPropertyValue('--done')"
     q1, q2 = page.locator("[data-activity=question]").nth(0), page.locator("[data-activity=question]").nth(1)
     m1 = q1.locator(".channels")
@@ -108,11 +108,10 @@ def test_the_channel_map_follows_the_lesson_from_message_to_rule(browser, server
     q2.locator(".button").click()
     expect(m2).to_have_attribute("data-route", "act")
     expect(m2.locator(".channels__caption")).to_have_text(w["why"] + " a2")
-    # The closing rule settles the model.
-    rule = page.locator(".channels--rule")
-    rule.scroll_into_view_if_needed()
-    expect(rule).to_have_attribute("data-route", "rule")
-    expect(rule.locator(".channels__caption")).to_have_text(w["say"])
+    # The rule layer is retired (refoundation/experiences-review.md): its stored part shows nothing, and the lesson's own
+    # closing notice carries the rule.
+    expect(page.locator(".channels--rule")).to_have_count(0)
+    expect(page.locator(".notice--closing")).to_contain_text(w["say"])
     # Seen again later, the map shows each decision where it ended, without replaying.
     page.reload()
     expect(page.locator("[data-activity=question]").nth(0).locator(".channels")).to_have_attribute("data-route", "known")
@@ -127,7 +126,7 @@ def test_the_channel_map_on_a_phone_with_less_motion_and_a_screen_reader_in_mind
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
     page.locator(".contents a", has_text=w["lessons"][0]).first.click()
-    expect(page.locator(".channels")).to_have_count(4)
+    expect(page.locator(".channels")).to_have_count(3)
     q1 = page.locator("[data-activity=question]").nth(0)
     q1.locator(".choice").nth(2).click()
     q1.locator(".button").click()

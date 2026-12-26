@@ -1,12 +1,15 @@
 {% extends "courses/base.html" %}{% load static studio %}
 {% block title %}{% studio_strings as s %}{{ s.locked_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/entry.css' %}">{% endblock %}
 {% block body %}{% studio_strings as s %}
 <main class="signin" id="main">
+  <div class="signin__side">
+  <header class="signin__top">{% include "includes/lockup.html" %}</header>
   <div class="signin__form">
-    {% include "includes/lockup.html" %}
     <h1>{{ s.locked_title }}</h1>
     <p>{{ s.locked_body }}</p>
   </div>
-  <div class="signin__art art" id="signin-art" aria-hidden="true">{% artwork "horizon" 0 live=True %}</div>
+  </div>
+  <div class="signin__art" id="signin-art" aria-hidden="true"><div class="signin__works signin__works--one"><span class="art">{% artwork "horizon" 0 live=True %}</span></div></div>
 </main>
 {% endblock %}

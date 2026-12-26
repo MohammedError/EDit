@@ -50,11 +50,20 @@ jobs:
         run: python manage.py compilemessages --ignore=.venv
       - name: Migrations are up to date
         run: python manage.py makemigrations --check --dry-run
-      - name: The live course programs pass the lint
+      - name: The live course programs and their next versions pass the lint
         run: |
-          for program in ai_at_work_v2 workplace_devices_v2 security_awareness_v2 marketing_basics_v2; do
+          for program in ai_at_work_v2 workplace_devices_v2 security_awareness_v2 marketing_basics_v2 \
+                         ai_at_work_v3 workplace_devices_v3 security_awareness_v3 marketing_basics_v3; do
             python docs/academy/programs/lint.py "$program"
           done
+      - name: Static files collect with the production manifest and every page finds its files
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_SECRET_KEY: ci-check-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEFGH
+          DJANGO_ALLOWED_HOSTS: academy.example.com
+        run: |
+          python manage.py collectstatic --noinput -v 0
+          python scripts/check_static_references.py
       - name: Django deployment checks (production settings)
         env:
           DJANGO_DEBUG: "false"

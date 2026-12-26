@@ -49,12 +49,18 @@ def _plain(text):
     return "\n".join(_lines(text))
 
 
-def text(ar, en):
-    return {"kind": "text", "ar": {"html": _rich(ar)}, "en": {"html": _rich(en)}}
+def _shown(kind, ar, en, reveal):
+    """A paragraph, or with reveal=True one that waits until the learner answers the practice question before it."""
+    flag = {"reveal": True} if reveal else {}
+    return {"kind": kind, "ar": {"html": _rich(ar), **flag}, "en": {"html": _rich(en), **flag}}
 
 
-def notice(ar, en):
-    return {"kind": "notice", "ar": {"html": _rich(ar)}, "en": {"html": _rich(en)}}
+def text(ar, en, reveal=False):
+    return _shown("text", ar, en, reveal)
+
+
+def notice(ar, en, reveal=False):
+    return _shown("notice", ar, en, reveal)
 
 
 def steps(ar, en):

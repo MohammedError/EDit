@@ -1,0 +1,2504 @@
+/* The employee platform (docs/academy/refoundation/creative-direction.md, sections 6 and 7). Every value comes from
+   tokens.css. Logical properties throughout, so Arabic and English each read from their own side; nothing circular
+   is mirrored. Structure is drawn with rules and space; the night surface is kept for the moments that are a stage. */
+
+/* ===================================================================================================================
+   1. The bar
+   =================================================================================================================== */
+.app-bar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: var(--s6);
+  min-height: 68px;
+  padding: var(--s3) var(--gutter);
+  border-block-end: var(--rule);
+  background: var(--paper);
+}
+
+.app-bar__home {
+  flex: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-bar .lockup__mark {
+  width: 34px;
+  height: 34px;
+}
+
+.app-bar__nav {
+  display: flex;
+  gap: var(--s5);
+  margin-inline-start: var(--s4);
+}
+
+/* A place in the bar is a word; the current one stands on the stem, the brand's mark for "you are here". */
+.app-bar__nav a,
+.app-bar__menu a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  text-decoration: none;
+}
+
+.app-bar__nav a:hover {
+  color: var(--ink);
+}
+
+.app-bar__nav a[aria-current="page"] {
+  color: var(--ink);
+}
+
+.app-bar__nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--s3) - 1px);
+  block-size: 2px;
+  background: var(--signal);
+}
+
+.app-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-inline-start: auto;
+}
+
+/* The other language, as one word written in that language. */
+.lang {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang__now {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lang__go {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font-weight: var(--medium);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+
+.lang__go:hover {
+  text-decoration-thickness: 2px;
+}
+
+.app-bar__more {
+  position: relative;
+}
+
+.app-bar__more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding-inline: var(--s3);
+  border: var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: var(--medium);
+  list-style: none;
+  cursor: pointer;
+}
+
+.app-bar__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A small chevron drawn from two hairlines; it turns when the menu opens. */
+.app-bar__more > summary::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--move) var(--glide);
+}
+
+.app-bar__more[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.app-bar__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--s2));
+  display: grid;
+  min-inline-size: 220px;
+  padding: var(--s2) 0;
+  border: var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--float);
+}
+
+.app-bar__menu > a,
+.app-bar__menu .plain {
+  min-height: 44px;
+  padding-inline: var(--s4);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.app-bar__menu > a:hover,
+.app-bar__menu .plain:hover {
+  background: var(--wash);
+}
+
+.app-bar__menu form {
+  display: grid;
+}
+
+.app-bar__menu .plain {
+  justify-content: flex-start;
+  inline-size: 100%;
+  border-radius: 0;
+}
+
+@starting-style {
+  .app-bar__more[open] .app-bar__menu {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.app-bar__more[open] .app-bar__menu {
+  transition: opacity var(--move) var(--glide), transform var(--move) var(--glide);
+}
+
+@media (max-width: 760px) {
+  .app-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--s3);
+    padding-block: var(--s2) 0;
+  }
+
+  .app-bar__home {
+    min-inline-size: 0;
+  }
+
+  .app-bar .lockup {
+    gap: var(--s2);
+  }
+
+  .app-bar .lockup__mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .app-bar .lockup__words {
+    padding-inline-start: var(--s2);
+  }
+
+  .app-bar .lockup__words strong {
+    overflow: hidden;
+    font-size: var(--text-sm);
+  }
+
+  .app-bar .lockup__words .lockup__tagline {
+    display: none;
+  }
+
+  .app-bar__end {
+    gap: var(--s1);
+  }
+
+  .app-bar__more > summary {
+    padding-inline: var(--s2);
+  }
+
+  .app-bar__end {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .app-bar__nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .app-bar__nav {
+    margin: 0;
+    padding-block-start: var(--s1);
+    border-block-start: var(--rule);
+  }
+
+  .app-bar__nav a[aria-current="page"]::after {
+    inset-block-end: 0;
+  }
+}
+
+/* ===================================================================================================================
+   2. Shared pieces of the employee pages
+   =================================================================================================================== */
+.page {
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--s8) var(--gutter) var(--s9);
+}
+
+/* A part of a page: a heading on a rule, numbered when it is an index. */
+.part {
+  margin-block-start: var(--s9);
+}
+
+.part__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding-block-end: var(--s3);
+  border-block-end: var(--rule-strong);
+}
+
+.part__head h2 {
+  font-size: var(--text-lg);
+}
+
+.part__head .measure {
+  margin-inline-start: auto;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* The night stage: the few moments that are an occasion. Text on it is light; actions on it are light outlines. */
+.stage-night {
+  background: var(--night);
+  color: var(--on-night);
+}
+
+.stage-night a:not(.button) {
+  color: var(--on-night);
+}
+
+.stage-night .button {
+  border-color: var(--on-night);
+  background: var(--on-night);
+  color: var(--night);
+}
+
+.stage-night .button:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--night);
+}
+
+.stage-night .measure,
+.stage-night .muted {
+  color: var(--on-night-soft);
+}
+
+.stage-night :focus-visible {
+  outline-color: var(--on-night);
+}
+
+/* A painting holder: square edges, the painting fills it, never a frame or a shadow. */
+.art {
+  display: block;
+  overflow: hidden;
+  background: var(--wash);
+}
+
+/* ===================================================================================================================
+   3. Home: the next step first, then the library as an index, then what is finished
+   =================================================================================================================== */
+.desk__head {
+  display: grid;
+  gap: var(--s3);
+  max-inline-size: 46rem;
+}
+
+.desk__head h1 {
+  font-size: var(--text-3xl);
+}
+
+.desk__head p {
+  color: var(--ink-soft);
+  font-size: var(--text-read);
+}
+
+.presence {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* The next step: the course's painting beside one sentence and one action, on the night stage. */
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-block-start: var(--s7);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.next__art {
+  aspect-ratio: 4 / 3;
+  min-block-size: 100%;
+  background: var(--night-raised);
+}
+
+.next__text {
+  display: grid;
+  align-content: center;
+  gap: var(--s4);
+  padding: var(--s7) var(--s7);
+}
+
+.next__kind {
+  color: var(--on-night-soft);
+}
+
+.next__kind .is-due {
+  color: #f4a3a9; /* the attention red lightened for the night surface, 6.2 to 1 */
+}
+
+.next h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--bold);
+  line-height: var(--leading-display);
+}
+
+.next h2 a {
+  text-decoration: none;
+}
+
+.next h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.next__lesson {
+  color: var(--on-night-soft);
+  font-size: var(--text-read);
+}
+
+.next__note {
+  margin: 0;
+  padding-inline-start: var(--s4);
+  border-inline-start: 2px solid var(--on-night-soft);
+  color: var(--on-night);
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+}
+
+.next__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4) var(--s6);
+  margin-block-start: var(--s2);
+}
+
+.next__state {
+  display: grid;
+  gap: var(--s1);
+}
+
+@media (max-width: 860px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .next__art {
+    aspect-ratio: 16 / 9;
+  }
+
+  .next__text {
+    padding: var(--s6) var(--s5);
+  }
+}
+
+/* An index row: number, painting, words, measures, way in. Used for the shelves and the library. */
+.index {
+  list-style: none;
+}
+
+.index > li {
+  display: grid;
+  grid-template-columns: 3rem 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s5);
+  padding-block: var(--s5);
+  border-block-end: var(--rule);
+}
+
+.index__n {
+  align-self: start;
+  padding-block-start: var(--s1);
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.index__art {
+  aspect-ratio: 4 / 3;
+}
+
+.index__text {
+  display: grid;
+  gap: var(--s2);
+}
+
+.index__text h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--bold);
+  line-height: var(--leading-display);
+}
+
+.index__text h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.index__text h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.index__about {
+  max-inline-size: 40rem;
+  color: var(--ink-soft);
+}
+
+.index__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+}
+
+.index__state {
+  color: var(--navy);
+  font-weight: var(--medium);
+  font-size: var(--text-sm);
+}
+
+.index__state.is-late,
+.index .is-late {
+  color: var(--attention);
+}
+
+.index__go {
+  justify-self: end;
+}
+
+@media (max-width: 760px) {
+  .index > li {
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s3) var(--s4);
+  }
+
+  .index__n {
+    display: none;
+  }
+
+  .index__go {
+    grid-column: 1 / -1;
+    justify-self: start;
+    white-space: normal;
+  }
+}
+
+.empty {
+  padding-block: var(--s6);
+  color: var(--ink-soft);
+}
+
+/* What is finished: kept, each with its result and certificate. */
+.kept {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--s6) var(--s5);
+  margin-block-start: var(--s5);
+}
+
+.kept li {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+.kept__art {
+  aspect-ratio: 4 / 3;
+  margin-block-end: var(--s2);
+}
+
+.kept h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.kept h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.kept .is-passed {
+  color: var(--navy);
+  font-weight: var(--medium);
+}
+
+.people__note {
+  margin-block: var(--s3) var(--s5);
+  color: var(--ink-soft);
+}
+
+.people__faces {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.people__faces img {
+  inline-size: 72px;
+  block-size: 90px;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* ===================================================================================================================
+   4. The course: a dossier
+   =================================================================================================================== */
+.dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  min-block-size: 440px;
+}
+
+.dossier__text {
+  display: grid;
+  align-content: end;
+  gap: var(--s5);
+  padding: var(--s8) var(--gutter) var(--s7);
+}
+
+.dossier__place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.dossier h1 {
+  font-size: var(--text-4xl);
+  max-inline-size: 14ch;
+}
+
+.dossier__about {
+  max-inline-size: 38rem;
+  color: var(--on-night-soft);
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+.dossier__note {
+  color: var(--on-night);
+  font-size: var(--text-sm);
+}
+
+.dossier__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4) var(--s6);
+}
+
+.dossier__go p {
+  color: var(--on-night-soft);
+  font-size: var(--text-sm);
+}
+
+.dossier__art {
+  min-block-size: 280px;
+  background: var(--night-raised);
+}
+
+@media (max-width: 860px) {
+  .dossier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dossier__art {
+    order: -1;
+    aspect-ratio: 21 / 9;
+    min-block-size: 0;
+  }
+
+  .dossier h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .dossier__text {
+    padding-block: var(--s6);
+  }
+}
+
+.dossier-body {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: var(--s8);
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--s8) var(--gutter) var(--s9);
+}
+
+@media (max-width: 960px) {
+  .dossier-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s7);
+  }
+}
+
+/* What you will be able to do: the course goal, one line per behaviour, numbered like a specification. */
+.able h2,
+.contents > h2,
+.about h2 {
+  padding-block-end: var(--s3);
+  border-block-end: var(--rule-strong);
+  font-size: var(--text-lg);
+}
+
+.able__lines {
+  margin-block-start: var(--s4);
+  font-family: var(--font-read);
+  font-size: var(--text-prose);
+  line-height: var(--leading-read);
+  white-space: pre-line;
+}
+
+.contents {
+  margin-block-start: var(--s7);
+}
+
+.able + .contents {
+  margin-block-start: var(--s8);
+}
+
+/* The contents page of a book: module headings, numbered lessons, the state at the end of the line. */
+.contents h3 {
+  margin-block: var(--s6) var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.contents ol {
+  list-style: none;
+}
+
+.contents li a {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--s3);
+  padding-block: var(--s3);
+  border-block-end: var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.contents li a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.contents li a > span {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.contents li a > b {
+  font-weight: var(--medium);
+}
+
+.contents__asks {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.contents li a > em {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-style: normal;
+}
+
+@media (max-width: 560px) {
+  .contents li a {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+  }
+
+  .contents__asks {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.contents a[aria-current="page"] {
+  box-shadow: inset 2px 0 0 var(--signal);
+}
+
+[dir="rtl"] .contents a[aria-current="page"] {
+  box-shadow: inset -2px 0 0 var(--signal);
+}
+
+.about {
+  display: grid;
+  align-content: start;
+  gap: var(--s6);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) var(--s4);
+  margin-block-start: var(--s4);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--medium);
+}
+
+.facts dd:lang(ar) {
+  font-family: var(--font-ui);
+}
+
+.about__rule {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.reading__options {
+  display: inline-flex;
+  border: var(--edge);
+  border-radius: var(--radius);
+}
+
+.reading__options button {
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.reading__options button + button {
+  border-inline-start: var(--edge);
+}
+
+.reading__options button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--on-navy);
+  cursor: default;
+}
+
+/* ===================================================================================================================
+   5. The lesson
+   =================================================================================================================== */
+.lesson {
+  --rail: 264px;
+}
+
+/* Where the learner is: kept in sight while reading, slim, one segment per lesson. */
+.lesson-bar {
+  min-inline-size: 0;
+  max-inline-size: 100vw;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 6;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2) var(--gutter) 0;
+  background: var(--paper);
+}
+
+.learner[data-preview] .lesson-bar {
+  position: static;
+}
+
+.course-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  min-inline-size: 0;
+  min-block-size: 28px;
+  font-size: var(--text-sm);
+}
+
+.course-line a {
+  min-inline-size: 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.course-line a:hover {
+  color: var(--ink);
+}
+
+.course-line .measure {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.track {
+  display: flex;
+  gap: 3px;
+  block-size: 3px;
+}
+
+.track i {
+  flex: 1;
+  position: relative;
+  background: var(--line);
+}
+
+.track i.is-before,
+.track i.is-done {
+  background: var(--navy);
+}
+
+/* The current lesson fills as its activities are answered (learner.js sets --done), in red: now. */
+.track i.is-here {
+  background: var(--line-strong);
+}
+
+.track i.is-here::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleX(var(--done, 0.04));
+  transform-origin: var(--from, left);
+  transition: transform var(--scene) var(--glide);
+}
+
+[dir="rtl"] .track i.is-here::after {
+  --from: right;
+}
+
+/* The opening plate. */
+.plate {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--s8) var(--gutter) var(--s7);
+}
+
+.plate__place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.plate__title {
+  max-inline-size: 20ch;
+  font-size: var(--text-4xl);
+}
+
+.plate__lead {
+  max-inline-size: var(--measure-wide);
+  margin-block-start: var(--s3);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: calc(var(--text-prose) * 1.28);
+  line-height: 1.55;
+}
+
+.plate__lead p + p {
+  margin-block-start: 0.2em;
+}
+
+.plate__resume {
+  justify-self: start;
+}
+
+.lesson__body {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, var(--measure-wide));
+  gap: var(--s8);
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--s4) var(--gutter) var(--s9);
+  border-block-start: var(--rule);
+}
+
+/* The course map in the margin: the painting that fills, the lessons with their state, the current one on the stem. */
+.rail {
+  position: sticky;
+  inset-block-start: 64px;
+  align-self: start;
+  display: grid;
+  gap: var(--s3);
+  max-block-size: calc(100vh - 80px);
+  padding-block: var(--s5);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.rail__art {
+  aspect-ratio: 4 / 3;
+  margin-block-end: var(--s2);
+}
+
+.rail__course {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+}
+
+.rail__module {
+  margin-block-start: var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  font-weight: var(--medium);
+}
+
+.rail ol {
+  list-style: none;
+}
+
+.rail li a {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s3);
+  padding-block: var(--s2);
+  padding-inline-start: var(--s3);
+  border-inline-start: 2px solid transparent;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.rail li a .mark {
+  transform: translateY(1px);
+}
+
+.rail li a b {
+  font-weight: var(--regular);
+}
+
+.rail li a:hover {
+  color: var(--ink);
+}
+
+.rail li a[aria-current="page"] {
+  border-inline-start-color: var(--signal);
+  color: var(--ink);
+  font-weight: var(--medium);
+}
+
+.column {
+  min-inline-size: 0;
+  padding-block-start: var(--s5);
+}
+
+.fold {
+  display: none;
+}
+
+@media (max-width: 1020px) {
+  .lesson__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .fold {
+    display: block;
+    margin-block-start: var(--s7);
+    border-block: var(--rule);
+  }
+
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 52px;
+    font-weight: var(--medium);
+    cursor: pointer;
+  }
+
+  .fold .contents {
+    margin: 0 0 var(--s5);
+  }
+}
+
+@media (max-width: 560px) {
+  .plate {
+    padding-block: var(--s6) var(--s5);
+  }
+
+  .plate__lead {
+    font-size: calc(var(--text-prose) * 1.12);
+  }
+}
+
+/* ---- The flow of blocks ---- */
+.flow {
+  display: grid;
+  gap: var(--s7);
+}
+
+.flow > .prose + .prose {
+  margin-block-start: calc(-1 * var(--s5));
+}
+
+.prose {
+  max-inline-size: var(--measure);
+  font-family: var(--font-read);
+  font-size: var(--text-prose);
+  line-height: var(--leading-read);
+}
+
+/* Each sentence is a paragraph: it hangs, so a wrap reads as going on, and the next sentence starts after a breath. */
+.prose p {
+  padding-inline-start: 1.1em;
+  text-indent: -1.1em;
+}
+
+.prose p + p,
+.prose p + ul,
+.prose ul + p,
+.prose p + ol,
+.prose ol + p {
+  margin-block-start: 0.4em;
+}
+
+.prose h3 {
+  margin-block: var(--s6) var(--s2);
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+}
+
+.prose li + li {
+  margin-block-start: 0.2em;
+}
+
+.prose strong,
+.prose b {
+  font-weight: var(--bold);
+}
+
+/* The idea the lesson leaves: set larger, on a short stem, after a breath of space. */
+.prose--closing,
+.notice--closing {
+  margin-block-start: var(--s5);
+}
+
+.prose--closing {
+  position: relative;
+  padding-block-start: var(--s6);
+  font-size: calc(var(--text-prose) * 1.18);
+  line-height: 1.6;
+  font-weight: var(--medium);
+}
+
+.prose--closing::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: 48px;
+  block-size: 2px;
+  background: var(--navy);
+}
+
+/* A reveal arrives from its baseline once the answer before it is marked. */
+[data-reveal] {
+  position: relative;
+  padding-inline-start: var(--s4);
+  border-inline-start: 2px solid var(--navy);
+}
+
+.unfinished {
+  padding: var(--s4);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+
+/* ---- Notice: the rule that must not be missed, set like a rule in a manual ---- */
+.notice {
+  max-inline-size: var(--measure);
+  padding-block: var(--s4) var(--s5);
+  border-block-start: 2px solid var(--navy);
+  border-block-end: var(--rule);
+}
+
+.notice__label {
+  margin-block-end: var(--s3);
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--medium);
+}
+
+.notice .prose {
+  font-size: calc(var(--text-prose) * 1.06);
+  font-weight: var(--medium);
+  line-height: 1.7;
+}
+
+.notice[data-reveal] {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+/* ---- Details: questions the learner opens, an index of prompts ---- */
+.unfold {
+  max-inline-size: var(--measure);
+  border-block-start: var(--rule-strong);
+}
+
+.unfold details {
+  border-block-end: var(--rule);
+}
+
+.unfold summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-block-size: 56px;
+  padding-block: var(--s3);
+  padding-inline-end: var(--s6);
+  font-weight: var(--medium);
+  list-style: none;
+  cursor: pointer;
+}
+
+.unfold summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus drawn from two hairlines that becomes a minus: open and closed in one shape. */
+.unfold summary::before,
+.unfold summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 4px;
+  inset-block-start: 50%;
+  inline-size: 13px;
+  block-size: 1.5px;
+  background: var(--navy);
+  transition: transform var(--move) var(--glide);
+}
+
+.unfold summary::after {
+  transform: rotate(90deg);
+}
+
+.unfold details[open] > summary::after {
+  transform: rotate(0deg);
+}
+
+.unfold summary:hover {
+  color: var(--navy);
+}
+
+.unfold .prose {
+  padding-block-end: var(--s4);
+  font-size: var(--text-prose);
+}
+
+@starting-style {
+  .unfold details[open] .prose {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.unfold details[open] .prose {
+  transition: opacity var(--move) var(--glide), transform var(--move) var(--glide);
+}
+
+/* ---- Steps: a procedure joined by the stem ---- */
+.procedure {
+  max-inline-size: var(--measure);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  counter-increment: step;
+  padding-inline-start: var(--s7);
+  padding-block-end: var(--s5);
+  font-family: var(--font-read);
+  font-size: var(--text-prose);
+  line-height: 1.6;
+}
+
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.2em;
+  inline-size: 2rem;
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.steps li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.62rem;
+  inset-block: 1.9em 0.4em;
+  inline-size: 1px;
+  background: var(--line-strong);
+}
+
+.steps li:last-child::after {
+  display: none;
+}
+
+/* ---- Activities: questions, checklists, confirmations ---- */
+.activity {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: var(--measure-wide);
+  padding-block: var(--s5) var(--s6);
+  border-block-start: var(--rule-strong);
+}
+
+/* The situation: the message, the request or the scene the learner looks at, set apart as a document. */
+.activity__situation {
+  position: relative;
+  padding: var(--s5) var(--s5) var(--s5) var(--s5);
+  border: var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-read);
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+.activity legend,
+.activity__prompt {
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+  line-height: 1.4;
+}
+
+.activity legend {
+  margin-block-end: var(--s2);
+}
+
+.activity fieldset {
+  display: grid;
+}
+
+.activity__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-block-end: var(--s3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* An option is a whole row: big enough to hit, its state in words and in the stem along its edge. */
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 var(--s3);
+  padding: var(--s4) var(--s4);
+  border-block-end: var(--rule);
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+
+.choice:first-of-type {
+  border-block-start: var(--rule);
+}
+
+.choice:hover {
+  background: var(--wash);
+}
+
+.choice:has(input:checked) {
+  background: var(--wash-navy);
+  box-shadow: inset 2px 0 0 var(--navy);
+}
+
+[dir="rtl"] .choice:has(input:checked) {
+  box-shadow: inset -2px 0 0 var(--navy);
+}
+
+.choice:has(input:focus-visible) {
+  outline: var(--focus-ring) solid var(--navy);
+  outline-offset: -2px;
+}
+
+.choice:has(input:disabled) {
+  cursor: default;
+}
+
+.choice:has(input:disabled):hover {
+  background: transparent;
+}
+
+.choice[data-mark="right"],
+.choice[data-mark="right"]:hover {
+  background: var(--wash-navy);
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+
+[dir="rtl"] .choice[data-mark="right"] {
+  box-shadow: inset -3px 0 0 var(--navy);
+}
+
+.choice[data-mark="wrong"],
+.choice[data-mark="wrong"]:hover {
+  background: var(--attention-wash);
+  box-shadow: inset 3px 0 0 var(--attention);
+}
+
+[dir="rtl"] .choice[data-mark="wrong"] {
+  box-shadow: inset -3px 0 0 var(--attention);
+}
+
+/* What was said about an answer stands inside that answer. */
+.choice__why {
+  grid-column: 2;
+  white-space: pre-line;
+  margin-block-start: var(--s2);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+.result:empty {
+  display: none;
+}
+
+.result {
+  display: grid;
+  gap: var(--s2);
+}
+
+.result > p:first-child strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.result[data-passed="true"] > p:first-child strong {
+  color: var(--navy);
+}
+
+.result[data-passed="false"] > p:first-child strong {
+  color: var(--attention);
+}
+
+.result > p:not(:first-child):not(.sr-only) {
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  line-height: 1.65;
+}
+
+@starting-style {
+  .result > p {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.result > p {
+  transition: opacity var(--move) var(--glide), transform var(--move) var(--glide);
+}
+
+.activity > .button,
+.activity .button {
+  justify-self: start;
+}
+
+/* The painted cue: the words of the situation that decide it fill from where their sentence starts. */
+mark.cue {
+  background: linear-gradient(var(--wash-navy), var(--wash-navy)) no-repeat var(--from, 0) 100% / 0 100%;
+  color: inherit;
+  box-shadow: inset 0 -2px 0 var(--navy);
+  animation: cue-paint var(--scene) var(--glide) calc(var(--order, 0) * 120ms + 200ms) forwards;
+}
+
+[dir="rtl"] mark.cue {
+  --from: 100%;
+}
+
+mark.cue[data-still] {
+  background-size: 100% 100%;
+  animation: none;
+}
+
+@keyframes cue-paint {
+  to { background-size: 100% 100%; }
+}
+
+/* Checklist and acknowledgment */
+.activity[data-activity="checklist"] .choice:has(input:checked) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.activity[data-activity="checklist"] .choice:has(input:checked) span {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-color: var(--navy);
+  text-decoration-thickness: 1.5px;
+}
+
+.activity__prompt {
+  font-family: var(--font-read);
+  font-weight: var(--medium);
+}
+
+/* ---- Practising the order of steps (practice.js) ---- */
+.practice {
+  margin-block-start: var(--s5);
+}
+
+.practice__stage {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s5);
+  border-block: var(--rule);
+}
+
+.practice__hint,
+.practice__caption {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.practice__answer,
+.practice__order {
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+  counter-reset: placed;
+}
+
+.practice__answer:empty {
+  display: none;
+}
+
+.practice__answer li,
+.practice__order li {
+  counter-increment: placed;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: var(--rule);
+  background: var(--surface);
+}
+
+.practice__answer li::before,
+.practice__order li::before {
+  content: counter(placed, decimal-leading-zero);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.practice__answer li[data-mark="right"] {
+  border-color: var(--navy);
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+
+.practice__answer li[data-mark="wrong"] {
+  border-color: var(--attention);
+  box-shadow: inset 3px 0 0 var(--attention);
+}
+
+[dir="rtl"] .practice__answer li[data-mark] {
+  box-shadow: inset -3px 0 0 currentColor;
+}
+
+[dir="rtl"] .practice__answer li[data-mark="right"] {
+  color: inherit;
+  box-shadow: inset -3px 0 0 var(--navy);
+}
+
+[dir="rtl"] .practice__answer li[data-mark="wrong"] {
+  box-shadow: inset -3px 0 0 var(--attention);
+}
+
+.practice__pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.practice .practice__piece {
+  min-block-size: 44px;
+  padding: var(--s2) var(--s4);
+  border: var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.practice .practice__piece:hover {
+  border-color: var(--navy);
+  background: var(--wash-navy);
+}
+
+.practice__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.practice__said:empty {
+  display: none;
+}
+
+.practice__said {
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+}
+
+/* ---- A branching scenario played on the page (scenario.js) ---- */
+.scenario {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: var(--measure-wide);
+  padding-block-start: var(--s5);
+  border-block-start: 2px solid var(--navy);
+}
+
+.scenario__label {
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--medium);
+}
+
+.scenario__hint {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.scenario__map {
+  list-style: none;
+  display: grid;
+  gap: var(--s4);
+}
+
+.scenario__card {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s6);
+  background: var(--night);
+  color: var(--on-night);
+}
+
+.scenario__step {
+  color: var(--on-night-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.scenario__text {
+  font-family: var(--font-read);
+  font-size: calc(var(--text-prose) * 1.1);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.scenario__text:focus {
+  outline: 0;
+}
+
+.scenario__options {
+  display: grid;
+  gap: var(--s2);
+}
+
+.scenario__option {
+  min-block-size: 52px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--on-night-soft);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--on-night);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--quick), border-color var(--quick);
+}
+
+.scenario__option:hover:not(:disabled) {
+  border-color: var(--on-night);
+  background: var(--night-raised);
+}
+
+.scenario__option:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.scenario__option[data-chosen] {
+  border-color: var(--on-night);
+  background: var(--night-raised);
+  opacity: 1;
+}
+
+.scenario__consequence {
+  padding-inline-start: var(--s4);
+  border-inline-start: 2px solid var(--on-night);
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+.scenario__card .button {
+  justify-self: start;
+  border-color: var(--on-night);
+  background: var(--on-night);
+  color: var(--night);
+}
+
+.scenario__card[data-ending="good"] {
+  box-shadow: inset 0 3px 0 var(--on-night);
+}
+
+.scenario__card[data-ending="poor"] {
+  box-shadow: inset 0 3px 0 var(--signal);
+}
+
+.scenario__outcome {
+  font-weight: var(--bold);
+}
+
+.scenario__path-title {
+  color: var(--on-night-soft);
+  font-size: var(--text-sm);
+}
+
+.scenario__path {
+  display: grid;
+  gap: var(--s3);
+  padding-inline-start: 1.2em;
+}
+
+.scenario__path span {
+  display: block;
+  color: var(--on-night-soft);
+}
+
+.scenario__choices {
+  list-style: none;
+}
+
+/* ---- Pictures, files, dividers ---- */
+.figure {
+  max-inline-size: var(--measure-wide);
+}
+
+.figure img {
+  inline-size: 100%;
+  border: var(--rule);
+}
+
+.figure figcaption {
+  margin-block-start: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  max-inline-size: var(--measure);
+  padding: var(--s4) var(--s5);
+  border: var(--rule-strong);
+  background: var(--surface);
+}
+
+.download span {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.divide {
+  inline-size: 48px;
+  margin: 0;
+  border: 0;
+  border-block-start: 2px solid var(--line-strong);
+}
+
+/* ---- Sources: folded at the end, a reference list ---- */
+.cited {
+  max-inline-size: var(--measure-wide);
+  border-block: var(--rule);
+}
+
+.cited__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-block-size: 52px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.cited__count {
+  font-family: var(--font-mono);
+}
+
+.cited__list {
+  display: grid;
+  gap: var(--s4);
+  padding-block-end: var(--s5);
+  padding-inline-start: 1.4em;
+  font-size: var(--text-sm);
+}
+
+.cited__list li::marker {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+
+.cited__who {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.cited__when {
+  display: block;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* ---- What the lesson still asks for, and the way on ---- */
+.here {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  margin-block-start: var(--s8);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.here:empty {
+  display: none;
+}
+
+.onward {
+  display: grid;
+  gap: var(--s4);
+  margin-block-start: var(--s4);
+}
+
+/* The next lesson, set as a plate: its name in the serif and the action that opens it. */
+.onward__next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s2) var(--s5);
+  padding: var(--s6);
+  border-block-start: 2px solid var(--navy);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--move);
+}
+
+.onward__next:hover {
+  background: var(--wash-navy);
+}
+
+.onward__label {
+  grid-column: 1;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.onward__title {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+}
+
+.onward__next .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.onward__next:hover .button::after {
+  inline-size: 14px;
+}
+
+/* Done with what the lesson asks: the way on is marked, once, without moving the page: a navy edge that fades. */
+.onward__next {
+  position: relative;
+}
+
+.onward[data-ready="now"] .onward__next::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--navy);
+  pointer-events: none;
+  animation: ready 900ms var(--glide) forwards;
+}
+
+@keyframes ready {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.onward__prev {
+  justify-self: start;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.onward__end {
+  display: grid;
+  gap: var(--s2);
+}
+
+@media (max-width: 560px) {
+  .onward__next {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--s5);
+  }
+
+  .onward__next .button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-block-start: var(--s3);
+  }
+}
+
+/* ---- The Creation Center preview of a lesson ---- */
+.preview-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding: var(--s3) var(--gutter);
+  background: var(--night);
+  color: var(--on-night);
+  font-size: var(--text-sm);
+}
+
+.preview-bar a {
+  color: var(--on-night);
+}
+
+.preview-bar p:last-of-type {
+  color: var(--on-night-soft);
+}
+
+.preview-bar fieldset {
+  display: flex;
+  gap: var(--s4);
+  margin-inline-start: auto;
+}
+
+.preview-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  cursor: pointer;
+}
+
+.preview-bar input {
+  accent-color: var(--on-night);
+  margin: 0;
+}
+
+.stage[data-width="phone"] {
+  background: var(--wash-strong);
+  padding-block: var(--s6);
+}
+
+.stage[data-width="phone"] .learner {
+  max-inline-size: 390px;
+  margin-inline: auto;
+  background: var(--paper);
+  box-shadow: var(--float);
+}
+
+/* In the phone frame the page lays out as a phone would. */
+.stage[data-width="phone"] .lesson__body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.stage[data-width="phone"] .rail {
+  display: none;
+}
+
+.stage[data-width="phone"] .fold {
+  display: block;
+}
+
+.stage[data-width="phone"] .dossier,
+.stage[data-width="phone"] .dossier-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.embedded .lesson-bar {
+  position: static;
+}
+
+/* ===================================================================================================================
+   6. The result of a course
+   =================================================================================================================== */
+.finale {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-block-size: 420px;
+}
+
+.finale__art {
+  position: relative;
+  min-block-size: 300px;
+  background: var(--night-raised);
+}
+
+.finale__text {
+  display: grid;
+  align-content: center;
+  gap: var(--s4);
+  padding: var(--s8) var(--gutter);
+}
+
+.finale h1 {
+  font-size: var(--text-4xl);
+}
+
+/* The ring that closes around the result: the completion shape of the brand, drawn once, never mirrored. */
+.ring-result {
+  inline-size: 132px;
+  block-size: 132px;
+}
+
+.ring-result circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ring-result .ring-result__track {
+  stroke: rgb(243 239 230 / 0.2);
+}
+
+.ring-result .ring-result__done {
+  stroke: var(--on-night);
+  stroke-dasharray: 100 100; /* how much is drawn is the stroke-dashoffset attribute: the score */
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  animation: ring-close 1200ms cubic-bezier(0.65, 0, 0.35, 1) 300ms backwards;
+}
+
+@keyframes ring-close {
+  from { stroke-dashoffset: 100; }
+}
+
+.ring-result text {
+  fill: var(--on-night);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .finale {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finale__art {
+    aspect-ratio: 16 / 9;
+    min-block-size: 0;
+  }
+
+  .finale__text {
+    padding-block: var(--s6);
+  }
+}
+
+.award {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--s7);
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--s8) var(--gutter);
+}
+
+.award__sheet {
+  display: block;
+  border: var(--rule-strong);
+  box-shadow: var(--float);
+  transition: transform var(--scene) var(--glide);
+}
+
+.award__sheet:hover {
+  transform: translateY(-3px);
+}
+
+.award__text {
+  display: grid;
+  gap: var(--s4);
+}
+
+.award__text h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.award__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+}
+
+@media (max-width: 860px) {
+  .award {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.standing {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s7);
+}
+
+.standing__art {
+  aspect-ratio: 4 / 3;
+}
+
+.standing h1 {
+  font-size: var(--text-3xl);
+}
+
+.standing__score {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 640px) {
+  .standing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}
+
+.left h2 {
+  padding-block-end: var(--s3);
+  border-block-end: var(--rule-strong);
+  font-size: var(--text-lg);
+}
+
+.left ul {
+  list-style: none;
+}
+
+.left li {
+  display: grid;
+  gap: var(--s1);
+  padding-block: var(--s3);
+  border-block-end: var(--rule);
+}
+
+.left li .left__what {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.fold--always {
+  display: block;
+  margin-block-start: var(--s7);
+  border-block: var(--rule);
+}
+
+.fold--always > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 52px;
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.left + .left {
+  margin-block-start: var(--s6);
+}
+
+/* ===================================================================================================================
+   7. Journey and account
+   =================================================================================================================== */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  margin-block-start: var(--s5);
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.figures dt {
+  color: var(--ink-soft);
+}
+
+.figures dd {
+  font-family: var(--font-mono);
+  font-weight: var(--medium);
+}
+
+.timeline {
+  list-style: none;
+  margin-block-start: var(--s7);
+}
+
+.timeline__month + .timeline__month {
+  margin-block-start: var(--s7);
+}
+
+.timeline__month > h2 {
+  padding-block-end: var(--s3);
+  border-block-end: var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.timeline__month > ol {
+  list-style: none;
+}
+
+.milestone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--s4);
+  padding-block: var(--s4);
+  border-block-end: var(--rule);
+}
+
+.milestone time {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.milestone__what {
+  font-weight: var(--medium);
+}
+
+.milestone__course {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.milestone__art {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 560px) {
+  .milestone {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .milestone__art {
+    display: none;
+  }
+}
+
+.account {
+  max-inline-size: 46rem;
+}
+
+.account h1 {
+  font-size: var(--text-3xl);
+}
+
+.account__said {
+  margin-block-start: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-inline-start: 2px solid var(--navy);
+  background: var(--wash-navy);
+}
+
+.account__facts {
+  display: grid;
+  margin-block-start: var(--s6);
+  border-block-start: var(--rule-strong);
+}
+
+.account__facts > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--s4);
+  padding-block: var(--s4);
+  border-block-end: var(--rule);
+}
+
+.account__facts dt {
+  color: var(--ink-soft);
+}
+
+.account__facts dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .account__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
+}
+
+.account__set {
+  display: grid;
+  gap: var(--s4);
+  margin-block-start: var(--s7);
+}
+
+.account__set legend {
+  margin-block-end: var(--s2);
+  font-size: var(--text-lg);
+  font-weight: var(--bold);
+}
+
+.account__set .button {
+  justify-self: start;
+}
+
+.account__try {
+  inline-size: 160px;
+  aspect-ratio: 4 / 3;
+}
+
+/* ===================================================================================================================
+   7b. The public check of a certificate: a document set on white, the painting whole when it is valid
+   =================================================================================================================== */
+.checking {
+  display: grid;
+  gap: var(--s6);
+  max-inline-size: 52rem;
+}
+
+.checking h1 {
+  font-size: var(--text-3xl);
+}
+
+.check__sheet {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+  padding: var(--s6);
+  border-block-start: 2px solid var(--navy);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.check__sheet.is-revoked {
+  border-block-start-color: var(--attention);
+}
+
+.check__art {
+  aspect-ratio: 4 / 5;
+}
+
+.check__sheet dl {
+  display: grid;
+}
+
+.check__sheet dl > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-block-end: var(--rule);
+}
+
+.check__sheet dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.check__sheet dd {
+  font-weight: var(--medium);
+}
+
+.check__sheet dd bdi[dir="ltr"] {
+  font-family: var(--font-mono);
+}
+
+.check__form {
+  display: grid;
+  gap: var(--s4);
+  max-inline-size: 28rem;
+}
+
+.check__form .button {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .check__sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check__art {
+    max-inline-size: 180px;
+  }
+
+  .check__sheet dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
+}
+
+/* ===================================================================================================================
+   8. Preferences that change the page
+   =================================================================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ring-result .ring-result__done,
+  mark.cue {
+    animation: none;
+  }
+
+  mark.cue {
+    background-size: 100% 100%;
+  }
+}
+
+html[data-motion="less"] .ring-result .ring-result__done,
+html[data-motion="less"] mark.cue {
+  animation: none;
+}
+
+html[data-motion="less"] mark.cue {
+  background-size: 100% 100%;
+}
+
+@media (forced-colors: active) {
+  .choice[data-mark="right"],
+  .choice[data-mark="wrong"],
+  .choice:has(input:checked) {
+    border: 2px solid Highlight;
+  }
+
+  .track i.is-here::after,
+  .track i.is-before,
+  .track i.is-done {
+    background: Highlight;
+  }
+
+  .app-bar__nav a[aria-current="page"]::after,
+  .rail li a[aria-current="page"] {
+    border-color: Highlight;
+    background: Highlight;
+  }
+}
+
+@media print {
+  .app-bar,
+  .lesson-bar,
+  .rail,
+  .onward,
+  .fold {
+    display: none;
+  }
+}
+
+/* Arabic words are never set in the mono face. */
+:lang(ar) :is(.notice__label, .scenario__label, .scenario__step, .cited__when, .facts dd, .contents__asks, .next__kind, .next__state, .dossier__place, .index__facts, .milestone time, .timeline__month > h2, .standing__score) {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}

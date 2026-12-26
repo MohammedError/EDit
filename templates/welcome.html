@@ -1,7 +1,6 @@
 {% extends "courses/base.html" %}{% load static studio %}
 {% block page_title %}{{ s.w_title }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'studio/studio.css' %}">
-<link rel="stylesheet" href="{% static 'studio/welcome.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'studio/welcome.css' %}">{% endblock %}
 {% block body %}{% studio_strings as s %}
 <header class="welcome-bar">
   {% include "includes/lockup.html" %}
@@ -9,7 +8,9 @@
 </header>
 <main id="main" class="welcome">
   <section class="welcome-hero" aria-labelledby="welcome-title">
+    {# The night stage: the academy's name in the serif, one action, and the wall of works #}
     <div class="welcome-hero__text">
+      <p class="welcome-hero__motto">{{ s.tagline }}</p>
       <h1 id="welcome-title">{{ s.w_title }}</h1>
       <p class="welcome-hero__lead">{{ s.w_lead }}</p>
       <div class="welcome-hero__go">
@@ -41,6 +42,7 @@
     <h2 id="welcome-library">{{ s.w_library }}</h2>
     <ol class="welcome-shelf">{% for c in courses %}
       <li>
+        <span class="welcome-shelf__n" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
         <span class="welcome-shelf__art art" aria-hidden="true">{% artwork c.art 1 %}</span>
         <div lang="{{ c.language }}">
           <p class="welcome-shelf__title"><bdi>{{ c.title }}</bdi></p>

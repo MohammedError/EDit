@@ -176,6 +176,15 @@ for (const form of document.querySelectorAll("[data-activity=question]")) {
     cue.className = "sr-only";
     result.replaceChildren(verdict, heard, ...(painted.length ? [cue] : []), ...(reply.explanation ? [line(reply.explanation)] : []),
       ...(reply.left_text ? [line(reply.left_text)] : []));
+    // What waited for this answer (a reveal) arrives now, under the question, in the order it was written. A screen
+    // reader hears it with the verdict, since nothing else would tell it that new text appeared below.
+    const revealed = [...learner.querySelectorAll(`[data-reveal="${form.dataset.block}"][hidden]`)];
+    revealed.forEach((el, n) => {
+      el.hidden = false;
+      if (!before) play(el, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { delay: 160 + n * 80 });
+    });
+    const sentences = (el) => [...el.querySelectorAll("p, li")].map((x) => x.textContent.trim()).filter(Boolean).join("\n") || el.textContent.trim();
+    if (revealed.length && !before) heard.textContent = [heard.textContent, ...revealed.map(sentences)].join("\n");
     const hadFocus = document.activeElement === button;
     button.hidden = reply.passed || out;
     button.textContent = button.dataset.again;

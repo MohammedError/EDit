@@ -132,9 +132,9 @@ def test_from_opening_to_passing(browser, server, language):  # noqa: F811
     # The employee finds it and starts
     page.reload()
     look("home-new")
-    page.locator(".focus h2 a, .home h3 a", has_text=title).first.click()  # nothing begun: it is the one to start
+    page.locator(".next h2 a, .desk h3 a", has_text=title).first.click()  # nothing begun: it is the one to start
     look("cover")
-    page.locator(".course-head__go .button").click()
+    page.locator(".dossier__go .button").click()
     expect(page.locator("h1")).to_have_text(w["lessons"][0])
     page.locator(".onward .button").click()
     question = page.locator("[data-activity=question]")
@@ -146,10 +146,10 @@ def test_from_opening_to_passing(browser, server, language):  # noqa: F811
 
     # Leaves in the middle, comes back to the same place and the same answer
     page.goto(f"{server}/learn/")
-    expect(page.locator(".focus")).to_contain_text(w["lessons"][2])  # answering is enough to go on; passing is separate
+    expect(page.locator(".next")).to_contain_text(w["lessons"][2])  # answering is enough to go on; passing is separate
     look("home-started")
-    page.locator(".focus h2 a").click()
-    expect(page.locator(".course-head__go")).to_contain_text(w["lessons"][2])
+    page.locator(".next h2 a").click()
+    expect(page.locator(".dossier__go")).to_contain_text(w["lessons"][2])
     look("cover-started")
     page.locator(".contents a", has_text=w["lessons"][1]).click()
     expect(question.locator(".result")).to_have_attribute("data-passed", "false")
@@ -208,8 +208,8 @@ def test_a_new_version_reaches_learners_only_when_the_author_moves_them(browser,
     manage_shell(server, COURSE + f'assign_all({course!r})')
     learner = Learner(browser, server, "learner-versions", "en").sign_in().enter()
     page = learner.page
-    page.locator(".focus h2 a, .home h3 a", has_text=title).first.click()  # nothing begun: it is the one to start
-    page.locator(".course-head__go .button").click()
+    page.locator(".next h2 a, .desk h3 a", has_text=title).first.click()  # nothing begun: it is the one to start
+    page.locator(".dossier__go .button").click()
     first = page.url
     page.locator(".onward .button").click()
     page.locator("[data-activity=question] input").nth(1).check()
@@ -236,10 +236,10 @@ course.refresh_from_db(); services.publish(author, course.pk, course.revision)
     work.get_by_role("button", name="Move them to version 2").click()  # after a confirmation that says what it does
     expect(work.get_by_role("button", name="Move them to version 2")).to_have_count(0)
     page.goto(f"{server}/learn/{course}/")
-    expect(page.locator(".cover__note")).to_be_visible()
+    expect(page.locator(".dossier__note")).to_be_visible()
     scan(page, "updated cover")
     shot(page, "learn-updated-cover")
-    page.locator(".course-head__go .button").click()
+    page.locator(".dossier__go .button").click()
     expect(page.locator(".prose")).to_contain_text("Corrected")
     page.locator(".onward .button").click()  # the answer on the unchanged question is still there
     expect(page.locator("[data-activity=question] .result")).to_have_attribute("data-passed", "true")

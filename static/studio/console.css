@@ -11,8 +11,7 @@
   align-items: center;
   gap: var(--s6);
   padding: var(--s3) clamp(var(--s4), 4vw, var(--s7));
-  background: rgb(255 255 255 / 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--paper);
   border-bottom: var(--rule);
 }
 .console__nav {
@@ -37,14 +36,46 @@
   color: var(--navy);
   font-weight: var(--bold);
 }
+/* The current place stands on the red stem, as in the employee's bar. */
 .console__nav a[aria-current="page"]::after {
   content: "";
   position: absolute;
   inset-inline: var(--s4);
   bottom: calc(-1 * var(--s3) - 1px);
-  height: 3px;
-  background: var(--navy);
-  border-radius: 3px 3px 0 0;
+  height: 2px;
+  background: var(--signal);
+}
+
+/* On a phone: the lockup and the account on one row, the three places on the next, never wrapping into a column. */
+@media (max-width: 760px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--s3);
+    padding-block-end: 0;
+  }
+  .console .lockup__tagline {
+    display: none;
+  }
+  .console__nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    gap: 0;
+    overflow-x: auto;
+    border-block-start: var(--rule);
+  }
+  .console__nav a {
+    padding-inline: var(--s3);
+    white-space: nowrap;
+  }
+  .console__nav a[aria-current="page"]::after {
+    bottom: 0;
+  }
+  .console__me {
+    grid-row: 1;
+    grid-column: 2;
+    gap: var(--s2);
+  }
 }
 .console__me {
   display: flex;
@@ -70,8 +101,9 @@
 }
 .begin__title {
   margin: 0;
-  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
-  font-weight: var(--heavy);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.4rem);
+  font-weight: var(--display-weight, var(--bold));
   line-height: 1.15;
 }
 .begin__lead {
@@ -85,13 +117,13 @@
   padding: var(--s2);
   background: var(--paper);
   border: 1px solid var(--line-control);
-  border-radius: 10px;
-  box-shadow: 0 18px 40px -30px rgb(16 38 61 / 0.45);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  border-block-end: 2px solid var(--navy);
+  border-radius: var(--radius);
+  transition: border-color var(--quick);
 }
 .begin__field:focus-within {
   border-color: var(--navy);
-  box-shadow: 0 0 0 3px var(--wash-strong), 0 18px 40px -30px rgb(16 38 61 / 0.45);
+  box-shadow: inset 0 -2px 0 var(--navy);
 }
 .begin__input {
   flex: 1;
@@ -105,7 +137,7 @@
   outline: none;
 }
 .begin__go {
-  border-radius: 7px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 .resume__head {
@@ -235,27 +267,35 @@
   gap: var(--s2);
   margin-top: var(--s2) !important;
 }
+/* A state written as a word with a small mark before it, never a coloured pill. */
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--s3);
+  gap: var(--s2);
   font-size: var(--text-xs);
   font-weight: var(--medium);
   color: var(--ink-soft);
-  background: var(--wash);
-  border-radius: 99px;
+}
+.tag::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid currentColor;
 }
 .tag--on {
   color: var(--navy);
-  background: var(--wash-strong);
 }
 .tag--open {
-  color: var(--on-navy);
-  background: var(--navy);
+  color: var(--navy);
+}
+.tag--open::before {
+  background: currentColor;
 }
 .tag--due {
   color: var(--attention);
-  background: var(--attention-wash);
+}
+.tag--due::before {
+  background: currentColor;
 }
 .shelf__do {
   display: flex;

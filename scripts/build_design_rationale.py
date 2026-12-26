@@ -21,14 +21,19 @@ COLOURS = {
     "wash-strong": "المحدد وما تحت المؤشر", "line": "خط فاصل", "line-control": "حدود الحقول", "navy": "الأفعال وما اكتمل",
     "navy-deep": "الزر تحت المؤشر", "on-navy": "نص على الكحلي", "on-navy-soft": "نص ثانوي على الكحلي",
     "attention": "ناقص أو متعارض أو حذف", "attention-wash": "سطح التنبيه إلى مشكلة",
+    "ink-faint": "نص مساند كبير فقط", "wash-navy": "الإجابة المختارة وما ينتمي إلى فعل", "line-strong": "خط يبدأ جزءا",
+    "night": "سطح المسرح في اللحظات القليلة", "night-raised": "ما يرتفع على المسرح", "on-night": "نص على المسرح",
+    "on-night-soft": "نص ثانوي على المسرح", "signal": "أحمر الشعار للأشكال والآن",
 }
-TYPE = ["text-xs", "text-sm", "text-md", "text-read", "text-lg", "text-xl", "text-2xl"]
+TYPE = ["text-xs", "text-sm", "text-md", "text-read", "text-prose", "text-lg", "text-xl", "text-2xl"]
 SPACE = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "measure", "outline-width", "page", "radius", "control"]
 PAIRS = [  # text or edge, surface, required ratio
     ("ink", "paper", 4.5), ("ink", "wash", 4.5), ("ink-soft", "paper", 4.5), ("ink-soft", "wash", 4.5),
     ("navy", "paper", 4.5), ("navy", "wash", 4.5), ("navy", "wash-strong", 4.5), ("on-navy", "navy", 4.5),
     ("on-navy-soft", "navy", 4.5), ("attention", "paper", 4.5), ("attention", "wash", 4.5),
     ("attention", "attention-wash", 4.5), ("line-control", "paper", 3), ("line-control", "wash", 3),
+    ("ink-faint", "paper", 4.5), ("ink", "wash-navy", 4.5), ("navy", "wash-navy", 4.5),
+    ("on-night", "night", 4.5), ("on-night-soft", "night", 4.5), ("on-night", "night-raised", 4.5), ("signal", "paper", 3),
 ]
 
 

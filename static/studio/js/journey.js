@@ -50,13 +50,6 @@ export function where(issue) {
 }
 export const whatIsLeft = (issue) => (issue.at === "block" ? `${t(`kind_${find("block", issue.id)?.kind}`)} ${t(`issue_${issue.code}`)}` : t(`issue_${issue.code}`));
 
-const tick = () => {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.innerHTML = '<path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-  return svg;
-};
-
 // The rail: five steps, each with its number, its name and whether it is done, has something left, or comes later.
 const nav = document.getElementById("journey");
 export function drawJourney(current) {
@@ -70,7 +63,7 @@ export function drawJourney(current) {
       const note = done ? t("stage_done_mark") : left.length ? t("stage_left", { n: left.length }) : "";
       return h("li", { data: { step: name, state: done ? "done" : left.length ? "left" : "later" } },
         h("a", { href: HOME[name], "aria-current": name === here ? "step" : null, title: note || null },
-          h("span", { class: "journey__dot", "aria-hidden": "true" }, done ? tick() : ""),
+          h("span", { class: "journey__dot", "aria-hidden": "true" }, String(n + 1).padStart(2, "0")),
           h("span", { class: "journey__name" }, t(`step_${name}`)),
           note ? h("span", { class: "sr-only" }, ` ${note}`) : null));
     })));

@@ -500,12 +500,19 @@
   position: relative;
 }
 
+/* The writing area is set like the lesson itself, in the reading serif at the lesson's size, so writing is already
+   seeing (creative-direction.md, section 8). */
 .rich__text {
   min-height: 2em;
-  font-size: var(--text-read);
+  font-family: var(--font-read);
+  font-size: var(--text-prose);
   line-height: var(--leading-read);
   outline: none;
   overflow-wrap: anywhere;
+}
+
+.rich__text h3 {
+  font-family: var(--font-ui);
 }
 
 .rich__text.is-empty::before {
@@ -517,16 +524,11 @@
 }
 
 .rich__text > * + * {
-  margin-block-start: 0.7em;
+  margin-block-start: 0.15em;
 }
 
 .rich__text h3 {
   font-size: var(--text-lg);
-}
-
-.rich__text ul,
-.rich__text ol {
-  padding-inline-start: 1.5em;
 }
 
 .rich__text strong {
@@ -1490,12 +1492,11 @@ ul:not([class]) { list-style: none; }
 ol:not([class]) { list-style: none; }
 
 /* The language switch: both languages in their own script, the current one marked, the other one press away. */
-.lang { display: inline-flex; align-items: stretch; border: 1px solid var(--line, #cbd6e0); border-radius: 999px; padding: 2px; gap: 2px; font-size: 0.9rem; line-height: 1; }
-.lang__now, .lang__go { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.9em; border-radius: 999px; font: inherit; }
-.lang__now { background: var(--navy, #0d4170); color: #fff; font-weight: 600; }
-.lang__go { background: none; border: 0; color: inherit; cursor: pointer; }
-.lang__go:hover { background: var(--wash, #edf2f6); }
-.lang__go:focus-visible { outline: 2px solid var(--navy, #0d4170); outline-offset: 2px; }
+/* The other language, as one word written in that language: no pill, the current one is said to screen readers. */
+.lang { display: inline-flex; align-items: center; }
+.lang__now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lang__go { min-height: 44px; padding: 0 var(--s2); border: 0; background: none; color: var(--navy); font-weight: var(--medium); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
+.lang__go:hover { text-decoration-thickness: 2px; }
 
 /* A password field with its own show button: a separate control at the field's end, set apart by a line so it never
    reads as something typed (product-experience-audit.md C1). The field is written left to right in both languages. */
@@ -1514,7 +1515,6 @@ ol:not([class]) { list-style: none; }
 .reveal:focus-visible { outline: 2px solid var(--navy); outline-offset: 0; border-radius: var(--radius); }
 
 /* The language switch is a form too, but not a stacked one: keep it a single pill on the account pages. */
-.signin form.lang { display: inline-flex; gap: 2px; }
 
 /* The page has its own show button: Edge's built-in eye inside the field would be a second, different control for the
    same thing (GOV.UK password input notes this mismatch) */
@@ -1528,7 +1528,7 @@ ol:not([class]) { list-style: none; }
   margin-block-start: var(--s7);
   padding: var(--s5);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--paper);
 }
 

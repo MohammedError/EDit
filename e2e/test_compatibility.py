@@ -50,7 +50,7 @@ def test_a_learner_answers_and_moves_on_with_the_keyboard_alone(browser, server)
     learner = Learner(browser, server, "learner-keys", "en").sign_in()
     page = learner.page
     page.goto(f"{server}/learn/{course}/")
-    tab_to(page, ".course-head__go .button", "the course")
+    tab_to(page, ".dossier__go .button", "the course")
     page.keyboard.press("Enter")
     expect(page.locator("h1")).to_have_text(w["lessons"][0])
     tab_to(page, ".onward__next", "lesson one")
@@ -80,7 +80,7 @@ def test_a_touch_phone_takes_a_lesson_by_tapping(browser, server):  # noqa: F811
     page = learner.page
     assert page.evaluate("matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0")  # the phone is in effect
     page.goto(f"{server}/learn/{course}/")
-    page.locator(".course-head__go .button").tap()
+    page.locator(".dossier__go .button").tap()
     expect(page.locator("h1")).to_have_text(w["lessons"][0])
     page.locator(".onward .button").tap()
     question = page.locator("[data-activity=question]")

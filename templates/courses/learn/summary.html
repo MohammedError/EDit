@@ -3,36 +3,42 @@
 {% block learner %}
 <main class="summary" id="main">
   {% if done and passed %}
-  <section class="finale sheet art--{{ art }}">
+  {# Passed: the ring of completion closes around the result, the painting is whole, the certificate is kept #}
+  <section class="finale stage-night art--{{ art }}">
     <div class="finale__art art" data-art-of="{{ course.id }}" aria-hidden="true" data-finale="{{ certificate.number|default:course.id }}">{% artwork art 1 live=True %}</div>
     <div class="finale__text">
-      <p><a href="{{ links.cover }}">{{ course.title }}</a></p>
+      <p class="measure"><a href="{{ links.cover }}">{{ course.title }}</a></p>
+      <svg class="ring-result" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="ring-result__track" cx="60" cy="60" r="54" pathLength="100"></circle><circle class="ring-result__done" cx="60" cy="60" r="54" pathLength="100" stroke-dashoffset="{% if score is None %}0{% else %}{{ score|ring_gap }}{% endif %}"></circle>{% if score is not None %}<text x="60" y="68" text-anchor="middle">{{ score }}</text>{% endif %}</svg>
       <h1>{% if score is None %}{{ t.l_done_title }}{% else %}{{ t.l_passed_title }}{% endif %}</h1>
-      {% if score is not None %}<p>{{ score_line }}</p>{% endif %}
-      <p>{{ t.l_completed_on }} {{ when }}</p>
+      {% if score is not None %}<p class="muted">{{ score_line }}</p>{% endif %}
+      <p class="measure">{{ t.l_completed_on }} {{ when }}</p>
     </div>
   </section>
   {% if certificate %}
-  <section class="award column" aria-labelledby="award">
+  <section class="award" aria-labelledby="award">
     <a class="award__sheet" href="{{ certificate.url }}"><img src="{{ certificate.image }}" width="1403" height="992" alt="{{ certificate.alt }}"></a>
-    <h2 id="award">{{ t.l_certificate }}</h2>
-    <p>{{ certificate.line }}</p>
-    <p class="award__actions"><a class="button button--big" href="{{ certificate.url }}">{{ t.l_certificate_get }}</a><a href="{{ certificate.url }}?lang={{ certificate.other }}">{{ t.l_certificate_other }}</a><a href="{{ certificate.url }}?paper=letter">{{ t.l_certificate_letter }}</a><a href="{{ certificate.check }}">{{ t.l_certificate_check }}</a></p>
+    <div class="award__text">
+      <h2 id="award">{{ t.l_certificate }}</h2>
+      <p>{{ certificate.line }}</p>
+      <p class="award__actions"><a class="button button--big" href="{{ certificate.url }}">{{ t.l_certificate_get }}</a><a href="{{ certificate.url }}?lang={{ certificate.other }}">{{ t.l_certificate_other }}</a><a href="{{ certificate.url }}?paper=letter">{{ t.l_certificate_letter }}</a><a href="{{ certificate.check }}">{{ t.l_certificate_check }}</a></p>
+    </div>
   </section>
   {% endif %}
   {% else %}
-  <div class="column standing">
+  <div class="page standing">
     <div class="standing__art art" role="img" aria-label="{{ art_text }}" data-art-of="{{ course.id }}">{% artwork art painted %}</div>
-    <div><p><a href="{{ links.cover }}">{{ course.title }}</a></p>
+    <div><p class="measure"><a href="{{ links.cover }}">{{ course.title }}</a></p>
       <h1>{% if done %}{{ t.l_not_passed_title }}{% else %}{{ t.l_left_title }}{% endif %}</h1>
       {% if done %}<p class="standing__score">{{ score_line }}</p><p>{% if waiting %}{{ t.l_not_passed_wait }}{% elif again %}{{ t.l_not_passed_again }}{% else %}{{ t.l_not_passed_end }}{% endif %}</p>{% endif %}</div>
   </div>
   {% endif %}
-  <div class="column">
-    {% for group in left|default:again %}
-    <section class="left"><h2>{{ group.title }}</h2><ul>{% for row in group.rows %}<li><a href="{{ row.url }}">{{ row.text }}</a>{% if row.detail %}<span>{{ row.detail }}</span>{% endif %}</li>{% endfor %}</ul></section>
-    {% endfor %}
-    <section class="contents"><h2>{{ t.l_contents }}</h2>{% include "courses/learner/contents.html" %}</section>
+  <div class="dossier-body">
+    <div>
+      {% for group in left|default:again %}
+      <section class="left"><h2>{{ group.title }}</h2><ul>{% for row in group.rows %}<li>{% if row.detail %}<span class="left__what">{{ row.text }}</span><a href="{{ row.url }}">{{ row.detail }}</a>{% else %}<a href="{{ row.url }}">{{ row.text }}</a>{% endif %}</li>{% endfor %}</ul></section>
+      {% endfor %}
+      <details class="fold fold--always"><summary>{{ t.l_contents }}</summary><div class="contents">{% include "courses/learner/contents.html" %}</div></details>
+    </div>
   </div>
 </main>
 {% endblock %}
