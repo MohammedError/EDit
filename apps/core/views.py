@@ -25,11 +25,7 @@ def home(request):
         return redirect("studio:index" if settings.CONSOLE_FOCUS else "manage:dashboard")
     if request.user.has_perm("courses.author_course"):
         return redirect("studio:index")
-    if not settings.LEGACY_EMPLOYEE_PORTAL:
-        return redirect("learn:home")
-    from apps.learning.views import employee_home
-
-    return employee_home(request)
+    return redirect("learn:home")
 
 
 def healthz(request):

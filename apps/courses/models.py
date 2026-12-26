@@ -264,6 +264,9 @@ class Enrollment(models.Model):
     language = models.CharField(max_length=2, blank=True)  # the language they read it in; they may change it
     started_at = models.DateTimeField(auto_now_add=True)
     last_activity_at = models.DateTimeField(auto_now_add=True)
+    # When the employee unveiled the finished painting (the ceremony on the result page, learner.js). Once, on any
+    # device; empty for every enrolment that predates it, which then shows the ceremony on its next visit.
+    unveiled_at = models.DateTimeField(null=True, blank=True)
     moved = models.BooleanField(default=False)  # moved to a newer version and not told about it yet
     completed_at = models.DateTimeField(null=True, blank=True)
     score = models.PositiveSmallIntegerField(null=True, blank=True)  # percent; empty when there is nothing to score

@@ -41,6 +41,12 @@ class User(AbstractUser):
     preferred_language = models.CharField(
         _("preferred language"), max_length=2, choices=Language.choices, default=Language.ARABIC
     )
+    # Light, dark or the device's own setting (apps/core/theme.py). The database default keeps an older release able to
+    # create accounts if this one is rolled back.
+    theme = models.CharField(max_length=6, choices=[("system", "system"), ("light", "light"), ("dark", "dark")],
+                             default="system", db_default="system")
+    # A short sound made in the browser when a finished painting is unveiled; off until the person turns it on.
+    celebration_sound = models.BooleanField(default=False, db_default=False)
     # The Administrator's own sign-in name, chosen through the activation link and used only on the administrator
     # sign-in page. Employees never have one: they sign in with their email address on the employee page.
     admin_username = models.CharField(max_length=32, unique=True, null=True, blank=True)

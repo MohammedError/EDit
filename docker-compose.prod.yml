@@ -1,6 +1,9 @@
+# The retired Pause production stack, kept for reference. The live academy runs from deploy/academy/compose.yml.
+# The awareness API and the GitHub Pages site it served were removed, so the "api" service answers /healthz only.
+#
 # Production stack on the owner's Windows PC (Docker Desktop), published through a Cloudflare Tunnel.
 #
-#   Employees ──> GitHub Pages (static site) ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──> api   (/api/v1, /healthz)
+#   Employees ──> GitHub Pages (static site) ──HTTPS──> Cloudflare ──tunnel──> cloudflared ──> api   (/healthz)
 #   Admin     ──> https://localhost:8443/manage/ on this PC only ──> caddy ──> web
 #
 # Nothing listens on the network: the only published port is the admin console on 127.0.0.1. The tunnel is an
@@ -73,15 +76,14 @@ services:
       timeout: 5s
       retries: 10
 
-  # One-off: apply migrations and sync the awareness content (validated; idempotent), then exit.
-  # Everything else waits for it, so a failed migration or invalid content never goes live.
+  # One-off: apply migrations, then exit. Everything else waits for it, so a failed migration never goes live.
   migrate:
     <<: *app
     restart: "no"
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py load_awareness"]
+    command: ["python", "manage.py", "migrate", "--noinput"]
 
-  # The only service the internet can reach (through cloudflared). config.urls_api serves /healthz and /api/v1/
-  # and nothing else: no admin, no sign-in pages, no static files.
+  # The only service the internet can reach (through cloudflared). config.urls_api serves /healthz and nothing else
+  # since the awareness API was removed: no admin, no sign-in pages, no static files.
   api:
     <<: *app
     depends_on: *after-migrate

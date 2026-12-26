@@ -85,8 +85,12 @@ four sizes. `$env:E2E_CHANNEL = "chrome"` runs them in the installed Google Chro
 
 ## The earlier product
 
-This repository began as **Pause** (تمهّل), a public digital-safety experience. Its code (`apps/awareness`,
-`content/awareness`, `site/`, `deploy/pc`, `deploy/postal`, `deploy/preview`, `deploy/public`, `deploy/rehearsal`)
-and its documents ([deployment](docs/deployment.md), [email](docs/email.md), [operations](docs/operations.md),
-[static site](docs/static-site.md), [hosting](docs/hosting.md)) are kept for reference. Its admin pages stay hidden
-unless `LEGACY_EMPLOYEE_PORTAL` is on. Its static edition is still served at <https://mohammederror.github.io/EDit/>.
+This repository began as **Pause** (تمهّل), a public digital-safety experience, followed by an earlier employee portal
+with its own certificates. Their pages, API, static editions (`site/`, `web/`) and content were removed on 26 December
+2026. What stays is their database schema: `apps/awareness`, `apps/learning` and `apps/certificates` keep only their
+models and migrations, so their tables (empty in production) and the outbox's links to the awareness tables stay. Old
+`/verify/` certificate links lead to the certificate check at `/check/`. The Pause deploy files (`deploy/pc`,
+`deploy/postal`, `deploy/preview`, `deploy/public`, `deploy/rehearsal`, `docker-compose.prod.yml`) and its documents
+([deployment](docs/deployment.md), [email](docs/email.md), [operations](docs/operations.md),
+[static site](docs/static-site.md), [hosting](docs/hosting.md)) are kept for reference only and describe code that is
+no longer here.

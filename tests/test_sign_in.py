@@ -1,4 +1,5 @@
-"""Employee email-link sign-in (ADR 0002). All addresses are fictitious."""
+"""Employee email-link sign-in (ADR 0002): the link module. Its pages belonged to the retired employee portal and now
+lead to the sign-in page (tests/test_legacy_portal.py). All addresses are fictitious."""
 
 import re
 from datetime import timedelta
@@ -6,7 +7,6 @@ from datetime import timedelta
 import pytest
 from django.core import mail
 from django.core.cache import cache
-from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts import magic_link
@@ -24,13 +24,6 @@ def _clear_cache():
     cache.clear()
     yield
     cache.clear()
-
-
-@pytest.fixture
-def run_tasks_inline(monkeypatch):
-    from apps.accounts import tasks
-
-    monkeypatch.setattr(tasks.request_sign_in_link, "delay", lambda *a, **kw: tasks.request_sign_in_link(*a, **kw))
 
 
 def _token_from_outbox():
@@ -95,40 +88,12 @@ def test_rate_limit_per_ip(roster):
     assert magic_link.request_link("nora@example.com", ip="10.9.9.9") is False
 
 
-def test_sign_in_page_does_not_reveal_whether_address_exists(client, roster, run_tasks_inline):
-    known = client.post(reverse("sign_in"), {"email": "nora@example.com"})
-    unknown = client.post(reverse("sign_in"), {"email": "nobody@example.com"})
-    assert known.status_code == unknown.status_code == 302
-    assert known["Location"] == unknown["Location"] == reverse("sign_in_sent")
-    assert len(mail.outbox) == 1
-
-
-def test_get_does_not_consume_and_post_signs_in(client, roster):
-    magic_link.request_link("james@example.com", ip="10.0.0.1")
-    token = _token_from_outbox()
-    url = reverse("magic_link", args=[token])
-
-    for _ in range(3):  # mail scanners may open the link several times
-        page = client.get(url)
-        assert page.status_code == 200
-        assert page.context["valid"] is True
-    assert LoginToken.objects.get().used_at is None
-
-    response = client.post(url)
-    assert response.status_code == 302
-    assert client.session.get("_auth_user_id")
-
-    client.logout()
-    again = client.post(url)
-    assert again.status_code == 400  # single use
-
-
-def test_expired_link_is_rejected(client, roster):
+def test_expired_link_is_rejected(roster):
     magic_link.request_link("james@example.com", ip="10.0.0.1")
     token = _token_from_outbox()
     LoginToken.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
-    assert client.get(reverse("magic_link", args=[token])).context["valid"] is False
-    assert client.post(reverse("magic_link", args=[token])).status_code == 400
+    assert magic_link.token_is_valid(token) is False
+    assert magic_link.consume(token) == (None, "")
 
 
 def test_new_sign_in_invalidates_older_links(roster):
@@ -141,23 +106,8 @@ def test_new_sign_in_invalidates_older_links(roster):
     assert magic_link.consume(first) == (None, "")
 
 
-def test_link_stops_working_if_employee_leaves(client, roster):
+def test_link_stops_working_if_employee_leaves(roster):
     magic_link.request_link("james@example.com", ip="10.0.0.1")
     token = _token_from_outbox()
     Employee.objects.filter(email="james@example.com").update(employment_status=Employee.EmploymentStatus.INACTIVE)
-    assert client.post(reverse("magic_link", args=[token])).status_code == 400
-
-
-def test_unsafe_next_is_ignored(client, roster):
-    magic_link.request_link("james@example.com", ip="10.0.0.1", next_url="https://evil.example.org/")
-    token = _token_from_outbox()
-    response = client.post(reverse("magic_link", args=[token]))
-    assert response["Location"] == reverse("home")
-
-
-def test_magic_link_audit_entry(client, roster):
-    from apps.core.models import AuditLog
-
-    magic_link.request_link("james@example.com", ip="10.0.0.1")
-    client.post(reverse("magic_link", args=[_token_from_outbox()]))
-    assert AuditLog.objects.filter(action="auth.magic_link_login").exists()
+    assert magic_link.consume(token) == (None, "")

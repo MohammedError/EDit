@@ -96,6 +96,9 @@ def journey(request):
     return render(request, "courses/learn/journey.html", ctx)
 
 
+RETURN_AFTER_DAYS = 30  # away this long, the home welcomes the person back to the painting they left (research 2.2)
+
+
 @learner_page
 @require_GET
 def home(request):
@@ -165,6 +168,9 @@ def home(request):
     ctx["presence"] = t["presence_week"].replace("{n}", str(week)) if week else ""
     ctx["library_any"] = learning.library().exists()
     greeting = t["greet_morning" if timezone.localtime().hour < 12 else "greet_evening"]
+    last = max((e.last_activity_at for e in begun), default=None)
+    if focus and focus.get("started") and last and timezone.now() - last >= datetime.timedelta(days=RETURN_AFTER_DAYS):
+        greeting, ctx["returning"] = t["greet_back"], True
     owed = sum(1 for r in ([focus] if focus and focus["required"] else []) + required)
     ctx.update(focus=focus, required=required, optional=optional, done=done, owed=count(t["home_owed"], owed) if owed else "",
                greeting=greeting.replace("{name}", request.employee.first_name))
@@ -365,7 +371,57 @@ def summary(request, course_id):
                 "number": found.shown_id, "image": reverse("learn:certificate_image", args=[course_id]),
                 "alt": t["l_certificate_image"].replace("{number}", found.shown_id), "line": t["l_certificate_ready"].replace("{number}", found.shown_id), "url": reverse("learn:certificate", args=[course_id]),
                 "other": "ar" if found.language == "en" else "en", "check": check_url(found.public_id)}
+        if enrollment.passed_at:
+            ctx["unveil"] = _unveiling(request, enrollment, standing, t, found)
     return render(request, "courses/learn/summary.html", ctx)
+
+
+def collection(employee):
+    """The finished paintings, in the order they were earned: one for every course this person passed."""
+    kept = []
+    for enrollment in Enrollment.objects.filter(employee=employee, passed_at__isnull=False).select_related("version").order_by("passed_at"):
+        raw = enrollment.version.snapshot
+        course = language.snapshot_in(raw, enrollment.language or raw["course"]["language"])["course"]
+        kept.append({"id": str(enrollment.course_id), "art": covers.of(raw["course"]), "title": course["title"],
+                     "url": reverse("learn:summary", args=[enrollment.course_id])})
+    return kept
+
+
+def _unveiling(request, enrollment, standing, t, certificate):
+    """What the unveiling needs: whether the veil is still down, the part of the painting the last lesson adds, the wall
+    label (the course, who completed it, the place of this painting in their collection) and the sound preference."""
+    kept = collection(request.employee)
+    place = next((n for n, row in enumerate(kept, 1) if row["id"] == str(enrollment.course_id)), len(kept))
+    ordinals = t["unveil_ordinals"].split()
+    begun, waiting, _ = learning.courses_of(request.employee)
+    open_courses = set(learning.library().values_list("id", flat=True)) - {e.course_id for e in begun}
+    unfinished = [e for e in begun if not e.passed_at]
+    name = certificate.holder_name if certificate else request.employee.full_name or request.employee.first_name
+    return {
+        "veiled": enrollment.unveiled_at is None,
+        "url": reverse("learn:unveil", args=[enrollment.course_id]),
+        "before": max(0.0, (standing.total - 1) / max(standing.total, 1)),
+        "by": t["unveil_by"].replace("{name}", name),
+        "place": (t["unveil_place"].replace("{ordinal}", ordinals[place - 1]) if place <= len(ordinals)
+                  else t["unveil_place_n"].replace("{n}", str(place))),
+        "others": [row for row in kept if row["id"] != str(enrollment.course_id)][-7:],
+        "whole": not unfinished and not waiting and not open_courses and len(kept) > 1,
+        "sound": bool(getattr(request.user, "celebration_sound", False)),
+    }
+
+
+@learner_page
+@require_POST
+def unveil(request, course_id):
+    """The employee unveiled their painting: kept once, so the ceremony waits for them on any device until it happens."""
+    _, enrollment = learning.find(request.employee, course_id)
+    unveiled = False
+    if enrollment is not None and enrollment.passed_at:
+        Enrollment.objects.filter(pk=enrollment.pk, unveiled_at__isnull=True).update(unveiled_at=timezone.now())
+        unveiled = True
+    if request.headers.get("Accept", "").startswith("application/json"):
+        return JsonResponse({"unveiled": unveiled})
+    return redirect("learn:summary", course_id)
 
 
 @learner_page

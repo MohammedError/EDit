@@ -1,0 +1,6 @@
+{% load studio %}{% studio_strings as words %}{# Light, dark or the device itself (apps/core/theme.py); static/studio/js/theme.js switches in place #}<form class="theme{% if wide %} theme--wide{% endif %}" action="{% url 'set_theme' %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <fieldset><legend class="theme__legend">{{ words.theme_label }}</legend>
+    <span class="theme__choices"><label class="theme__choice"><input type="radio" name="theme" value="light"{% if THEME == "light" %} checked{% endif %}><span>{{ words.theme_light }}</span></label><label class="theme__choice"><input type="radio" name="theme" value="dark"{% if THEME == "dark" %} checked{% endif %}><span>{{ words.theme_dark }}</span></label><label class="theme__choice"><input type="radio" name="theme" value="system"{% if THEME == "system" or not THEME %} checked{% endif %}><span>{{ words.theme_system }}</span></label></span>
+  </fieldset>
+  <button class="theme__save plain">{{ words.theme_save }}</button>
+</form>

@@ -4,7 +4,7 @@
 {% block body %}
 {% with here="home" %}{% include "courses/learn/bar.html" %}{% endwith %}
 <main id="main" class="page desk">
-  <header class="desk__head"><h1>{{ greeting }}</h1>
+  <header class="desk__head"><h1>{{ greeting }}</h1>{% if returning %}<p class="desk__back">{{ frame.back_line|linebreaksbr }}</p>{% endif %}
     {% if owed %}<p>{{ owed }}</p>{% endif %}{% if presence %}<p class="presence">{{ presence }}</p>{% endif %}</header>
 
   {% if focus %}

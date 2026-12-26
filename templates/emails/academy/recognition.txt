@@ -1,0 +1,28 @@
+{% autoescape off %}{{ academy }}
+{{ tagline }}
+
+{{ kicker }}
+
+{{ heading }}
+
+{{ lead }}
+
+{{ title }}
+{{ by }}
+{{ when }}
+{{ place }}
+
+{{ body }}
+
+{{ number_label }} {{ number }}
+
+{{ button }}
+{{ url }}
+
+{{ after }}
+
+{{ sign }}
+{{ contact }}
+
+{{ why }}
+{% endautoescape %}

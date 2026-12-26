@@ -148,7 +148,12 @@ def test_the_certificate_message_goes_to_its_holder_alone_in_their_language(take
     else:
         assert message.subject == "Your certificate for Placeholder course"
     # the logo and the course picture are linked from the site over HTTPS, not carried inside the message
-    assert "/static/studio/brand/email/logo.png" in html and "/static/studio/brand/email/art-" in html and "cid:" not in html
+    assert "/static/studio/brand/email/logo.png" in html and "/static/studio/brand/email/exhibit-" in html and "cid:" not in html
+    # a recognition: the painting with its wall label (who completed it, its place in their collection), in both parts
+    by, place = ("أنجزها", "اللوحة الأولى في مجموعتك") if language == "ar" else ("Completed by", "The first painting in your collection")
+    for part in (html, message.body):
+        assert by in part and certificate.holder_name in part and place in part and certificate.shown_id in part
+    assert len(html.encode()) < 102_000 and 'role="presentation"' in html  # under Gmail's clipping size, tables only for layout
     assert message.message().get_content_subtype() == "mixed"  # the certificate PDF is attached
     assert not re.search(r"<script|javascript:|http://(?!localhost|127\.0\.0\.1)[^\s\"]*\.(png|jpg|gif)", html)  # HTTPS outside a local test
 

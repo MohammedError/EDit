@@ -436,6 +436,8 @@ def open_lesson(employee, course_id, lesson_id):
         enrollment.save(update_fields=["moved"])
     if fresh:
         _settle(enrollment)
+    else:  # reading again is activity too: it ends the welcome back and orders the home by what was last touched
+        Enrollment.objects.filter(pk=enrollment.pk).update(last_activity_at=timezone.now())
     enrollment.first_visit = fresh
     return enrollment
 

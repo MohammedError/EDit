@@ -109,7 +109,7 @@
   block-size: 100dvh;
   padding: var(--s6);
   overflow: hidden;
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
 }
 

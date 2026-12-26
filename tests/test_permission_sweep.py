@@ -80,3 +80,45 @@ def test_no_management_route_answers_an_ordinary_employee(client):
             if response.status_code == 200:
                 holes.append((method.__name__, path))
     assert not holes
+
+
+# ---- Roles ---------------------------------------------------------------------------------------------------
+# The role lists in apps/accounts/roles.py keep the permissions of the retired apps' models: groups are synced from them
+# in production, and those tables (with their permission rows) are still there.
+
+
+def test_role_permissions():
+    from apps.accounts.roles import CAMPAIGN_ADMIN, CONTENT_EDITOR, REPORTING_VIEWER, ROLE_PERMISSIONS
+
+    assert "awareness.export_results" in ROLE_PERMISSIONS[CAMPAIGN_ADMIN]
+    assert "awareness.revoke_awarenesscertificate" in ROLE_PERMISSIONS[CAMPAIGN_ADMIN]
+    assert "awareness.view_results" in ROLE_PERMISSIONS[REPORTING_VIEWER]
+    assert "awareness.export_results" not in ROLE_PERMISSIONS[REPORTING_VIEWER]
+    assert not [p for p in ROLE_PERMISSIONS[CONTENT_EDITOR] if p.startswith("awareness.")]
+    # The Academy sends no campaigns or broadcasts, so no role can hold a right to them.
+    assert not [p for perms in ROLE_PERMISSIONS.values() for p in perms if p.split(".")[0] in ("campaigns", "mailings")]
+
+
+def test_old_role_groups_are_renamed_without_losing_members():
+    from importlib import import_module
+
+    from django.apps import apps as django_apps
+    from django.contrib.auth.models import Group
+
+    from apps.accounts.roles import CAMPAIGN_ADMIN, REPORTING_VIEWER
+
+    migration = import_module("apps.accounts.migrations.0003_rename_role_groups")
+    # Merge path: the new group already exists (created by sync_roles after migrate).
+    old = Group.objects.create(name="academy_admin")
+    member = User.objects.create_user(email="old.admin@example.com", password="correct-horse-battery-staple")
+    member.groups.add(old)
+    migration.forwards(django_apps, None)
+    assert not Group.objects.filter(name="academy_admin").exists()
+    assert member.groups.filter(name=CAMPAIGN_ADMIN).exists()
+    # Rename path: only the old group exists.
+    Group.objects.filter(name=REPORTING_VIEWER).delete()
+    viewer_group = Group.objects.create(name="viewer")
+    member.groups.add(viewer_group)
+    migration.forwards(django_apps, None)
+    viewer_group.refresh_from_db()
+    assert viewer_group.name == REPORTING_VIEWER

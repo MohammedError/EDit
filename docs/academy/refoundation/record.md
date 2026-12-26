@@ -103,6 +103,25 @@ Released and loaded (production):
   delivered all 34 experience parts, also rolled back.
 - Unit 794. Browser 45 of 45 in Edge 159 and in Chrome 158. CI green on #46.
 
+## Final polish (26 December 2026, branch `polish/final`)
+
+What was built and why: `final-polish.md`. Research: `research/final-polish.md`.
+
+| Check | Class | Result |
+|---|---|---|
+| Unit suite | automated | 633 passed (613 after the cleanup removed about 190 tests of retired systems, plus 20 new) |
+| Browser suites, Edge 159 and Chrome 158 | automated | RESULTS_PENDING |
+| Themes and unveiling in a browser (both languages, phones at 320 and 390, axe in both themes, reduced motion, dark device without a choice) | automated | `e2e/test_polish.py`, 7 cases, Edge and Chrome |
+| Creation Center in dark | local | axe on nine pages including all five steps and the preview: no violation |
+| Certificate email | local | rendered from a real certificate in both languages, light and dark, 700 and 390 pixels; 11 KB HTML; plain text complete |
+| Independent code review | agent | no critical or high; every medium and low fixed or recorded below |
+| Independent visual review | agent | 12 findings; fixed except the two below |
+
+Not changed, on purpose: the official logo artwork reads EVE'S ARTS with its apostrophe (the logo is the owner's
+artwork, used as an image in the email and on the certificate; the rule about writing the brand covers text); the
+email keeps the logo on a white plate in dark mail apps, because a transparent logo loses its navy dome when a mail app
+darkens the message on its own (research 3.5).
+
 ## Next actions
 
 1. The owner confirms the six review checks of each course in the Creation Center and publishes it. Learners already

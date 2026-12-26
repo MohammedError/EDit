@@ -25,7 +25,7 @@
   min-width: 0;
 }
 
-.frame__home img {
+.frame__home :is(img, svg) {
   width: 46px;
   height: 46px;
 }
@@ -548,7 +548,7 @@
 .poster__sheet {
   display: grid;
   overflow: hidden;
-  background: var(--night);
+  background: linear-gradient(180deg, var(--stage-glow), transparent 60%), var(--night);
   color: var(--on-night);
 }
 
@@ -571,12 +571,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Four lines at most, cut at the end of a line: a clamp would add an ellipsis, a sign the product does not show. */
 .poster__text p {
-  display: -webkit-box;
+  max-block-size: calc(4 * 1lh);
   overflow: hidden;
   color: var(--on-night-soft);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
 }
 
 .has-live .identity {

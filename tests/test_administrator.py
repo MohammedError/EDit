@@ -154,8 +154,7 @@ def test_only_the_administrator_can_hold_an_administrator_username(db):
         person.save()
 
 
-def test_sign_in_links_are_not_offered_while_the_earlier_portal_is_off(client, settings):
-    settings.LEGACY_EMPLOYEE_PORTAL = False
+def test_sign_in_links_are_not_offered(client):
     for path in (reverse("sign_in"), reverse("sign_in_sent"), reverse("magic_link", args=["x" * 20])):
         response = client.get(path)
         assert response.status_code == 302 and response["Location"] == reverse("login")

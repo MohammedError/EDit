@@ -1,15 +1,18 @@
 {% load i18n static %}{% get_current_language as LANG %}<!DOCTYPE html>
-<html lang="{{ LANG }}" dir="{{ TEXT_DIR }}">
+<html lang="{{ LANG }}" dir="{{ TEXT_DIR }}" data-theme="{{ THEME|default:'system' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ THEME_SCHEME|default:'light dark' }}">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}{% endblock %} {% translate "at EVE'S ARTS Academy" %}</title>
   <link rel="icon" href="{% static 'studio/brand/favicon.png' %}" type="image/png">
   <meta name="theme-color" content="#0d4170">
   <link rel="preload" href="{% static 'studio/fonts/Rubik.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'studio/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/academy.css' %}">
   <script src="{% static 'js/academy.js' %}" defer></script>
+  <script src="{% static 'studio/js/theme.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>

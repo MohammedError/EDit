@@ -27,7 +27,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-from apps.awareness.models import _CROCKFORD_FIXES, CROCKFORD
 from apps.core import audit
 
 from . import covers
@@ -35,6 +34,10 @@ from .models import CourseCertificate
 from .services import CourseError
 
 PREFIX = "AC"
+# Crockford base32: no I, L, O or U, so numbers survive being read aloud or typed from paper. The same alphabet as the
+# retired awareness certificates (apps/awareness/models.py), kept here so the Academy does not depend on that app.
+CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+_CROCKFORD_FIXES = str.maketrans({"I": "1", "L": "1", "O": "0"})
 FONTS = {"Rubik": "Rubik-Regular.ttf", "Rubik-Medium": "Rubik-Medium.ttf", "Rubik-ExtraBold": "Rubik-ExtraBold.ttf"}
 PAPER = {"a4": landscape(A4), "letter": landscape(letter)}
 INK, SOFT, NAVY, LINE = HexColor("#10263d"), HexColor("#4a5d72"), HexColor("#0d4170"), HexColor("#cbd6e0")
