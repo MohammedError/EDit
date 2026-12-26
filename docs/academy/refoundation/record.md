@@ -90,6 +90,19 @@ in one transaction. Rehearsed on a fresh copy of production course content: draf
 added, 30 existing unchanged, 16 versions unchanged, every count identical, a second run refused, the drafts invisible to
 employees (the course page links the 9 published lessons and none of the draft) and visible in the author preview.
 
+Released and loaded (production):
+
+- MohammedError/EDit#46 merged as `c24b33f`; `academy.ps1 deploy before-final-pass` (backup
+  `academy-deploy-20261226-053350.dump`, no migrations); all 439 application files in the container equal `c24b33f`.
+- v3 loaded after a fresh backup (`academy-manual-20261226-053836.dump`): the four drafts equal their last versions, four
+  built, 13 experiences added, the 30 existing experiences and 16 versions unchanged.
+- Records identical before the deploy, after it and after the load: users 6, employees 4, enrolments 6, completed 1,
+  passed 1, attempts 12, records 9, visits 19, certificates 1, versions 16, library 4, portraits 0.
+- Every draft shares no lesson with its published version, and its only review item is the owner's six checks.
+- 93 pages rendered and the one certificate verified, in a rolled back transaction. 68 draft previews in both languages
+  delivered all 34 experience parts, also rolled back.
+- Unit 794. Browser 45 of 45 in Edge 159 and in Chrome 158. CI green on #46.
+
 ## Next actions
 
 1. The owner confirms the six review checks of each course in the Creation Center and publishes it. Learners already
