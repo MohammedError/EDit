@@ -347,6 +347,7 @@ def recognition(certificate, employee, language):
         "start": "right" if language == "ar" else "left",
         "font": "'Segoe UI',Tahoma,Arial,sans-serif" if language == "ar" else "'Segoe UI',Helvetica,Arial,sans-serif",
         "serif": "'Sakkal Majalla','Traditional Arabic','Times New Roman',serif" if language == "ar" else "Georgia,'Times New Roman',serif",
+        "display": (38, 48) if language == "ar" else (32, 42),  # the Arabic serif has the smaller body at the same size
         "subject": " ".join(old["subject"].format(title=title).split()),
         "kicker": words["kicker"], "heading": words["heading"].format(name=name) if name else words["heading_plain"],
         "lead": words["lead"].format(title=title), "title": title,

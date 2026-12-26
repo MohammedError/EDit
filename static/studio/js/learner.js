@@ -346,7 +346,9 @@ if (stage) {
   const ceremony = () => {
     const veil = stage.querySelector(".unveil__veil");
     if (stage.hasAttribute("data-sound")) chime(); // inside the press itself, as browsers require
-    stage.classList.remove("is-veiled");
+    const from = frame.getBoundingClientRect().top;
+    stage.classList.remove("is-veiled"); // the label takes its place under the frame
+    const shift = from - frame.getBoundingClientRect().top;
     label.focus({ preventScroll: true }); // the pressed button goes away: focus moves to what is being revealed
     if (calm() || !veil) {
       paint(svg, 1, { from: before });
@@ -356,6 +358,9 @@ if (stage) {
     }
     const lines = [...label.children];
     running = [
+      // the frame glides up to make room for its label instead of jumping
+      ...(shift ? [frame.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], { duration: 1150, easing: GLIDE })] : []),
+      label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1400, fill: "backwards" }),
       veil.animate([{ transform: "none" }, { transform: "translateY(-36%) scaleY(0.82)", offset: 0.45 }, { transform: "translateY(-104%) scaleY(0.55)" }],
         { duration: 1150, easing: "cubic-bezier(0.65, 0, 0.25, 1)", fill: "forwards" }),
       frame.animate([{ outlineOffset: "12px" }, { outlineOffset: "4px" }, { outlineOffset: "12px" }], { duration: 1300, delay: 650, easing: GLIDE }),

@@ -327,6 +327,15 @@ a:hover {
   outline: var(--focus-ring) solid var(--navy);
   outline-offset: 2px;
 }
+/* On a night surface the navy ring would vanish (1.7 to 1): there the ring is the stage's ivory. */
+:is(.stage-night, .scenario__card, .preview-bar, .welcome-hero, .signin__art, .poster__sheet) :focus-visible {
+  outline-color: var(--on-night);
+}
+/* Native checks and radios take the palette of the room they are in (light blue on the dark theme). */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--navy);
+}
 
 [hidden] {
   display: none !important;
@@ -1012,4 +1021,33 @@ html[data-motion="less"] .ring { animation: none; }
 
 .pref--live .pref__save {
   display: none;
+}
+
+/* In a menu (the employee's account menu) the choices stack, so a long label never runs past the panel on a phone. */
+.app-bar__menu .theme,
+.app-bar__menu .theme fieldset {
+  display: grid;
+  gap: var(--s2);
+}
+.app-bar__menu .theme {
+  padding: var(--s2) var(--s3);
+}
+.app-bar__menu .theme__legend {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+.app-bar__menu .theme__choices {
+  display: grid;
+}
+.app-bar__menu .theme__choice + .theme__choice {
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--line-strong);
+}
+.app-bar__menu .theme__choice {
+  min-block-size: 40px;
 }

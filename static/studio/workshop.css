@@ -571,12 +571,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Four lines at most, cut at the end of a line: a clamp would add an ellipsis, a sign the product does not show. */
 .poster__text p {
-  display: -webkit-box;
+  max-block-size: calc(4 * 1lh);
   overflow: hidden;
   color: var(--on-night-soft);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
 }
 
 .has-live .identity {

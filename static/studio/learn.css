@@ -210,7 +210,8 @@
     padding-inline-start: var(--s2);
   }
 
-  /* The name wraps onto two short lines rather than being cut mid word beside the account menu. */
+  /* The name wraps onto two short lines rather than being cut mid word beside the account menu (below 380 pixels only
+     the symbol shows; the words stay the link's name, as in the Creation Center). */
   .app-bar .lockup__words strong {
     font-size: var(--text-sm);
     line-height: 1.15;
@@ -983,6 +984,7 @@
   display: grid;
   gap: var(--s3);
   max-block-size: calc(100vh - 80px);
+  grid-auto-rows: max-content; /* rows keep their height and the rail scrolls, so the painting never covers the title */
   padding-block: var(--s5);
   overflow: auto;
   scrollbar-width: thin;
@@ -2216,14 +2218,24 @@ mark.cue[data-still] {
   outline-offset: 2px;
 }
 
-.label__kept a:hover,
-.label__kept a:focus-visible {
+.label__kept a:hover {
   outline-color: var(--on-night);
 }
 
-/* Before the ceremony the label is not there yet: the result is in the text beside it, always. */
+.label__kept a:focus-visible {
+  outline: var(--focus-ring) solid var(--on-night);
+  outline-offset: 3px;
+}
+
+/* Before the ceremony the label is not there yet (the result is in the text beside it, always); the frame glides up
+   to make room for it as the veil lifts (learner.js). */
 .is-veiled .label {
-  visibility: hidden;
+  display: none;
+}
+
+/* Focus lands on the label as a reading place, not a control: the status line announces it, no box is drawn. */
+.label:focus-visible {
+  outline: none;
 }
 
 .unveil__again[hidden] {
@@ -2709,4 +2721,25 @@ html[data-motion="less"] mark.cue {
   color: var(--ink-soft);
   font-family: var(--font-read);
   font-size: var(--text-read);
+}
+
+@media (max-width: 380px) {
+  .app-bar .lockup__words {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* On the dark theme the white certificate is dimmed a little, like a print under gallery light, so it does not glare. */
+:root[data-theme="dark"] .award__sheet img {
+  filter: brightness(0.88);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .award__sheet img {
+    filter: brightness(0.88);
+  }
 }
